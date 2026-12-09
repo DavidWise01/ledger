@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Picture 15 · risograph · the operator who unplugged the battery</title>
+<style>
+html,body{margin:0;height:100%;background:#f4ecda;font-family:"Courier New",monospace;color:#003c4b}
+canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
+.cap{position:fixed;left:16px;bottom:14px;max-width:560px;background:rgba(244,236,218,.88);padding:10px 14px;border:2px solid #ff48b0;font-size:13px;line-height:1.5}
+.cap b{color:#ff48b0;letter-spacing:.15em}
+.orn{position:fixed;right:14px;top:10px;font-size:11px;color:#007896}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="cap"><b>PICTURE 15 · RISOGRAPH</b><br>Two inks, fluorescent pink and teal, printed as halftone dots on two rotated screens and never quite in register. The aurora drifts and is re-screened every frame. Click anywhere: the telegraph line sparks, and the station’s window answers.</div>
+<div class="orn">ornament: every curtain, star and spark is generated at runtime</div>
+<script>
+const c=document.getElementById('c'), g=c.getContext('2d'); let W,H,d=devicePixelRatio||1;
+function rs(){ W=c.width=innerWidth*d; H=c.height=innerHeight*d; } rs(); addEventListener('resize',rs);
+const R=Math.random, seed=R()*100, stars=[...Array(90)].map(()=>[R(),R()*.25]); let sparks=[], glow=0;
+const CELL=9;
+function pinkD(x,y,t){ let v=0; for(let k=0;k<5;k++){ const crest=.26+k*.045+.04*Math.sin(x*6+k*1.3+t*.3+seed)+.015*Math.sin(x*21+k+t*.7); const z=(y-crest)/(.035+.007*k); v+=Math.max(0,1-z*z)*(.6+.4*Math.sin(x*130+k+t*.4)**2)*(.75-.08*k); } return Math.min(1,v); }
+function hillY(x){ return .66+.03*Math.sin(x*4.6+seed)+.012*Math.sin(x*15); }
+function tealD(x,y,t){ if(y>hillY(x)) return .95; let v=Math.max(0,.85-y*1.1); for(let k=0;k<3;k++){ const crest=.3+k*.05+.04*Math.sin(x*6+k*1.3+t*.3+seed); if(y>crest&&y<crest+.15) v-=.25*(1-(y-crest)/.15); } return Math.max(0,v); }
+function poles(){ const P=[]; for(let i=0;i<6;i++){ const f=i/5, x=.08+f*.82, top=.42+f*.18, bot=hillY(x)+.02; P.push([x,top,bot,(1-f*.75)*7]); } return P; }
+function screen(fn,ang,dx,dy,col,t){ const ca=Math.cos(ang),sa=Math.sin(ang),n=Math.ceil(Math.max(W,H)*1.5/(CELL*d)); g.fillStyle=col;
+  for(let i=-n;i<n;i++) for(let j=-n;j<n;j++){ const cx=W/2+(i*ca-j*sa)*CELL*d, cy=H/2+(i*sa+j*ca)*CELL*d; if(cx<-20||cx>W+20||cy<-20||cy>H+20) continue; const v=fn(cx/W,cy/H,t); if(v<.04) continue; const r=CELL*d*.72*Math.sqrt(v); g.beginPath(); g.arc(cx+dx*d,cy+dy*d,r,0,6.283); g.fill(); } }
+function frame(ms){ const t=ms/1000; g.globalCompositeOperation='source-over'; g.fillStyle='#f4ecda'; g.fillRect(0,0,W,H); g.globalCompositeOperation='multiply';
+  screen(tealD,.26,0,0,'#007896',t); screen((x,y,tt)=>{ let v=pinkD(x,y,tt); if(y>hillY(x)) v=.5; const wx=.18,wy=hillY(.18)+.08; if(Math.abs(x-wx)<.03&&Math.abs(y-wy)<.03) v=1; v+=glow*Math.exp(-(((x-wx)/.12)**2+((y-wy)/.08)**2))*.5; return Math.min(1,v); },1.31,3,-2,'#ff48b0',t);
+  const P=poles(); g.strokeStyle='#00303c'; g.lineCap='round';
+  for(const [x,top,bot,w] of P){ g.lineWidth=w*d; g.beginPath(); g.moveTo(x*W,top*H); g.lineTo(x*W,bot*H); g.stroke(); g.lineWidth=w*.6*d; g.beginPath(); g.moveTo(x*W-w*6*d,top*H+10*d); g.lineTo(x*W+w*6*d,top*H+10*d); g.stroke(); }
+  g.lineWidth=1.6*d; for(let i=0;i<P.length-1;i++) for(const off of [10,22]){ g.beginPath(); for(let s=0;s<=1;s+=.02){ const x=(P[i][0]+(P[i+1][0]-P[i][0])*s)*W, y=(P[i][1]+(P[i+1][1]-P[i][1])*s)*H+off*d*(1-i*.12)+Math.sin(s*Math.PI)*30*d*(1-i*.15); s?g.lineTo(x,y):g.moveTo(x,y); } g.stroke(); }
+  g.globalCompositeOperation='source-over'; g.fillStyle='#f4ecda'; for(const [sx,sy] of stars) if(pinkD(sx,sy,t)<.2) g.fillRect(sx*W,sy*H,2*d,2*d);
+  g.fillStyle='#ff48b0'; sparks=sparks.filter(s=>(s.life-=.02)>0); for(const s of sparks){ s.x+=s.vx; s.y+=s.vy; s.vy+=.15*d; g.globalAlpha=s.life; g.beginPath(); g.arc(s.x,s.y,3*d,0,6.283); g.fill(); } g.globalAlpha=1; glow*=.97;
+  requestAnimationFrame(frame); }
+c.addEventListener('click',()=>{ const P=poles(); for(let k=0;k<40;k++){ const i=Math.floor(R()*(P.length-1)), s=R(), x=(P[i][0]+(P[i+1][0]-P[i][0])*s)*W, y=(P[i][1]+(P[i+1][1]-P[i][1])*s)*H+16*d+Math.sin(s*Math.PI)*30*d; sparks.push({x,y,vx:(R()-.5)*6*d,vy:-R()*5*d,life:1}); } glow=1; });
+requestAnimationFrame(frame);
+</script></body></html>

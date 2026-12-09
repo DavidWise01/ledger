@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copperplate engraving · the rod on the barn</title>
+<style>
+html,body{margin:0;background:#efe6d2;color:#2a2018;font-family:Georgia,"Times New Roman",serif}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 14px 40px}
+h1{font:italic 400 30px/1.1 Georgia,serif;margin:6px 0 2px;text-align:center;letter-spacing:.02em}
+.sub{text-align:center;font:12px/1.4 "Courier New",monospace;letter-spacing:.18em;text-transform:uppercase;color:#6a5a48}
+canvas{display:block;width:100%;height:auto;margin:14px 0;background:#f4ecda;box-shadow:0 0 0 1px #2a2018,0 0 0 8px #efe6d2,0 0 0 9px #2a2018}
+.bar{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;font:13px "Courier New",monospace}
+button{font:13px "Courier New",monospace;background:#2a2018;color:#efe6d2;border:0;padding:8px 16px;cursor:pointer}
+a{color:#7a2a18}
+.eli5{border:2px solid #2a2018;padding:12px 16px;margin:18px 0;background:#f8f1e2;font-size:16px;line-height:1.6}
+.eli5 b{display:block;font:700 12px "Courier New",monospace;letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px}
+.story{font-size:15px;line-height:1.65}
+.orn{font:italic 11px Georgia,serif;color:#8a7a68;text-align:center}
+</style></head><body><div class="wrap">
+<h1>The Rod on the Barn</h1>
+<div class="sub">copperplate engraving · every tone is a density of lines</div>
+<canvas id="c" width="1200" height="840"></canvas>
+<div class="bar"><button id="again">another storm</button><a id="perma" href="#">this print</a><span id="info"></span></div>
+<div class="eli5"><b>Like you’re five</b>Long ago, people printed pictures by scratching thin lines into a flat copper plate, filling the scratches with ink and pressing paper on it. There was no grey ink, so to make a dark sky the engraver scratched lots of lines close together, and to make a bright sky, only a few lines far apart. Look closely: every shade in this picture is just lines, closer or further apart. The picture shows a barn on a hill in a storm, with a pointed metal rod on its roof. The lightning comes down and hits the rod, not the barn, because a sharp point makes the electric push a thousand times stronger right at its tip, so the air breaks there first. The rod carries the electricity safely down a wire into the ground. Press the button for another storm: the clouds and the bolt change, but the bolt always finds the rod.</div>
+<div class="story"><b>The story.</b> Summer, 1760s. The neighbours laughed when Abigail’s husband nailed an iron spike to the barn roof and ran a wire down into a hole by the well. “Mister Franklin’s toy,” they said, “calling the fire down on purpose.” He was away at market the night the storm came over the hill. She stood in the kitchen door and watched a bolt come down out of the black cloud, slow as a thought, and choose the spike. The wire hissed, the ground by the well jumped, and the barn, with two cows and the whole year’s hay inside, stood there afterward, smoking a little at the tip and nowhere else. By autumn three neighbours had spikes. She engraved it herself that winter, a line at a time, and made the sky darker than it had been, because that is how she remembered it.</div>
+<div class="orn">ornament: clouds, hatching and the bolt’s path are drawn from the seed at runtime; the same seed always gives the same print</div>
+</div>
+<script>
+'use strict';
+const c=document.getElementById('c'), g=c.getContext('2d'), W=c.width, H=c.height;
+const lcg=seed=>{ let s=seed>>>0; return ()=>(s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296; };
+function draw(seed){
+  const R=lcg(seed*7919+13); g.fillStyle='#f4ecda'; g.fillRect(0,0,W,H); g.strokeStyle='#2a2018'; g.lineCap='round';
+  const horizon=x=>560+38*Math.sin(x/170+seed)+14*Math.sin(x/53+seed*2);
+  const cx=W*(.3+.4*R()), cloudBase=110+40*R();
+  const cloud=(x,y)=>{ const d=y-(cloudBase-90*Math.exp(-Math.pow((x-cx)/360,2))-40*Math.sin(x/90+seed)); return d<0; };
+  const skyTone=(x,y)=>{ if(cloud(x,y)) return .85; const near=Math.max(0,1-(y-cloudBase)/320); return .18+.4*near*(1-Math.abs(x-cx)/W); };
+  // sky: horizontal hatching, spacing from tone
+  let hatches=0; g.lineWidth=1.1;
+  for(let y=6;y<horizon(0)+60;y+=3){ let x=0; while(x<W){ const tn=skyTone(x,y); if(y>horizon(x)-2){ x+=6; continue; }
+      const every=Math.max(1,Math.round(1/Math.max(.05,tn))); const row=Math.floor(y/3); if(row%every===0){ const len=18+R()*30; g.beginPath(); g.moveTo(x,y+R()*.6); g.lineTo(Math.min(W,x+len),y+R()*.6); g.stroke(); hatches++; x+=len+2+R()*4; } else x+=24; } }
+  // cloud cross-hatch at 30 degrees
+  g.lineWidth=.9; for(let k=-H;k<W;k+=5){ g.beginPath(); let on=false; for(let t=0;t<H;t+=4){ const x=k+t*.58, y=t; const inside=cloud(x,y)&&y<cloudBase+10; if(inside&&!on){ g.moveTo(x,y); on=true; } else if(!inside&&on){ g.lineTo(x,y); on=false; } } if(on) g.lineTo(k+H*.58,H); g.stroke(); hatches++; }
+  // hill: diagonal hatching, dense
+  g.lineWidth=1; for(let k=-W;k<W*1.5;k+=4){ g.beginPath(); let on=false; for(let t=0;t<=W;t+=4){ const x=k+t, y=H-t*.35; if(x<0||x>W) { if(on){ g.stroke(); g.beginPath(); on=false; } continue; } const inside=y>horizon(x); if(inside&&!on){ g.moveTo(x,y); on=true; } else if(on){ g.lineTo(x,y); if(!inside){ g.stroke(); g.beginPath(); on=false; } } } g.stroke(); hatches++; }
+  // barn
+  const bx=W*.62, by=horizon(W*.62)-4, bw=170, bh=110; g.fillStyle='#f4ecda'; g.fillRect(bx-bw/2,by-bh,bw,bh+6);
+  g.lineWidth=1.2; for(let x=bx-bw/2+4;x<bx+bw/2;x+=5){ g.beginPath(); g.moveTo(x,by-bh); g.lineTo(x,by+4); g.stroke(); hatches++; }
+  g.beginPath(); g.moveTo(bx-bw/2-12,by-bh); g.lineTo(bx,by-bh-80); g.lineTo(bx+bw/2+12,by-bh); g.closePath(); g.fillStyle='#f4ecda'; g.fill(); g.lineWidth=2; g.stroke();
+  for(let k=0;k<26;k++){ const u=k/26; g.lineWidth=1; g.beginPath(); g.moveTo(bx-bw/2-12+u*(bw/2+12),by-bh-u*80); g.lineTo(bx-bw/2-12+u*(bw/2+12)+(bw/2+12)*(1-u)*.9,by-bh); g.stroke(); }
+  g.fillStyle='#2a2018'; g.fillRect(bx-22,by-60,44,64);
+  // the rod: from the roof peak up 70 px, and its ground wire
+  const tip=[bx,by-bh-80-70]; g.lineWidth=3; g.beginPath(); g.moveTo(bx,by-bh-80); g.lineTo(tip[0],tip[1]); g.stroke();
+  g.lineWidth=1.4; g.beginPath(); g.moveTo(bx,by-bh-80); g.lineTo(bx+bw/2+12,by-bh); g.lineTo(bx+bw/2+12,by+18); g.stroke();
+  // the bolt: a seeded walk from the cloud base that must end exactly on the tip
+  const start=[tip[0]+(R()-.5)*320, cloudBase+6], n=14, P=[start];
+  for(let k=1;k<n;k++){ const u=k/n; P.push([start[0]+(tip[0]-start[0])*u+(R()-.5)*90*(1-u), start[1]+(tip[1]-start[1])*u]); } P.push([tip[0],tip[1]]);
+  g.strokeStyle='#f4ecda'; g.lineWidth=14; g.beginPath(); P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.stroke();
+  g.strokeStyle='#2a2018'; g.lineWidth=2.2; g.beginPath(); P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.stroke();
+  for(let b=0;b<2;b++){ const k=3+Math.floor(R()*6), p=P[k]; g.lineWidth=1.1; g.beginPath(); g.moveTo(p[0],p[1]); let q=[p[0],p[1]]; for(let s=0;s<4;s++){ q=[q[0]+(R()-.5)*70+(b?40:-40),q[1]+25]; g.lineTo(q[0],q[1]); } g.stroke(); }
+  // a halo of short radiating strokes at the tip
+  for(let k=0;k<16;k++){ const a=k/16*6.283, r0=10, r1=22+R()*10; g.lineWidth=1; g.beginPath(); g.moveTo(tip[0]+r0*Math.cos(a),tip[1]+r0*Math.sin(a)); g.lineTo(tip[0]+r1*Math.cos(a),tip[1]+r1*Math.sin(a)); g.stroke(); }
+  // plate border and caption, engraved
+  g.lineWidth=2; g.strokeRect(14,14,W-28,H-28); g.lineWidth=.8; g.strokeRect(22,22,W-44,H-44);
+  g.fillStyle='#2a2018'; g.font='italic 22px Georgia,serif'; g.textAlign='center'; g.fillText('The Point Receives the Fire',W/2,H-36);
+  const end=P[P.length-1];
+  window.engr={seed, hatches, tip, end, P, strikesRod:Math.hypot(end[0]-tip[0],end[1]-tip[1])<1e-9};
+  document.getElementById('perma').href='?seed='+seed; document.getElementById('info').textContent='seed '+seed+' · '+hatches+' engraved strokes';
+}
+const q=new URLSearchParams(location.search); let seed=parseInt(q.get('seed'),10); if(!Number.isFinite(seed)) seed=1760;
+draw(seed);
+document.getElementById('again').onclick=()=>{ seed=(Math.imul(seed,48271)>>>0)%100000+1; history.replaceState(null,'','?seed='+seed); draw(seed); };
+</script></body></html>

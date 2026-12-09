@@ -70,3 +70,13 @@ TRACK 8 · THE GALLERY
 TRACK 9 · CI
   ~~> run #1 failed: a test saved to a folder only my machine has (C: CI) ~~> graveyard/010
 SCOREBOARD (running)   control 8 · person 9 · retracted LIT stamps 0
+
+v0+17 · 2026-12-09 · appended (another workspace; rebuilt on top of v0+14..16 after a merge conflict)
+TRACK 8 · THE GALLERY
+  ~~> copperplate engraving, the rod on the barn: every tone is line density; 20 seeds, 20 bolts end on the rod tip  [LIT]
+  ~~> H1 rule kept: pixels read back along the bolt's last stretch (10/10 dark); KNOWN-BAD: bolt left unpainted
+      while the page still reports a strike -> 0/10 dark, caught                                                   [LIT]
+  ~~> annex/: pictures 10-15 from that workspace, unseeded, so kept OFF the shelf and outside the lock          [AMBER]
+  ~~> my first draw threw on '-(x)**2' (a JS syntax rule); the test timed out instead of naming it (C: test)
+  ~~> my first test only echoed the page's own number; H1 (read from the v0+15 audit) caught that (P)
+SCOREBOARD (running)   control 9 · person 10 · retracted LIT stamps 0

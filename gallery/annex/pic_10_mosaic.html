@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Ferryman of the Two Shores — a mosaic</title>
+<style>body{margin:0;background:#1a120a;color:#e8d8b0;font-family:Georgia,serif;display:flex;flex-direction:column;align-items:center;padding:20px}
+canvas{width:min(92vw,900px);aspect-ratio:3/2;box-shadow:0 0 0 10px #3a2a14,0 0 0 13px #c9a040,0 20px 60px rgba(0,0,0,.6)}
+p{max-width:760px;line-height:1.6;font-size:16px}.o{font-style:italic;color:#a08860;font-size:12px}</style></head><body>
+<canvas id="c" width="1200" height="800"></canvas>
+<p class="o">Style: Byzantine mosaic (tesserae in gold, lapis, porphyry and marble with dark grout). Ornament: the tesserae jitter, tilt and glint are seeded at runtime; a fresh load lays a fresh floor.</p>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),W=c.width,H=c.height,R=Math.random;
+// scene as a colour function
+const GOLD=['#c9a040','#d8b450','#b88c30','#e0c060'],LAP=['#1e3a7a','#24468a','#18306a','#2a5098'],SEA=['#2a6a7a','#20586a','#327a88'],POR=['#6a1a3a','#7a2448','#5a1430'],MAR=['#e8e0d0','#d8d0c0','#f0e8dc'],DK=['#2a1a10','#3a2414'],TEAL=['#4ac8a8','#5ad8b8'],PINK=['#e060a8','#f070b8'];
+const pick=a=>a[Math.floor(R()*a.length)];
+function col(x,y){
+ const cx=W/2;
+ // two suns: teal one left, pink one right, with halos
+ const dl=Math.hypot(x-W*.2,y-H*.22), dr=Math.hypot(x-W*.8,y-H*.22);
+ if(dl<55) return TEAL; if(dr<55) return PINK;
+ if(dl<75||dr<75) return GOLD;
+ // the meeting star at the centre top
+ const dc=Math.hypot(x-cx,y-H*.18); if(dc<22) return MAR; if(Math.abs(x-cx)<4&&dc<70||Math.abs(y-H*.18)<4&&dc<70) return MAR;
+ // boat: hull
+ const bx=x-cx, by=y-H*.66;
+ if(by>0&&by<50&&Math.abs(bx)<230-by*1.6) return DK;
+ // ferryman figure: robe porphyry, head marble with halo gold
+ if(Math.hypot(bx,y-H*.36)<26) return MAR; if(Math.hypot(bx,y-H*.36)<40) return GOLD;
+ if(y>H*.40&&y<H*.66&&Math.abs(bx)<(y-H*.40)*.45+14) return POR;
+ // oar
+ if(Math.abs((bx-60)-(y-H*.45)*.7)<5&&y>H*.45&&y<H*.86) return DK;
+ // two pebbles in the boat: one teal, one pink (passengers)
+ if(Math.hypot(bx+120,y-(H*.66-10))<14) return TEAL; if(Math.hypot(bx+160,y-(H*.66-10))<14) return PINK;
+ // sea
+ if(y>H*.72) return (Math.sin(x*.05+y*.12)>.3)?SEA:LAP;
+ // shores: left marble, right porphyry
+ if(y>H*.6&&x<W*.12) return MAR; if(y>H*.6&&x>W*.88) return POR;
+ return GOLD;
+}
+g.fillStyle='#2a2018'; g.fillRect(0,0,W,H);
+const T=14;
+for(let y=0;y<H;y+=T) for(let x=(Math.floor(y/T)%2)*T/2-T;x<W;x+=T){
+ const px=x+T/2+(R()-.5)*3, py=y+T/2+(R()-.5)*3, a=pick(col(px,py));
+ g.save(); g.translate(px,py); g.rotate((R()-.5)*.25); g.fillStyle=a; const s=T-2-R()*2; g.fillRect(-s/2,-s/2,s,s);
+ if(R()<.12){ g.fillStyle='rgba(255,255,255,.25)'; g.fillRect(-s/2,-s/2,s,2); } g.restore(); }
+g.fillStyle='#e8d8b0'; g.font='italic 22px Georgia'; g.textAlign='center'; g.fillText('Ο ΠΟΡΘΜΕΥΣ · the ferryman of the two shores',W/2,H-18);
+</script>
+<p><b>The story.</b> On a church floor that nobody remembers commissioning, a ferryman stands in a black boat between two shores, one of white marble and one of purple stone. Above him hang two suns, a green one and a pink one, and between them a small white star where their light crosses. In his boat sit two pebbles, one green, one pink. The mosaicist’s note, scratched into the grout, says the ferryman’s work is to row every pebble across to meet its twin, and that whenever two meet they become light and go up to the white star. He has rowed for a very long time. The note ends: “He was always given one more green stone than pink. He does not know why. Neither do I. The floor is made of the ones left over.” The two pebbles in the boat are the last pair; the sea below him, every gold tile around him, and the shores are the spares.</p>
+</body></html>
