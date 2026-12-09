@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Last Window — art nouveau, generative</title>
+<style>
+body{margin:0;background:#2a201c;color:#ece0c4;font-family:"Cormorant Garamond",Georgia,serif;display:flex;flex-direction:column;align-items:center;padding:24px 12px}
+h1{font-weight:400;letter-spacing:.3em;text-transform:uppercase;font-size:clamp(18px,3vw,28px);color:#c49640;margin:0 0 14px}
+canvas{width:min(70vw,560px);aspect-ratio:2/3;display:block;box-shadow:0 0 0 3px #c49640,0 20px 60px rgba(0,0,0,.6)}
+p{max-width:720px;line-height:1.65;font-size:17px}.o{font-size:13px;color:#a8987a;font-style:italic}
+.eli5{border:2px solid #c49640;padding:12px 16px;max-width:700px;line-height:1.6;background:rgba(92,52,84,.25)}
+.eli5 b{display:block;letter-spacing:.2em;text-transform:uppercase;font-size:12px;color:#c49640;margin-bottom:4px}
+</style></head><body>
+<h1>The Last Window</h1>
+<canvas id="c" width="600" height="900"></canvas>
+<p class="o">Art nouveau, generative. Ornament: the vines grow along new curves at every load, and the far galaxies are placed at random; they drift outward and fade at the arch, at a rate that is illustrative, not measured.</p>
+<div class="eli5"><b>Like you’re five</b>Look through the window: one bright galaxy, ours, and a few faint ones far away. Watch the faint ones: they slowly drift toward the edge of the window and fade away. That’s what dark energy will do over a very, very long time: it pushes everything apart faster and faster, until the other galaxies are so far away their light can never reach us. Reload the page and the vines grow differently each time.</div>
+<p><b>The story.</b> A glassmaker in an old city was asked to make a window for an observatory, with the whole sky painted in it. She painted dusk at the top and night below, a bright galaxy at the centre, and a dozen small galaxies around it, and framed it with lilies. The astronomers loved it. But every spring, when she came to clean it, the small galaxies had moved, a little further from the centre each year, and a little fainter. She repainted none of them. When she was old she told her apprentice that the window was correct: one day there would be only the bright one, and anyone looking through it then would think it had always been alone. The apprentice asked what she should do when the last small galaxy reached the frame. “Paint the lilies,” she said. “They keep growing.”</p>
+<script>
+const c=document.getElementById('c'), g=c.getContext('2d'), W=c.width, H=c.height, R=Math.random;
+const cx=W/2, cy=360, rx=200, ry=250;
+const gal=[]; for(let i=0;i<14;i++){ const a=R()*6.283, r=.2+.5*R(); gal.push({a,r,s:2+3*R()}); }
+const core=[]; for(let i=0;i<500;i++){ const r=Math.abs((R()+R()+R()-1.5))*30, a=R()*6.283+r*.06; core.push([r*Math.cos(a)*1.6, r*Math.sin(a)*.7]); }
+function vine(side,ph){ const P=[]; for(let k=0;k<=160;k++){ const t=k/160, y=H-50-t*(H-160), x=(side>0?70:W-70)+side*(34*Math.sin(t*11+ph)*(1-.4*t)+18*Math.sin(t*23+ph*2)*t); P.push([x,y]); } return P; }
+const V=[vine(1,R()*6.28),vine(-1,R()*6.28)];
+function arch(){ g.beginPath(); g.moveTo(cx-rx,cy+ry+60); g.lineTo(cx-rx,cy); g.ellipse(cx,cy,rx,ry,0,Math.PI,2*Math.PI); g.lineTo(cx+rx,cy+ry+60); g.closePath(); }
+let T=0;
+function frame(){ T+=1;
+  g.fillStyle='#ece0c4'; g.fillRect(0,0,W,H); g.strokeStyle='#28201c'; g.lineWidth=6; g.strokeRect(12,12,W-24,H-24); g.strokeStyle='#c49640'; g.lineWidth=4; g.strokeRect(22,22,W-44,H-44);
+  g.save(); arch(); g.clip(); const gr=g.createLinearGradient(0,cy-ry,0,cy+ry+60); gr.addColorStop(0,'#c67a60'); gr.addColorStop(.45,'#5a3e52'); gr.addColorStop(1,'#141a34'); g.fillStyle=gr; g.fillRect(0,0,W,H);
+  for(const p of gal){ p.r*=1.0006; const x=cx+Math.cos(p.a)*p.r*rx, y=cy-30+Math.sin(p.a)*p.r*ry*.8, f=Math.max(0,1-(p.r-.2)/.85); g.fillStyle='rgba(246,236,212,'+f.toFixed(3)+')'; g.beginPath(); g.ellipse(x,y,p.s*1.6,p.s*.6,p.a,0,6.283); g.fill(); }
+  g.fillStyle='#f6ecd4'; for(const [x,y] of core) g.fillRect(cx+x,cy-30+y,1.2,1.2); g.shadowColor='#fff4d8'; g.shadowBlur=20; g.beginPath(); g.arc(cx,cy-30,7,0,6.283); g.fill(); g.shadowBlur=0; g.restore();
+  arch(); g.strokeStyle='#28201c'; g.lineWidth=12; g.stroke(); g.strokeStyle='#c49640'; g.lineWidth=5; g.stroke();
+  const grow=Math.min(1,T/240);
+  for(const P of V){ const n=Math.floor(grow*P.length); g.strokeStyle='#28201c'; g.lineWidth=7; g.lineJoin='round'; g.beginPath(); P.slice(0,n).forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.stroke(); g.strokeStyle='#607048'; g.lineWidth=4; g.stroke();
+    for(let k=20;k<n;k+=27){ const [x,y]=P[k], s=(k%2?1:-1); g.fillStyle='#607048'; g.strokeStyle='#28201c'; g.lineWidth=1.5; g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(x+s*24,y-18,x+s*34,y-4); g.quadraticCurveTo(x+s*20,y+6,x,y); g.fill(); g.stroke(); }
+    if(n===P.length){ const [x,y]=P[n-1]; for(let k=0;k<5;k++){ const a=-Math.PI/2+(k-2)*.45; g.fillStyle='#f4ecd6'; g.strokeStyle='#28201c'; g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(x+22*Math.cos(a-.4),y+22*Math.sin(a-.4),x+40*Math.cos(a),y+40*Math.sin(a)); g.quadraticCurveTo(x+22*Math.cos(a+.4),y+22*Math.sin(a+.4),x,y); g.fill(); g.stroke(); } g.fillStyle='#c49640'; g.beginPath(); g.arc(x,y,6,0,6.283); g.fill(); } }
+  g.fillStyle='#5c3454'; g.strokeStyle='#28201c'; g.lineWidth=5; g.beginPath(); g.roundRect(90,720,W-180,100,22); g.fill(); g.stroke(); g.strokeStyle='#c49640'; g.lineWidth=2; g.beginPath(); g.roundRect(102,732,W-204,76,16); g.stroke();
+  g.fillStyle='#ece0c4'; g.font='italic 26px Georgia'; g.textAlign='center'; g.fillText('the last window',W/2,780);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>
