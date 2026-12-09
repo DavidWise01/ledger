@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stipple · a canoe on a lake · generative</title>
+<style>
+  body{margin:0;background:#d9d1bf;color:#2a2530;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1300px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 10px 30px rgba(40,30,20,.3)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#5d5560}
+  button{font:inherit;background:#f4efe2;border:1px solid #958a78;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#4a3a6a}
+  .eli5{border:2px solid #4a3a6a;border-radius:12px;padding:1rem 1.3rem;background:#f4efe2;font-size:16.5px;line-height:1.65;max-width:78ch}
+  .eli5 b{color:#4a3a6a} .story{font-style:italic;max-width:78ch;line-height:1.7;margin-top:1.2rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1600" height="1240"></canvas>
+  <div class="bar"><button id="again">pull another print</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> there isn't a single line in this picture. <b>It's all dots.</b> Where the picture should be dark, the dots crowd close together; where it's light, they spread far apart. Your eyes do the rest and see trees, water and a canoe. Every time you open it, the dots land in new places, the treeline grows differently and the paddle dips at a new angle. The <b>seed</b> number brings back the exact same dots.</div>
+  <p class="story">A woman canoes out every morning at first light, the summer after her husband dies, because he always did. She never catches anything and never brings a rod. Her neighbour finally asks what she does out there. "I sit where the reflection of the trees stops," she says, "and wait for the water to go still enough to finish it." Some mornings it does.</p>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R();
+const cv=document.getElementById('c'),x=cv.getContext('2d'),PW=cv.width,PH=cv.height,W=1400,H=1000,OX=100,OY=80;
+function draw(){
+  R=rng(seed);
+  const hz=rr(.49,.55),sx=rr(.58,.82),sy=hz-rr(.05,.09),sr=.045;
+  const tl=new Float32Array(W);const waves=[[.05,3],[.025,11],[.012,37],[.007,91]].map(([a,f])=>[a,f,R()*6.283]);
+  for(let i=0;i<W;i++){let v=0;for(const[a,f,ph]of waves)v+=a*Math.sin(i/W*f*6.283+ph);tl[i]=v+.01*Math.abs(Math.sin(i*.9))*R();}
+  // the canoe and paddler as a mask, drawn on a hidden canvas
+  const m=document.createElement('canvas');m.width=W;m.height=H;const mx=m.getContext('2d');mx.fillStyle='#fff';
+  const cx=Math.round(W*rr(.3,.5)),cy=Math.round(H*rr(.67,.73));
+  mx.beginPath();[[cx-210,cy-8],[cx-150,cy+14],[cx,cy+22],[cx+150,cy+14],[cx+214,cy-10],[cx+160,cy+2],[cx,cy+6],[cx-160,cy+2]].forEach((p,i)=>i?mx.lineTo(...p):mx.moveTo(...p));mx.closePath();mx.fill();
+  mx.beginPath();mx.ellipse(cx+52,cy-77,14,15,0,0,7);mx.fill();
+  mx.beginPath();mx.moveTo(cx+30,cy-60);mx.lineTo(cx+76,cy-60);mx.lineTo(cx+70,cy+2);mx.lineTo(cx+34,cy+2);mx.closePath();mx.fill();
+  const ang=rr(-1.01,-.66),px=cx+52,py=cy-40;mx.strokeStyle='#fff';mx.lineWidth=6;mx.beginPath();mx.moveTo(px-120*Math.cos(ang),py-120*Math.sin(ang));mx.lineTo(px+130*Math.cos(ang),py+130*Math.sin(ang));mx.stroke();
+  mx.beginPath();mx.ellipse(px+130*Math.cos(ang),py+130*Math.sin(ang),10,16,ang,0,7);mx.fill();
+  const mk=mx.getImageData(0,0,W,H).data;
+  // the tonal field: darkness 0..1 for every pixel
+  const D=new Float32Array(W*H);
+  for(let j=0;j<H;j++){const y=j/H;for(let i=0;i<W;i++){const xx=i/W,k=j*W+i;let v;
+    if(y<hz){const top=hz-.06-tl[i];if(y>=top)v=.82;else{const sun=Math.exp(-(((xx-sx)**2+(y-sy)**2)/(2*.09*.09)));v=Math.max(0,.42*Math.max(0,(hz-y)/hz)**1.2+.06-.32*sun);
+        if((xx-sx)**2+((y-sy)*H/W)**2<(sr*.72)**2)v=0;}}
+    else{const wy=(y-hz)/(1-hz);v=.30+.25*wy+.10*Math.sin(j*.55+3*Math.sin(xx*9))*wy;
+      const rtop=hz+(hz-(hz-.06-tl[i]))*.9,rip=.004*Math.sin(i*.08+j*.21);if(y<rtop+rip)v=.70+.08*Math.sin(j*.9);
+      const glit=Math.exp(-((xx-sx)**2)/(2*(.02+.10*wy)**2))*Math.pow(wy,.2);v-=.45*glit*(Math.sin(j*.9+Math.sin(xx*60)*2)>0?1:0);}
+    if(mk[k*4]>128)v=.96;D[k]=Math.min(1,Math.max(0,v));}}
+  for(let r=cy+24;r<Math.min(H,cy+110);r++){const src=2*(cy+22)-r,sh=Math.round(6*Math.sin(r*.35));if(src<0||src>=H)continue;      // the canoe's reflection
+    for(let i=0;i<W;i++){const si=((i-sh)%W+W)%W;if(mk[(src*W+si)*4]>128)D[r*W+i]=Math.max(D[r*W+i],.62-.004*(r-cy));}}
+  // paper, then dots: probability follows darkness, on a jittered grid
+  x.fillStyle='#f4efe2';x.fillRect(0,0,PW,PH);
+  const pimg=x.getImageData(0,0,PW,PH),pd=pimg.data;for(let i=0;i<pd.length;i+=4){const n=(R()-.5)*9;pd[i]+=n;pd[i+1]+=n;pd[i+2]+=n;}x.putImageData(pimg,0,0);
+  x.fillStyle='#221e28';let dots=0;const g=3;
+  for(let gy=0;gy<H;gy+=g)for(let gx=0;gx<W;gx+=g){const X=gx+R()*g,Y=gy+R()*g,v=D[Math.min(H-1,Y|0)*W+Math.min(W-1,X|0)];
+    if(R()<Math.min(1,Math.pow(v,1.15)*1.25)){const r=.75+.75*v;x.beginPath();x.arc(OX+X,OY+Y,r,0,7);x.fill();dots++;}}
+  x.strokeStyle='#d2cab8';x.lineWidth=3;x.strokeRect(OX-22,OY-22,W+44,H+44);
+  x.fillStyle='#463f4a';x.font='italic 22px Georgia, serif';x.fillText('Early Light on Still Water',OX,OY+H+56);
+  x.fillStyle='#6e6670';x.font='17px Georgia, serif';const plate=1+Math.floor(R()*40),lbl=`Pl. ${plate} · stipple, ${dots.toLocaleString()} dots`;x.fillText(lbl,OX+W-x.measureText(lbl).width,OY+H+56);
+  document.getElementById('seedlbl').textContent=`seed ${seed} · ${dots.toLocaleString()} dots`;
+  const u=new URL(location.href);u.searchParams.set('seed',seed);document.getElementById('perma').href=u.toString();
+  window.stipple={seed,dots};
+}
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);draw();};
+draw();
+</script>
+</body>
+</html>

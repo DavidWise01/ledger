@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>knotwork · a mailbox on a gravel road · generative</title>
+<style>
+  body{margin:0;background:#2a2219;color:#efe4c8;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1300px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 12px 40px rgba(0,0,0,.5);border-radius:4px}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#bba97f}
+  button{font:inherit;background:#3b2f22;color:#efe4c8;border:1px solid #7a6440;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#e2c06a}
+  .eli5{border:2px solid #c9a24a;border-radius:12px;padding:1rem 1.3rem;background:#33291e;font-size:16.5px;line-height:1.65;max-width:78ch}
+  .eli5 b{color:#f3d98c} .story{font-style:italic;max-width:78ch;line-height:1.7;margin-top:1.2rem;color:#e6d9bb}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1600" height="1100"></canvas>
+  <div class="bar"><button id="again">weave it again</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> the border is <b>one single rope</b> with no ends, wound around the picture two or three times so that it crosses itself over and over. The rule of Celtic knots is that wherever the rope crosses itself, it goes <b>over, then under, then over, then under</b>, all the way round. A computer finds every crossing and works out which way the rope goes there. Open the page again and you get a different rope: more laps, more twists, a new colour. The little knot on the mailbox is a <b>trefoil</b>, the simplest real knot there is. The <b>seed</b> number is the recipe, so keep the link to keep the picture.</div>
+  <p class="story">On a gravel road in the western part of the county, one mailbox has a knot painted on its side. The woman who painted it came from a place where her grandmother's family carved knots on their stones, and she wanted the mail carrier to know which box was hers without reading the name. The carrier has driven that road for nineteen years and has never once looked at the name. When the flag is up he slows down a little more than he needs to, because sometimes there's a loaf of bread in there for him, wrapped in a towel with the same knot stitched in the corner.</p>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), ri=(a,b)=>a+Math.floor(R()*(b-a+1)), pick=a=>a[Math.floor(R()*a.length)];
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height,CX=W/2,CY=H/2;
+const INK='#1c140e';
+
+// ── the frame path: a superellipse, re-sampled by arc length so the weave is even all the way round
+function framePath(a,b,n,N){const raw=[];for(let i=0;i<=4000;i++){const t=i/4000*Math.PI*2,c=Math.cos(t),s=Math.sin(t);
+  raw.push([CX+a*Math.sign(c)*Math.abs(c)**(2/n),CY+b*Math.sign(s)*Math.abs(s)**(2/n)]);}
+  const L=[0];for(let i=1;i<raw.length;i++)L.push(L[i-1]+Math.hypot(raw[i][0]-raw[i-1][0],raw[i][1]-raw[i-1][1]));
+  const tot=L[L.length-1],out=[];let j=0;for(let k=0;k<N;k++){const s=k/N*tot;while(L[j+1]<s)j++;const f=(s-L[j])/(L[j+1]-L[j]);
+    out.push([raw[j][0]+(raw[j+1][0]-raw[j][0])*f,raw[j][1]+(raw[j+1][1]-raw[j][1])*f]);}return{pts:out,tot};}
+// one closed cord: p laps of the frame, offset A·sin(2π·(m/p)·T); gcd(m,p)=1 makes it ONE cord, not p cords
+function cord(frame,p,m,A){const N=frame.pts.length,out=[];
+  for(let k=0;k<N*p;k++){const T=k/N,i=k%N,P=frame.pts[i],Q=frame.pts[(i+1)%N],P0=frame.pts[(i-1+N)%N];
+    let tx=Q[0]-P0[0],ty=Q[1]-P0[1];const l=Math.hypot(tx,ty);tx/=l;ty/=l;const off=A*Math.sin(2*Math.PI*(m/p)*T);
+    out.push([P[0]-ty*off,P[1]+tx*off]);}return out;}
+// every self-crossing of the closed polyline, in traversal order, then strict over/under alternation along the cord
+function crossings(c,flip=false){const n=c.length,G=new Map(),cell=40,key=(a,b)=>a+','+b,hits=[];
+  for(let i=0;i<n;i++){const a=c[i],b=c[(i+1)%n];const x0=Math.floor(Math.min(a[0],b[0])/cell),x1=Math.floor(Math.max(a[0],b[0])/cell),y0=Math.floor(Math.min(a[1],b[1])/cell),y1=Math.floor(Math.max(a[1],b[1])/cell);
+    for(let gx=x0;gx<=x1;gx++)for(let gy=y0;gy<=y1;gy++){const k=key(gx,gy);if(!G.has(k))G.set(k,[]);G.get(k).push(i);}}
+  const seen=new Set();
+  for(const list of G.values())for(let u=0;u<list.length;u++)for(let v=u+1;v<list.length;v++){let i=list[u],j=list[v];if(i>j)[i,j]=[j,i];
+    if(j-i<3||n-(j-i)<3)continue;const id=i*n+j;if(seen.has(id))continue;seen.add(id);
+    const p=c[i],p2=c[(i+1)%n],r=c[j],r2=c[(j+1)%n],d1=[p2[0]-p[0],p2[1]-p[1]],d2=[r2[0]-r[0],r2[1]-r[1]],den=d1[0]*d2[1]-d1[1]*d2[0];
+    if(Math.abs(den)<1e-9)continue;const w=[r[0]-p[0],r[1]-p[1]],t=(w[0]*d2[1]-w[1]*d2[0])/den,s=(w[0]*d1[1]-w[1]*d1[0])/den;
+    if(t>=0&&t<1&&s>=0&&s<1)hits.push({i,j,ti:i+t,tj:j+s});}
+  const passes=[];hits.forEach((h,k)=>{passes.push({at:h.ti,k,idx:h.i});passes.push({at:h.tj,k,idx:h.j});});
+  passes.sort((a,b)=>a.at-b.at);passes.forEach((ps,z)=>ps.over=(z%2===0));if(flip&&passes.length)passes[0].over=!passes[0].over;
+  const byK={};passes.forEach(ps=>{(byK[ps.k]=byK[ps.k]||[]).push(ps);});
+  let bad=0;Object.values(byK).forEach(pp=>{if(pp.length!==2||pp[0].over===pp[1].over)bad++;});
+  return{passes,count:hits.length,bad};}
+function ribbon(c,from,to,wOut,wIn,colOut,colIn,close){const n=c.length;x.lineJoin='round';x.lineCap='round';
+  for(const[w,col]of[[wOut,colOut],[wIn,colIn]]){x.strokeStyle=col;x.lineWidth=w;x.beginPath();for(let k=from;k<=to;k++){const P=c[((k%n)+n)%n];k===from?x.moveTo(P[0],P[1]):x.lineTo(P[0],P[1]);}if(close)x.closePath();x.stroke();}
+  x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=Math.max(1,wIn*0.18);x.beginPath();for(let k=from;k<=to;k++){const P=c[((k%n)+n)%n];k===from?x.moveTo(P[0]-1,P[1]-1):x.lineTo(P[0]-1,P[1]-1);}x.stroke();}
+function knot(c,wOut,wIn,colOut,colIn){const X=crossings(c);ribbon(c,0,c.length,wOut,wIn,colOut,colIn,true);
+  const span=Math.ceil((wOut*1.3)/Math.max(1e-6,Math.hypot(c[1][0]-c[0][0],c[1][1]-c[0][1])));
+  X.passes.filter(p=>p.over).forEach(p=>ribbon(c,p.idx-span,p.idx+span+1,wOut,wIn,colOut,colIn,false));return X;}
+
+function parchment(){x.fillStyle='#e9dcb8';x.fillRect(0,0,W,H);const img=x.getImageData(0,0,W,H),d=img.data;
+  for(let i=0;i<d.length;i+=4){const n=(R()-.5)*16;d[i]+=n;d[i+1]+=n;d[i+2]+=n*.8;}x.putImageData(img,0,0);
+  const g=x.createRadialGradient(CX,CY,300,CX,CY,900);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(90,60,20,.35)');x.fillStyle=g;x.fillRect(0,0,W,H);}
+
+function scene(ax,by){x.save();x.beginPath();for(let i=0;i<=360;i++){const t=i/360*Math.PI*2,c=Math.cos(t),s=Math.sin(t);
+  const px=CX+ax*Math.sign(c)*Math.abs(c)**(2/7),py=CY+by*Math.sign(s)*Math.abs(s)**(2/7);i?x.lineTo(px,py):x.moveTo(px,py);}x.closePath();x.clip();
+  const L=CX-ax,T=CY-by,Rr=CX+ax,B=CY+by,hz=T+(B-T)*rr(.40,.48);
+  const dawn=R()<.5;const sky=x.createLinearGradient(0,T,0,hz);
+  if(dawn){sky.addColorStop(0,'#5f7fa8');sky.addColorStop(.7,'#e9b98a');sky.addColorStop(1,'#f4d9a0');}else{sky.addColorStop(0,'#3d6fb0');sky.addColorStop(1,'#a9cbe6');}
+  x.fillStyle=sky;x.fillRect(L,T,Rr-L,hz-T);
+  const sunX=rr(L+200,Rr-200),sunY=hz-rr(60,160);x.fillStyle=dawn?'#f6c35a':'#f8e7a4';x.strokeStyle=INK;x.lineWidth=3;x.beginPath();x.arc(sunX,sunY,rr(34,50),0,7);x.fill();x.stroke();
+  for(let i=0;i<3;i++){const cx0=rr(L+100,Rr-200),cy0=rr(T+50,hz-120),puffs=[0,1,2,3].map(k=>[cx0+k*34,cy0+(k%2?-10:0)]);
+    for(const[col,r]of[[INK,29],['#f3ead2',26]]){x.fillStyle=col;puffs.forEach(([px,py])=>{x.beginPath();x.arc(px,py,r,0,7);x.fill();});x.fillRect(cx0-(r-3),cy0,34*3+2*(r-3),r-2);}}
+  const hills=[['#6f8f4a',.0],['#56763a',.04]];hills.forEach(([col,dy],h)=>{x.fillStyle=col;x.beginPath();x.moveTo(L,hz+dy*(B-T));
+    for(let X=L;X<=Rr;X+=20)x.lineTo(X,hz+dy*(B-T)-30*Math.sin(X/rr(160,240)+h)-rr(0,6));x.lineTo(Rr,B);x.lineTo(L,B);x.closePath();x.fill();x.stroke();});
+  for(let k=0;k<9;k++){const y=hz+(B-hz)*(k/9)**1.5+20;x.strokeStyle='rgba(40,60,20,.45)';x.lineWidth=2+k*.6;x.beginPath();x.moveTo(L,y);x.lineTo(Rr,y+rr(-6,6));x.stroke();}
+  const vx=CX+rr(-120,120),bottomL=CX-rr(260,360),bottomR=CX+rr(260,360);                // the gravel road to the vanishing point
+  x.fillStyle='#b9a88a';x.strokeStyle=INK;x.lineWidth=3;x.beginPath();x.moveTo(vx-6,hz+8);x.lineTo(vx+6,hz+8);x.lineTo(bottomR,B);x.lineTo(bottomL,B);x.closePath();x.fill();x.stroke();
+  for(let i=0;i<1600;i++){const t=R()**1.6,yy=hz+8+(B-hz-8)*t,half=6+(bottomR-bottomL)/2*t,cx0=vx+(CX-vx)*t;
+    x.fillStyle=pick(['#7d6c55','#d8caa8','#968266','#5e5040']);x.fillRect(cx0+rr(-half,half),yy,1+t*3.2,1+t*2.4);}
+  for(let k=1;k<10;k++){const t=(k/10)**1.7,yy=hz+8+(B-hz-8)*t,px=vx+(bottomL-vx)*t-30*t;x.fillStyle='#6b4a2a';x.fillRect(px-2-3*t,yy-60*t-8,4+6*t,60*t+8);x.strokeRect(px-2-3*t,yy-60*t-8,4+6*t,60*t+8);}
+  // the mailbox: rural style, post, flag (up or down), the knot on its side
+  const mx=CX+rr(220,330),my=B-rr(250,300),bw=230,bh=110;
+  x.fillStyle='#7a5230';x.fillRect(mx+bw*.42,my+bh-4,34,B-my);x.strokeRect(mx+bw*.42,my+bh-4,34,B-my);
+  const boxCol=pick(['#4a6e9a','#9a3a2e','#3f6a48','#2f3a4a']);
+  x.fillStyle=boxCol;x.beginPath();x.moveTo(mx,my+bh);x.lineTo(mx,my+bh*.45);x.arc(mx+bh*.45,my+bh*.45,bh*.45,Math.PI,Math.PI*1.5);x.lineTo(mx+bw,my);x.lineTo(mx+bw,my+bh);x.closePath();x.fill();x.stroke();
+  x.fillStyle='rgba(255,255,255,.12)';x.fillRect(mx+bh*.3,my+8,bw-bh*.4,14);
+  x.fillStyle='#d9d2bf';x.beginPath();x.ellipse(mx,my+bh*.62,10,bh*.38,0,0,7);x.fill();x.stroke();
+  const up=R()<.5;x.fillStyle='#c8322a';x.save();x.translate(mx+bw-26,my+bh*.55);x.rotate(up?-Math.PI/2:0);x.fillRect(-4,-6,60,12);x.strokeRect(-4,-6,60,12);x.fillRect(46,-6,22,30);x.strokeRect(46,-6,22,30);x.restore();
+  const tk=[];for(let i=0;i<=600;i++){const t=i/600*Math.PI*2;tk.push([mx+bw*.58+16*(Math.sin(t)+2*Math.sin(2*t))/3,my+bh*.55+16*(Math.cos(t)-2*Math.cos(2*t))/3]);}
+  const KX=knot(tk,6,3.2,INK,'#e7c463');
+  if(R()<.5){x.fillStyle='#f3ead2';x.save();x.translate(mx-4,my+bh*.5);x.rotate(-.18);x.fillRect(-46,-14,48,22);x.strokeRect(-46,-14,48,22);x.restore();}   // mail left out
+  if(R()<.45){const bx=mx+bw*.7,by2=my-12;x.fillStyle=INK;x.beginPath();x.ellipse(bx,by2,24,13,-.2,0,7);x.fill();x.beginPath();x.arc(bx+20,by2-12,9,0,7);x.fill();x.fillStyle='#e7c463';x.fillRect(bx+28,by2-13,10,3);}   // a crow
+  x.restore();return{flag:up?'up':'down',trefoil:KX};}
+
+function draw(){
+  R=rng(seed);parchment();
+  const a=700,b=455;scene(a-70,b-62);
+  const fr=framePath(a,b,7,1500),p=pick([2,3]),base=pick([17,19,21,23]);let m=base*p+(p===2?1:pick([1,2]));
+  const c=cord(fr,p,m,rr(24,32));
+  const pal=pick([['#c9a24a','#7a2e2a'],['#3f6f8f','#c9a24a'],['#5a7a3a','#b8862e'],['#8a3a5a','#d6b65a']]);
+  x.lineJoin='round';const X=knot(c,17,11,INK,pal[0]);
+  for(const r of[a+44,a-44]){const rb=r===a+44?b+44:b-44;x.strokeStyle=pal[1];x.lineWidth=5;x.beginPath();
+    for(let i=0;i<=360;i++){const t=i/360*Math.PI*2,cc=Math.cos(t),s=Math.sin(t);const px=CX+r*Math.sign(cc)*Math.abs(cc)**(2/7),py=CY+rb*Math.sign(s)*Math.abs(s)**(2/7);i?x.lineTo(px,py):x.moveTo(px,py);}x.closePath();x.stroke();
+    x.strokeStyle=INK;x.lineWidth=1.5;x.stroke();}
+  const sc=scene.result;
+  document.getElementById('seedlbl').textContent=`seed ${seed} · one cord, ${p} laps, ${m} twists · ${X.count} crossings, ${X.bad} out of alternation`;
+  const u=new URL(location.href);u.searchParams.set('seed',seed);document.getElementById('perma').href=u.toString();
+  window.knotwork={seed,p,m,crossings:X.count,bad:X.bad,onecord:(function g(a,b){return b?g(b,a%b):a;})(m,p)===1};
+}
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);draw();};
+draw();
+</script>
+</body>
+</html>

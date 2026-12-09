@@ -161,3 +161,13 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
 - `chalkboard-grain-truck.html`: a teacher's chalk diagram that works out a grain truck's load (V ÷ 1.2445 ft³/bu × lb/bu), with the box and the grain re-rolled each load.
 - `sampler-icehouse.html`: the cross-stitch sampler, re-sewn each load (smoke, trees, snow, the fishing hole).
 - Tested: the same seed gives the identical picture pixel for pixel; a new seed gives a different one (the known-bad); no page errors.
+
+---
+
+## v0+6 · 2026-12-09 · knotwork, a port, and a door (appended)
+
+- `gallery/knotwork-mailbox.html`: one closed cord, p laps × m twists with gcd(m, p) = 1, so it really is a single cord.
+  Every crossing is found and set strictly over-under along the cord. Tested on 30 seeds: 0 out of alternation.
+  Known-bad: flipping one crossing must be reported (it is).
+- `gallery/stipple-canoe.html`: the stipple plate ported to the browser, with new dots every pull.
+- `index.html` gains an appended v0+6 section with a link to the gallery; nothing above it changed.
