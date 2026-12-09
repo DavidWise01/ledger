@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>string art · the curve nobody drew · generative</title>
+<style>
+  body{margin:0;background:#1d1611;color:#efe3cf;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 16px 44px rgba(0,0,0,.6);border-radius:4px}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#cdb998}
+  button{font:inherit;background:#3a2c21;color:#efe3cf;border:1px solid #c79a55;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#f2c27a}
+  .eli5{border:2px solid #c79a55;border-radius:12px;padding:1rem 1.3rem;background:#2c2219;font-size:16.5px;line-height:1.65;box-shadow:0 0 30px rgba(199,154,85,.12)}
+  .eli5 b{color:#f6cf8a} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#cdb998;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#9c876a;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1000" height="1000"></canvas>
+  <div class="bar"><button id="again">wind another board</button><button id="kb">known-bad: nail k to 3k</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this is a board with a ring of nails hammered into it. Number the nails 1, 2, 3 all the way round. Now take a thread and tie it from nail 1 to nail 2, from nail 2 to nail 4, from nail 3 to nail 6. Each nail goes to the nail with <b>double</b> its number, and when you pass the last nail you just keep counting round the ring. Every single thread is <b>dead straight</b>. Nobody draws a curve. But look at the picture: a big curved shape like a heart lying on its side appears out of nowhere. That shape is called a <b>cardioid</b>, which means "heart-shaped". It shows up because all the straight threads crowd together and just touch it, each one at a single point, like lots of sticks leaning against a round pebble. The maths says exactly where each thread touches it: one third of the way along the thread from its first nail. So the page does a check. It looks at the finished picture, steps outward across the curve, and finds the place where the threads suddenly crowd together. Then it measures how far that edge is from where the maths says the heart should be. (A few threads cross the middle, so it can't just look for the first thread.) If someone wound it nail k to nail 3k instead, a different shape would appear, and the check would catch it.
+    <p class="story">In the shop room behind the gym there was a walnut board that nobody was allowed to take home. The shop teacher had made it the first year he taught, with a ring of brass nails and a spool of thread, and every autumn he handed it to whichever kid said maths was pointless. He'd give them one rule and nothing else: from each nail, go to the nail with twice its number, and if you run off the end, keep counting round. Then he'd go back to his own bench and leave them to it. It took most of a lesson. Nail one to two, two to four, three to six, and for the first twenty threads it just looked like a mess, a fan of lines leaning every which way. Somewhere past forty a kid would usually go quiet, because by then a shape had started to show in the middle that none of the threads were making on their own, a soft curved edge with a dimple at one end, every line straight and the outline round. He never told them its name until they asked. He'd only point at the place where the threads suddenly crowd together and say that's where the curve is. You can't draw it, he'd say, but you can find it: walk outward slowly, and the moment the thread gets thick you're standing on it. Ignore the strays that cut across the middle; they're touching the curve somewhere else. Then he'd hand them a ruler and ask them to prove it was where he said, a third of the way along each thread, and most of them did, grumbling, and the board went back on its hook for the next one.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the walnut grain, the frame, the brass nails' shine, the paper tag and the thread's colour are decoration. The curve's edge, found on the finished paint where the thread density first holds at half its peak for 3 px, and measured in pixels against the cardioid (2A + B)/3, is the instrument.</div>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+const CX=500,CY=500,RAD=370,LUM=v=>.3*v[0]+.59*v[1]+.11*v[2],TH=125;   // thread pixels are brighter than TH; the walnut never is
+let P;                                                                    // the board's plan: nails, turn, thread
+function draw(m){m=m||2;R=rng(seed);const N=2*ri(90,120),phi=rr(0,2*Math.PI);
+  const woods=[[52,34,24],[44,30,22],[60,38,26],[38,28,24]],wd=woods[ri(0,3)],th=[[243,234,210],[240,214,138],[242,170,146],[191,224,242],[210,236,196]][ri(0,4)];
+  P={N,phi,m,th};
+  x.fillStyle=`rgb(${wd})`;x.fillRect(0,0,W,H);
+  for(let i=0;i<220;i++){const y0=rr(-40,H+40),a=rr(4,26),f=rr(.004,.012),ph=rr(0,7),dl=rr(-14,10);x.strokeStyle=`rgba(${wd.map(v=>Math.max(0,v+dl)).join(',')},${rr(.25,.6)})`;x.lineWidth=rr(1,4);
+    x.beginPath();for(let X=0;X<=W;X+=8){const y=y0+a*Math.sin(X*f+ph)+6*Math.sin(X*f*3.1+ph*2);X?x.lineTo(X,y):x.moveTo(X,y);}x.stroke();}                   // walnut grain (ornament, kept dark)
+  x.strokeStyle='rgba(0,0,0,.55)';x.lineWidth=26;x.strokeRect(13,13,W-26,H-26);x.strokeStyle='rgba(199,154,85,.35)';x.lineWidth=2;x.strokeRect(30,30,W-60,H-60);   // frame (ornament)
+  const peg=k=>[CX+RAD*Math.cos(phi+2*Math.PI*k/N),CY+RAD*Math.sin(phi+2*Math.PI*k/N)];
+  x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=1;for(let k=0;k<N;k++){const a=peg(k),b=peg((m*k)%N);x.beginPath();x.moveTo(a[0]+3,a[1]+4);x.lineTo(b[0]+3,b[1]+4);x.stroke();}   // thread shadow (ornament, dark)
+  x.strokeStyle=`rgba(${th},.62)`;x.lineWidth=1.1;for(let k=0;k<N;k++){const a=peg(k),b=peg((m*k)%N);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();}   // the thread: nail k to nail m·k
+  for(let k=0;k<N;k++){const[a,b]=peg(k);const g=x.createRadialGradient(a-1,b-1,.5,a,b,3.6);g.addColorStop(0,'#fff1c4');g.addColorStop(.5,'#c9a052');g.addColorStop(1,'#5e4320');x.fillStyle=g;x.beginPath();x.arc(a,b,3.4,0,7);x.fill();}   // brass nails
+  x.save();x.translate(W-190,H-118);x.rotate(-.05);x.fillStyle='#e9dcc0';x.fillRect(0,0,150,62);x.fillStyle='#3b2b1d';x.font='italic 15px Georgia';x.fillText('nail k to nail 2k',12,24);
+  x.font='12px Georgia';x.fillText(`${N} nails · seed ${seed}`,12,46);x.restore();}                                                                      // paper tag (ornament, kept in the corner, outside the ring)
+// READER · step out along the cardioid's normal, measuring how much of a short strip along the curve is thread; the edge is where that share first holds at half its peak for 3 px running.
+// (A first reader looked for the first thread pixel from an "empty" middle. The middle isn't empty: threads touching near the cusp run on across it. See graveyard/015.md.)
+function readEdge(){const d=x.getImageData(0,0,W,H).data,lit=(X,Y)=>{X=Math.round(X);Y=Math.round(Y);const p=(Y*W+X)*4;return LUM([d[p],d[p+1],d[p+2]])>TH;};
+  const E=a=>{const A=[Math.cos(P.phi+a),Math.sin(P.phi+a)],B=[Math.cos(P.phi+2*a),Math.sin(P.phi+2*a)];return[CX+RAD*(2*A[0]+B[0])/3,CY+RAD*(2*A[1]+B[1])/3];};
+  const errs=[];let tried=0;
+  for(let a=0;a<2*Math.PI;a+=2*Math.PI/240){const r=Math.hypot(2*Math.cos(a)+Math.cos(2*a),2*Math.sin(a)+Math.sin(2*a))/3;
+    const gap=(4*RAD/3)*Math.abs(Math.cos(a/2))*2*Math.PI/P.N;                                                                                  // px between neighbouring threads' touch points: the curve only exists where they're close
+    if(r>.85||Math.abs(a-Math.PI)<.35||gap>12)continue;tried++;                                                                            // skip near the nail ring, near the cusp, and where the threads are too sparse to make a curve
+    const e=E(a),e2=E(a+1e-3),tx=e2[0]-e[0],ty=e2[1]-e[1],tl=Math.hypot(tx,ty);let nx=ty/tl,ny=-tx/tl;if(nx*(e[0]-CX)+ny*(e[1]-CY)<0){nx=-nx;ny=-ny;}   // outward normal
+    const f=[];for(let s=-24;s<=24;s+=.5){let c=0;for(let t=-8;t<=8;t++)c+=lit(e[0]+nx*s+ny*t,e[1]+ny*s-nx*t);f.push(c/17);}                            // lit share of a short strip along the curve, at each step outward
+    const pk=Math.max(...f),i=f.findIndex((v,j)=>f.slice(j,j+6).length===6&&f.slice(j,j+6).every(u=>u>=.5*pk));if(pk>.3&&i>0)errs.push(Math.abs(-24+i*.5));}   // the edge: where density first holds at half its peak for 3 px (one stray thread lying along the strip is ~1-2 px; the stacked envelope is a band)
+  errs.sort((a,b)=>a-b);const med=errs.length?errs[errs.length>>1]:99,p95=errs.length?errs[Math.floor(errs.length*.95)]:99;
+  return{n:tried,found:errs.length,med,p95,ok:errs.length>=.95*tried&&med<=2&&p95<=4};}
+function run(){document.getElementById('seedlbl').textContent='seed '+seed;document.getElementById('perma').href='?seed='+seed;draw(2);const r=readEdge();
+  window.art={seed,N:P.N,...r};
+  document.getElementById('chk').innerHTML=`<b>self-check, read from the finished paint:</b> stepping outward at <b>${r.n}</b> places round the curve, the edge where the threads crowd in sits a median <b>${r.med.toFixed(1)} px</b> from the cardioid (2A + B)/3 (95% within ${r.p95.toFixed(1)} px; edge found at ${r.found}/${r.n}). ${r.ok?'The heart is where the arithmetic puts it.':'MISMATCH: the edge is not on the cardioid.'}`;}
+window.knownBad3=()=>{draw(3);const r=readEdge();draw(2);return r;};
+document.getElementById('kb').onclick=()=>{const r=window.knownBad3();document.getElementById('chk').innerHTML+=`<br>known-bad (wound nail k to nail 3k, read, then rewound): median ${r.med.toFixed(1)} px, edge found at ${r.found}/${r.n} → ${r.ok?'NOT CAUGHT':'caught'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

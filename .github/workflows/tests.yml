@@ -7,6 +7,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: '22' }
+      - run: node tools/check_scripts.js
       - run: make test
       - run: node tests/purple_verify.js && node tests/mimzy_verify.js
   pages:
@@ -56,4 +57,5 @@ jobs:
       - run: python tests/engine_hymns_test.py "$PWD/engine/index.html"
       - run: python tests/gallery_score_test.py "$PWD/gallery"
       - run: python tests/gallery_benday_test.py "$PWD/gallery"
+      - run: python tests/gallery_string_test.py "$PWD/gallery"
       - run: python tests/seedlock_test.py

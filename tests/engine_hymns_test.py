@@ -1,4 +1,4 @@
-# The Engine Hymns (engine/index.html): the 42 temple hymns as poetical science. v0 cards, Mill, cloth, chain · v0+1 base-60 program, reading loom · v0+2 Bernoulli numbers, the chain as sound.
+# The Engine Hymns (engine/index.html): the 42 temple hymns as poetical science. v0 cards, Mill, cloth, chain · v0+1 base-60 program, reading loom · v0+2 Bernoulli numbers, the chain as sound · v0+3 her own table of operations, slip switch.
 # usage: python tests/engine_hymns_test.py "$PWD/engine/index.html"
 import sys
 from playwright.sync_api import sync_playwright
@@ -29,6 +29,15 @@ with sync_playwright() as p:
     chk('v0+2 the page listens to its own sound: 42/42 cards decoded from pitch alone',e3['sc']['right']==42)
     chk('KNOWN-BAD: card 18 a semitone sharp comes back wrong, and only card 18',e3['kb']['wrong']==[18])
     chk('v0+2 ELI5 substantial',len(pg.inner_text('#eli5c'))>1200)
+    e4=pg.evaluate("({g:engine4.good(),b:engine4.bad(),t:engine4.tape(),tb:engine4.tapeBad(),fd:engine4.firstDiff,A:engine4.A()})");print('    v0+3',e4)
+    chk('v0+3 her own table, op 4 as meant: 36 turns (13-23 twice), V24 = -1/30',e4['g']=={'result':'-1/30','n':36})
+    chk('v0+3 A1, A3, A5 built in V11: 4, 14, 28/3',e4['A']==['4','14','28/3'])
+    chk('KNOWN-BAD: op 4 as printed (V5/V4) leaves V24 = 139/630, and the runs part at turn 4',e4['b']['result']=='139/630' and e4['fd']==4)
+    chk('v0+3 the tape read back from its paint: 36/36 operations',e4['t']=={'right':36,'n':36})
+    chk('DISSENT recorded: the slipped run paints the same tape (a tape-only check would pass the bug)',e4['tb']=={'right':36,'n':36})
+    pg.check('#slip');pg.click('#runb');chk('v0+3 the switch: running with the slip shows 139/630, stamped DEAD','139/630' in pg.inner_text('#steprow') and 'DEAD' in pg.inner_text('#steprow'))
+    pg.uncheck('#slip');pg.click('#runb');chk('switch back: -1/30, stamped LIT','-1/30' in pg.inner_text('#steprow') and 'LIT' in pg.inner_text('#steprow'))
+    chk('v0+3 ELI5 substantial',len(pg.inner_text('#eli5d'))>1200)
     pass
     pg.set_viewport_size({'width':390,'height':844});pg.wait_for_timeout(300)
     chk('phone width: no overflow',pg.evaluate("document.documentElement.scrollWidth<=392"))

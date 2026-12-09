@@ -1,0 +1,3 @@
+#!/bin/sh
+# install: cp tools/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+exec node tools/check_scripts.js

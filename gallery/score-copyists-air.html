@@ -26,6 +26,16 @@
   <div class="check" id="chk">checking…</div>
   <div class="orn">ornament · labelled as ornament: the paper, the clef, the title, the tune's shape and its dedication are decoration. Each note's height, measured on the finished page, is the instrument.</div>
 </div>
+<!-- ═══ v0+1 · 2026-12-09 · appended: the same tune as the Engine Hymns, engraved from the cards' holes ═══ -->
+<div class="wrap" style="border-top:2px solid #c6a96a;margin-top:1rem">
+  <div class="orn" style="margin-top:1.4rem">v0+1 · appended · the air above is the copyist's own; the air below is the Engine's</div>
+  <canvas id="c2" width="1000" height="760"></canvas>
+  <div class="bar"><button id="play2">▶ play it as the Engine does</button><button id="kb2">known-bad: card 18 a semitone sharp</button><a href="../engine/">the Engine Hymns</a></div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> the Engine Hymns page has 42 punched cards, one per temple hymn, and each card sings two notes. The <b>first note</b> is the hymn's number: hymn 1 a little above a low C, hymn 2 one step higher, and so on. Played in order, that note just climbs like walking up stairs. The <b>second note</b> is how many lines the hymn has, and that one jumps around, because some hymns are long and some are short. That's the voice with a real tune in it, so that's the one written out here, on the <b>bass staff</b>, the staff for low notes, with the curly sign at the start. A <b>♯</b> (sharp) in front of a note means "one tiny step higher than the line or gap it sits on". The page doesn't trust its own drawing: after it engraves the 42 notes, it looks at the finished picture, finds each note's height and checks for a sharp in front of it. It works out the note from what it sees and compares that with the holes punched in that hymn's card. If one note had come out wrong, that card would show up as a mismatch.</div>
+  <div class="check" id="chk2">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the bass clef, the title, the paper. Each notehead's height and each sharp, read from the finished page and turned back into a card's line count, are the instrument. The note names are worked out from the card holes (5 bits for the line count), not typed in.</div>
+</div>
+
 <script>
 'use strict';
 const q=new URLSearchParams(location.search);
@@ -68,6 +78,51 @@ document.getElementById('play').onclick=()=>{const ac=new (window.AudioContext||
   TUNE.forEach((s,i)=>{const deg=s+2,oct=Math.floor(deg/7),semi=scale[((deg%7)+7)%7]+12*oct,f=261.63*Math.pow(2,(semi+4)/12);const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.2,t0+i*.32);g.gain.exponentialRampToValueAtTime(.001,t0+i*.32+.3);o.connect(g).connect(ac.destination);o.start(t0+i*.32);o.stop(t0+i*.32+.31);});};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+/* v0+1 · 2026-12-09 · the Engine Hymns' line-count voice, engraved from the card holes and read back from the paint */
+(()=>{
+'use strict';
+const CARDS=[[0,0,0,0,0,1,1,0,1,1,1,1],[0,0,0,0,1,0,0,1,1,0,1,0],[0,0,0,0,1,1,0,1,0,0,0,1],[0,0,0,1,0,0,0,1,1,0,0,1],[0,0,0,1,0,1,0,1,1,1,1,0],[0,0,0,1,1,0,0,1,0,0,1,0],[0,0,0,1,1,1,0,1,1,0,1,0],[0,0,1,0,0,0,1,0,0,0,1,1],[0,0,1,0,0,1,0,1,1,1,1,0],[0,0,1,0,1,0,0,1,0,1,1,1],[0,0,1,0,1,1,0,1,0,1,0,1],[0,0,1,1,0,0,0,1,0,1,0,0],[0,0,1,1,0,1,0,1,0,0,1,1],[0,0,1,1,1,0,0,0,1,1,1,0],[0,0,1,1,1,1,0,1,0,1,0,0],[0,1,0,0,0,0,0,1,0,1,1,0],[0,1,0,0,0,1,0,1,0,1,0,0],[0,1,0,0,1,0,0,1,0,0,0,1],[0,1,0,0,1,1,0,1,0,0,1,1],[0,1,0,1,0,0,1,0,1,1,0,1],[0,1,0,1,0,1,0,1,0,0,0,0],[0,1,0,1,1,0,0,1,0,1,0,1],[0,1,0,1,1,1,0,1,0,1,0,0],[0,1,1,0,0,0,0,0,1,1,1,1],[0,1,1,0,0,1,0,1,0,1,1,0],[0,1,1,0,1,0,0,1,1,0,0,1],[0,1,1,0,1,1,1,0,1,1,1,0],[0,1,1,1,0,0,0,1,0,1,0,1],[0,1,1,1,0,1,0,1,1,1,1,0],[0,1,1,1,1,0,1,0,0,0,0,1],[0,1,1,1,1,1,0,1,0,1,0,1],[1,0,0,0,0,0,0,1,0,0,0,0],[1,0,0,0,0,1,0,1,0,0,0,1],[1,0,0,0,1,0,1,0,1,1,0,1],[1,0,0,0,1,1,0,1,0,0,0,0],[1,0,0,1,0,0,0,1,0,1,0,0],[1,0,0,1,0,1,0,1,0,1,0,1],[1,0,0,1,1,0,0,1,1,1,0,0],[1,0,0,1,1,1,0,1,1,0,0,0],[1,0,1,0,0,0,0,1,1,0,0,0],[1,0,1,0,0,1,0,1,0,0,0,0],[1,0,1,0,1,0,0,1,1,1,0,0]];                                     // the 42 cards of the Engine Hymns: 6 bits number, 5 bits lines, 1 parity
+const b2n=a=>a.reduce((s,v)=>s*2+v,0),NUM=CARDS.map(k=>b2n(k.slice(0,6))),LIN=CARDS.map(k=>b2n(k.slice(6,11)));
+const LET=[0,0,1,1,2,3,3,4,4,5,5,6],SH=[0,1,0,1,0,0,1,0,1,0,1,0],NAT=[0,2,4,5,7,9,11];
+const spell=L=>{const m=33+L,pc=m%12,oct=Math.floor(m/12)-1;return{s:oct*7+LET[pc]-18,sharp:SH[pc]};};   // lines voice = L semitones above A1 (MIDI 33); s = 0 on G2, the bass staff's bottom line
+const unspell=(s,sh)=>{const d=s+18,oct=Math.floor(d/7),l=((d%7)+7)%7;return(oct+1)*12+NAT[l]+sh-33;};
+const cv=document.getElementById('c2'),x=cv.getContext('2d'),W=cv.width,H=cv.height,SP=14,X0=150,X1=W-70,SYS=[300,480,660],INK='#221c17';
+let PLACED;
+function draw(opts){opts=opts||{};let a=1843;const R=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  x.fillStyle='#efe5cf';x.fillRect(0,0,W,H);for(let i=0;i<2600;i++){x.fillStyle=`rgba(120,95,60,${.02+.04*R()})`;x.fillRect(R()*W,R()*H,1+2*R(),1);}            // paper (ornament)
+  x.fillStyle=INK;x.textAlign='center';x.font='italic 36px Georgia';x.fillText('The Engine Hymns’ Air',W/2,100);
+  x.font='italic 16px Georgia';x.fillText('the line-count voice of the forty-two cards · bass, as punched',W/2,130);x.textAlign='left';PLACED=[];
+  SYS.forEach((by,sy)=>{x.strokeStyle=INK;x.lineWidth=1.2;for(let l=0;l<5;l++){x.beginPath();x.moveTo(X0-60,by-l*SP);x.lineTo(X1,by-l*SP);x.stroke();}
+    x.lineWidth=2;x.beginPath();x.moveTo(X0-60,by);x.lineTo(X0-60,by-4*SP);x.stroke();
+    x.lineWidth=3;x.beginPath();x.arc(X0-40,by-3*SP,5,Math.PI,0);x.quadraticCurveTo(X0-30,by-1.2*SP,X0-48,by-.3*SP);x.stroke();                                 // bass clef (ornament)
+    x.fillStyle=INK;[by-3.5*SP,by-2.5*SP].forEach(y=>{x.beginPath();x.arc(X0-24,y,2.4,0,7);x.fill();});
+    const bw=(X1-(X0+10))/2;for(let b=0;b<2;b++){const bx=X0+10+b*bw;x.lineWidth=1.4;x.beginPath();x.moveTo(bx+bw,by);x.lineTo(bx+bw,by-4*SP);x.stroke();
+      for(let k=0;k<7;k++){const i=sy*14+b*7+k;let L=LIN[i];if(opts.sharp===i)L+=1;const{s,sharp}=spell(L),nx=bx+bw*(k+.55)/7,ny=by-s*SP/2;PLACED.push([nx,by]);
+        x.fillStyle=INK;x.save();x.translate(nx,ny);x.rotate(-.35);x.beginPath();x.ellipse(0,0,7.2,5.2,0,0,7);x.fill();x.restore();
+        x.lineWidth=1.5;x.beginPath();if(s<4){x.moveTo(nx+6.4,ny-1.5);x.lineTo(nx+6.4,ny-3.4*SP);}else{x.moveTo(nx-6.4,ny+1.5);x.lineTo(nx-6.4,ny+3.4*SP);}x.stroke();
+        for(let l=-2;l>=s;l-=2){x.beginPath();x.moveTo(nx-11,by-l*SP/2);x.lineTo(nx+11,by-l*SP/2);x.stroke();}                                           // ledger lines below
+        if(sharp){x.lineWidth=1.6;[nx-24,nx-18].forEach(X=>{x.beginPath();x.moveTo(X,ny-11);x.lineTo(X,ny+11);x.stroke();});
+          x.lineWidth=3.2;[-4,4].forEach(d=>{x.beginPath();x.moveTo(nx-28,ny+d+2);x.lineTo(nx-14,ny+d-2);x.stroke();});}
+        x.font='10px Georgia';x.fillStyle='#6a5a44';x.fillText(NUM[i],nx-6,by+3.2*SP);}}
+    if(sy===SYS.length-1){x.lineWidth=4;x.beginPath();x.moveTo(X1-3,by);x.lineTo(X1-3,by-4*SP);x.stroke();}});
+  x.font='italic 14px Georgia';x.fillStyle=INK;x.fillText('the small figures are the hymn numbers · the number voice climbs one semitone a card, so it is heard, not engraved',X0-60,H-14);}
+// read every note back: the head's height (rows where a staff or ledger line runs past are skipped), then a sharp = 2+ tall vertical strokes just left of the head
+function read(){const d=x.getImageData(0,0,W,H).data,dark=(X,y)=>{const p=(y*W+X)*4;return d[p]+d[p+1]+d[p+2]<260;};const out=[];
+  PLACED.forEach(([nx,by])=>{let sy=0,sw=0;for(let y=by-6*SP;y<=by+3*SP;y++){let run=0;for(let X=Math.round(nx-4);X<=Math.round(nx+1);X++)if(dark(X,y))run++;const q=(y*W+Math.round(nx+10))*4,line=d[q]+d[q+1]+d[q+2]<330;if(run>=5&&!line){sy+=y;sw++;}}
+    if(!sw){out.push(null);return;}const ny=sy/sw+.5,s=Math.round((by-ny)/(SP/2));let tall=0;
+    for(let X=Math.round(nx-27);X<=Math.round(nx-13);X++){let best=0,r=0;for(let y=Math.round(ny-14);y<=Math.round(ny+14);y++){r=dark(X,y)?r+1:0;best=Math.max(best,r);}if(best>=16)tall++;}
+    out.push(unspell(s,tall>=2?1:0));});
+  const wrong=out.map((L,i)=>L===LIN[i]?-1:i+1).filter(i=>i>0);return{right:42-wrong.length,n:42,wrong,sharps:LIN.filter(L=>spell(L).sharp).length};}
+draw();const r=read();window.score2={right:r.right,n:r.n,ok:r.right===42,sharps:r.sharps,lines:LIN.slice(),nums:NUM.slice()};
+document.getElementById('chk2').innerHTML=`<b>self-check, read from the finished page:</b> <b>${r.right}</b> of 42 notes, heights and sharps (${r.sharps} of them carry a ♯), turn back into the line count punched on their card. ${r.right===42?'The engraving and the holes agree.':'MISMATCH at card '+r.wrong.join(', ')+'.'}`;
+window.sharpKB=i=>{draw({sharp:i});const k=read();draw();return k;};
+document.getElementById('kb2').onclick=()=>{const k=window.sharpKB(17);document.getElementById('chk2').innerHTML+=`<br>known-bad (card 18 a semitone sharp, engraved and read back, then restored): wrong at card ${k.wrong.join(', ')||'none'}.`;};
+document.getElementById('play2').onclick=()=>{const ac=new (window.AudioContext||window.webkitAudioContext)(),t0=ac.currentTime+.1,SEG=.22,GAP=.04;     // the Engine page's sequence: number note, gap, lines note, gap
+  const tone=(f,t)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+SEG);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+SEG+.01);};
+  NUM.forEach((n,i)=>{const t=t0+i*(2*SEG+2*GAP);tone(130.8128*Math.pow(2,n/12),t);tone(55*Math.pow(2,LIN[i]/12),t+SEG+GAP);});};
+})();
 </script>
 </body>
 </html>

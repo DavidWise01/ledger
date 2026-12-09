@@ -364,3 +364,26 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
 - `gallery/score-copyists-air.html`: an original 64-note air in four systems, engraved on cream paper, with a play button.
   The self-check finds each notehead on the finished **page** (rows where a staff or ledger line runs past the head are skipped),
   turns its height into a step of the staff, and compares it with the tune: 64/64 on 31 of 31 seeds. Known-bad: note 21 a step too high, and only note 21 reads wrong.
+
+---
+
+## v0+30 · 2026-12-09 · a script gate before every commit; the score sings the Engine's tune; her own table, slip and all (appended)
+
+- `tools/check_scripts.js` (+ `tools/pre-commit`, CI kernel job): every inline `<script>` on every page must pass `node --check`.
+  Its known-bad runs first: a `//` comment swallowing the rest of a one-line block, the slip that broke a page twice, must be caught. 43/43 scripts parse.
+- `gallery/score-copyists-air.html` v0+1: the Engine Hymns' line-count voice engraved on a bass staff, spelled from the cards' holes
+  (5 bits → semitones above A1), with sharps. The page reads every head's height and every sharp back off the paint: 42/42, 11 sharps.
+  The test checks the score's cards against the Engine Hymns page card for card. Known-bad: card 18 a semitone sharp, and only card 18 reads wrong.
+  The number voice climbs one semitone a card, so it is played, not engraved; the play button sounds both voices in the Engine's order.
+- `engine/index.html` v0+3: Note G's own table, 25 operations on V1–V24, 13–23 repeating: 36 turns, V24 = −1/30, with A₁, A₃, A₅ = 4, 14, 28/3.
+  A switch puts operation 4 back as printed (V5 ÷ V4): V24 = 139/630, and the two runs part at turn 4. Dissent recorded in W5: the slipped run
+  paints the same operation tape, so a tape-only check would pass the bug. `tests/engine_hymns_test.py`: 28 checks.
+
+---
+
+## v0+31 · 2026-12-09 · the curve nobody drew, string art (appended)
+
+- `gallery/string-art-cardioid.html`: pale thread on a walnut board, wound nail k to nail 2k round 180–240 brass nails; the straight threads make a cardioid.
+  Each thread touches it at (2A + B)/3 (checked numerically to 7e-6 before building). The self-check steps out across the curve on the finished **paint**
+  and finds where the thread share of a strip along the curve holds at half its peak for 3 px: median ≤ 1 px, 95% ≤ 1.5 px from the cardioid on 41 of 41 boards.
+  Known-bad: wound nail k to 3k (a nephroid), caught on 41 of 41. Three readers died first (graveyard/015.md).
