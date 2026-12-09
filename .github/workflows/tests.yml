@@ -29,4 +29,5 @@ jobs:
       - run: python tests/gallery_linocut_test.py "$PWD/gallery"
       - run: python tests/gallery_ebru_test.py "$PWD/gallery"
       - run: python tests/gallery_riso_test.py "$PWD/gallery"
+      - run: python tests/gallery_opart_test.py "$PWD/gallery"
       - run: python tests/seedlock_test.py

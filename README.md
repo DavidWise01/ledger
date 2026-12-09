@@ -203,3 +203,11 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   160×112 thumbnail clearly changed. The known-bad is the neighbouring seed, which must fail for every entry (it does: the closest is 2.29%).
   A first version at 32×24 let 3 of 8 neighbours through; that one is in the graveyard.
 - The gallery cards now say what each picture checks about itself. CI runs on current action versions, with Playwright pinned to 1.65.3.
+
+---
+
+## v0+10 · 2026-12-09 · the Einstein–Rosen bridge, in op art (appended)
+
+- `gallery/op-art-einstein-rosen.html`: a checkerboard on Flamm's paraboloid z = 2√(r_s(r − r_s)), both sheets, with rings spaced at equal
+  **proper** distance ℓ(r) = √(r(r−r_s)) + r_s·ln(√(r/r_s) + √(r/r_s − 1)), so every square is the same true size on the curved surface.
+  It checks itself (spacing error ~1e-15, slope error ~1e-9); the known-bad is a log-shaped funnel, which fails the slope check.
