@@ -65,3 +65,8 @@ Totals: PAINT 14 · MODEL 4 (marbling, knotwork, glass, chalkboard) · COUNT 0.
 
 marbling: MODEL → PAINT. pixel-ice-village added as PAINT. The other session's neon and batik (v0+20, v0+21) report pixel checks of their own.
 Totals among the pages graded here: PAINT 16 · MODEL 3 (knotwork, glass, chalkboard) · COUNT 0.
+
+## Update 6 · 2026-12-09 (appended)
+
+knotwork, stained glass, chalkboard: MODEL → PAINT. ukiyoe-snow-bridge added as PAINT.
+Totals among the pages graded here: PAINT 20 · MODEL 0 · COUNT 0. H1 closed for these pages.

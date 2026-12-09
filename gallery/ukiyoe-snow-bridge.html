@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>woodblock print · snow on the bridge · generative</title>
+<style>
+  body{margin:0;background:#ece4d3;color:#2a2320;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 12px 34px rgba(60,40,20,.28)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#6b5f52}
+  button{font:inherit;background:#f7f1e5;border:1px solid #9c8b74;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#2b4a7a}
+  .eli5{border:2px solid #2b4a7a;border-radius:12px;padding:1rem 1.3rem;background:#f7f1e5;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#2b4a7a} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#6b5f52;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#9c8b74;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="900" height="1300"></canvas>
+  <div class="bar"><button id="again">pull another print</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> in Japan, long ago, prints like this were made with <b>carved wooden blocks</b>: one block for the black outlines, and one block for each colour. The printer brushed ink on a block, laid the paper on top and rubbed the back with a flat pad. To make the sky go from deep blue at the top to pale at the bottom, the printer used a trick called <b>bokashi</b>: they wiped the ink on the block thick at one end and thin at the other, so it <b>fades smoothly in one pass</b>. This page carves new blocks every time and prints them. Then it <b>checks its own work</b>: it reads the sky down the side of the finished print, row by row, and makes sure the blue really fades evenly from top to bottom, the way a wiped block prints, and isn't one flat colour.</div>
+  <p class="story">The printer's shop was at the foot of the bridge, and in winter, when the river went slow and grey under a skin of ice, he made the same picture every year for the people who crossed it: the covered bridge, the pines on the far bank bowed under snow, and somebody halfway across with an umbrella, because there was always somebody halfway across with an umbrella. His apprentice cut the line block and he cut the colour blocks himself, and the sky he always did last, because the sky was the hard part. You wet the cherry board, you lay the indigo on the top edge with the brush, and then you wipe it down with a damp cloth in one stroke, so the blue thins as it goes. Too fast and it bands; too slow and it pools. The apprentice spoiled forty sheets the first winter. The printer held each one up against the window and ran his thumb down the sky from top to bottom, and if the blue faded evenly all the way down, the print went in the pile to be sold, and if it stepped, even once, it went in the stove. Some winters the stove was warm all season.</p>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the scene, the woodgrain, the snow and the seal are decoration. The fade of the sky read from the print is the instrument.</div>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+const PAPER=[238,230,212],KEY='#231e1c';
+let SKY;
+function draw(opts){opts=opts||{};R=rng(seed);
+  x.fillStyle=`rgb(${PAPER})`;x.fillRect(0,0,W,H);
+  const ink=[[34,58,110],[48,52,92],[28,70,104]][ri(0,2)],top=40,bot=Math.round(rr(520,620)),M=36;   // whole pixels: a fractional band height left the reader reading past its data
+  // the bokashi: the sky block wiped from full indigo at the top to bare paper at the band's foot
+  SKY={ink,top,bot,M};x.save();x.beginPath();x.rect(M,top,W-2*M,H-top-M);x.clip();   // every block printed inside the frame
+  for(let y=top;y<bot;y++){const t=opts.flat?.55:(y-top)/(bot-top);const c=ink.map((v,k)=>Math.round(v+(PAPER[k]-v)*t));x.fillStyle=`rgb(${c})`;x.fillRect(M,y,W-2*M,1);}
+  for(let i=0;i<180;i++){x.fillStyle='rgba(255,255,255,.06)';x.fillRect(M+70+rr(0,W-2*M-70),top+rr(0,bot-top),rr(30,140),1);}       // woodgrain in the sky block (ornament)
+  // far bank: pines under snow (flat colour, keyline outlines)
+  const bank=bot+rr(30,80);x.fillStyle='#e9eef0';x.fillRect(M,bot,W-2*M,H-bot-M);
+  for(let k=0;k<ri(7,11);k++){const h=rr(160,300),w=h*.38,px=rr(M+80+w,W-M-40);   // pines stay clear of the left sky strip, the instrument's sample
+    x.fillStyle='#2f4a3c';x.beginPath();x.moveTo(px,bank-h);x.lineTo(px-w,bank);x.lineTo(px+w,bank);x.closePath();x.fill();
+    x.fillStyle='#f6f8f8';for(let tier=0;tier<4;tier++){const ty=bank-h+h*(.2+.2*tier),tw=w*(.25+.2*tier);x.beginPath();x.moveTo(px-tw,ty);x.quadraticCurveTo(px,ty-18,px+tw,ty);x.quadraticCurveTo(px,ty+10,px-tw,ty);x.fill();}
+    x.strokeStyle=KEY;x.lineWidth=2;x.beginPath();x.moveTo(px,bank-h);x.lineTo(px-w,bank);x.lineTo(px+w,bank);x.closePath();x.stroke();}
+  // the river, iced and grey, with keyline ripples
+  const ry=bank+rr(60,110);x.fillStyle='#9aa7ad';x.fillRect(M,ry,W-2*M,H-ry-M);x.strokeStyle='rgba(35,30,28,.55)';x.lineWidth=1.6;
+  for(let k=0;k<26;k++){const yy=ry+12+k*((H-ry-M-20)/26),x0=rr(M,W-M-200);x.beginPath();x.moveTo(x0,yy);x.quadraticCurveTo(x0+50,yy-5,x0+100+rr(0,80),yy);x.stroke();}
+  // the covered bridge
+  const by=ry-rr(10,40),bx0=M+rr(-20,60),bx1=W-M-rr(-20,60);x.fillStyle='#7a3b2a';x.fillRect(bx0,by-110,bx1-bx0,110);
+  x.fillStyle='#3a2a24';x.beginPath();x.moveTo(bx0-20,by-110);x.lineTo((bx0+bx1)/2,by-170);x.lineTo(bx1+20,by-110);x.closePath();x.fill();
+  x.fillStyle='#f6f8f8';x.beginPath();x.moveTo(bx0-24,by-112);x.lineTo((bx0+bx1)/2,by-176);x.lineTo(bx1+24,by-112);x.lineTo(bx1+10,by-104);x.lineTo((bx0+bx1)/2,by-160);x.lineTo(bx0-10,by-104);x.closePath();x.fill();
+  x.strokeStyle=KEY;x.lineWidth=2.4;x.strokeRect(bx0,by-110,bx1-bx0,110);for(let k=1;k<12;k++){const xx=bx0+(bx1-bx0)*k/12;x.beginPath();x.moveTo(xx,by-104);x.lineTo(xx,by);x.stroke();}
+  x.fillStyle='#e8c070';for(let k=1;k<12;k+=3)x.fillRect(bx0+(bx1-bx0)*k/12+8,by-80,18,24);
+  for(const px of[bx0+40,bx1-60,(bx0+bx1)/2]){x.fillStyle='#4a3a30';x.fillRect(px,by,20,ry-by+40);x.strokeRect(px,by,20,ry-by+40);}
+  // the figure with the umbrella, halfway across
+  const fx=rr(bx0+120,bx1-120),fy=by-8;x.fillStyle='#2a3a5c';x.beginPath();x.moveTo(fx-10,fy);x.lineTo(fx-6,fy-40);x.lineTo(fx+6,fy-40);x.lineTo(fx+10,fy);x.fill();
+  x.fillStyle='#c0583a';x.beginPath();x.moveTo(fx-34,fy-46);x.quadraticCurveTo(fx,fy-80,fx+34,fy-46);x.closePath();x.fill();x.strokeStyle=KEY;x.lineWidth=1.8;x.stroke();x.beginPath();x.moveTo(fx,fy-60);x.lineTo(fx,fy-28);x.stroke();
+  // falling snow (white block, printed last)
+  for(let k=0;k<420;k++){const sx=rr(M,W-M),sy=rr(top,H-M);if(sx<M+70&&sy<bot)continue;x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.arc(sx,sy,rr(1.4,3.4),0,7);x.fill();}   // the left 70 px of sky stay clear: that strip is the instrument
+  x.restore();
+  // margin, keyline border, seal
+  x.strokeStyle=KEY;x.lineWidth=3;x.strokeRect(M,top,W-2*M,H-top-M);
+  x.fillStyle='#b8322a';x.fillRect(W-M-70,top+20,46,46);x.fillStyle=`rgb(${PAPER})`;x.font='bold 15px Georgia';x.fillText('橋',W-M-56,top+50);
+  return SKY;}
+// read the sky down the clear strip, row by row: it must fade in a straight line from the ink to the paper (that's what a wiped block prints)
+function readSky(){const {ink,top,bot,M}=SKY,N=bot-top-150,d=x.getImageData(M+8,top,48,N).data,rows=[];   // the bottom 150 rows can sit behind the bridge roof: read only the sky above it
+  for(let j=0;j<N;j++){let s=[0,0,0];for(let i=0;i<48;i++){const p=(j*48+i)*4;s[0]+=d[p];s[1]+=d[p+1];s[2]+=d[p+2];}rows.push(s.map(v=>v/48));}
+  const tr=rows.map(c=>{let num=0,den=0;for(let k=0;k<3;k++){num+=(c[k]-ink[k])*(PAPER[k]-ink[k]);den+=(PAPER[k]-ink[k])**2;}return num/den;});   // where along ink→paper each row sits
+  const n=tr.length,xs=tr.map((_,j)=>j/(bot-top)),mx=xs.reduce((a,b)=>a+b,0)/n,my=tr.reduce((a,b)=>a+b,0)/n;
+  let sxy=0,sxx=0;xs.forEach((v,j)=>{sxy+=(v-mx)*(tr[j]-my);sxx+=(v-mx)**2;});const slope=sxy/sxx,icpt=my-slope*mx;
+  const resid=Math.sqrt(tr.reduce((a,v,j)=>a+(v-(icpt+slope*xs[j]))**2,0)/n);return{slope,icpt,resid};}
+function run(){document.getElementById('seedlbl').textContent='seed '+seed;document.getElementById('perma').href='?seed='+seed;draw();const r=readSky();
+  window.print_={seed,slope:+r.slope.toFixed(4),start:+r.icpt.toFixed(4),resid:+r.resid.toFixed(4),ok:Math.abs(r.slope-1)<.03&&Math.abs(r.icpt)<.03&&r.resid<.02};
+  document.getElementById('chk').innerHTML=`<b>self-check, read from the finished print:</b> down the sky, the blue fades from <b>${(r.icpt*100).toFixed(1)}%</b> to <b>${((r.icpt+r.slope)*100).toFixed(1)}%</b> of the way to bare paper, in a straight line (scatter ${(r.resid*100).toFixed(2)}%). ${window.print_.ok?'An even wipe: this one goes in the pile.':'It steps: this one goes in the stove.'}`;}
+window.flatSky=()=>{draw({flat:1});const r=readSky();draw();return r;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

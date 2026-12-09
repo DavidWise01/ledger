@@ -311,3 +311,16 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
 - `tests/gallery_h1_ebru_test.py`: marbling's bobber drops measured from the painted rings. Edges are read along 180 rays at the half-coverage crossing,
   sub-pixel: the worst edge error is 0.17 px, and the drawn rings hold πr² apart from polygon corners (1.14%). Known-bad: a drop that pushes paint without keeping area grows the red ring by 92% or more.
   Two earlier readers are in `graveyard/013.md`: comb-area (a shear carries paint across the frame) and pixel-count (it loses edge pixels).
+
+---
+
+## v0+23 · 2026-12-09 · snow on the bridge; the last three pictures read from their paint (appended)
+
+- `gallery/ukiyoe-snow-bridge.html`: an original woodblock print with a bokashi sky (indigo wiped to bare paper in one pass).
+  The self-check reads the sky row by row down a clear strip of the finished **print** and fits where each row sits between ink and paper:
+  the result must be a straight line from 0 to 1 (slope 1 ± 0.03, scatter < 2%), on 41 of 41 prints. Known-bad: a flat sky, slope 0.03.
+- `tests/gallery_h1_last3_test.py`: knotwork, stained glass and chalkboard, read from the paint.
+  - Knotwork: 410 of 410 crossings show the right strand on top.
+  - Stained glass: every sampled boundary between shapes is lead.
+  - Chalkboard: the truck bed's painted length and height match the board's numbers to 0.04 ft.
+  Each has a known-bad. The two first readers that measured the wrong object are in `graveyard/014.md`.
