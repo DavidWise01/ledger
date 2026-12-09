@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>linocut · a ham radio operator · generative</title>
+<style>
+  body{margin:0;background:#d8cfbd;color:#2a2422;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1300px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 10px 30px rgba(40,30,20,.3)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#5d5248}
+  button{font:inherit;background:#efe6d2;border:1px solid #9a8d78;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#a8322a}
+  .eli5{border:2px solid #c8342a;border-radius:12px;padding:1rem 1.3rem;background:#efe6d2;font-size:16.5px;line-height:1.65;max-width:78ch}
+  .eli5 b{color:#a8322a} .story{font-style:italic;max-width:78ch;line-height:1.7;margin-top:1.2rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1600" height="1200"></canvas>
+  <div class="bar"><button id="again">pull another print</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> a linocut is a picture printed from a block of soft rubbery linoleum. The artist <b>cuts away</b> everything that should stay white, rolls ink over what's left, and presses paper on top. This one uses <b>two blocks</b>, one black and one red, and the red one never lines up perfectly, just like a real hand print. Every time you open the page, the stars, the wood grain, the ink speckles and the dial's needle come out a little different, like pulling a new print. The <b>seed</b> number brings back the same print.</div>
+  <p class="story">A retired lineman in a farmhouse spends winter nights on the radio. The cards on his wall are confirmations from strangers who heard him: an island, a ship, a kid three counties over. Every contact ends the same way, with <b>73</b>, the radio operators' code for best regards. When he dies, his granddaughter finds the logbook: forty years of call signs, each line in pencil. The last page ends mid-contact, with no 73 written yet, so she writes it in for him.</p>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const ri=(a,b)=>a+Math.floor(R()*(b-a+1)), rr=(a,b)=>a+(b-a)*R(), pick=a=>a[Math.floor(R()*a.length)];
+const cv=document.getElementById('c'),x=cv.getContext('2d'),PW=cv.width,PH=cv.height,W=1600,H=1200;
+function plate(){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.strokeStyle='#fff';g.lineCap='round';return{c,g};}
+const line=(g,x0,y0,x1,y1,w)=>{g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();};
+const disc=(g,cx,cy,r)=>{g.beginPath();g.arc(cx,cy,r,0,7);g.fill();};
+function draw(){
+  R=rng(seed);const B=plate(),Rd=plate(),C=plate(),K=plate();const b=B.g,r=Rd.g,c=C.g;
+  // window: night sky, carved stars and moon, red hills, the mast and its waves
+  const wx0=860,wy0=90,wx1=1500,wy1=640;b.fillRect(wx0,wy0,wx1-wx0,wy1-wy0);
+  for(let y=wy0+20;y<wy1-150;y+=14)for(let k=0;k<3;k++){const xx=ri(wx0,wx1-80);line(c,xx,y+ri(-3,3),xx+ri(40,140),y+ri(-3,3),pick([1,2]));}
+  for(let k=0;k<70;k++)disc(c,ri(wx0+10,wx1-10),ri(wy0+10,wy1-200),pick([1.5,2,3]));
+  const mx=ri(1300,1420),my=ri(160,220);disc(c,mx,my,46);b.beginPath();b.ellipse(mx+7,my-11,33,41,0,0,7);b.fill();
+  const hp=[[wx0,wy1-110],[wx0+180,wy1-170-ri(0,30)],[wx0+400,wy1-130],[wx1,wy1-190+ri(-20,20)],[wx1,wy1],[1100,wy1],[1100,545],[wx0,545]];
+  [r,c].forEach(g=>{g.beginPath();hp.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fill();});
+  const ax=ri(1080,1160);line(c,ax,wy1-160,ax,wy0+140,6);
+  for(let k=1;k<8;k++){const y=wy0+150+k*45,w=10+k*7;line(c,ax-w,y,ax+w,y,2);line(c,ax-w,y,ax,y-45,1);line(c,ax+w,y,ax,y-45,1);}
+  line(c,ax-70,wy0+150,ax+70,wy0+150,5);
+  for(let k=1;k<6;k++){const rad=40+k*55;r.lineWidth=9-k;r.beginPath();r.arc(ax,wy0+150,rad,200/180*Math.PI,340/180*Math.PI);r.stroke();}
+  b.fillRect(wx0-18,wy0-18,wx1-wx0+36,18);b.fillRect(wx0-18,wy1,wx1-wx0+36,22);b.fillRect(wx0-18,wy0,18,wy1-wy0);b.fillRect(wx1,wy0,18,wy1-wy0);b.fillRect((wx0+wx1)/2-7,wy0,14,wy1-wy0);
+  // wall: sparse gouge marks, contact cards in red and black
+  for(let y=40;y<780;y+=22)for(let k=0;k<2;k++){const xx=ri(20,820);line(b,xx,y,xx+ri(20,70),y+ri(-2,2),1);}
+  const cards=[[90,120],[250,90],[410,140],[120,300],[300,270],[560,110],[650,280]].filter(()=>R()<.85);
+  cards.forEach(([cx0,cy0],i)=>{const g=i%2===0?r:b;g.fillRect(cx0,cy0,120,80);for(let j=0;j<3;j++)line(i%2?c:b,cx0+14,cy0+20+j*18,cx0+106-ri(0,40),cy0+20+j*18,3);});
+  // desk with wood-grain cuts
+  const dy=820;b.fillRect(0,dy,W,H-dy);
+  for(let k=0;k<26;k++){const y0=dy+18+k*14,ph=R()*6;c.lineWidth=k%3?2:1;c.beginPath();for(let xx=0;xx<=W+40;xx+=40){const yy=y0+6*Math.sin(xx/170+ph)+3*Math.sin(xx/53+ph*2);xx?c.lineTo(xx,yy):c.moveTo(xx,yy);}c.stroke();}
+  // the radio: red dial, carved knobs and meter, a needle that settles somewhere new each pull
+  const rx0=640,ry0=560,rx1=1080,ry1=820;b.fillRect(rx0,ry0,rx1-rx0,ry1-ry0);c.lineWidth=3;c.strokeRect(rx0+12,ry0+12,rx1-rx0-24,ry1-ry0-24);
+  const cx=760,cy=690;disc(r,cx,cy,70);disc(c,cx,cy,70);const KG=K.g;disc(KG,cx,cy,18);KG.strokeStyle='#fff';
+  for(let a=0;a<360;a+=15){const t=a*Math.PI/180;line(KG,cx+52*Math.cos(t),cy+52*Math.sin(t),cx+64*Math.cos(t),cy+64*Math.sin(t),2);}
+  for(let i=0;i<3;i++){disc(c,900+i*55,760,18);disc(b,900+i*55,760,6);}
+  c.fillRect(880,610,170,90);b.lineWidth=2;b.beginPath();b.arc(965,695,60,215/180*Math.PI,325/180*Math.PI);b.stroke();
+  const nd=rr(230,310)*Math.PI/180;r.lineWidth=4;line(r,965,695,965+60*Math.cos(nd),695+60*Math.sin(nd),4);
+  // lamp, its light falling to the right; the operator from behind, red headphones
+  const lx=520;r.beginPath();r.moveTo(lx-90,470);r.lineTo(lx+90,470);r.lineTo(lx+50,380);r.lineTo(lx-50,380);r.fill();line(b,lx,380,lx,150,6);
+  for(let k=1;k<8;k++)line(c,lx+k*8,480,lx+k*55,dy+70,2);
+  const ox=330,oy=560;b.beginPath();b.ellipse(ox,oy-5,70,75,0,0,7);b.fill();
+  r.lineWidth=16;r.beginPath();r.arc(ox,oy-10,88,190/180*Math.PI,350/180*Math.PI);r.stroke();
+  r.beginPath();r.ellipse(ox-80,oy+10,20,30,0,0,7);r.fill();r.beginPath();r.ellipse(ox+80,oy+10,20,30,0,0,7);r.fill();
+  b.beginPath();[[ox-180,H],[ox-150,oy+170],[ox-60,oy+90],[ox+60,oy+90],[ox+170,oy+170],[ox+210,H]].forEach((p,i)=>i?b.lineTo(...p):b.moveTo(...p));b.fill();
+  for(let k=0;k<9;k++)line(c,ox-130+k*30,oy+200,ox-110+k*32,H,1);
+  line(b,ox+140,oy+190,560,780,34);disc(b,565,780,20);line(b,600,820,600,740,6);disc(b,600,722,22);line(c,586,716,614,716,2);line(c,586,728,614,728,2);
+  // print: black = plate − cuts + dial ticks; red off-register; ink speckle; cream paper
+  const get=p=>p.g.getImageData(0,0,W,H).data;const Bd=get(B),Rdd=get(Rd),Cd=get(C),Kd=get(K);
+  const offx=ri(3,8),offy=ri(3,7),img=x.createImageData(W,H),o=img.data;
+  const sp=new Float32Array(W*H);for(let i=0;i<W*H;i++)sp[i]=R();
+  for(let i=0;i<W*H;i++){let v=sp[i];const j=i>W&&i%W?i-W-1:i;sp[i]=(v+sp[j])/2;}            // a little blur so the speckle clumps like ink
+  for(let py=0;py<H;py++)for(let px=0;px<W;px++){const i=py*W+px,p=i*4;
+    let blk=Math.max(0,Math.min(1,(Bd[p]-Cd[p]+Kd[p])/255));
+    const sx=px-offx,sy=py-offy;let red=(sx>=0&&sy>=0)?Rdd[(sy*W+sx)*4]/255:0;
+    if(sp[i]<.035)blk*=.15;if(sp[(i*7)%(W*H)]<.035)red*=.15;
+    const fib=.965+.05*R();let cr=238*fib,cg=228*fib,cb=206*fib;
+    cr=cr*(1-red)+cr*200/255*red;cg=cg*(1-red)+cg*52/255*red;cb=cb*(1-red)+cb*42/255*red;
+    cr=cr*(1-blk)+cr*30/255*1.2*blk;cg=cg*(1-blk)+cg*26/255*1.2*blk;cb=cb*(1-blk)+cb*26/255*1.2*blk;
+    o[p]=cr;o[p+1]=cg;o[p+2]=cb;o[p+3]=255;}
+  const small=document.createElement('canvas');small.width=W;small.height=H;small.getContext('2d').putImageData(img,0,0);
+  x.fillStyle='#eee3cc';x.fillRect(0,0,PW,PH);x.drawImage(small,65,42,1470,1102);
+  const ed=ri(1,12);x.fillStyle='#6e6860';x.font='italic 24px Georgia, serif';x.fillText(`73   ·   linocut, two plates   ·   ${ed}/12`,70,PH-22);
+  document.getElementById('seedlbl').textContent=`seed ${seed} · edition ${ed}/12 · red ${offx},${offy} px off register`;
+  const u=new URL(location.href);u.searchParams.set('seed',seed);document.getElementById('perma').href=u.toString();
+  window.lino={seed,ed,offx,offy};
+}
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);draw();};
+draw();
+</script>
+</body>
+</html>

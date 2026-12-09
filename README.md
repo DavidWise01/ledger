@@ -171,3 +171,13 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   Known-bad: flipping one crossing must be reported (it is).
 - `gallery/stipple-canoe.html`: the stipple plate ported to the browser, with new dots every pull.
 - `index.html` gains an appended v0+6 section with a link to the gallery; nothing above it changed.
+
+---
+
+## v0+7 · 2026-12-09 · glass, a last port, a shelf, and CI (appended)
+
+- `gallery/stained-glass-water-tower.html`: the scene is drawn as shapes, and each shape is cut into its own panes
+  (seeded Voronoi kept inside its shape), then leaded and lit from behind. Tested: 0 shapes left without glass, and 0 panes crossing a shape's edge.
+- `gallery/linocut-radio.html`: the last early picture, now generative (two plates, red off register, new pull each load).
+- The gallery's front page now has a **shelf**: seed links to the exact pulls sent each turn.
+- `.github/workflows/tests.yml`: every push runs the kernel (`make test`), both colour verifiers, and all nine browser suites.

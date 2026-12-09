@@ -1,0 +1,28 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: make test
+      - run: node tests/purple_verify.js && node tests/mimzy_verify.js
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright==1.49.1 pillow && python -m playwright install --with-deps chromium
+      - run: python tests/browser_test.py "$PWD/index.html"
+      - run: python tests/porphyra_test.py "$PWD/porphyra.html"
+      - run: python tests/mimzy_test.py "$PWD/mimzy.html"
+      - run: python tests/mimzy_tropes_test.py "$PWD/mimzy.html"
+      - run: python tests/gallery_test.py "$PWD/gallery"
+      - run: python tests/gallery_knot_test.py "$PWD/gallery"
+      - run: python tests/gallery_stipple_test.py "$PWD/gallery"
+      - run: python tests/gallery_glass_test.py "$PWD/gallery"
+      - run: python tests/gallery_linocut_test.py "$PWD/gallery"
