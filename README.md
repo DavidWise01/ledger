@@ -192,3 +192,14 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   exactly. The page checks itself: a square keeps 10,000 px² under a drop and under a comb, and a wrong rule inflates it 81% (the known-bad).
 - `gallery/shelf.json`: the shelf is now one line per seed; `tests/shelf_test.py` checks every entry points at a real page.
 - The badge above is CI's light: green when every suite passes.
+
+---
+
+## v0+9 · 2026-12-09 · the riso wheel, the seed lock, the cards' checks (appended)
+
+- `gallery/riso-ferris-wheel.html`: three ink drums laid down as grain, off register, overprinted by multiplying.
+  It checks gravity: every car hangs straight below its pin, at every wheel angle (20 seeds tested). The known-bad, cars swung 0.4 rad, is caught.
+- **Seed lock** (`tests/seedlock_test.py`, `gallery/seedlock.json`): every shelf seed is redrawn on each push and fails if more than 1% of its
+  160×112 thumbnail clearly changed. The known-bad is the neighbouring seed, which must fail for every entry (it does: the closest is 2.29%).
+  A first version at 32×24 let 3 of 8 neighbours through; that one is in the graveyard.
+- The gallery cards now say what each picture checks about itself. CI runs on current action versions, with Playwright pinned to 1.65.3.
