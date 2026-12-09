@@ -1,3 +1,4 @@
+import os, tempfile
 import sys, asyncio
 from playwright.sync_api import sync_playwright
 url='file://'+sys.argv[1]; res=[]
@@ -12,11 +13,11 @@ with sync_playwright() as p:
     chk('ELI5 present and substantial', len(pg.inner_text('#eli5'))>900)
     chk('phase table flags phase 1 only', pg.locator('#phases tr.flag').count()==1)
     chk('duplicate shown: Anti-Enclosure 2.6 and 10.7', '2.6 and 10.7' in pg.inner_text('#dups'))
-    pg.screenshot(path='/home/claude/bk_tools/shot_clean.png',full_page=False)
+    pg.screenshot(path=os.path.join(tempfile.gettempdir(),'shot_clean.png'),full_page=False)
     pg.fill('#k','40'); pg.dispatch_event('#k','input'); pg.click('#badBtn')
     pg.wait_for_function("window.ledger.head && window.ledger.verdict==='dead'",timeout=20000)
     chk('KNOWN-BAD: one letter in Article 6.2 -> DEAD', pg.evaluate("window.ledger.head")!=head)
-    pg.locator('.panel').first.screenshot(path='/home/claude/bk_tools/shot_bad.png')
+    pg.locator('.panel').first.screenshot(path=os.path.join(tempfile.gettempdir(),'shot_bad.png'))
     pg.click('#resetBtn'); pg.wait_for_function("window.ledger.head && window.ledger.verdict==='lit'",timeout=20000)
     chk('restore -> LIT again', pg.evaluate("window.ledger.head")==head)
     chk('no page errors', not errs); [print('   ',e) for e in errs]

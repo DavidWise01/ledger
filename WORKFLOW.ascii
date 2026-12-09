@@ -60,3 +60,13 @@ OPEN
 WHAT THIS BOARD CANNOT SEE
   It proves the text is unchanged and that its counts are what they are; it cannot see
   whether a single article is true, fair, or wise, and nothing here is timestamped yet.
+
+v0+5 → v0+7 · 2026-12-09 · appended
+TRACK 8 · THE GALLERY
+  ~~> 6 generative pictures · seeded · same seed = same pixels · new seed = new picture   [LIT]
+  ~~> knotwork: one cord, 30 seeds, 0 crossings out of alternation; flipped one, caught 1  [LIT]
+  ~~> glass: 0 shapes left without glass · 0 panes across a shape's edge                [LIT]
+  ~~> anti-aliased edges broke the glass's shape map (C: test timeout) ~~> two-channel codes
+TRACK 9 · CI
+  ~~> run #1 failed: a test saved to a folder only my machine has (C: CI) ~~> graveyard/010
+SCOREBOARD (running)   control 8 · person 9 · retracted LIT stamps 0
