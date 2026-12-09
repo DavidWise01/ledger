@@ -410,3 +410,27 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   The self-check finds each object's edge in the red and in the green channel of the finished **pixels** (half-way crossing, sub-pixel, 5 rows averaged)
   and measures the gap: within 0.5 px of the depth each was given on 31 of 31 evenings (worst 0.06 px). The near hills are drawn but not probed.
   Known-bad: the ferry drawn with its depth flipped is caught at the ferry's two probes and nowhere else, 31 of 31.
+
+---
+
+## v0+35 · 2026-12-09 · the smoke test waits for each page's own signals and presses every button; her chain past Note G; the anaglyph's hills (appended)
+
+- `tests/pages_smoke_test.py` rewritten: for each of 43 pages it waits until every global the page publishes (`window.art`, `window.engine6`, … found
+  by scanning its source; 63 signals) exists, up to 40 s, then presses every visible button (70+), and fails on any page error.
+  Three known-bads run first: a throw at 3.5 s with the signal at 4 s (a fixed 2.5 s wait missed it), a button handler that throws, and the `C` name clash.
+- `engine/index.html` v0+5: her table chained on to n = 8, answers in V25–V28: 5/66, −691/2730, 7/6, −3617/510, all eight equal to v0+2's modern
+  recurrence; 11 more turns each run (47, 58, 69, 80), read back off painted bars. Known-bad: the loop one pass short is wrong from n = 3 on. 36 checks.
+- `gallery/anaglyph-lake-ferry.html` v0+1: the near hills probed on their sloping tops; every layer with an edge (5 of 5; the lake is the page plane)
+  now measured, worst 0.15 px. Correction: the v0 reader measured 4 layers, not 5 of 6 as last turn's note said.
+  Known-bad: the hills drawn with their depth flipped, caught 31/31, no other layer blamed. The first known-bad flipped the plan the reader reads from
+  and so could not fail (graveyard/016.md).
+
+---
+
+## v0+36 · 2026-12-09 · the courtyard stars, zellige (appended)
+
+- `gallery/zellige-courtyard-stars.html`: a glazed tile floor of eight-pointed stars, octagons and rosettes, cross tiles between, a dark border.
+  The self-check turns every whole star an eighth round on the finished **pixels** (bilinear, out to 0.95 of its radius, where only star and plain ground
+  can be) and takes the worst of its eight 45° wedges, in grey levels. A first cut averaged the whole disc, which diluted a chipped point across eight
+  wedges (good 4.1, chipped 7.1). Per wedge: good stars at most 5.8, a chipped point at least 17.7 on 31 floors; the bar sits at 10 in that gap, and held
+  on 30 fresh floors (good at most 5.9, chipped at least 17.9). Known-bad: one star cut with a point short, caught, and only that star.

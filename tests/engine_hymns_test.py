@@ -1,4 +1,4 @@
-# The Engine Hymns (engine/index.html): the 42 temple hymns as poetical science. v0 cards, Mill, cloth, chain · v0+1 base-60 program, reading loom · v0+2 Bernoulli numbers, the chain as sound · v0+3 her own table of operations, slip switch · v0+4 the table chained n=1..4.
+# The Engine Hymns (engine/index.html): the 42 temple hymns as poetical science. v0 cards, Mill, cloth, chain · v0+1 base-60 program, reading loom · v0+2 Bernoulli numbers, the chain as sound · v0+3 her own table of operations, slip switch · v0+4 the table chained n=1..4 · v0+5 carried on to n=8.
 # usage: python tests/engine_hymns_test.py "$PWD/engine/index.html"
 import sys
 from playwright.sync_api import sync_playwright
@@ -43,6 +43,11 @@ with sync_playwright() as p:
     chk('v0+4 the runs take 9, 14, 25, 36 turns, and the tape read back from its paint agrees',e5['t']==[9,14,25,36] and e5['tp']==[9,14,25,36])
     chk('KNOWN-BAD: op 4 as printed, carried down the chain: 3/2, -13/6, 211/30, -25621/630',e5['b']==['3/2','-13/6','211/30','-25621/630'])
     chk('v0+4 ELI5 substantial',len(pg.inner_text('#eli5e'))>1200)
+    e6=pg.evaluate("({h:engine6.her(),m:engine6.modern(),t:engine6.turns(),e:engine6.early()})");print('    v0+5',e6)
+    chk('v0+5 her table carried on to n=8: 5/66, -691/2730, 7/6, -3617/510, all 8 equal to the modern recurrence',e6['h']==e6['m'] and e6['h'][4:]==['5/66','-691/2730','7/6','-3617/510'])
+    chk('v0+5 turns per run read back off the bars: 9, 14, 25, 36, 47, 58, 69, 80',e6['t']==[9,14,25,36,47,58,69,80])
+    chk('KNOWN-BAD: the loop one pass short is wrong from n=3 on, and the comparison names each one',e6['e']==[3,4,5,6,7,8])
+    chk('v0+5 ELI5 substantial',len(pg.inner_text('#eli5f'))>1200)
     pass
     pg.set_viewport_size({'width':390,'height':844});pg.wait_for_timeout(300)
     chk('phone width: no overflow',pg.evaluate("document.documentElement.scrollWidth<=392"))

@@ -1,28 +1,45 @@
-# PAGE SMOKE · open every .html page headless and fail on any page error (an exception thrown while the page runs).
-# tools/check_scripts.js only proves the scripts parse; this proves they run. A known-bad runs first: a page whose script is valid but
-# crashes when it runs (the `C` name clash: a helper named like a global and called on the wrong thing) must be caught.
+# PAGE SMOKE · open every .html page headless, wait for the page's OWN signals, then press every button; fail on any page error.
+# tools/check_scripts.js only proves the scripts parse; this proves they run, late work and button handlers included.
+# The signals are the globals each page already publishes (window.art = ..., window.engine5 = ...), found by scanning its source; the test
+# waits until every one exists (up to 40 s), so a slow render or audio decode is waited for, not guessed at. Then each visible button is pressed.
+# Known-bads run first: (a) a page that throws at 3.5 s and only signals at 4 s (a fixed 2.5 s wait would miss it),
+# (b) a page whose button handler throws, (c) the `C` name clash: valid code that crashes as it runs.
 # usage: python tests/pages_smoke_test.py
-import os, sys, glob, tempfile
+import os, re, sys, glob, tempfile
 from playwright.sync_api import sync_playwright
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-KB = """<!DOCTYPE html><html><body><script>const C=[[1,0],[0,1]];
-(()=>{const C=(n,k)=>k===0?1:C(n-1,k-1)*n/k; window.cards=C.map(r=>r.join(''));})();   /* parses fine; C.map is not a function at run time */
-</script></body></html>"""
-def errors(pg, url, wait=2500):
-    errs = []; h = lambda e: errs.append(str(e).split('\n')[0]); pg.on('pageerror', h)
-    try: pg.goto(url, wait_until='load', timeout=60000); pg.wait_for_timeout(wait)
+KB = {'late throw': """<script>setTimeout(()=>{throw new Error('late: the audio decode failed')},3500);setTimeout(()=>{window.done=1},4000);</script>""",
+      'button throws': """<button id=b>play</button><script>document.getElementById('b').onclick=()=>{undefinedTune.map(x=>x)};window.ready=1;</script>""",
+      'name clash': """<script>const C=[[1,0]];(()=>{const C=(n,k)=>1;window.cards=C.map(r=>r.join(''));})();</script>"""}
+def signals(src): return sorted(set(n for n in re.findall(r'window\.([A-Za-z_$][\w$]*)\s*=(?!=)', src) if n not in ('location', 'onload', 'onerror')))
+def run(pg, url, src):
+    errs = []; h = lambda e: errs.append(str(e).split('\n')[0]); pg.on('pageerror', h); sig = signals(src); pressed = 0; waited = True
+    try:
+        pg.goto(url, wait_until='load', timeout=60000)
+        if sig:
+            try: pg.wait_for_function('n=>n.every(k=>window[k]!==undefined)', arg=sig, timeout=40000)
+            except Exception: waited = False
+        pg.wait_for_timeout(300)
+        for b in pg.locator('button:visible:enabled').all():
+            try: b.click(timeout=3000); pressed += 1; pg.wait_for_timeout(250)
+            except Exception: pass
+        pg.wait_for_timeout(800)
     except Exception as e: errs.append('load: ' + str(e).split('\n')[0])
-    pg.remove_listener('pageerror', h); return errs
+    pg.remove_listener('pageerror', h)
+    if not waited: errs.append(f'never signalled: {", ".join(k for k in sig)}')
+    return errs, sig, pressed
 pages = sorted(p for p in glob.glob(os.path.join(ROOT, '**', '*.html'), recursive=True) if '/node_modules/' not in p)
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1400, 'height': 1000})
-    kbf = os.path.join(tempfile.gettempdir(), 'smoke_kb.html'); open(kbf, 'w').write(KB)
-    kb = errors(pg, 'file://' + kbf, 300)
-    print(f"  {'LIT ' if kb else 'DEAD'} known-bad: a script that parses but crashes when it runs is caught ({kb[0] if kb else 'NOT CAUGHT'})")
-    bad = 0
+    b = p.chromium.launch(); ok_kb = 0
+    for name, html in KB.items():
+        pg = b.new_page(); f = os.path.join(tempfile.gettempdir(), 'smoke_kb.html'); open(f, 'w').write('<!DOCTYPE html><html><body>' + html + '</body></html>')
+        e, _, _ = run(pg, 'file://' + f, html); pg.close(); ok_kb += bool(e)
+        print(f"  {'LIT ' if e else 'DEAD'} known-bad ({name}) caught: {e[0] if e else 'NOT CAUGHT'}")
+    bad = 0; total_sig = 0; total_btn = 0
     for f in pages:
-        e = errors(pg, 'file://' + f)
+        pg = b.new_page(viewport={'width': 1400, 'height': 1000}); e, sig, n = run(pg, 'file://' + f, open(f).read()); pg.close()
+        total_sig += len(sig); total_btn += n
         if e: bad += 1; print(f'  DEAD {os.path.relpath(f, ROOT)}: {e[0]}')
     b.close()
-print(f'  {len(pages) - bad}/{len(pages)} pages run with no page error')
-sys.exit(0 if kb and not bad else 1)
+print(f'  {len(pages) - bad}/{len(pages)} pages run clean · {total_sig} page signals waited for · {total_btn} buttons pressed')
+sys.exit(0 if ok_kb == len(KB) and not bad else 1)

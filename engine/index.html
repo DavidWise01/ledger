@@ -380,6 +380,46 @@
 </div>
 </section>
 
+<!-- ═══ v0+5 · 2026-12-09 · appended: past where Note G stopped, n = 5 to 8, checked against the modern recurrence ═══ -->
+<section style="border-top:2px solid var(--brass);margin-top:2.5rem;padding-top:1.5rem">
+<header>
+  <div class="eyebrow">v0+5 · appended · the same table, kept turning after her B₇</div>
+  <h1 style="font-size:clamp(28px,5vw,56px)">Past the last line <span>she wrote</span></h1>
+  <div class="sub">Note G stops at her B₇. Nothing in her table needs it to stop there: the loop just runs one more pass for each new n. Here the chain carries on to n = 8, putting each answer in V25 to V28, and every answer is checked against v0+2's modern formula.</div>
+</header>
+<section class="eli5" id="eli5f">
+  <div class="k">// explain it like I'm five</div>
+  <h2>Ada's recipe keeps working after the page ends</h2>
+  <ol>
+    <li><b>Ada stopped at the fourth number.</b> That was enough to show the idea worked. But her recipe isn't stuck at four. Each new number just needs the loop, lines 13 to 23, to go round one more time.</li>
+    <li><b>So we kept turning the crank.</b> The fifth run gives <b>5/66</b>, the sixth <b>−691/2730</b>, the seventh <b>7/6</b> and the eighth <b>−3617/510</b>. Each run takes 11 more turns than the one before: 47, 58, 69, 80.</li>
+    <li><b>Then we checked them a completely different way.</b> Further up the page, v0+2 works out the same numbers by today's formula, which has nothing to do with Ada's jars. All eight match exactly, fraction for fraction.</li>
+    <li><b>The numbers start small and then shoot up.</b> 1/6, 1/30, 1/42 are tiny, but by the eighth one they're bigger than 7. That growth is real: these numbers eventually get enormous.</li>
+    <li><b>And the check can fail.</b> If the loop stopped one pass too early, it would leave out one piece of every sum. The first two runs never use the loop, so they'd still be right, but from the third run on every answer would come out wrong, and the comparison would point at exactly which ones. Tick the box on this page and watch the list turn red from n = 3 down.</li>
+    <li><b>Why bother checking twice?</b> When two completely different methods land on the same fraction, eight times in a row, it's very hard for both to be wrong in the same way. That's the same idea as asking two people to add up a bill separately and comparing their totals.</li>
+  </ol>
+</section>
+<div class="penta">
+  <div class="w w1"><div class="wt">W1 · source · earth</div><h3>Eight runs, two ways</h3>
+    <table id="tab5" style="font:11px 'JetBrains Mono',monospace;width:100%;border-collapse:collapse"></table>
+    <div class="board"><div class="wt" style="font-size:9.5px">feedback board · v0+5</div><div id="board6"></div></div></div>
+  <div class="w w2"><div class="wt">W2 · contributions · wood</div><h3>Who brought what</h3>
+    <div class="card"><b>Ada Lovelace</b> <span class="y">1843</span><br>A table written for any n. She ran it to her B₇ and said the process carries on.</div>
+    <div class="card"><b>v0+2 of this page</b><br>The modern recurrence, in exact fractions, used here as an independent check.</div>
+    <div class="card"><b>This block</b><br>Her chain carried on to n = 8, the answers in V25–V28 <span class="stamp AMBER">AMBER</span>: her Store had more columns than these, and where she would have put them isn't checked here.</div></div>
+  <div class="w w3"><div class="wt">W3 · 1D · metal</div><h3>Turns per run</h3><canvas id="turns5" width="420" height="200"></canvas><div class="ro" id="turns5ro">…</div></div>
+  <div class="w w4"><div class="wt">W4 · 2D + interactive · fire</div><h3>Break the loop</h3>
+    <label class="ro" style="display:block;margin:.4rem 0"><input type="checkbox" id="early5"> known-bad: the loop stops one pass early</label>
+    <div id="cmp5" style="font:12px 'JetBrains Mono',monospace;line-height:1.8"></div></div>
+  <div class="w w5"><div class="wt">W5 · 3D · water · drag to turn</div><h3>How fast they grow</h3><canvas id="grow5" width="440" height="320"></canvas><div class="ro" id="grow5ro">…</div>
+    <p style="font-size:13px"><b>What W1–W4 left out:</b> the Engine's wheels had a fixed number of digits, so somewhere past n = 8 the denominators would have outgrown them. −3617/510 still fits, but the fractions keep getting longer and the page's unlimited integers hide that. <b>Dissent, recorded:</b> agreeing with the modern formula shows the table is right, not that it's the only right table.</p></div>
+</div>
+<section class="after"><p><b>Verified before building</b> (Python, exact fractions): her table chained to n = 8 gives 1/6, −1/30, 1/42, −1/30, 5/66, −691/2730, 7/6, −3617/510 in 9, 14, 25, 36, 47, 58, 69, 80 turns, identical to B₂…B₁₆ from the modern recurrence <span class="stamp LIT">LIT</span>.</p>
+<p><b>Ledger (v0+5):</b> 1 verification run · 5 windows appended · 0 edits above.</p></section>
+<div class="ad"><div class="tag">ornament · labelled as ornament · a print ad, 1843</div>
+  <h3>"She stopped at four.<br>The table didn't."</h3><p>Eight Bernoulli numbers from one table of operations, every one checked against today's formula.</p></div>
+</section>
+
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -642,6 +682,48 @@ $('ladder').addEventListener('pointerup',()=>dg=null);
 const tc=tape(good);$('tape4ro').innerHTML=`run lengths read back from the paint: <b>${tc.join(', ')}</b> turns (${tc.reduce((a,b)=>a+b,0)} in all)`;
 shown=4;cols();b5(`W3 → W1: tape reads ${tc.join(', ')}`);b5(`W1: as meant ${good.map(g=>str(g.r)).join(', ')}`);
 window.engine5={good:()=>good.map(g=>str(g.r)),bad:()=>bad.map(g=>str(g.r)),turns:()=>good.map(g=>g.turns),tape:()=>tape(good)};
+})();
+</script>
+<script>
+/* v0+5 · 2026-12-09 · the chain carried on to n = 8, checked against the modern recurrence */
+(()=>{
+const $=id=>document.getElementById(id);
+const gcd=(a,b)=>{a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b];}return a;};
+const fr=(n,d=1n)=>{n=BigInt(n);d=BigInt(d);if(d<0n){n=-n;d=-d;}const g=gcd(n,d)||1n;return[n/g,d/g];};
+const add=(a,b)=>fr(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),sub=(a,b)=>fr(a[0]*b[1]-b[0]*a[1],a[1]*b[1]),mul=(a,b)=>fr(a[0]*b[0],a[1]*b[1]),dvd=(a,b)=>fr(a[0]*b[1],a[1]*b[0]);
+const str=f=>f[1]===1n?String(f[0]):f[0]+'/'+f[1],num=f=>Number(f[0])/Number(f[1]);
+function chain(N,early){const V={};for(let i=1;i<=40;i++)V[i]=fr(0);V[1]=fr(1);V[2]=fr(2);V[3]=fr(1);const out=[];const gt=(v,k)=>v[0]>BigInt(k)*v[1];
+  for(let n=1;n<=N;n++){for(let k=4;k<=13;k++)V[k]=fr(0);let t=0;
+    V[4]=V[5]=V[6]=mul(V[2],V[3]);V[4]=sub(V[4],V[1]);V[5]=add(V[5],V[1]);V[11]=dvd(V[4],V[5]);V[11]=dvd(V[11],V[2]);V[13]=sub(V[13],V[11]);V[10]=sub(V[3],V[1]);t+=7;
+    if(gt(V[10],0)){V[7]=add(V[2],V[7]);V[11]=dvd(V[6],V[7]);V[12]=mul(V[21],V[11]);V[13]=add(V[12],V[13]);V[10]=sub(V[10],V[1]);t+=5;let b=22;
+      while(gt(V[10],early?1:0)){V[6]=sub(V[6],V[1]);V[7]=add(V[1],V[7]);V[8]=dvd(V[6],V[7]);V[11]=mul(V[8],V[11]);V[6]=sub(V[6],V[1]);V[7]=add(V[1],V[7]);V[9]=dvd(V[6],V[7]);V[11]=mul(V[9],V[11]);
+        V[12]=mul(V[b],V[11]);V[13]=add(V[12],V[13]);V[10]=sub(V[10],V[1]);t+=11;b++;}}
+    V[20+n]=sub(fr(0),V[13]);V[3]=add(V[1],V[3]);t+=2;out.push({n,r:V[20+n],t});}
+  return out;}
+function modern(N){const C=(n,k)=>{let r=1n;for(let i=0n;i<BigInt(k);i++)r=r*(BigInt(n)-i)/(i+1n);return r;};const B=[fr(1)];
+  for(let m=1;m<=2*N;m++){let s=fr(0);for(let k=0;k<m;k++)s=add(s,mul(fr(C(m+1,k)),B[k]));B.push(dvd(sub(fr(0),s),fr(m+1)));}return Array.from({length:N},(_,k)=>B[2*k+2]);}
+const N=8,her=chain(N,false),mod=modern(N),bad=chain(N,true);let early=false;
+const b6=m=>{const d=document.createElement('div');d.textContent='· '+m;$('board6').appendChild(d);while($('board6').children.length>6)$('board6').firstChild.remove();};
+$('tab5').innerHTML='<tr><th>n</th><th>col</th><th>her table</th><th>modern</th><th></th></tr>'+her.map((h,i)=>{const ok=str(h.r)===str(mod[i]);return`<tr${i>=4?' style="color:#9fe8c8"':''}><td>${h.n}</td><td>V${20+h.n}</td><td>${str(h.r)}</td><td>${str(mod[i])}</td><td><span class="stamp ${ok?'LIT':'DEAD'}">${ok?'LIT':'DEAD'}</span></td></tr>`;}).join('');
+function cmp(){const R=early?bad:her;const wrong=R.map((h,i)=>str(h.r)===str(mod[i])?0:h.n).filter(Boolean);
+  $('cmp5').innerHTML=R.map((h,i)=>{const ok=str(h.r)===str(mod[i]);return`<div style="padding:1px 6px;border-radius:4px;background:${ok?'rgba(111,179,154,.2)':'rgba(255,120,100,.25)'}">n=${h.n}: ${str(h.r)} ${ok?'= modern':'≠ '+str(mod[i])}</div>`;}).join('');return wrong;}
+$('early5').onchange=e=>{early=e.target.checked;const w=cmp();b6(early?`W4 → W1: loop one pass short; wrong at n = ${w.join(', ')}`:'W4 → W1: loop restored, 8/8 agree');};
+/* W3: bars of turns per run, heights read back off the paint */
+function turns(){const c=$('turns5'),x=c.getContext('2d'),W=c.width,H=c.height,bw=W/N;x.fillStyle='#17130e';x.fillRect(0,0,W,H);
+  her.forEach((h,i)=>{x.fillStyle=i<4?'#c9a45c':'#6fb39a';x.fillRect(i*bw+6,H-10-h.t*2,bw-12,h.t*2);});
+  const d=x.getImageData(0,0,W,H).data;return her.map((h,i)=>{const X=Math.round(i*bw+bw/2);let top=H-10;for(let y=0;y<H-10;y++){const p=(y*W+X)*4;if(d[p]+d[p+1]+d[p+2]>200){top=y;break;}}return Math.round((H-10-top)/2);});}
+/* W5: 3D bars of log|B| for n = 1..8 */
+let yaw=-.5,pit=.35,dg=null;
+function grow(){const c=$('grow5'),x=c.getContext('2d'),W=c.width,H=c.height;x.fillStyle='#0b1020';x.fillRect(0,0,W,H);
+  const pr=(X,Y,Z)=>{const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);let x1=X*cy-Z*sy,z1=X*sy+Z*cy;let y1=Y*cp-z1*sp,z2=Y*sp+z1*cp;const f=520/(520+z2);return[W/2+x1*f,H*.6-y1*f,z2];};
+  her.map((h,i)=>({X:(i-3.5)*42,h:(Math.log10(Math.abs(num(h.r)))+2)*48,col:num(h.r)>0?'#6f9fd8':'#e88a4a'})).sort((a,b)=>pr(b.X,0,0)[2]-pr(a.X,0,0)[2]).forEach(o=>{const s=12,fc=(ps,a)=>{x.beginPath();ps.forEach((p,i)=>{const q=pr(...p);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);});x.closePath();x.fillStyle=o.col;x.globalAlpha=a;x.fill();x.globalAlpha=1;};
+    fc([[o.X-s,0,-s],[o.X+s,0,-s],[o.X+s,o.h,-s],[o.X-s,o.h,-s]],.85);fc([[o.X+s,0,-s],[o.X+s,0,s],[o.X+s,o.h,s],[o.X+s,o.h,-s]],.6);fc([[o.X-s,o.h,-s],[o.X+s,o.h,-s],[o.X+s,o.h,s],[o.X-s,o.h,s]],1);});
+  $('grow5ro').textContent='height = log₁₀|B| + 2 · blue positive, orange negative · n = 1…8, left to right';}
+$('grow5').addEventListener('pointerdown',e=>{dg=[e.clientX,e.clientY];$('grow5').setPointerCapture(e.pointerId);});
+$('grow5').addEventListener('pointermove',e=>{if(!dg)return;yaw+=(e.clientX-dg[0])*.01;pit=Math.max(-1.2,Math.min(1.2,pit+(e.clientY-dg[1])*.01));dg=[e.clientX,e.clientY];grow();});
+$('grow5').addEventListener('pointerup',()=>dg=null);
+const tr=turns();$('turns5ro').innerHTML=`turns read back from the bars: <b>${tr.join(', ')}</b> · gold: Note G's four · green: past it`;cmp();grow();b6(`W1: 8/8 agree with the modern formula`);b6(`W3 → W1: turns ${tr.join(', ')}`);
+window.engine6={her:()=>her.map(h=>str(h.r)),modern:()=>mod.map(str),turns:()=>tr,early:()=>bad.map((h,i)=>str(h.r)===str(mod[i])?0:h.n).filter(Boolean)};
 })();
 </script>
 </body>

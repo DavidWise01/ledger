@@ -29,6 +29,14 @@
   <div class="check" id="chk">checking…</div>
   <div class="orn">ornament · labelled as ornament: the shapes of the mountains, island, ferry and reeds, the grey tones, the frame, the caption and the grain. Each object's red-to-cyan gap, found on the finished pixels and measured against the depth it was given, is the instrument. View with red-left, cyan-right glasses.</div>
 </div>
+<!-- ═══ v0+1 · 2026-12-09 · appended: the near hills probed too, so every layer is measured ═══ -->
+<div class="wrap" style="border-top:2px solid #3fc6d8;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · the sixth layer</div>
+  <div class="check" id="chk2">checking the hills…</div>
+  <div class="bar"><button id="kbh" class="c">known-bad: hills' depth flipped</button></div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> the first check measured five of the six layers in this picture: the mountains, the boathouse, the ferry's cabin and hull, and the pier post. It skipped the low dark hills just behind the lake, because their tops are bumpy and slanted, and slanted edges felt harder to measure. But sliding a picture sideways moves a slanted edge exactly as far as a straight one, when you measure along a flat line across it. So now the page measures the hills too, at the spots where a hilltop slopes up with only sky (or only mountain) to its left, so nothing else can get mixed in. The hills were meant to sit just a little behind the page, and the red-to-cyan gap on their slopes says they do. If the hills had been shifted the wrong way, they'd pop out in front of the lake, and this check would catch it without blaming the ferry or the post.</div>
+</div>
+
 <script>
 'use strict';
 const q=new URLSearchParams(location.search);
@@ -84,6 +92,32 @@ document.getElementById('kb').onclick=()=>{const k=window.knownBadFlip();documen
 document.getElementById('split').onclick=()=>{SPLIT=!SPLIT;draw();document.getElementById('split').textContent=SPLIT?'put the eyes back together':'show the two eyes apart';};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+/* v0+1 · 2026-12-09 · the near hills' sloping tops probed with the same edge reader */
+(()=>{
+'use strict';
+window.__flipHills=0;const plan0=plan;plan=function(){const P=plan0();P.hills.trueP=P.hills.p;if(window.__flipHills)P.hills.p=-P.hills.p;return P;};   // the known-bad flips what is DRAWN; the reader keeps expecting trueP
+/* (first cut flipped the plan and the reader took its expected depth from that same plan, so the known-bad agreed with itself: caught 0/31. graveyard/016.md) */
+function hillProbes(){const P=PLAN,pts=P.hills.pts,top=X=>{for(let i=0;i<pts.length-1;i++){const[a,ya]=pts[i],[b,yb]=pts[i+1];if(X>=a&&X<=b)return ya+(yb-ya)*(X-a)/(b-a);}return 999;};
+  const mtn=(X,y)=>P.far.peaks.some(k=>{if(y<k.y)return false;const hw=k.hw*(y-k.y)/(HZ-k.y);return X>=k.x-hw-4&&X<=k.x+hw+4;}),
+        mtnEdge=(a,b,y)=>P.far.peaks.some(k=>{if(y<k.y-4)return false;const hw=k.hw*Math.max(0,y-k.y)/(HZ-k.y);return[k.x-hw,k.x+hw].some(e=>e>a-5&&e<b+5);});
+  const out=[];
+  for(let i=0;i<pts.length-1;i++){const[a,ya]=pts[i],[b,yb]=pts[i+1];if(ya-yb<10)continue;                                     // a hilltop rising to the right
+    const y=Math.round((ya+yb)/2),x0=a+(b-a)*(ya-y)/(ya-yb);if(x0<40||x0>W-40)continue;
+    let ok=true;for(let X=x0-26;X<=x0-3;X++)if(top(X)<=y+1)ok=false;for(let X=x0+3;X<=x0+14;X++)if(top(X)>=y-1)ok=false;            // sky/mountain to the left, hill to the right
+    if(!ok||mtnEdge(x0-30,x0+20,y))continue;out.push({obj:'near hills',p:(P.hills.trueP??P.hills.p),y,x:x0});}
+  return out;}
+function readHills(){const d=x.getImageData(0,0,W,H).data;return hillProbes().map(pr=>{let gr=0,gg=0,nr=0;
+  for(let dy=-2;dy<=2;dy++){const r=edgeX(d,0,pr.y+dy,pr.x+pr.p/2),c=edgeX(d,1,pr.y+dy,pr.x-pr.p/2);if(r!==null&&c!==null){gr+=r;gg+=c;nr++;}}
+  const gap=nr?(gr-gg)/nr:null;return{...pr,gap,err:gap===null?99:Math.abs(gap-pr.p)};});}
+function report(){const h=readHills(),worst=h.length?Math.max(...h.map(k=>k.err)):99,base=window.anaglyph;
+  window.anaglyph2={seed,n:h.length,worst,ok:h.length>0&&worst<=.5,all:!!(base&&base.ok)&&h.length>0&&worst<=.5,layers:base?new Set(base.rows.map(r=>r[0].split(' ')[0])).size+(h.length?1:0):0};   // layers with edges: far mountains, near hills, boathouse, ferry, post (the lake is the page plane, no edges)
+  document.getElementById('chk2').innerHTML=`<b>the near hills, read from the finished pixels:</b> ${h.length} sloping edge${h.length===1?'':'s'}, gaps ${h.map(k=>(k.gap===null?'—':k.gap.toFixed(2))).join(', ')} px (meant ${PLAN.hills.p}, just behind the page). Worst error ${worst.toFixed(2)} px. ${window.anaglyph2.ok?'Every layer with an edge (5 of 5; the lake is the page plane itself) is now measured, and each sits at its depth.':'MISMATCH, or no clean slope to read.'}`;}
+const run0=run;run=function(){run0();report();};report();
+window.knownBadHills=()=>{window.__flipHills=1;draw();const h=readHills(),f=readDepth();window.__flipHills=0;draw();return{hillsCaught:h.some(k=>k.err>.5),othersWrong:[...new Set(f.filter(k=>k.err>.5).map(k=>k.obj))]};};
+document.getElementById('kbh').onclick=()=>{const k=window.knownBadHills();document.getElementById('chk2').innerHTML+=`<br>known-bad (hills drawn with their depth flipped, read, then redrawn): hills ${k.hillsCaught?'caught':'NOT CAUGHT'}; other layers wrong: ${k.othersWrong.join(', ')||'none'}.`;};
+})();
 </script>
 </body>
 </html>

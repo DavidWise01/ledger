@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zellige · the courtyard stars · generative</title>
+<style>
+  body{margin:0;background:#10201f;color:#eef0e6;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 16px 44px rgba(0,0,0,.55);border-radius:3px}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c6d2c8}
+  button{font:inherit;background:#1d3533;color:#eef0e6;border:1px solid #d7b45a;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#f0cf7a}
+  .eli5{border:2px solid #d7b45a;border-radius:12px;padding:1rem 1.3rem;background:#16302d;font-size:16.5px;line-height:1.65;box-shadow:0 0 30px rgba(215,180,90,.12)}
+  .eli5 b{color:#f5d68c} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c6d2c8;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8ea596;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1000" height="1000"></canvas>
+  <div class="bar"><button id="again">set another floor</button><button id="kb">known-bad: one chipped star</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this is a floor made of little glazed tiles, cut by hand and fitted together like a jigsaw. The big shapes are <b>eight-pointed stars</b>. A star like this has a special trick: if you spin it one-eighth of the way round, an eighth of a full turn, it lands looking <b>exactly</b> the same as before. Every point lands where another point was. That's called <b>symmetry</b>. Tile-cutters have to be very careful, because if one point is chipped or cut too short, the star stops matching itself when you spin it. So the page checks every star. It looks only at the finished picture, and for each star it compares every spot with the spot one-eighth of a turn round from it, all the way round, and adds up how different the colours are. A good star scores almost nothing, just the tiny speckles in the glaze. A star with one chipped point scores a lot, and the page says which star it is.
+    <p class="story">The courtyard had been tiled by a cutter who worked sitting on the ground with a square hammer and a stone between his knees, and his apprentice used to say he could hear a bad star before he saw it. Every piece was cut from a glazed square, the colour already fired on, chipped to its shape a sliver at a time and laid face down in a pattern drawn on the floor, so that nobody saw the front of the work until the whole panel was poured over with plaster and turned up. That was the moment he feared. One point short by a fingernail and the star would look wrong forever, and everyone who sat in the courtyard would feel it without knowing why. So before every panel went face down he did the same thing: he put his thumb on the centre of each star and turned his head slowly, an eighth at a time, checking that every point arrived where the last one had been. The apprentice thought it was superstition until the day the old man stopped at one star, tapped a point, and said, this one is thin. It was, by less than the width of a grain of rice. He cut it again, and in fifty years the courtyard never had a star that didn't turn into itself.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the colours, the cross tiles between the stars, the border, the grout and the glaze speckle are decoration. Each star's difference from itself turned 45°, measured on the finished pixels in grey levels, is the instrument.</div>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height,M=60;      // M: the border band's width
+let STARS,RS;
+const PAL=[['#0f6b6a','#e8e1cc','#c9862b','#163c6e','#efe8d6'],['#1d4f8f','#f1e9d2','#2e8b6a','#b5442e','#ece4cf'],['#7a2d2a','#efe6cf','#2b5f8c','#d6a73a','#f2ebd8'],['#22603c','#f0e8d0','#b8862f','#2a3f78','#eae2cb']];
+function star(cx,cy,rs,th,chip){const pts=[];for(let k=0;k<16;k++){let r=k%2?rs*.765:rs;if(chip&&k===0)r=rs*.78;const a=th+k*Math.PI/8;pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}
+  x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();}
+function poly(cx,cy,r,n,th){x.beginPath();for(let k=0;k<n;k++){const a=th+k*2*Math.PI/n;k?x.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a)):x.moveTo(cx+r*Math.cos(a),cy+r*Math.sin(a));}x.closePath();}
+function draw(opts){opts=opts||{};R=rng(seed);const P=PAL[ri(0,3)],S=ri(165,205),th=R()<.5?0:Math.PI/8,ox=ri(-20,20),oy=ri(-20,20);RS=S*.36;STARS=[];
+  x.fillStyle=P[4];x.fillRect(0,0,W,H);                                                                                                     // ground (between the stars)
+  for(let i=-1;i*S<W+S;i++)for(let j=-1;j*S<H+S;j++){const cx=W/2+ox+i*S-Math.floor(W/2/S)*S,cy=H/2+oy+j*S-Math.floor(H/2/S)*S;
+    const k=STARS.length;STARS.push([cx,cy]);
+    x.fillStyle=P[0];star(cx,cy,RS,th,opts.chip===k);x.fill();x.strokeStyle='rgba(40,34,26,.55)';x.lineWidth=2.2;x.stroke();                 // the star, grouted
+    x.fillStyle=P[1];poly(cx,cy,RS*.45,8,th+Math.PI/8);x.fill();x.stroke();                                                                  // its octagon
+    x.fillStyle=P[2];star(cx,cy,RS*.26,th);x.fill();x.stroke();                                                                              // its rosette
+    const g=x.createRadialGradient(cx,cy,0,cx,cy,RS);g.addColorStop(0,'rgba(255,255,255,.10)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,RS,0,7);x.fill();   // glaze sheen, round so it stays symmetric (ornament)
+    const qx=cx+S/2,qy=cy+S/2,a=S*.16,b=S*.06;x.fillStyle=P[3];x.beginPath();x.rect(qx-a,qy-b,2*a,2*b);x.rect(qx-b,qy-a,2*b,2*a);x.fill();      // cross tiles between (ornament, kept clear of the stars)
+    x.strokeStyle='rgba(40,34,26,.45)';x.lineWidth=1.5;x.stroke();}
+  for(let i=0;i<9000;i++){x.fillStyle=`rgba(${R()<.5?'255,255,255':'0,0,0'},${rr(.02,.05)})`;x.fillRect(rr(0,W),rr(0,H),1,1);}               // glaze speckle (ornament; the check must see through it)
+  x.fillStyle='#2a2119';x.fillRect(0,0,W,M);x.fillRect(0,H-M,W,M);x.fillRect(0,0,M,H);x.fillRect(W-M,0,M,H);                                 // border band
+  x.fillStyle=P[2];for(let t=M/2;t<W;t+=28){[[t,M/2],[t,H-M/2],[M/2,t],[W-M/2,t]].forEach(([u,v])=>{poly(u,v,7,4,Math.PI/4);x.fill();});}
+  x.fillStyle='rgba(238,240,230,.85)';x.font='italic 14px Georgia';x.fillText(`seed ${seed}`,M+8,H-12);}
+// READER · for each star wholly inside the field, compare every sampled point with the point 45° round from it (bilinear, RGB),
+// over the disc out to 0.95 of the star's radius, where only the star and the plain ground can be; mean difference in grey levels, per 45° wedge, worst wedge kept
+// (a first cut averaged the whole disc: good stars 4.1, a chipped one only 7.1, because one chipped point was spread over eight wedges)
+function readStars(){const d=x.getImageData(0,0,W,H).data,px=(X,Y,c)=>{const x0=Math.floor(X),y0=Math.floor(Y),fx=X-x0,fy=Y-y0,v=(a,b)=>d[(b*W+a)*4+c];
+    return v(x0,y0)*(1-fx)*(1-fy)+v(x0+1,y0)*fx*(1-fy)+v(x0,y0+1)*(1-fx)*fy+v(x0+1,y0+1)*fx*fy;};
+  return STARS.map(([cx,cy],k)=>{if(cx-RS<M+4||cx+RS>W-M-4||cy-RS<M+4||cy+RS>H-M-4)return null;const s=new Array(8).fill(0),n=new Array(8).fill(0);
+    for(let r=RS*.08;r<=RS*.95;r+=2)for(let i=0;i<120;i++){const a=i*Math.PI/60,w=Math.floor(i/15),X=cx+r*Math.cos(a),Y=cy+r*Math.sin(a),X2=cx+r*Math.cos(a+Math.PI/4),Y2=cy+r*Math.sin(a+Math.PI/4);
+      for(let c=0;c<3;c++){s[w]+=Math.abs(px(X,Y,c)-px(X2,Y2,c));n[w]++;}}
+    return{k,err:Math.max(...s.map((v,w)=>v/n[w]))};}).filter(Boolean);}                                                                   // the worst of the 8 wedges: a chip spoils one point, so it is not averaged away
+const BAR=10;                                                                                                                              // grey levels, worst wedge: good stars measure up to 5.8 (edge antialiasing + speckle), a chipped point at least 17.7 (31 floors each); the bar sits in that gap
+function run(){document.getElementById('seedlbl').textContent='seed '+seed;document.getElementById('perma').href='?seed='+seed;draw();const r=readStars();
+  const worst=Math.max(...r.map(s=>s.err));window.zellige={seed,n:r.length,worst,ok:r.length>=4&&worst<=BAR};
+  document.getElementById('chk').innerHTML=`<b>self-check, read from the finished pixels:</b> <b>${r.length}</b> whole stars, each turned an eighth round and compared with itself: worst difference <b>${worst.toFixed(2)}</b> grey levels (bar ${BAR}). ${window.zellige.ok?'Every star turns into itself.':'MISMATCH: a star does not match itself.'}`;}
+window.knownBadChip=()=>{const r0=readStars(),k=r0[Math.floor(r0.length/2)].k;draw({chip:k});const r=readStars();draw();return{chipped:k,wrong:r.filter(s=>s.err>BAR).map(s=>s.k),err:r.find(s=>s.k===k).err};};
+document.getElementById('kb').onclick=()=>{const k=window.knownBadChip();document.getElementById('chk').innerHTML+=`<br>known-bad (star ${k.chipped} cut with one point short, read, then recut): it scores ${k.err.toFixed(1)}; stars over the bar: ${k.wrong.join(', ')||'none'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

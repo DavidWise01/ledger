@@ -23,6 +23,14 @@ with sync_playwright() as p:
     chk('KNOWN-BAD: a new seed -> a different picture',pg.evaluate("document.getElementById('c').toDataURL()")!=a1)
     chk('ELI5 present',len(pg.inner_text('.eli5'))>1000)
     chk('story present',len(pg.inner_text('.story'))>800)
+    pg.goto(U(1953));pg.wait_for_function('window.anaglyph2',timeout=60000);h=pg.evaluate('window.anaglyph2');print('    v0+1',h)
+    chk('v0+1 the near hills probed on their sloping tops: every layer with an edge (5 of 5) at its depth within 0.5 px',h['all'] and h['layers']==5)
+    okh=[];kbh=[]
+    for k in range(1,21):
+        pg.goto(U(k));pg.wait_for_function('window.anaglyph2',timeout=60000);okh.append(pg.evaluate('window.anaglyph2.all'));r=pg.evaluate('knownBadHills()');kbh.append(r['hillsCaught'] and not r['othersWrong'])
+    chk(f'v0+1 20 more evenings, hills included ({sum(okh)}/20)',all(okh))
+    chk(f'KNOWN-BAD: the hills DRAWN with their depth flipped (the reader still expecting the true depth) are caught, and no other layer is blamed ({sum(kbh)}/20)',all(kbh))
+    chk('v0+1 ELI5 present',len(pg.inner_text('#eli5b'))>800)
     chk('no page errors',not errs);[print('   ',x) for x in errs]
     b.close()
 print(f"  {sum(res)} LIT / {len(res)-sum(res)} DEAD");sys.exit(0 if all(res) else 1)
