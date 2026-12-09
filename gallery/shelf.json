@@ -1,5 +1,10 @@
 [
   {
+    "page": "papercut-lighthouse.html",
+    "seed": 1850,
+    "label": "the lighthouse keeper's box"
+  },
+  {
     "page": "contour-island-survey.html",
     "seed": 1890,
     "label": "the island survey"

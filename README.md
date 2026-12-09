@@ -287,3 +287,16 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   Known-bad: the first wave painted as 2.5 half-waves. The page still says "all fit"; the pixels show it 4.5 px off the hull.
 - `tests/gallery_h1_riso_print_test.py`: riso cars read from the **final grainy print**. Each pixel's colour is separated back into the three inks,
   the grain is smoothed over 5×5 pixels, and the outlines are read. 140 of 146 cars are readable; the worst offset is 1.36 px, against a 2 px bar. Known-bad: 6 px reads as 5.7.
+
+---
+
+## v0+19 · 2026-12-09 · the lighthouse keeper's box; op art read from its rings; the engraving gets its card (appended)
+
+- `gallery/papercut-lighthouse.html`: a layered paper cut, with 5 to 8 sheets from pale far hills to dark near ones, soft gap shadows, and a lighthouse with its beam.
+  The self-check finds each sheet's flat paper colour in the finished **pixels** (≥ 200 samples each); all sheets show on 41 of 41 seeds.
+  Known-bad: two sheets cut from the same paper, and the picture shows one sheet fewer.
+- `tests/gallery_h1_opart_test.py`: op art's rings are read from the painted checkerboard. The test replays the page's own seeded dice to recover tilt and twist,
+  walks out along each sector on the near sheet, and reads the colour flips. Each square is a flat quad, so its painted edge is the **chord**
+  between its corners, not the circle, and the expected edge is that chord, projected. The outer 45% of edges are scored (inner rings hide behind the far sheet):
+  12 of 12 boards, every edge at equal proper distance. Known-bad: rings equally spaced in plain radius fit at most 52% of the same edges.
+- `gallery/index.html`: a card for the other session's engraving (v0+17), which had none.

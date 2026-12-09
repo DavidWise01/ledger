@@ -55,3 +55,8 @@ mosaic-heron added as PAINT. Totals: PAINT 9 · MODEL 6 · COUNT 0. Next: waterc
 
 watercolour: MODEL → PAINT. riso: PAINT (layer) → PAINT (final print). contour-island-survey added as PAINT.
 Totals: PAINT 11 · MODEL 5 (op art, marbling, knotwork, glass, chalkboard) · COUNT 0.
+
+## Update 4 · 2026-12-09 (appended)
+
+op art: MODEL → PAINT (outer rings; inner rings unread, behind the far sheet). papercut-lighthouse and engraving-lightning-rod (other session) counted as PAINT.
+Totals: PAINT 14 · MODEL 4 (marbling, knotwork, glass, chalkboard) · COUNT 0.
