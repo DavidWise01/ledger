@@ -44,3 +44,9 @@ COUNT → PAINT for linocut, stipple and sampler, via `tests/gallery_h1_pixels_t
 New totals: PAINT 7 (incl. deco-lake-limited) · MODEL 7 · COUNT 0.
 The stipple known-bad leaves 5% of dots unpainted, but only ~3% register missing: neighbouring dots overlap the gap. The threshold (98%) sits between.
 Next: MODEL → PAINT, starting with riso.
+
+## Update 2 · 2026-12-09 (appended)
+
+riso: MODEL → PAINT (layer), via `tests/gallery_h1_riso_test.py`. It reads the ink layer as painted, before the grain-and-offset print step;
+the final print adds grain, which the outline reader can't see through. 15 of 288 cars are overlapped in their ink and left unread.
+mosaic-heron added as PAINT. Totals: PAINT 9 · MODEL 6 · COUNT 0. Next: watercolour, op art, marbling, knotwork, glass, chalkboard.

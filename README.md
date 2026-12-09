@@ -261,3 +261,16 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   - stipple: ink under every one of 66,507 dots;
   - sampler: thread at the centre of every one of 2,700 stitches.
   Each has a known-bad that removes paint but leaves the page's own number unchanged.
+
+---
+
+## v0+16 · 2026-12-09 · the heron on the bathhouse floor, and riso moved to a pixel check (appended)
+
+- `gallery/mosaic-heron.html`: a floor mosaic, with large tiles for sky and water and cut tiles for the heron and the sun's edge.
+  The self-check flood-fills the finished **pixels**: every patch of colour fenced in by grout is one tile, and the count must equal the tiles laid
+  (4,656 for seed 79; 41 of 41 seeds exact). The first version came up 1 to 3 short on most seeds: rotation and jitter let
+  neighbouring large tiles touch through an anti-aliased pixel. Widening the grout fixed it; the threshold was left alone.
+  Known-bad: one tile pushed against its neighbour, so the count drops.
+- `tests/gallery_h1_riso_test.py`: reads each car's printed outline in its ink layer and checks it hangs straight below its pin.
+  273 of 288 cars are readable over 21 seeds; the rest overlap other shapes in the same ink and are counted unreadable, not passed.
+  The worst offset is 0.93 px. Known-bad: a car painted 6 px sideways reads as 5.6 px swung.

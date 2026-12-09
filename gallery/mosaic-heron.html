@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mosaic · the heron on the bathhouse floor · generative</title>
+<style>
+  body{margin:0;background:#1c1916;color:#eee4d2;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c8bba3}
+  button{font:inherit;background:#3a332b;color:#eee4d2;border:1px solid #a58e68;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#e0b46a}
+  .eli5{border:2px solid #a58e68;border-radius:12px;padding:1rem 1.3rem;background:#352f28;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#f0c97e} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c8bba3;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8b7d66;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1100" height="1100"></canvas>
+  <div class="bar"><button id="again">lay another floor</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> a <b>mosaic</b> is a picture made of lots of tiny tiles. The Romans made floors like this from little cubes of coloured stone and glass, pressed one at a time into wet cement. The pale lines between the tiles are the <b>grout</b>, the cement that shows. Big tiles fill the easy parts, like the sky and water. Where the picture needs detail (the heron's neck, its beak, the sun's edge), the tile-layer cuts the tiles smaller. This page lays a new floor every time. Then it <b>checks its own work</b>: it looks at the finished picture, finds every patch of colour that's fenced in by grout, and counts them. That number must be exactly the number of tiles it laid. If two tiles were pushed together with no grout between them, the count would come up one short.</div>
+  <p class="story">The bathhouse at the lake was built by a man who had made his money in fish, and he wanted the floor of the warm room to show the lake as it looked from his dock at sunrise: the flat water, the reeds, and the grey heron that stood in the shallows every morning as if it owned the place, which in a sense it did. The mosaicist was a woman from the coast with a boy to carry her baskets. She laid the sky first, in big pale squares, fast, a hand's width at a time; then the water in bands; then she knelt for two days over the heron, cutting each cube in half and in half again with a little hammer on an iron edge, because a neck that curves needs small stones or it looks like stairs. The boy's job was to sort the cubes by colour into the baskets and, at the end of each day, to count what she had laid, so the fish man could be charged by the stone. He counted by the grout: run your finger along the lines, he said, and every place your finger has to go round is one tile. The fish man thought that was ridiculous until the day the boy came up one short and the woman found two cubes in the heron's eye, pressed together so tight that the cement had never got between them. She prised them apart and set them again. The fish man paid for every stone. The heron is still there, under the dust, if you know which field to dig in.</p>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the colours, the scene and the slight tilt of each tile are decoration. The tile count read from the grout is the instrument.</div>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+const GROUT=[46,42,38],B=40;                                     // mortar colour; border width
+const dseg=(px,py,ax,ay,bx,by)=>{const vx=bx-ax,vy=by-ay,t=Math.max(0,Math.min(1,((px-ax)*vx+(py-ay)*vy)/(vx*vx+vy*vy)));return Math.hypot(px-ax-t*vx,py-ay-t*vy);};
+let SC;                                                            // the scene, set per seed
+function scene(){const hz=rr(520,580),hx=rr(300,760),hy=hz+rr(120,160),sx=hx>530?rr(190,330):rr(760,900),sy=hz-rr(70,150),sr=rr(60,85);
+  const neck=[[hx+10,hy-150],[hx+60,hy-210],[hx+30,hy-270],[hx+55,hy-320]];return{hz,sx,sy,sr,hx,hy,neck,reeds:Array.from({length:ri(7,12)},()=>[rr(60,W-60),rr(.2,1)])};}
+function heronAt(px,py){const s=SC,{hx,hy,neck}=s,K=1.55;px=hx+(px-hx)/K;py=hy+(py-hy)/K;
+  if(((px-hx)/95)**2+((py-(hy-110))/55)**2<1)return'body';
+  for(let i=0;i<neck.length-1;i++)if(dseg(px,py,...neck[i],...neck[i+1])<12)return'neck';
+  const [ex,ey]=neck[neck.length-1];if(Math.hypot(px-ex-6,py-ey+4)<5)return'eye';if(Math.hypot(px-ex,py-ey)<22)return'head';
+  if(dseg(px,py,ex+10,ey,ex+95,ey+18)<6)return'beak';
+  if(dseg(px,py,hx-10,hy-60,hx-18,hy+40)<4||dseg(px,py,hx+20,hy-60,hx+26,hy+40)<4)return'leg';
+  if(px<hx-60&&px>hx-150&&py>hy-150&&py<hy-80&&(py-(hy-150))>(hx-60-px)*.45)return'tail';return null;}
+function colourAt(px,py){const s=SC;const h=heronAt(px,py);
+  if(h==='beak')return[214,150,48];if(h==='eye')return[230,190,40];if(h==='head')return[236,236,230];
+  if(h==='neck')return[170,178,188];if(h==='body'||h==='tail')return py<s.hy-130?[118,124,132]:[150,156,162];if(h==='leg')return[120,96,60];
+  if(py<s.hz){if(Math.hypot(px-s.sx,py-s.sy)<s.sr)return[244,176,64];const t=py/s.hz;return[Math.round(54+190*t),Math.round(78+84*t),Math.round(140-30*t)];}
+  for(const[rx,k]of s.reeds)if(Math.abs(px-rx-Math.sin(py*.02)*8)<8&&py>s.hz-110-k*130&&py<s.hz+50)return py<s.hz-90-k*120?[120,84,40]:[70,96,44];
+  if(Math.abs(px-s.sx)<s.sr*1.3*(1-(py-s.hz)/400)&&(Math.floor((py-s.hz)/18)%2===0))return[226,162,70];   // the sun broken on the water
+  const t=(py-s.hz)/(H-s.hz);return[Math.round(52+30*(1-t)),Math.round(88+40*(1-t)),Math.round(120+30*(1-t))];}
+function needsFine(cx,cy,c){const s=SC;for(const[dx,dy]of[[0,0],[-c/2,-c/2],[c/2,-c/2],[-c/2,c/2],[c/2,c/2]]){if(heronAt(cx+dx,cy+dy))return true;}
+  return Math.abs(Math.hypot(cx-s.sx,cy-s.sy)-s.sr)<c;}
+function lay(opts){opts=opts||{};R=rng(seed);SC=scene();
+  x.fillStyle=`rgb(${GROUT})`;x.fillRect(0,0,W,H);
+  const tiles=[];const C=17,F=C/2;
+  for(let gy=B;gy+C<=H-B+.01;gy+=C)for(let gx=B;gx+C<=W-B+.01;gx+=C){
+    if(needsFine(gx+F,gy+F,C)){for(const[ox,oy]of[[0,0],[F,0],[0,F],[F,F]])tiles.push({x:gx+ox+F/2,y:gy+oy+F/2,s:F-4});}
+    else tiles.push({x:gx+F,y:gy+F,s:C-5});}
+  let k=0;for(const t of tiles){const fine=t.s<8,c=colourAt(t.x,t.y),v=rr(-14,14),a=rr(-.04,.04)*(fine?.5:1),j=fine?0:.6;
+    x.save();x.translate(t.x+rr(-j,j),t.y+rr(-j,j));x.rotate(a);x.fillStyle=`rgb(${c.map(u=>Math.max(0,Math.min(255,Math.round(u+v)))).join(',')})`;
+    const ext=(opts.fuse===k)?(fine?4.5:5):0;x.fillRect(-t.s/2,-t.s/2,t.s+ext,t.s);x.restore();k++;}       // KNOWN-BAD: one tile stretched to touch its neighbour
+  // a key-pattern border in two stones (ornament)
+  for(let i=0;i<(W-2*B)/C;i++){x.fillStyle=i%2?'#a0583a':'#d8c49a';[[B+i*C,10],[B+i*C,H-B+10],[10,B+i*C],[W-B+10,B+i*C]].forEach(([u,w])=>x.fillRect(u+2,w+2,C-4,C-4));}
+  return tiles.length;}
+// count the tiles by looking: every patch of colour fenced in by grout is one tile
+function countTiles(){const img=x.getImageData(B,B,W-2*B,H-2*B),d=img.data,w=W-2*B,h=H-2*B,lab=new Int32Array(w*h);
+  const g=i=>Math.abs(d[i*4]-GROUT[0])+Math.abs(d[i*4+1]-GROUT[1])+Math.abs(d[i*4+2]-GROUT[2])<30;
+  let n=0,tiny=0;const st=[];
+  for(let i=0;i<w*h;i++){if(lab[i]||g(i))continue;n++;let size=0;st.push(i);lab[i]=n;
+    while(st.length){const p=st.pop();size++;const px=p%w,py=(p-px)/w;
+      for(const q of[px>0?p-1:-1,px<w-1?p+1:-1,py>0?p-w:-1,py<h-1?p+w:-1])if(q>=0&&!lab[q]&&!g(q)){lab[q]=n;st.push(q);}}
+    if(size<6){n--;tiny++;}}
+  return{n,tiny};}
+function run(){document.getElementById('seedlbl').textContent='seed '+seed;document.getElementById('perma').href='?seed='+seed;
+  const laid=lay(),c=countTiles();window.mosaic={seed,laid,counted:c.n,ok:c.n===laid};
+  document.getElementById('chk').innerHTML=`<b>self-check, read from the finished floor:</b> patches of colour fenced in by grout: <b>${c.n.toLocaleString()}</b> · tiles laid: <b>${laid.toLocaleString()}</b>. ${window.mosaic.ok?'Every tile has grout all the way round.':'MISMATCH: some tiles touch.'}`;}
+window.fuseOne=k=>{const laid=lay({fuse:k}),c=countTiles();lay();return{laid,counted:c.n};};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>
