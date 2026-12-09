@@ -50,3 +50,8 @@ Next: MODEL → PAINT, starting with riso.
 riso: MODEL → PAINT (layer), via `tests/gallery_h1_riso_test.py`. It reads the ink layer as painted, before the grain-and-offset print step;
 the final print adds grain, which the outline reader can't see through. 15 of 288 cars are overlapped in their ink and left unread.
 mosaic-heron added as PAINT. Totals: PAINT 9 · MODEL 6 · COUNT 0. Next: watercolour, op art, marbling, knotwork, glass, chalkboard.
+
+## Update 3 · 2026-12-09 (appended)
+
+watercolour: MODEL → PAINT. riso: PAINT (layer) → PAINT (final print). contour-island-survey added as PAINT.
+Totals: PAINT 11 · MODEL 5 (op art, marbling, knotwork, glass, chalkboard) · COUNT 0.

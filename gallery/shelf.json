@@ -1,5 +1,10 @@
 [
   {
+    "page": "contour-island-survey.html",
+    "seed": 1890,
+    "label": "the island survey"
+  },
+  {
     "page": "engraving-lightning-rod.html",
     "seed": 1760,
     "label": "the rod on the barn"

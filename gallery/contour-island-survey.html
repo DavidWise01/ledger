@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>contour map · the island survey · generative</title>
+<style>
+  body{margin:0;background:#e8e1cf;color:#3a2c1c;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 12px 34px rgba(60,40,20,.25)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#6b5a44}
+  button{font:inherit;background:#f5efe0;border:1px solid #9c8462;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#8a4b1c}
+  .eli5{border:2px solid #8a4b1c;border-radius:12px;padding:1rem 1.3rem;background:#f5efe0;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#8a4b1c} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#6b5a44;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#9c8462;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1100" height="1100"></canvas>
+  <div class="bar"><button id="again">survey another island</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this is a <b>map that shows how high the ground is</b>. Each thin brown line joins up places that are <b>exactly the same height</b>, like the edge of a bathtub ring. Walk along one line and you never go up or down. Where the lines bunch close together the hill is <b>steep</b>; where they're far apart it's gentle. Every fifth line is darker so you can count them quickly, and the colours change as you climb, from green by the shore to brown and then pale at the top. The blue is the lake and the sea, getting darker as it gets deeper. This page makes up a new island every time and draws its map. Then it <b>checks its own drawing</b>: along a few straight lines across the paper, it counts how many brown contour marks were actually painted, and makes sure every height step the island really has got its line.</div>
+  <p class="story">The survey party came out to the island in a hired fishing boat in the last week of August: an old surveyor with a bad knee, his niece who did the arithmetic, and two men from the mainland to carry the chain and the level. They had six days. They set up on the beach, ran a line straight up the slope, and every few yards one man held the staff while the old surveyor read it through the level and called out a number, and the niece wrote it down and worked out the height. At night they spread the sheets on a crate in the tent and she drew the lines in by lamplight: every place that came out ten feet above the sea, joined up; then twenty, then thirty. On the fourth day the boat that brought their supper also brought news that a storm was coming, and they rushed the north side, and when she inked it that night she said one of the hills looked wrong, too steep on one face, as if a line were missing. The old man said a hill can be steep. She said a hill can't skip a height; if you walk from forty feet to sixty you pass through fifty somewhere. They went back up in the morning with the storm coming in, found the fifty-foot shoulder they'd stepped right over, and drew it in. The map was printed that winter. It's the one you're looking at, more or less, and the line she found is on it.</p>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the tints, grid, compass, title cartouche and scale bar are decoration. The count of contour marks along the transects is the instrument.</div>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+const M=60,MW=W-2*M,MH=H-2*M-80,DZ=10;                          // map frame; contour interval 10 ft
+const LINE=[110,72,34],INDEX=[62,38,14];                            // contour inks, kept off every tint
+let HF,levelOf;
+function field(){const hills=Array.from({length:ri(4,7)},()=>({x:rr(.25,.75)*MW,y:rr(.25,.75)*MH,a:rr(60,170),s:rr(70,180)}));
+  const pits=Array.from({length:ri(1,2)},()=>({x:rr(.35,.65)*MW,y:rr(.35,.65)*MH,a:rr(40,90),s:rr(40,70)}));
+  const g=document.createElement('canvas');const nW=16,nH=16,nz=Array.from({length:(nW+1)*(nH+1)},()=>R()*2-1);
+  const noise=(u,v)=>{const fx=u/MW*nW,fy=v/MH*nH,i=Math.min(nW-1,Math.floor(fx)),j=Math.min(nH-1,Math.floor(fy)),s=fx-i,t=fy-j,S=k=>k*k*(3-2*k),a=nz[j*(nW+1)+i],b=nz[j*(nW+1)+i+1],c=nz[(j+1)*(nW+1)+i],d=nz[(j+1)*(nW+1)+i+1];return a+(b-a)*S(s)+(c-a)*S(t)+(a-b-c+d)*S(s)*S(t);};
+  const hf=new Float32Array(MW*MH);
+  for(let v=0;v<MH;v++)for(let u=0;u<MW;u++){let h=-55;for(const k of hills)h+=k.a*Math.exp(-((u-k.x)**2+(v-k.y)**2)/(2*k.s*k.s));
+    for(const k of pits)h-=k.a*Math.exp(-((u-k.x)**2+(v-k.y)**2)/(2*k.s*k.s));h+=14*noise(u,v);
+    const ex=Math.min(u,v,MW-1-u,MH-1-v);if(ex<90)h-=(90-ex)*.9;hf[v*MW+u]=h;}
+  return hf;}
+function tint(h){if(h<0){const t=Math.min(1,-h/80);return[Math.round(170-90*t),Math.round(205-90*t),Math.round(225-60*t)];}
+  const stops=[[0,[196,214,160]],[40,[214,214,150]],[90,[205,180,120]],[150,[190,160,120]],[230,[236,228,214]]];
+  for(let i=0;i<stops.length-1;i++){const[a,ca]=stops[i],[b,cb]=stops[i+1];if(h<=b){const t=(h-a)/(b-a);return ca.map((c,k)=>Math.round(c+(cb[k]-c)*t));}}return stops[stops.length-1][1];}
+function draw(opts){opts=opts||{};R=rng(seed);HF=field();
+  levelOf=h=>Math.floor(h/DZ);
+  x.fillStyle='#efe7d3';x.fillRect(0,0,W,H);
+  const img=x.getImageData(M,M,MW,MH),d=img.data;
+  for(let v=0;v<MH;v++)for(let u=0;u<MW;u++){const i=v*MW+u,p=i*4,h=HF[i];let c=tint(h);
+    const L=levelOf(h),Lr=u<MW-1?levelOf(HF[i+1]):L,Ld=v<MH-1?levelOf(HF[i+MW]):L;
+    if((L!==Lr||L!==Ld)&&h>=-DZ*0.999){const top=Math.max(L,Lr,Ld);                 // a contour mark: the level being crossed
+      if(!(opts.skip!==undefined&&top===opts.skip))c=(top%5===0)?INDEX:LINE;}
+    d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];d[p+3]=255;}
+  x.putImageData(img,M,M);
+  // ornament: grid ticks in the margin only, frame, compass, cartouche, scale bar
+  x.strokeStyle='#3a2c1c';x.lineWidth=2;x.strokeRect(M-6,M-6,MW+12,MH+12);x.lineWidth=.8;x.strokeRect(M-12,M-12,MW+24,MH+24);
+  x.fillStyle='#3a2c1c';x.font='11px Georgia,serif';for(let k=0;k<=10;k++){const u=M+k*MW/10;x.fillRect(u,M-12,1,6);x.fillText(String.fromCharCode(65+k),u-3,M-16);const v=M+k*MH/10;x.fillRect(M-12,v,6,1);x.fillText(String(k),M-26,v+4);}
+  const cx=W-M-40,cy=M+MH+44;x.beginPath();x.moveTo(cx,cy-26);x.lineTo(cx+7,cy);x.lineTo(cx,cy+26);x.lineTo(cx-7,cy);x.closePath();x.fill();x.font='bold 14px Georgia,serif';x.fillText('N',cx-5,cy-30);
+  x.font='italic 26px Georgia,serif';x.fillText(['Survey of Gull Island','Survey of Long Island Lake','Survey of Three Hills Island','Survey of the North Skerry'][ri(0,3)],M,M+MH+46);
+  x.font='13px Georgia,serif';x.fillText(`contour interval ${DZ} ft · every fifth line heavy · soundings in blue · seed ${seed}`,M,M+MH+70);
+  const sb=M+MW*.45;for(let k=0;k<5;k++){x.fillStyle=k%2?'#efe7d3':'#3a2c1c';x.fillRect(sb+k*40,M+MH+58,40,8);}x.strokeRect(sb,M+MH+58,200,8);x.fillStyle='#3a2c1c';x.fillText('0',sb-3,M+MH+80);x.fillText('500 ft',sb+188,M+MH+80);}
+// read the transects: count painted contour pixels along rows, against the marks the height field calls for
+function readTransects(){const rows=[.2,.35,.5,.65,.8].map(f=>Math.round(f*MH));const d=x.getImageData(M,M,MW,MH).data;let painted=0,expected=0;
+  const isInk=p=>(Math.abs(d[p]-LINE[0])+Math.abs(d[p+1]-LINE[1])+Math.abs(d[p+2]-LINE[2])<6)||(Math.abs(d[p]-INDEX[0])+Math.abs(d[p+1]-INDEX[1])+Math.abs(d[p+2]-INDEX[2])<6);
+  const per=[];for(const v of rows){let a=0,e=0;for(let u=0;u<MW;u++){if(isInk((v*MW+u)*4))a++;const i=v*MW+u,h=HF[i],L=levelOf(h),Lr=u<MW-1?levelOf(HF[i+1]):L,Ld=v<MH-1?levelOf(HF[i+MW]):L;if((L!==Lr||L!==Ld)&&h>=-DZ*0.999)e++;}painted+=a;expected+=e;per.push([a,e]);}
+  return{painted,expected,per};}
+function run(){document.getElementById('seedlbl').textContent='seed '+seed;document.getElementById('perma').href='?seed='+seed;draw();const t=readTransects();
+  let top=-1e9;for(const h of HF)if(h>top)top=h;
+  window.survey={seed,painted:t.painted,expected:t.expected,summit:Math.round(top),ok:t.painted===t.expected&&t.expected>40};
+  document.getElementById('chk').innerHTML=`<b>self-check, read from the finished map:</b> along five transects, <b>${t.painted}</b> contour marks are painted; the island's height steps call for <b>${t.expected}</b>. ${window.survey.ok?'No height skipped.':'MISMATCH: a contour is missing.'} Summit about ${Math.round(top)} ft.`;}
+window.skipLevel=L=>{draw({skip:L});const t=readTransects();draw();return t;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

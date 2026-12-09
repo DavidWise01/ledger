@@ -274,3 +274,16 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
 - `tests/gallery_h1_riso_test.py`: reads each car's printed outline in its ink layer and checks it hangs straight below its pin.
   273 of 288 cars are readable over 21 seeds; the rest overlap other shapes in the same ink and are counted unreadable, not passed.
   The worst offset is 0.93 px. Known-bad: a car painted 6 px sideways reads as 5.6 px swung.
+
+---
+
+## v0+18 · 2026-12-09 · the island survey; watercolour and riso read from the finished picture (appended)
+
+- `gallery/contour-island-survey.html`: a hand-tinted topographic map, with a 10 ft interval and every fifth line heavy.
+  The self-check counts contour-ink pixels along five transects of the finished map and compares them with the height steps the island calls for
+  (253 = 253 for seed 1890; 25 of 25 islands). Known-bad: leave the 50 ft line unpainted, and 13 marks go missing.
+- `tests/gallery_h1_ships_test.py`: watercolour's standing waves are read from the painted water. The darkest pixel in each wave's band gives its height
+  at every column; the lobes counted equal the half-waves (16 of 16 paintings), and both ends sit at the hull within 2.2 px.
+  Known-bad: the first wave painted as 2.5 half-waves. The page still says "all fit"; the pixels show it 4.5 px off the hull.
+- `tests/gallery_h1_riso_print_test.py`: riso cars read from the **final grainy print**. Each pixel's colour is separated back into the three inks,
+  the grain is smoothed over 5×5 pixels, and the outlines are read. 140 of 146 cars are readable; the worst offset is 1.36 px, against a 2 px bar. Known-bad: 6 px reads as 5.7.

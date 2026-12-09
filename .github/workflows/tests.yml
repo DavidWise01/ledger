@@ -39,4 +39,7 @@ jobs:
       - run: python tests/gallery_h1_riso_test.py "$PWD/gallery"
       - run: python tests/gallery_mosaic_test.py "$PWD/gallery"
       - run: python tests/gallery_engraving_test.py "$PWD/gallery"
+      - run: python tests/gallery_h1_ships_test.py "$PWD/gallery"
+      - run: python tests/gallery_h1_riso_print_test.py "$PWD/gallery"
+      - run: python tests/gallery_survey_test.py "$PWD/gallery"
       - run: python tests/seedlock_test.py
