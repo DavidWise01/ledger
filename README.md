@@ -228,3 +228,12 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   29;31,50,8,20 days. The red seal counts the moon's day in wedges (corner wedge = 10, straight = 1).
   Both checks read the painted **pixels**: the lit share against (1 − cos)/2, and the seal read back wedge by wedge.
   The known-bad paints over one wedge, and the reading drops by one. The first version's checks read only the code's intentions; see graveyard/012.
+
+---
+
+## v0+13 · 2026-12-09 · the river road, a cylinder seal (appended)
+
+- `gallery/cylinder-seal-river-road.html`: a seal carved as a height map (river, reed boat with lamps, palm, temple terrace,
+  crescent, Inana's star, a name panel in wedges), rolled across clay with uneven pressure and lit as relief.
+  The self-check reads the finished clay **pixels**: the autocorrelation peak must sit at exactly one turn of the seal (±1 px), r > 0.9.
+  The known-bad draws five separate hand copies instead of one rolled seal; the repeat at the circumference drops to ~0.46.

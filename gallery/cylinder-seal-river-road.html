@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cylinder seal · the river road · generative</title>
+<style>
+  body{margin:0;background:#2a211b;color:#eadbc6;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c7b49a}
+  button{font:inherit;background:#3b2f26;color:#eadbc6;border:1px solid #8a6f55;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#e6a35c}
+  .eli5{border:2px solid #e6a35c;border-radius:12px;padding:1rem 1.3rem;background:#352a22;font-size:16.5px;line-height:1.65;max-width:80ch}
+  .eli5 b{color:#ffc07a} .story{font-style:italic;max-width:80ch;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c7b49a;margin-top:1rem;max-width:80ch;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8a7560;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1400" height="980"></canvas>
+  <div class="bar"><button id="again">roll another seal</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> in Sumer, people didn't sign with a pen. They had a <b>little stone tube</b>, about the size of your thumb, with a picture carved into it <b>backwards and inside out</b>. You rolled it across wet clay like a tiny rolling pin, and the picture came up <b>raised and the right way round</b>. Roll it farther and the picture <b>comes round again</b>, the same every time, because it's the same stone going round. That's how you know it's really yours. This page carves a new seal every time and rolls it across clay. Then it <b>checks its own work</b>: it looks at the finished clay, finds how far apart the copies of the picture are, and makes sure that's exactly once round the stone.</div>
+  <p class="story">Puzur the seal-cutter works under an awning by the Ur quay, and the job on his bench this morning is for a courier. The temple is sending a copy of the priestess's forty-two hymns up the river, house by house, from Eridu at the marsh edge to Agade at the top of the land, and every jar of tablets will be sealed shut with a lump of clay so that nobody can open it on the way without the break showing. The courier needs a seal of his own. Puzur cuts what the job is: the river at the bottom, in ripples; a reed boat on it with lamps lit along the gunwale, one for each night of the trip he has been told to expect; the terrace of the moon god's house behind, three steps high; palms; the new crescent and the eight-pointed star of Inana above; and a little framed panel of wedges with the courier's name, carved mirror-wise so it reads true in the clay. He rolls a test across a slab of wet clay before he hands it over, the way he always does, and runs his thumb along the strip to feel the picture come round, and round, and round again at exactly the same stride. If it didn't, if one copy were a hair longer than the next, it wouldn't be a seal: it would be three drawings, and anyone could have made them. The courier takes the seal on a cord round his neck. The boat on it is a promise: every lamp is a night, and the slab, drying in the sun, is the receipt.</p>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the clay colour, cracks and grain are decoration. The repeat measurement in the line above is the instrument.</div>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+const SX=60,SY=300,SW=1280,SH=400;                     // the rolled strip on the slab
+
+// carve one turn of the seal: a P×SH height map, white = raised in the clay
+function carve(P,R2){const rr2=(a,b)=>a+(b-a)*R2(),ri2=(a,b)=>a+Math.floor(R2()*(b-a+1));
+  const c=document.createElement('canvas');c.width=P;c.height=SH;const g=c.getContext('2d');
+  g.fillStyle='#000';g.fillRect(0,0,P,SH);g.fillStyle='#fff';g.strokeStyle='#fff';g.lineCap='round';
+  g.fillRect(0,14,P,7);g.fillRect(0,SH-21,P,7);                                      // the seal's top and bottom borders
+  for(let k=0;k<3;k++){g.lineWidth=3.5;g.beginPath();const y=SH-42-k*17,a=rr2(3,5),ph=rr2(0,6);  // the river
+    for(let px=0;px<=P;px+=4){const yy=y+a*Math.sin(px/P*2*Math.PI*ri2(3,5)+ph);px?g.lineTo(px,yy):g.moveTo(px,yy);}g.stroke();}
+  const bx=rr2(.28,.32)*P,bw=P*.34,by=SH-112;                                         // the reed boat, prow and stern curled up
+  g.lineWidth=13;g.beginPath();g.moveTo(bx-bw/2,by-50);g.quadraticCurveTo(bx-bw/2+6,by+18,bx,by+18);g.quadraticCurveTo(bx+bw/2-6,by+18,bx+bw/2,by-50);g.stroke();
+  for(let k=0;k<5;k++){g.lineWidth=2.5;g.beginPath();g.moveTo(bx-bw/2+bw*(.2+k*.15),by+2);g.lineTo(bx-bw/2+bw*(.2+k*.15)+6,by+16);g.stroke();}  // reed bindings
+  const lamps=ri2(4,7);for(let k=0;k<lamps;k++){const lx=bx-bw*.3+bw*.6*k/(lamps-1);g.beginPath();g.arc(lx,by-14,6.5,0,7);g.fill();g.lineWidth=3;g.beginPath();g.moveTo(lx,by-22);g.lineTo(lx,by-31);g.stroke();}
+  const zx=rr2(.72,.76)*P,zb=SH-112,zw=P*.22;                                  // the temple terrace, three stages
+  [[1,0],[.7,1],[.44,2]].forEach(([f,l])=>{g.fillRect(zx-zw*f/2,zb-(l+1)*38,zw*f,34);});g.fillRect(zx-7,zb-110,14,110);
+  for(let k=0;k<1;k++){const px=rr2(.54,.57)*P,py=SH-112;g.lineWidth=7;g.beginPath();g.moveTo(px,py);g.quadraticCurveTo(px+6,py-60,px+2,py-120);g.stroke();  // palms
+    for(let f=0;f<6;f++){const a=-Math.PI/2+(f-2.5)*.42;g.lineWidth=4;g.beginPath();g.moveTo(px+2,py-120);g.quadraticCurveTo(px+2+Math.cos(a)*30,py-120+Math.sin(a)*30-8,px+2+Math.cos(a)*46,py-120+Math.sin(a)*46+16);g.stroke();}}
+  const mx=rr2(.62,.66)*P,my=62;g.beginPath();g.arc(mx,my,24,0,7);g.fill();g.fillStyle='#000';g.beginPath();g.arc(mx+10,my-6,22,0,7);g.fill();g.fillStyle='#fff';  // crescent
+  const sx=rr2(.84,.90)*P,sy=70;for(let k=0;k<8;k++){const a=k*Math.PI/4;g.lineWidth=k%2?3:5;g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+Math.cos(a)*(k%2?16:24),sy+Math.sin(a)*(k%2?16:24));g.stroke();}  // Inana's star
+  g.beginPath();g.arc(sx,sy,6,0,7);g.fill();
+  const px0=rr2(.17,.19)*P,pw=P*.24;g.lineWidth=3;g.strokeRect(px0,36,pw,92);g.beginPath();g.moveTo(px0,82);g.lineTo(px0+pw,82);g.stroke();  // the name panel
+  for(let row=0;row<2;row++)for(let w=0;w<ri2(4,6);w++){const wx=px0+10+w*pw/6.2,wy=46+row*46;const t=R2();g.beginPath();
+    if(t<.5){g.moveTo(wx,wy);g.lineTo(wx+12,wy);g.lineTo(wx+6,wy+8);g.closePath();g.fill();g.lineWidth=2.5;g.beginPath();g.moveTo(wx+6,wy+6);g.lineTo(wx+6,wy+28);g.stroke();}
+    else{g.moveTo(wx,wy+14);g.lineTo(wx+14,wy+6);g.lineTo(wx+14,wy+22);g.closePath();g.fill();}}
+  const b=document.createElement('canvas');b.width=P;b.height=SH;const bg=b.getContext('2d');bg.filter='blur(2.2px)';bg.drawImage(c,0,0);
+  const d=bg.getImageData(0,0,P,SH).data,h=new Float32Array(P*SH);for(let i=0;i<P*SH;i++)h[i]=d[i*4]/255;return{h,lamps};}
+
+function luminanceStrip(){const d=x.getImageData(SX,SY+40,SW,SH-80).data,rows=[];for(let y=0;y<SH-80;y+=3){const r=new Float32Array(SW);let m=0;for(let i=0;i<SW;i++){const k=(y*SW+i)*4;r[i]=.3*d[k]+.59*d[k+1]+.11*d[k+2];m+=r[i];}m/=SW;for(let i=0;i<SW;i++)r[i]-=m;rows.push(r);}return rows;}
+// read the stride back from the clay: normalised autocorrelation of the painted pixels
+function measureRepeat(){const rows=luminanceStrip();let best=0,bl=0;const cs={};
+  for(let lag=200;lag<=560;lag++){let s=0,a=0,b=0;for(const r of rows)for(let i=0;i+lag<SW;i++){s+=r[i]*r[i+lag];a+=r[i]*r[i];b+=r[i+lag]*r[i+lag];}const c=s/Math.sqrt(a*b);cs[lag]=c;if(c>best){best=c;bl=lag;}}
+  return{lag:bl,peak:best};}
+
+function draw(opts){opts=opts||{};R=rng(seed);
+  // the clay slab
+  const sl=x.createLinearGradient(0,0,W,H);sl.addColorStop(0,'#a8784e');sl.addColorStop(1,'#8a5f3c');x.fillStyle='#231a14';x.fillRect(0,0,W,H);
+  x.fillStyle=sl;x.beginPath();x.roundRect(20,24,W-40,H-48,46);x.fill();
+  const P=ri(330,400),off=ri(0,P-1),cell=carve(P,rng(seed^0x5ea1));const lampsOnSeal=cell.lamps;
+  const cells=opts.handDrawn?[0,1,2,3,4].map(k=>carve(P,rng(seed*7+k+1))):null;          // KNOWN-BAD: a new hand-drawn copy each time round
+  const tilt=rr(-.18,.18),pr0=rr(0,6);
+  const hf=new Float32Array(SW*SH);
+  for(let y=0;y<SH;y++)for(let i=0;i<SW;i++){const u=i+off,cc=cells?cells[Math.floor(u/P)%5]:cell,v=cc.h[y*P+(u%P)];
+    const press=.78+.18*Math.sin(i/SW*Math.PI*1.3+pr0)+tilt*(y/SH-.5);                 // the hand presses unevenly along the roll
+    const edge=Math.min(1,y/18,(SH-1-y)/18);hf[y*SW+i]=v*press*edge;}
+  const img=x.getImageData(0,0,W,H),d=img.data,L=[-.55,-.62,.56],gain=26;
+  for(let py=0;py<H;py++)for(let px=0;px<W;px++){const k=(py*W+px)*4;if(d[k+3]===0)continue;
+    let nx=0,ny=0;const ix=px-SX,iy=py-SY;
+    if(ix>0&&ix<SW-1&&iy>0&&iy<SH-1){nx=(hf[iy*SW+ix+1]-hf[iy*SW+ix-1])*gain;ny=(hf[(iy+1)*SW+ix]-hf[(iy-1)*SW+ix])*gain;}
+    else if(ix>=-14&&ix<SW+14&&(Math.abs(iy+6)<8||Math.abs(iy-SH-6)<8)){const t=(iy<SH/2?iy+6:iy-SH-6)/8;ny=-t*1.4;}   // clay pushed up at the roll's edges
+    const nz=1,n=Math.hypot(nx,ny,nz),sh=(-nx*L[0]-ny*L[1]+nz*L[2])/n,f=.55+.75*sh,inStrip=ix>=0&&ix<SW&&iy>=0&&iy<SH;
+    const grain=(R()-.5)*14,dip=inStrip?.93:1;
+    d[k]=Math.max(0,Math.min(255,d[k]*f*dip+grain));d[k+1]=Math.max(0,Math.min(255,d[k+1]*f*dip+grain*.9));d[k+2]=Math.max(0,Math.min(255,d[k+2]*f*dip+grain*.75));}
+  x.putImageData(img,0,0);
+  // cracks and a thumbprint where he held the slab (ornament)
+  for(let c=0;c<ri(2,4);c++){let px=rr(40,W-40),py=R()<.5?rr(40,SY-30):rr(SY+SH+30,H-40);x.strokeStyle='rgba(45,28,16,.4)';x.lineWidth=1;x.beginPath();x.moveTo(px,py);
+    for(let s=0;s<ri(10,22);s++){px+=rr(4,16);py+=rr(-6,6);x.lineTo(px,py);}x.stroke();}
+  const tx=rr(.62,.86)*W,ty=rr(.8,.88)*H;for(let r=4;r<46;r+=4.5){x.strokeStyle='rgba(50,30,18,.22)';x.lineWidth=1.6;x.beginPath();x.ellipse(tx,ty,r*1.25,r,rr(-.3,.3),0,7);x.stroke();}
+  x.fillStyle='rgba(30,20,12,.55)';x.font='15px ui-monospace,Menlo,monospace';x.fillText(`seed ${seed} · one turn of the seal = ${P} px · ${lampsOnSeal} lamps on the boat`,48,H-44);
+  return{P,off,lamps:lampsOnSeal};}
+
+function run(){document.getElementById('seedlbl').textContent='seed '+seed;document.getElementById('perma').href='?seed='+seed;
+  const info=draw(),m=measureRepeat();
+  window.seal={seed,P:info.P,lamps:info.lamps,lag:m.lag,peak:+m.peak.toFixed(3),ok:Math.abs(m.lag-info.P)<=1&&m.peak>.6};
+  document.getElementById('chk').innerHTML=`<b>self-check, read from the finished clay:</b> the picture repeats every <b>${m.lag} px</b> (correlation ${m.peak.toFixed(2)}); the seal was carved <b>${info.P} px</b> round. ${window.seal.ok?'Same stride: it is one seal, rolled.':'MISMATCH: this is not one seal.'}`;}
+window.handDrawn=()=>{draw({handDrawn:1});const m=measureRepeat();const P=window.seal.P;let s=0,a=0,b=0;const rows=luminanceStrip();
+  for(const r of rows)for(let i=0;i+P<SW;i++){s+=r[i]*r[i+P];a+=r[i]*r[i];b+=r[i+P]*r[i+P];}const atP=s/Math.sqrt(a*b);draw();return{lag:m.lag,peak:+m.peak.toFixed(3),atP:+atP.toFixed(3)};};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

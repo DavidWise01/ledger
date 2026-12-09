@@ -1,13 +1,62 @@
 [
-  {"page": "sumi-e-moon-over-ur.html", "seed": 2300, "label": "moon over Ur"},
-  {"page": "watercolour-two-ships.html", "seed": 1948, "label": "two ships"},
-  {"page": "op-art-einstein-rosen.html", "seed": 1935, "label": "the bridge"},
-  {"page": "riso-ferris-wheel.html", "seed": 1908, "label": "county fair"},
-  {"page": "marbling-bobber.html", "seed": 623, "label": "bobber on the pond"},
-  {"page": "stained-glass-water-tower.html", "seed": 1926, "label": "library window"},
-  {"page": "knotwork-mailbox.html", "seed": 42, "label": "knot on the mailbox"},
-  {"page": "chalkboard-grain-truck.html", "seed": 20261209, "label": "grain truck"},
-  {"page": "stipple-canoe.html", "seed": 28, "label": "canoe"},
-  {"page": "sampler-icehouse.html", "seed": 7, "label": "sampler"},
-  {"page": "linocut-radio.html", "seed": 73, "label": "73"}
+  {
+    "page": "cylinder-seal-river-road.html",
+    "seed": 2350,
+    "label": "the river road"
+  },
+  {
+    "page": "sumi-e-moon-over-ur.html",
+    "seed": 2300,
+    "label": "moon over Ur"
+  },
+  {
+    "page": "watercolour-two-ships.html",
+    "seed": 1948,
+    "label": "two ships"
+  },
+  {
+    "page": "op-art-einstein-rosen.html",
+    "seed": 1935,
+    "label": "the bridge"
+  },
+  {
+    "page": "riso-ferris-wheel.html",
+    "seed": 1908,
+    "label": "county fair"
+  },
+  {
+    "page": "marbling-bobber.html",
+    "seed": 623,
+    "label": "bobber on the pond"
+  },
+  {
+    "page": "stained-glass-water-tower.html",
+    "seed": 1926,
+    "label": "library window"
+  },
+  {
+    "page": "knotwork-mailbox.html",
+    "seed": 42,
+    "label": "knot on the mailbox"
+  },
+  {
+    "page": "chalkboard-grain-truck.html",
+    "seed": 20261209,
+    "label": "grain truck"
+  },
+  {
+    "page": "stipple-canoe.html",
+    "seed": 28,
+    "label": "canoe"
+  },
+  {
+    "page": "sampler-icehouse.html",
+    "seed": 7,
+    "label": "sampler"
+  },
+  {
+    "page": "linocut-radio.html",
+    "seed": 73,
+    "label": "73"
+  }
 ]

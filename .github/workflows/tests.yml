@@ -32,4 +32,5 @@ jobs:
       - run: python tests/gallery_opart_test.py "$PWD/gallery"
       - run: python tests/gallery_ships_test.py "$PWD/gallery"
       - run: python tests/gallery_ur_test.py "$PWD/gallery"
+      - run: python tests/gallery_seal_test.py "$PWD/gallery"
       - run: python tests/seedlock_test.py
