@@ -93,3 +93,8 @@ TRACK 8 · THE GALLERY
   ~~> batik, the ring after the bell: 20 seeds, all three wax ropes read pale along their length in the pixels; crackle only inside the wax  [LIT]
   ~~> KNOWN-BAD (pixels): the middle rope dyed over while the page still says 3 ropes -> caught · a new seed gives a new cloth            [LIT]
 SCOREBOARD (running)   control 10 · person 10 · retracted LIT stamps 0
+
+v0+24 · 2026-12-09 · appended (another workspace; rebuilt on top of v0+22 and v0+23 after a merge conflict)
+TRACK 8 · THE GALLERY
+  ~~> mezzotint, one window lit: light scraped out of a dark plate; 20 seeds, exactly one bright window in the pixels, the one the page reports  [LIT]
+  ~~> KNOWN-BAD (pixels): the lit window inked over while the page still reports it lit -> caught · a new seed gives a new print              [LIT]

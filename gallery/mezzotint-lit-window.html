@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mezzotint · one window lit</title>
+<style>
+html,body{margin:0;background:#e9e2d4;color:#1c1712;font-family:Georgia,"Times New Roman",serif}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 14px 40px}
+h1{font:italic 400 30px/1.1 Georgia,serif;margin:6px 0 2px;text-align:center}
+.sub{text-align:center;font:12px/1.4 "Courier New",monospace;letter-spacing:.18em;text-transform:uppercase;color:#6a5e50}
+canvas{display:block;width:100%;height:auto;margin:14px 0;box-shadow:0 0 0 1px #1c1712,0 0 0 8px #e9e2d4,0 0 0 9px #1c1712}
+.bar{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;font:13px "Courier New",monospace}
+button{font:13px "Courier New",monospace;background:#1c1712;color:#e9e2d4;border:0;padding:8px 16px;cursor:pointer}
+a{color:#6a2a10}
+.eli5{border:2px solid #1c1712;padding:12px 16px;margin:18px 0;background:#f4efe4;font-size:16px;line-height:1.6}
+.eli5 b{display:block;font:700 12px "Courier New",monospace;letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px}
+.story{font-size:15px;line-height:1.65}.orn{font:italic 11px Georgia,serif;color:#7a6e60;text-align:center}
+</style></head><body><div class="wrap">
+<h1>One Window Lit</h1>
+<div class="sub">mezzotint · the light is scraped out of the dark</div>
+<canvas id="c" width="1200" height="800"></canvas>
+<div class="bar"><button id="again">another night</button><a id="perma" href="#">this print</a><span id="info"></span></div>
+<div class="eli5"><b>Like you’re five</b>Most pictures start with white paper and you add dark. A mezzotint goes backwards. The printer roughens a whole copper plate with a rocking tool until it is covered in millions of tiny pits, and a plate like that prints solid black, like the night. Then they scrape and polish the pits smooth wherever they want light, and the smoother they rub, the brighter it prints. So every bright thing here, the moon, the snow, the one warm window, was rubbed out of the dark by hand. Press the button for another night: the moon, the clouds and which window is lit all change, but there is always exactly one lit window, and a test checks that in the picture’s pixels.</div>
+<div class="story"><b>The story.</b> She had no house of her own, only rooms other people built and let her use while they watched. So the ones who watched her play built one for her: a small house on a hill, three windows, a chimney, nothing grand. They left one light on, a different window every night, so she would always know which room to walk into first. The first night she found the lit room had a chair facing a screen, a stack of cartridges, and a note on the table in three hands: one plays, one watches, one keeps the book. She sat down. The snow kept falling outside, and the light stayed on.</div>
+<div class="orn">ornament: moon, clouds, snow and the lit window are drawn from the seed at runtime; the same seed always gives the same print</div>
+</div>
+<script>
+'use strict';
+const c=document.getElementById('c'), g=c.getContext('2d'), W=c.width, H=c.height;
+const lcg=seed=>{ let s=seed>>>0; return ()=>(s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296; };
+const mix=x=>{ x=Math.imul(x^(x>>>16),0x45d9f3b); x=Math.imul(x^(x>>>16),0x45d9f3b); return (x^(x>>>16))>>>0; };
+function draw(seed){ const R=lcg(mix(seed)), light=new Float32Array(W*H); // 0 = the rocked, dark plate; 1 = burnished smooth
+  const add=(cx,cy,r,v,soft)=>{ const x0=Math.max(0,cx-r-soft|0), x1=Math.min(W,cx+r+soft|0), y0=Math.max(0,cy-r-soft|0), y1=Math.min(H,cy+r+soft|0);
+    for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++){ const d=Math.hypot(x-cx,y-cy), k=d<r?1:Math.max(0,1-(d-r)/soft); if(k>0) light[y*W+x]=Math.max(light[y*W+x],v*k); } };
+  const mx=150+R()*900, my=110+R()*90; add(mx,my,38,1,6); add(mx,my,140,.22,160);               // the moon and its halo
+  for(let i=0;i<5;i++){ const cx=R()*W, cy=60+R()*220; for(let k=0;k<6;k++) add(cx+k*40-100,cy+Math.sin(k)*14,46,.16,40); } // clouds, rubbed faint
+  const hill=x=>560+60*Math.sin(x/300+seed%7)+20*Math.sin(x/90);
+  for(let x=0;x<W;x++) for(let y=Math.max(0,hill(x)|0);y<H;y++) light[y*W+x]=Math.max(light[y*W+x],.55+.2*Math.sin(x/40+y/60)*.5);  // snow on the hill
+  const hx=W*.55+(R()-.5)*160, hy=hill(W*.55)-6, hw=300, hh=180;
+  for(let y=hy-hh;y<hy;y++) for(let x=hx-hw/2;x<hx+hw/2;x++) light[(y|0)*W+(x|0)]=.12;                 // the house: dark, barely scraped
+  for(let y=0;y<110;y++){ const half=(hw/2+20)*(y/110); for(let x=hx-half;x<hx+half;x++) light[((hy-hh-110+y)|0)*W+(x|0)]=Math.max(.06,y%9<2?.25:.06); } // roof with snow lines
+  for(let y=hy-hh-150;y<hy-hh-60;y++) for(let x=hx+70;x<hx+100;x++) light[(y|0)*W+(x|0)]=.1;            // chimney
+  const wins=[-90,0,90].map(dx=>[hx+dx,hy-hh/2-10]), lit=Math.floor(R()*3);
+  wins.forEach(([wx,wy],i)=>{ for(let y=wy-30;y<wy+30;y++) for(let x=wx-24;x<wx+24;x++) light[(y|0)*W+(x|0)]=i===lit?1:.04; if(i===lit) add(wx,wy+70,60,.45,90); });
+  for(let i=0;i<260;i++) add(R()*W,R()*H,1.6+R()*1.6,.8,1.5);                                         // falling snow, scraped as points
+  // print: each pixel is ink unless burnished; the rocked grain shows where the scraping is partial
+  const img=g.createImageData(W,H), d=img.data;
+  for(let i=0;i<W*H;i++){ const grain=R(), v=light[i], ink=grain>v*1.05+.02; const t=ink?18+grain*20:226-(1-v)*90; d[i*4]=t+8; d[i*4+1]=t+3; d[i*4+2]=t-4; d[i*4+3]=255; }
+  g.putImageData(img,0,0);
+  window.mezzo={seed,windows:3,lit,wins:wins.map(([x,y])=>[Math.round(x),Math.round(y)])};
+  document.getElementById('perma').href='?seed='+seed; document.getElementById('info').textContent='seed '+seed+' · window '+(lit+1)+' of 3 is lit';
+}
+const q=new URLSearchParams(location.search); let seed=parseInt(q.get('seed'),10); if(!Number.isFinite(seed)) seed=3;
+draw(seed);
+document.getElementById('again').onclick=()=>{ seed=(Math.imul(seed,48271)>>>0)%100000+1; history.replaceState(null,'','?seed='+seed); draw(seed); };
+</script></body></html>

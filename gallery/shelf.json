@@ -1,5 +1,10 @@
 [
   {
+    "page": "mezzotint-lit-window.html",
+    "seed": 3,
+    "label": "one window lit"
+  },
+  {
     "page": "ukiyoe-snow-bridge.html",
     "seed": 1833,
     "label": "snow on the bridge"
