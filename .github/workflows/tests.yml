@@ -52,4 +52,5 @@ jobs:
       - run: python tests/gallery_ukiyoe_test.py "$PWD/gallery"
       - run: python tests/gallery_mezzo_test.py "$PWD/gallery"
       - run: python tests/gallery_jacquard_test.py "$PWD/gallery"
+      - run: python tests/gallery_sky_test.py "$PWD/gallery"
       - run: python tests/seedlock_test.py

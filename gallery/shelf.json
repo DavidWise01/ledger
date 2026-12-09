@@ -1,5 +1,10 @@
 [
   {
+    "page": "planisphere-night-watch.html",
+    "seed": 1603,
+    "label": "the night watch"
+  },
+  {
     "page": "jacquard-flowers-and-leaves.html",
     "seed": 1804,
     "label": "flowers and leaves"

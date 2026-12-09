@@ -333,3 +333,12 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   The self-check reads all 14,400 crossings from the finished **cloth**: the thread on top is the one whose shine runs along it, and it must match the card.
   14,400 of 14,400 on 21 of 21 seeds. Known-bad: one broken warp end that never lifts, and exactly that column reads wrong.
   The picture for the turn that began the poetical-science instrument (the 42 hymns as punched cards).
+
+---
+
+## v0+26 · 2026-12-09 · the night watch, a planisphere (appended)
+
+- `gallery/planisphere-night-watch.html`: a seeded northern sky in polar stereographic projection (pole to −30°), with hour lines, rings and star figures.
+  The self-check finds every star whose dot stands clear of its neighbours on the finished **map** and measures its brightness-weighted centre against the projection:
+  within 0.6 px on 41 of 41 skies (worst 0.35 px). Known-bad: drawn with the equidistant rule, most stars are not where stereographic puts them.
+  First reader judged in degrees, but near the pole a degree is about 2 px. It also read in a square window that let neighbours in at the corners. Both are fixed.
