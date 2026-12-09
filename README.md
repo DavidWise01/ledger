@@ -219,3 +219,12 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
 - `gallery/watercolour-two-ships.html`: the sailors' version of the Casimir effect. Out in the swell every wavelength pushes on the hulls;
   between them only whole half-waves fit. Painted as stacked transparent washes (each shape's edge jittered, then glazed in feathered layers).
   It checks every wave between the hulls ends at both hulls; the known-bad, 2.5 half-waves, doesn't.
+
+---
+
+## v0+12 · 2026-12-09 · the moon over Ur (appended)
+
+- `gallery/sumi-e-moon-over-ur.html`: ink wash on rice paper. The moon is unpainted paper, its phase set by the base-60 month
+  29;31,50,8,20 days. The red seal counts the moon's day in wedges (corner wedge = 10, straight = 1).
+  Both checks read the painted **pixels**: the lit share against (1 − cos)/2, and the seal read back wedge by wedge.
+  The known-bad paints over one wedge, and the reading drops by one. The first version's checks read only the code's intentions; see graveyard/012.

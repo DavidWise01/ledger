@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sumi-e · the moon over Ur · generative</title>
+<style>
+  body{margin:0;background:#e3ddd0;color:#28241f;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1100px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 10px 30px rgba(40,30,20,.22)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#615a50}
+  button{font:inherit;background:#f4efe3;border:1px solid #9a8f80;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#a62a22}
+  .eli5{border:2px solid #a62a22;border-radius:12px;padding:1rem 1.3rem;background:#f4efe3;font-size:16.5px;line-height:1.65;max-width:78ch}
+  .eli5 b{color:#a62a22} .story{font-style:italic;max-width:78ch;line-height:1.7;margin-top:1.2rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1100" height="1500"></canvas>
+  <div class="bar"><button id="again">another night</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this is painted the way ink painters in East Asia paint: one black ink, lots of water, and <b>empty paper used as light</b>. The moon is just paper nobody painted on. It's the moon over the temple in Ur where Enheduanna, the first person to sign her writing, was the moon's priestess. Each time you open the page it's a different night, so the moon is a different shape. The page works out the shape from the moon's month, written in her people's base-60 numbers. The red stamp in the corner is a <b>signature seal</b>, for the first signer, and its little wedges count the day of the moon's month the way her people wrote numbers: a corner-wedge for each ten, a straight wedge for each one. The page reads the wedges back to check they're right.</div>
+  <p class="story">A scribe-girl in Ur is sent up the temple stairs every evening to watch for the new moon. If she sees the thin first crescent, she runs down and the month begins. If she misses it, the whole city's calendar slips a day, so she doesn't miss it. She keeps a tally on a clay tablet: a straight wedge for each day, a corner-wedge for each ten. The priestess, who writes poems to the moon and puts her own name on them, asks to see it one night. She reads the wedges, nods, and presses her own seal at the bottom, next to the girl's marks. The girl doesn't understand why until much later. The priestess was saying: two people counted this. Both of them are here.</p>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+const MONTH=29+31/60+50/3600+8/216000+20/12960000;        // 29;31,50,8,20 days
+function inkWash(path,alpha,blur){x.save();x.filter=`blur(${blur}px)`;x.globalAlpha=alpha;x.fillStyle='#1d1a17';x.beginPath();path();x.fill();x.restore();}
+function brush(pts,w0,w1,alpha){for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.5);
+  for(let k=0;k<n;k++){const t=(i+k/n)/(pts.length-1),w=w0+(w1-w0)*t,px=a[0]+(b[0]-a[0])*k/n,py=a[1]+(b[1]-a[1])*k/n;
+    for(let h=0;h<3;h++){if(R()<.12*t)continue;x.globalAlpha=alpha*(.5+.5*R());x.fillStyle='#1d1a17';x.beginPath();x.arc(px+rr(-w*.3,w*.3),py+rr(-w*.3,w*.3),Math.max(.4,w*rr(.3,.6)),0,7);x.fill();}}}x.globalAlpha=1;}
+function draw(){
+  R=rng(seed);
+  // rice paper
+  x.fillStyle='#f3ede0';x.fillRect(0,0,W,H);const img=x.getImageData(0,0,W,H),d=img.data;
+  for(let i=0;i<d.length;i+=4){const n=(R()-.5)*8;d[i]+=n;d[i+1]+=n;d[i+2]+=n*.9;}x.putImageData(img,0,0);
+  for(let i=0;i<220;i++){x.strokeStyle='rgba(150,135,110,.12)';x.lineWidth=.7;x.beginPath();const px=rr(0,W),py=rr(0,H);x.moveTo(px,py);x.quadraticCurveTo(px+rr(-30,30),py+rr(-30,30),px+rr(-60,60),py+rr(-60,60));x.stroke();}
+  // night: graded ink washes, darker at the top, mist low
+  for(let k=0;k<7;k++)inkWash(()=>x.rect(-50,-50,W+100,H*(.35+k*.06)),.05,30);
+  // the moon: unpainted paper, shadow side a pale ink, phase from the base-60 month
+  const day=rr(1.5,MONTH-1.5),ph=2*Math.PI*day/MONTH,mx=Math.round(rr(.25,.75)*W),my=Math.round(rr(.13,.24)*H),mr=Math.round(rr(70,95));   // whole pixels: fractional sizes made the shadow write nowhere
+  x.save();x.globalCompositeOperation='destination-out';x.filter='blur(10px)';x.beginPath();x.arc(mx,my,mr+26,0,7);x.fill();x.restore();
+  x.fillStyle='#f6f1e4';x.beginPath();x.arc(mx,my,mr,0,7);x.fill();
+  let lit=0,all=0;const id=x.getImageData(mx-mr,my-mr,2*mr,2*mr),dd=id.data;
+  for(let py=0;py<2*mr;py++)for(let px=0;px<2*mr;px++){const nx=(px-mr)/mr,ny=(py-mr)/mr,z2=1-nx*nx-ny*ny;if(z2<0)continue;all++;
+    const dot=nx*Math.sin(ph)-Math.sqrt(z2)*Math.cos(ph);if(dot>0){lit++;continue;}const k=(py*2*mr+px)*4;dd[k]*=.5;dd[k+1]*=.5;dd[k+2]*=.53;}
+  x.putImageData(id,mx-mr,my-mr);
+  // measure the phase from the PAINT: share of the disc's pixels still bright paper
+  {const m=x.getImageData(mx-mr,my-mr,2*mr,2*mr).data;let b=0,n=0;for(let py=0;py<2*mr;py++)for(let px=0;px<2*mr;px++){const nx=(px-mr+.5)/mr,ny=(py-mr+.5)/mr;if(nx*nx+ny*ny>.97)continue;n++;if(m[(py*2*mr+px)*4]>200)b++;}lit=b;all=n;}
+  // the temple terrace: three stepped stages and the long stair, laid in layered washes
+  const zx=rr(.3,.7)*W,zy=H*rr(.62,.68),zw=rr(560,700);
+  [[1,0],[.72,1],[.46,2]].forEach(([f,lvl])=>{const w=zw*f,h=zw*.13,y=zy-lvl*h*.95;
+    for(let k=0;k<3;k++)inkWash(()=>{x.moveTo(zx-w/2,y);x.lineTo(zx-w/2+h*.25,y-h);x.lineTo(zx+w/2-h*.25,y-h);x.lineTo(zx+w/2,y);x.closePath();},.16+lvl*.05,2+k*2);});
+  for(let k=0;k<3;k++)inkWash(()=>{x.moveTo(zx-26,zy+4);x.lineTo(zx-14,zy-zw*.13*2.8);x.lineTo(zx+14,zy-zw*.13*2.8);x.lineTo(zx+26,zy+4);x.closePath();},.22,1+k);
+  for(let k=0;k<4;k++)inkWash(()=>x.rect(-50,zy-6+k*16,W+100,H),.07,12);                            // the plain, in mist
+  // date palms, a few confident strokes each
+  for(let p=0;p<ri(2,4);p++){const bx=rr(.06,.94)*W;if(Math.abs(bx-zx)<zw*.4)continue;const by=zy+rr(10,140),hgt=rr(260,420),lean=rr(-50,50);
+    const trunk=[];for(let s=0;s<=12;s++){const t=s/12;trunk.push([bx+lean*t*t,by-hgt*t]);}brush(trunk,14,6,.5);
+    const top=trunk[trunk.length-1];for(let f=0;f<ri(7,10);f++){const a=-Math.PI/2+rr(-1.6,1.6),L=rr(90,150),fr=[];for(let s=0;s<=10;s++){const t=s/10;fr.push([top[0]+Math.cos(a)*L*t,top[1]+Math.sin(a)*L*t+40*t*t]);}brush(fr,7,1.5,.55);}}
+  // the seal: the day of the month in base-60 wedges (corner-wedge = 10, straight wedge = 1)
+  const dn=Math.floor(day)+1,tens=Math.floor(dn/10),ones=dn%10,sx=W-190,sy=H-230,ss=130;
+  x.fillStyle='rgba(166,42,34,.88)';x.fillRect(sx,sy,ss,ss);x.fillStyle='#f3ede0';x.fillRect(sx+8,sy+8,ss-16,ss-16);x.fillStyle='rgba(166,42,34,.9)';
+  const wedges={corner:0,straight:0};
+  for(let i=0;i<tens;i++){const wx=sx+24+i*30,wy=sy+40;x.beginPath();x.moveTo(wx,wy);x.lineTo(wx+22,wy-12);x.lineTo(wx+22,wy+12);x.closePath();x.fill();wedges.corner++;}
+  for(let i=0;i<ones;i++){const col=i%5,row=Math.floor(i/5),wx=sx+22+col*20,wy=sy+66+row*30;x.beginPath();x.moveTo(wx-7,wy);x.lineTo(wx+7,wy);x.lineTo(wx,wy+9);x.closePath();x.fill();x.fillRect(wx-1.5,wy+6,3,16);wedges.straight++;}
+  // read the seal back from its PIXELS: sample every wedge slot and count the ones that are really red
+  const slots={corner:[...Array(3)].map((_,i)=>[sx+24+i*30+14,sy+40]),straight:[...Array(10)].map((_,i)=>[sx+22+(i%5)*20,sy+66+Math.floor(i/5)*30+14])};
+  const isRed=(px,py)=>{const p=x.getImageData(px,py,1,1).data;return p[0]>130&&p[1]<90&&p[2]<90;};
+  const readSeal=()=>slots.corner.filter(([a,b])=>isRed(a,b)).length*10+slots.straight.filter(([a,b])=>isRed(a,b)).length;
+  const readBack=readSeal();
+  window.eraseOneWedge=()=>{const [a,b]=ones?slots.straight[ones-1]:slots.corner[tens-1];x.fillStyle='#f3ede0';x.fillRect(a-12,b-14,24,28);return readSeal();};
+  document.getElementById('seedlbl').textContent=`seed ${seed} · day ${dn} of 29;31,50,8,20 · moon ${(lit/all*100).toFixed(0)}% lit (predicted ${((1-Math.cos(ph))/2*100).toFixed(0)}%) · seal reads ${readBack}`;
+  const u=new URL(location.href);u.searchParams.set('seed',seed);document.getElementById('perma').href=u.toString();
+  window.ur={seed,day,dn,lit:lit/all,theory:(1-Math.cos(ph))/2,readBack};
+}
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);draw();};
+draw();
+</script>
+</body>
+</html>
