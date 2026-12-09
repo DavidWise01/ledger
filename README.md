@@ -211,3 +211,11 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
 - `gallery/op-art-einstein-rosen.html`: a checkerboard on Flamm's paraboloid z = 2√(r_s(r − r_s)), both sheets, with rings spaced at equal
   **proper** distance ℓ(r) = √(r(r−r_s)) + r_s·ln(√(r/r_s) + √(r/r_s − 1)), so every square is the same true size on the curved surface.
   It checks itself (spacing error ~1e-15, slope error ~1e-9); the known-bad is a log-shaped funnel, which fails the slope check.
+
+---
+
+## v0+11 · 2026-12-09 · two ships in a swell (appended)
+
+- `gallery/watercolour-two-ships.html`: the sailors' version of the Casimir effect. Out in the swell every wavelength pushes on the hulls;
+  between them only whole half-waves fit. Painted as stacked transparent washes (each shape's edge jittered, then glazed in feathered layers).
+  It checks every wave between the hulls ends at both hulls; the known-bad, 2.5 half-waves, doesn't.
