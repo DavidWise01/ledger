@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bauhaus poster · three primaries · generative</title>
+<style>
+  body{margin:0;background:#e8e2d2;color:#161514;font-family:"Futura","Century Gothic","Avenir",sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 12px 34px rgba(20,20,20,.3)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#57524a}
+  button{font:inherit;background:#f4efe3;border:2px solid #161514;padding:7px 14px;cursor:pointer}
+  a{color:#c8241c}
+  .eli5{border:4px solid #1d4fa0;padding:1rem 1.3rem;background:#f4efe3;font-family:Georgia,serif;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#c8241c} .story{font-family:Georgia,serif;font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#57524a;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8a8273;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="900" height="1300"></canvas>
+  <div class="bar"><button id="again">print another poster</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> about a hundred years ago, a school in Germany taught that a picture can be built from the simplest things: a <b>circle</b>, a <b>square</b>, a <b>triangle</b>, and the three strongest colours, <b>red, blue and yellow</b>, with black lines to hold it together. No leaves, no faces, just shapes. This poster is made that way. Before it draws anything, the computer picks a recipe: how much of the paper should be red, how much blue, how much yellow. Then it does the maths to size each shape so it covers exactly that much. After drawing, it <b>counts every pixel</b> and checks that the colours really came out in the amounts it planned. If someone painted the triangle the wrong colour, the counting would catch it straight away (it's tested). Press the button for a new recipe and a new poster.</div>
+  <p class="story">The poster was for a boxing match, but the printer had only three inks and a ruler. So the red circle is the champion, round and heavy, sitting where the light falls. The blue block is the challenger, standing very straight, taller than it is wide. The yellow triangle at the bottom is the crowd: wide at the base, coming to a point where everybody is looking. The two black bars are the ropes. The printer made a rule for himself: the champion gets exactly so much paper, the challenger exactly so much, the crowd exactly so much, and not a drop of ink more, because ink cost money and the shop was small. When the proofs came off the press, he did not trust his eye. He laid a grid over each one and counted the squares of red, of blue, of yellow, and wrote the numbers in the margin. Only when the counts matched the plan did he let the posters go out to be pasted on the walls by the river. People said they were cold. People also stopped and looked at them for a long time.</p>
+  <div class="check" id="check"></div>
+  <div class="orn">ornament: the black bars and the lettering are decoration; the measured part is the share of red, blue and yellow</div>
+</div>
+<script>
+const W=900,H=1300,A=W*H,c=document.getElementById('c'),g=c.getContext('2d');
+function mix(s){ s=(s^61)^(s>>>16); s=(s+(s<<3))>>>0; s^=s>>>4; s=Math.imul(s,0x27d4eb2d)>>>0; s^=s>>>15; return s>>>0; }
+function rng(seed){ let a=mix(seed)||1; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const RED=[200,36,28], BLUE=[29,79,160], YEL=[242,192,26], PAPER=[240,234,218], INK=[22,21,20];
+const col=a=>`rgb(${a})`;
+function plan(seed){ const R=rng(seed), P=plan0(R); P.bw=Math.max(P.bw,Math.ceil(P.b*A/760)); return P; }   // the blue block never runs past the ropes
+function plan0(R){ return { r:.08+R()*.08, b:.08+R()*.08, y:.05+R()*.06, cx:250+R()*60, cy:330+R()*80, bw:200+Math.round(R()*60), ty:880+R()*30, word:['PRESS START','ROUND ONE','THE EYE','THREE INKS'][Math.floor(R()*4)] }; }
+function draw(P,bad){
+  g.fillStyle=col(PAPER); g.fillRect(0,0,W,H);
+  const rr=Math.sqrt(P.r*A/Math.PI); g.fillStyle=col(RED); g.beginPath(); g.arc(P.cx,P.cy,rr,0,7); g.fill();
+  const bh=P.b*A/P.bw, bx=860-P.bw, by=80; g.fillStyle=col(BLUE); g.fillRect(bx,by,P.bw,bh);
+  const base=800, th=2*P.y*A/base, x0=50; g.fillStyle=col(bad?BLUE:YEL); g.beginPath(); g.moveTo(x0,P.ty+th); g.lineTo(x0+base,P.ty+th); g.lineTo(x0+base*.62,P.ty); g.closePath(); g.fill();
+  g.fillStyle=col(INK); g.fillRect(bx-34,60,12,780); g.fillRect(40,850,820,14);
+  g.font='bold 40px Futura, "Century Gothic", Avenir, sans-serif'; g.textBaseline='alphabetic'; g.fillText(P.word,50,1270);
+  return {rr,bh,th};
+}
+function measure(){ const d=g.getImageData(0,0,W,H).data; const n={r:0,b:0,y:0};
+  for(let i=0;i<d.length;i+=4){ const p=[d[i],d[i+1],d[i+2]]; let best=null,bd=1e9;
+    for(const [k,cc] of [['r',RED],['b',BLUE],['y',YEL],['p',PAPER],['k',INK]]){ const e=(p[0]-cc[0])**2+(p[1]-cc[1])**2+(p[2]-cc[2])**2; if(e<bd){bd=e;best=k;} }
+    if(best in n) n[best]++; }
+  return {r:n.r/A,b:n.b/A,y:n.y/A}; }
+function show(seed){
+  const P=plan(seed); draw(P,false); const m=measure();
+  const err=Math.max(Math.abs(m.r-P.r),Math.abs(m.b-P.b),Math.abs(m.y-P.y)), ok=err<.003;
+  window.print_={seed,ok,err:+err.toFixed(5),plan:{r:+P.r.toFixed(4),b:+P.b.toFixed(4),y:+P.y.toFixed(4)},got:{r:+m.r.toFixed(4),b:+m.b.toFixed(4),y:+m.y.toFixed(4)}};
+  document.getElementById('seedlbl').textContent='seed '+seed;
+  const u=new URL(location.href); u.searchParams.set('seed',seed); document.getElementById('perma').href=u.href;
+  document.getElementById('check').textContent=`counted from the finished pixels: red ${(m.r*100).toFixed(2)}% (plan ${(P.r*100).toFixed(2)}), blue ${(m.b*100).toFixed(2)}% (plan ${(P.b*100).toFixed(2)}), yellow ${(m.y*100).toFixed(2)}% (plan ${(P.y*100).toFixed(2)}) · worst miss ${(err*100).toFixed(3)} points (want < 0.3) · ${ok?'LIT':'DEAD'}`;
+}
+window.wrongInk=()=>{ const s=window.print_.seed, P=plan(s); draw(P,true); const m=measure(); const err=Math.max(Math.abs(m.r-P.r),Math.abs(m.b-P.b),Math.abs(m.y-P.y)); show(s); return {err}; };
+const q=new URLSearchParams(location.search), first=q.has('seed')?(+q.get('seed')|0):(Math.random()*1e6|0);
+show(first);
+document.getElementById('again').onclick=()=>{ let s; do{ s=Math.random()*1e6|0; }while(s===window.print_.seed); show(s); };
+</script>
+</body>
+</html>

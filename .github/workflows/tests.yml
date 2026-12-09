@@ -58,4 +58,5 @@ jobs:
       - run: python tests/gallery_score_test.py "$PWD/gallery"
       - run: python tests/gallery_benday_test.py "$PWD/gallery"
       - run: python tests/gallery_string_test.py "$PWD/gallery"
+      - run: python tests/gallery_bauhaus_test.py "$PWD/gallery"
       - run: python tests/seedlock_test.py
