@@ -22,6 +22,14 @@ with sync_playwright() as p:
     chk('KNOWN-BAD: a new seed -> a different picture',pg.evaluate("document.getElementById('c').toDataURL()")!=a1)
     chk('ELI5 present',len(pg.inner_text('.eli5'))>1000)
     chk('story present',len(pg.inner_text('.story'))>800)
+    pg.goto(U(1525));pg.wait_for_function('window.art2',timeout=60000);a2=pg.evaluate('window.art2');print('    v0+1',a2['heart'],a2['kidney'])
+    chk('v0+1 two threads, each curve read from its own colour: heart on (2A+B)/3 and kidney on (3A+B)/4, crossings skipped',a2['ok'] and a2['heart']['skipped']>0)
+    ok2=[];kb2=[]
+    for k in range(1,21):
+        pg.goto(U(k));pg.wait_for_function('window.art2',timeout=60000);ok2.append(pg.evaluate('window.art2.ok'));r=pg.evaluate('knownBad4()');kb2.append((not r['heart']['ok']) and r['kidney']['ok'])
+    chk(f'v0+1 20 more two-thread boards, both curves on ({sum(ok2)}/20)',all(ok2))
+    chk(f'KNOWN-BAD: blue wound nail k to 4k fails the heart and leaves the kidney passing: the checks are separate ({sum(kb2)}/20)',all(kb2))
+    chk('v0+1 ELI5 present',len(pg.inner_text('#eli5b'))>800)
     chk('no page errors',not errs);[print('   ',x) for x in errs]
     b.close()
 print(f"  {sum(res)} LIT / {len(res)-sum(res)} DEAD");sys.exit(0 if all(res) else 1)

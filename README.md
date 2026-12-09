@@ -387,3 +387,26 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   Each thread touches it at (2A + B)/3 (checked numerically to 7e-6 before building). The self-check steps out across the curve on the finished **paint**
   and finds where the thread share of a strip along the curve holds at half its peak for 3 px: median ≤ 1 px, 95% ≤ 1.5 px from the cardioid on 41 of 41 boards.
   Known-bad: wound nail k to 3k (a nephroid), caught on 41 of 41. Three readers died first (graveyard/015.md).
+
+---
+
+## v0+33 · 2026-12-09 · every page run headless; her table chained; two threads on one board (appended)
+
+- `tests/pages_smoke_test.py` (CI): opens all 42 pages headless and fails on any page error. `tools/check_scripts.js` proves scripts parse; this proves they run.
+  Known-bad first: a script that parses but crashes when it runs (last turn's `C` name clash, reduced to three lines) must be caught. 42/42 pages run clean.
+- `engine/index.html` v0+4: her table run for n = 1, 2, 3, 4, each answer left in V21, V22, V23, V24 and read by the runs after it, nothing typed in:
+  1/6, −1/30, 1/42, −1/30 in 9, 14, 25, 36 turns (84), the run lengths read back off a painted tape. Known-bad: operation 4 as printed, carried down
+  the chain: 3/2, −13/6, 211/30, −25621/630. The n = 1 branch (operation 7 straight to 24) is my reading (AMBER). 32 checks.
+- `gallery/string-art-cardioid.html` v0+1: a second board, blue thread nail k to 2k and gold nail k to 3k. Each curve is read from its own colour
+  against (2A + B)/3 and (3A + B)/4, with nothing judged within 14 px of the other curve. 21 of 21 boards; known-bad: blue wound k to 4k fails the heart
+  and leaves the kidney passing (20/20), so the two checks are separate.
+
+---
+
+## v0+34 · 2026-12-09 · the evening ferry, a red-cyan anaglyph (appended)
+
+- `gallery/anaglyph-lake-ferry.html`: two eyes' views of a lake at evening, left eye in red, right eye in cyan, each layer shifted by its own depth:
+  mountains behind the page, the lake on it, the boathouse, ferry and pier post in front. A button shows the two eyes apart.
+  The self-check finds each object's edge in the red and in the green channel of the finished **pixels** (half-way crossing, sub-pixel, 5 rows averaged)
+  and measures the gap: within 0.5 px of the depth each was given on 31 of 31 evenings (worst 0.06 px). The near hills are drawn but not probed.
+  Known-bad: the ferry drawn with its depth flipped is caught at the ferry's two probes and nowhere else, 31 of 31.

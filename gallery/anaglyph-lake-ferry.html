@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>anaglyph · the evening ferry, in depth · generative</title>
+<style>
+  body{margin:0;background:#141416;color:#ecebe6;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 16px 44px rgba(0,0,0,.6)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c9c7bd}
+  button{font:inherit;background:#26262b;color:#ecebe6;border:1px solid #d9453b;border-radius:6px;padding:7px 14px;cursor:pointer}
+  button.c{border-color:#3fc6d8}
+  a{color:#7fdce8}
+  .eli5{border:2px solid #d9453b;border-right-color:#3fc6d8;border-bottom-color:#3fc6d8;border-radius:12px;padding:1rem 1.3rem;background:#1e1e22;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#ffb4a8} .eli5 i{color:#9fe8f2;font-style:normal;font-weight:bold}
+  .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c9c7bd;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8f8d84;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1000" height="700"></canvas>
+  <div class="bar"><button id="again">another evening</button><button id="split" class="c">show the two eyes apart</button><button id="kb">known-bad: ferry's depth flipped</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> your two eyes sit a little apart, so each one sees the world from a slightly different spot. Hold a finger up close and wink one eye, then the other: the finger jumps sideways, but the far wall hardly moves. Your brain uses that jump to tell how far away things are. This picture is <b>two pictures in one</b>. The one for your left eye is printed in <b>red</b>, and the one for your right eye is printed in <i>blue-green</i>. Paper glasses with a red lens on the left and a blue-green lens on the right let each eye see only its own picture. In the two pictures, everything is moved sideways a different amount: the mountains a little one way, so they sit <b>behind</b> the page, and the ferry and the pier post the other way, so they float <b>in front</b> of it. The page then checks itself. It looks only at the finished picture, finds each object's edge once in the red and once in the blue-green, and measures the gap in pixels. Every gap has to match the depth that object was meant to have. If the ferry had been shifted the wrong way, it would look like it was behind the mountains, and the check would catch it.
+    <p class="story">The ferry ran twice a day across the lake to the island with the boathouse, and in the summer the captain's daughter sold postcards from a shoebox on the bench by the gangway. Most of them were ordinary, the boathouse at noon, the mountains with snow on. But there was one she kept apart and only showed if you asked what was in the envelope, a card printed in two colours that looked wrong, smudged red and blue like a misprint, with a pair of cardboard glasses folded inside it. Her grandfather had made the photograph with two cameras on one plank, a hand's width apart, the evening the old ferry was retired, standing on the end of the pier so the pier post would be right in front of him. People held the glasses up to the card and laughed out loud, because the post came out of the paper at them and the mountains went back and back, further than the lake could possibly be. She told everyone the same thing her grandfather had told her: the trick isn't the colours, it's the gap. Measure how far the red is from the blue on anything and you know how far away it stood. She'd tested it once with a ruler on the card, post, ferry, boathouse, mountains, and the gaps went down in order, the near things wide, the far things narrow, the mountains crossed over the other way, exactly as far apart as he'd written on the back.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the shapes of the mountains, island, ferry and reeds, the grey tones, the frame, the caption and the grain. Each object's red-to-cyan gap, found on the finished pixels and measured against the depth it was given, is the instrument. View with red-left, cyan-right glasses.</div>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height,HZ=330;
+const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c;};
+let PLAN,SPLIT=false;
+function plan(){R=rng(seed);
+  const far={p:-ri(4,7),peaks:[]},hills={p:-ri(1,3)},isl={p:ri(1,3),x:ri(140,330),w:ri(150,200)},fer={p:ri(5,8),x:ri(560,720),w:ri(170,210)},post={p:ri(10,14),x:ri(50,90)};
+  for(let i=0;i<3;i++)far.peaks.push({x:120+i*300+ri(-40,40),y:ri(130,175),hw:ri(110,150)});
+  hills.pts=[];for(let X=-20;X<=W+20;X+=40)hills.pts.push([X,ri(265,300)]);
+  isl.bh={x:isl.x+ri(30,60),w:ri(44,60),h:ri(30,40)};fer.cab={x:fer.x+ri(30,50),w:ri(70,90)};
+  return{far,hills,isl,fer,post,grain:seed};}
+// one eye's view: every layer shifted by s·p/2 (s = +1 left eye, -1 right eye), so the red-to-cyan gap of each layer is exactly p
+function view(s,opt){const c=mk(),g=c.getContext('2d'),P=PLAN,o=p=>s*p/2;
+  const sky=g.createLinearGradient(0,0,0,HZ);sky.addColorStop(0,'rgb(200,200,200)');sky.addColorStop(1,'rgb(236,236,236)');g.fillStyle=sky;g.fillRect(0,0,W,HZ);
+  g.fillStyle='rgb(118,118,118)';P.far.peaks.forEach(k=>{g.beginPath();g.moveTo(k.x-k.hw+o(P.far.p),HZ);g.lineTo(k.x+o(P.far.p),k.y);g.lineTo(k.x+k.hw+o(P.far.p),HZ);g.fill();});   // far range, behind the page
+  g.fillStyle='rgb(88,88,88)';g.beginPath();g.moveTo(-40,HZ);P.hills.pts.forEach(([X,Y])=>g.lineTo(X+o(P.hills.p),Y));g.lineTo(W+40,HZ);g.fill();                        // near hills, just behind
+  const lake=g.createLinearGradient(0,HZ,0,H);lake.addColorStop(0,'rgb(176,176,176)');lake.addColorStop(1,'rgb(150,150,150)');g.fillStyle=lake;g.fillRect(0,HZ,W,H-HZ);   // the lake: the page plane
+  const I=P.isl,ix=I.x+o(I.p);g.fillStyle='rgb(70,70,70)';g.beginPath();g.ellipse(ix+I.w/2,HZ+40,I.w/2,22,0,Math.PI,0);g.fill();g.fillRect(ix,HZ+38,I.w,6);
+  g.fillStyle='rgb(40,40,40)';for(let k=0;k<5;k++){const px=ix+I.w*.62+k*13;g.beginPath();g.moveTo(px,HZ+24-((k*7)%13)-18);g.lineTo(px-7,HZ+30);g.lineTo(px+7,HZ+30);g.fill();}   // pines (ornament)
+  g.fillStyle='rgb(232,232,232)';g.fillRect(I.bh.x+o(I.p),HZ+38-I.bh.h,I.bh.w,I.bh.h);g.fillStyle='rgb(60,60,60)';g.beginPath();g.moveTo(I.bh.x+o(I.p)-4,HZ+38-I.bh.h);g.lineTo(I.bh.x+o(I.p)+I.bh.w/2,HZ+38-I.bh.h-16);g.lineTo(I.bh.x+o(I.p)+I.bh.w+4,HZ+38-I.bh.h);g.fill();   // boathouse
+  const F=P.fer,fp=opt&&opt.flip?-F.p:F.p,fx=F.x+o(fp),fy=HZ+120;g.fillStyle='rgb(36,36,36)';g.beginPath();g.moveTo(fx,fy);g.lineTo(fx+F.w,fy);g.lineTo(fx+F.w-24,fy+34);g.lineTo(fx+18,fy+34);g.fill();   // ferry hull
+  g.fillStyle='rgb(226,226,226)';g.fillRect(F.cab.x+o(fp),fy-42,F.cab.w,42);g.fillStyle='rgb(36,36,36)';g.fillRect(F.cab.x+o(fp)+F.cab.w*.6,fy-70,14,28);                          // cabin, funnel
+  const Pp=P.post,px=Pp.x+o(Pp.p);g.fillStyle='rgb(22,22,22)';g.fillRect(px,HZ+170,34,H-HZ-170);g.fillRect(px-8,HZ+170,50,10);                                                  // pier post, in front of the page
+  return g.getImageData(0,0,W,H);}
+function draw(opt){PLAN=plan();const L=view(1,opt),Rv=view(-1,opt),out=x.createImageData(W,H),G=rng(PLAN.grain^0x5bd1);
+  for(let i=0;i<W*H;i++){const n=(G()-.5)*4;if(SPLIT){const X=i%W,Y=(i/W)|0,src=X<W/2?L:Rv,j=(Y*W+((X%(W/2))*2))*4;out.data[i*4]=out.data[i*4+1]=out.data[i*4+2]=src.data[j];}
+    else{out.data[i*4]=Math.max(0,Math.min(255,L.data[i*4]+n));out.data[i*4+1]=Math.max(0,Math.min(255,Rv.data[i*4]*.92+n));out.data[i*4+2]=Math.max(0,Math.min(255,Rv.data[i*4]+n));}out.data[i*4+3]=255;}   // red ← left eye, cyan ← right eye; film grain (ornament)
+  x.putImageData(out,0,0);
+  x.strokeStyle='#f4f2ea';x.lineWidth=14;x.strokeRect(7,7,W-14,H-14);x.fillStyle='rgba(20,20,22,.78)';x.fillRect(W-300,H-62,272,36);x.fillStyle='#f4f2ea';x.font='italic 15px Georgia';
+  x.fillText(SPLIT?'left eye · right eye, side by side':`the evening ferry · seed ${seed}`,W-286,H-39);}                                                                   // frame and caption (ornament)
+// READER · at each probe row, find the object's edge in the red channel and in the green channel by the half-way crossing between the
+// levels just either side, with sub-pixel interpolation; the red-to-cyan gap must equal the object's planned depth p, within 0.5 px
+function probes(){const P=PLAN,out=[];
+  P.far.peaks.forEach(k=>{const y=k.y+28,xe=k.x-(k.x-(k.x-k.hw))*((y-k.y)/(HZ-k.y));const hillTop=Math.min(...P.hills.pts.map(p=>p[1]));if(y<hillTop-14&&xe>30)out.push({obj:'far mountains',p:P.far.p,y,x:xe});});
+  out.push({obj:'boathouse',p:P.isl.p,y:HZ+38-P.isl.bh.h/2,x:P.isl.bh.x});
+  out.push({obj:'ferry cabin',p:PLAN.fer.p,y:HZ+120-21,x:P.fer.cab.x,ferry:1});out.push({obj:'ferry hull',p:P.fer.p,y:HZ+124,x:P.fer.x+1,ferry:1});
+  out.push({obj:'pier post',p:P.post.p,y:HZ+260,x:P.post.x});return out;}
+function edgeX(d,ch,y,x0){const v=X=>d[(y*W+X)*4+ch],a=X0=>{let s=0;for(let k=0;k<4;k++)s+=v(X0+k);return s/4;};
+  const lo=a(Math.round(x0)-22),hi=a(Math.round(x0)+12),mid=(lo+hi)/2;
+  for(let X=Math.round(x0)-16;X<Math.round(x0)+12;X++){const p=v(X),q=v(X+1);if((p-mid)*(q-mid)<=0&&p!==q)return X+(mid-p)/(q-p)+.5;}return null;}
+function readDepth(){const d=x.getImageData(0,0,W,H).data;return probes().map(pr=>{const y=Math.round(pr.y);let gr=0,gg=0,nr=0;
+  for(let dy=-2;dy<=2;dy++){const r=edgeX(d,0,y+dy,pr.x+pr.p/2),c=edgeX(d,1,y+dy,pr.x-pr.p/2);if(r!==null&&c!==null){gr+=r;gg+=c;nr++;}}            // 5 rows averaged against the grain
+  const gap=nr?(gr-gg)/nr:null;return{...pr,gap,err:gap===null?99:Math.abs(gap-pr.p)};});}
+function run(){SPLIT=false;document.getElementById('seedlbl').textContent='seed '+seed;document.getElementById('perma').href='?seed='+seed;draw();const r=readDepth();
+  const worst=Math.max(...r.map(k=>k.err));window.anaglyph={seed,n:r.length,worst,ok:worst<=.5,rows:r.map(k=>[k.obj,k.p,+(k.gap||0).toFixed(2)])};
+  document.getElementById('chk').innerHTML=`<b>self-check, read from the finished pixels:</b> ${r.map(k=>`${k.obj} gap <b>${k.gap===null?'—':k.gap.toFixed(2)}</b> px (meant ${k.p>0?'+':''}${k.p}, ${k.p<0?'behind':'in front of'} the page)`).join(' · ')}. Worst error ${worst.toFixed(2)} px. ${window.anaglyph.ok?'Every object sits at the depth it was given.':'MISMATCH.'}`;}
+window.knownBadFlip=()=>{draw({flip:true});const r=readDepth();draw();return{wrong:[...new Set(r.filter(k=>k.err>.5).map(k=>k.obj))],worst:Math.max(...r.map(k=>k.err))};};
+document.getElementById('kb').onclick=()=>{const k=window.knownBadFlip();document.getElementById('chk').innerHTML+=`<br>known-bad (ferry drawn with its depth flipped, read, then redrawn): wrong at ${k.wrong.join(', ')||'nothing'}.`;};
+document.getElementById('split').onclick=()=>{SPLIT=!SPLIT;draw();document.getElementById('split').textContent=SPLIT?'put the eyes back together':'show the two eyes apart';};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

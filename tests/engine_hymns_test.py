@@ -1,4 +1,4 @@
-# The Engine Hymns (engine/index.html): the 42 temple hymns as poetical science. v0 cards, Mill, cloth, chain · v0+1 base-60 program, reading loom · v0+2 Bernoulli numbers, the chain as sound · v0+3 her own table of operations, slip switch.
+# The Engine Hymns (engine/index.html): the 42 temple hymns as poetical science. v0 cards, Mill, cloth, chain · v0+1 base-60 program, reading loom · v0+2 Bernoulli numbers, the chain as sound · v0+3 her own table of operations, slip switch · v0+4 the table chained n=1..4.
 # usage: python tests/engine_hymns_test.py "$PWD/engine/index.html"
 import sys
 from playwright.sync_api import sync_playwright
@@ -38,6 +38,11 @@ with sync_playwright() as p:
     pg.check('#slip');pg.click('#runb');chk('v0+3 the switch: running with the slip shows 139/630, stamped DEAD','139/630' in pg.inner_text('#steprow') and 'DEAD' in pg.inner_text('#steprow'))
     pg.uncheck('#slip');pg.click('#runb');chk('switch back: -1/30, stamped LIT','-1/30' in pg.inner_text('#steprow') and 'LIT' in pg.inner_text('#steprow'))
     chk('v0+3 ELI5 substantial',len(pg.inner_text('#eli5d'))>1200)
+    e5=pg.evaluate("({g:engine5.good(),b:engine5.bad(),t:engine5.turns(),tp:engine5.tape()})");print('    v0+4',e5)
+    chk('v0+4 her table chained n=1..4, nothing typed in: V21..V24 = 1/6, -1/30, 1/42, -1/30',e5['g']==['1/6','-1/30','1/42','-1/30'])
+    chk('v0+4 the runs take 9, 14, 25, 36 turns, and the tape read back from its paint agrees',e5['t']==[9,14,25,36] and e5['tp']==[9,14,25,36])
+    chk('KNOWN-BAD: op 4 as printed, carried down the chain: 3/2, -13/6, 211/30, -25621/630',e5['b']==['3/2','-13/6','211/30','-25621/630'])
+    chk('v0+4 ELI5 substantial',len(pg.inner_text('#eli5e'))>1200)
     pass
     pg.set_viewport_size({'width':390,'height':844});pg.wait_for_timeout(300)
     chk('phone width: no overflow',pg.evaluate("document.documentElement.scrollWidth<=392"))

@@ -27,6 +27,16 @@
   <div class="check" id="chk">checking…</div>
   <div class="orn">ornament · labelled as ornament: the walnut grain, the frame, the brass nails' shine, the paper tag and the thread's colour are decoration. The curve's edge, found on the finished paint where the thread density first holds at half its peak for 3 px, and measured in pixels against the cardioid (2A + B)/3, is the instrument.</div>
 </div>
+<!-- ═══ v0+1 · 2026-12-09 · appended: two threads on one board, nail k to 2k in blue and nail k to 3k in gold ═══ -->
+<div class="wrap" style="border-top:2px solid #c79a55;margin-top:1rem">
+  <div class="orn" style="margin-top:1.4rem">v0+1 · appended · the board above is the first lesson; this one is the second</div>
+  <canvas id="c2" width="1000" height="1000"></canvas>
+  <div class="bar"><button id="kb2">known-bad: blue wound nail k to 4k</button></div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> same board, same ring of nails, but now two threads. The <b>blue</b> thread follows the first rule, each nail to the nail with double its number, and makes the heart again. The <b>gold</b> thread follows a new rule: each nail to the nail with <b>triple</b> its number. Triple makes a different shape, a kidney with <b>two</b> dimples, called a <b>nephroid</b> ("kidney-shaped"). Every thread is still straight. The maths says where each one touches its curve: blue threads a third of the way along, gold threads a quarter of the way along. The page checks both. It tells the threads apart by colour, finds each curve's edge in the finished picture, and measures it against its own formula. Where the heart and the kidney cross, the two colours tangle and you can't tell which edge is which, so the check skips those spots. And if someone wound the blue thread with the wrong rule, the heart check fails while the kidney check still passes. That shows the two checks really are separate.</div>
+  <div class="check" id="chk2">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the wood, the nails and the two colours chosen. The two edges, each read from its own thread colour and measured in px against (2A + B)/3 and (3A + B)/4, are the instrument. Within 14 px of the other curve nothing is judged.</div>
+</div>
+
 <script>
 'use strict';
 const q=new URLSearchParams(location.search);
@@ -69,6 +79,43 @@ window.knownBad3=()=>{draw(3);const r=readEdge();draw(2);return r;};
 document.getElementById('kb').onclick=()=>{const r=window.knownBad3();document.getElementById('chk').innerHTML+=`<br>known-bad (wound nail k to nail 3k, read, then rewound): median ${r.med.toFixed(1)} px, edge found at ${r.found}/${r.n} → ${r.ok?'NOT CAUGHT':'caught'}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+/* v0+1 · 2026-12-09 · two curves on one board; each read from its own colour, crossings skipped */
+(()=>{
+'use strict';
+const cv=document.getElementById('c2'),x=cv.getContext('2d'),W=cv.width,H=cv.height,CX=500,CY=500,RAD=370;
+const BLUE=[191,224,242],GOLD=[240,214,138],LUM=v=>.3*v[0]+.59*v[1]+.11*v[2],TH=125;
+let Q;
+function draw(mBlue){mBlue=mBlue||2;const R=rng(seed+7),rr=(a,b)=>a+(b-a)*R(),ri=(a,b)=>a+Math.floor(R()*(b-a+1));const N=2*ri(100,120),phi=rr(0,2*Math.PI);Q={N,phi};
+  x.fillStyle='rgb(46,32,23)';x.fillRect(0,0,W,H);for(let i=0;i<200;i++){const y0=rr(-40,H+40),a=rr(4,26),f=rr(.004,.012),ph=rr(0,7),dl=rr(-12,8);x.strokeStyle=`rgba(${46+dl},${32+dl},${23+dl},${rr(.25,.6)})`;x.lineWidth=rr(1,4);
+    x.beginPath();for(let X=0;X<=W;X+=8){const y=y0+a*Math.sin(X*f+ph);X?x.lineTo(X,y):x.moveTo(X,y);}x.stroke();}                                           // walnut (ornament)
+  x.strokeStyle='rgba(0,0,0,.55)';x.lineWidth=26;x.strokeRect(13,13,W-26,H-26);
+  const peg=k=>[CX+RAD*Math.cos(phi+2*Math.PI*k/N),CY+RAD*Math.sin(phi+2*Math.PI*k/N)];x.lineWidth=1.1;
+  for(let k=0;k<N;k++){[[mBlue,BLUE],[3,GOLD]].forEach(([m,c])=>{const a=peg(k),b=peg((m*k)%N);x.strokeStyle=`rgba(${c},.62)`;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();});}   // interleaved, so neither colour always wins a crossing
+  for(let k=0;k<N;k++){const[a,b]=peg(k);x.fillStyle='#c9a052';x.beginPath();x.arc(a,b,3.2,0,7);x.fill();}
+  x.save();x.translate(W-210,H-118);x.fillStyle='#e9dcc0';x.fillRect(0,0,170,62);x.fillStyle='#3b2b1d';x.font='italic 14px Georgia';x.fillText('blue k to 2k · gold k to 3k',10,24);x.font='12px Georgia';x.fillText(`${N} nails · seed ${seed}`,10,46);x.restore();}
+const curve=(m,a)=>{const A=[Math.cos(Q.phi+a),Math.sin(Q.phi+a)],B=[Math.cos(Q.phi+m*a),Math.sin(Q.phi+m*a)];return[CX+RAD*(m*A[0]+B[0])/(m+1),CY+RAD*(m*A[1]+B[1])/(m+1)];};
+function readCurve(m,want){const d=x.getImageData(0,0,W,H).data,isC=(X,Y)=>{X=Math.round(X);Y=Math.round(Y);const p=(Y*W+X)*4,v=[d[p],d[p+1],d[p+2]];if(LUM(v)<=TH)return false;return want==='blue'?v[2]-v[0]>-20:v[2]-v[0]<=-20;};
+  const other=m===2?3:2,op=[];for(let a=0;a<2*Math.PI;a+=2*Math.PI/900)op.push(curve(other,a));
+  const errs=[];let tried=0,skipped=0;
+  for(let a=0;a<2*Math.PI;a+=2*Math.PI/240){const e=curve(m,a),r=Math.hypot(e[0]-CX,e[1]-CY)/RAD,rmin=(m-1)/(m+1);
+    const sp=(2*m*RAD/(m+1))*Math.abs(Math.cos((m-1)*a/2))*2*Math.PI/Q.N;                                                                           // px between neighbouring threads' touch points
+    let nearCusp=false;for(let j=0;j<m-1;j++){const ac=(2*j+1)*Math.PI/(m-1);if(Math.abs(((a-ac)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI)<.35)nearCusp=true;}
+    if(r>.85||r<rmin+.02||nearCusp||sp>12)continue;
+    if(op.some(o=>Math.hypot(o[0]-e[0],o[1]-e[1])<14)){skipped++;continue;}tried++;                                                                     // a crossing: the two edges tangle here, so nothing is judged
+    const e2=curve(m,a+1e-3),tx=e2[0]-e[0],ty=e2[1]-e[1],tl=Math.hypot(tx,ty);let nx=ty/tl,ny=-tx/tl;if(nx*(e[0]-CX)+ny*(e[1]-CY)<0){nx=-nx;ny=-ny;}
+    const f=[];for(let s=-24;s<=24;s+=.5){let c=0;for(let t=-8;t<=8;t++)c+=isC(e[0]+nx*s+ny*t,e[1]+ny*s-nx*t);f.push(c/17);}
+    const pk=Math.max(...f),i=f.findIndex((v,j)=>f.slice(j,j+6).length===6&&f.slice(j,j+6).every(u=>u>=.5*pk));if(pk>.3&&i>0)errs.push(Math.abs(-24+i*.5));}
+  errs.sort((a,b)=>a-b);const med=errs.length?errs[errs.length>>1]:99,p95=errs.length?errs[Math.floor(errs.length*.95)]:99;
+  return{n:tried,skipped,found:errs.length,med,p95,ok:tried>=20&&errs.length>=.95*tried&&med<=2&&p95<=4};}
+function both(){return{heart:readCurve(2,'blue'),kidney:readCurve(3,'gold')};}
+draw(2);const r=both();window.art2={seed,N:Q.N,...r,ok:r.heart.ok&&r.kidney.ok};
+const line=(nm,k)=>`${nm}: median <b>${k.med.toFixed(1)} px</b>, 95% within ${k.p95.toFixed(1)} px, edge found at ${k.found}/${k.n}, ${k.skipped} spots skipped at crossings`;
+document.getElementById('chk2').innerHTML=`<b>self-check, each curve from its own colour on the finished paint:</b><br>${line('blue heart, (2A + B)/3',r.heart)}<br>${line('gold kidney, (3A + B)/4',r.kidney)}<br>${window.art2.ok?'Both curves are where the arithmetic puts them.':'MISMATCH.'}`;
+window.knownBad4=()=>{draw(4);const k=both();draw(2);return k;};
+document.getElementById('kb2').onclick=()=>{const k=window.knownBad4();document.getElementById('chk2').innerHTML+=`<br>known-bad (blue wound nail k to 4k, read, then rewound): heart ${k.heart.ok?'NOT CAUGHT':'caught'} (median ${k.heart.med.toFixed(1)} px) · kidney still ${k.kidney.ok?'passes':'FAILS'}.`;};
+})();
 </script>
 </body>
 </html>

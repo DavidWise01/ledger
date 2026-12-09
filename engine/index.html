@@ -318,6 +318,68 @@
 </div>
 </section>
 
+<!-- ═══ v0+4 · 2026-12-09 · appended: her table run four times in a chain, each answer fed to the next ═══ -->
+<section style="border-top:2px solid var(--brass);margin-top:2.5rem;padding-top:1.5rem">
+<header>
+  <div class="eyebrow">v0+4 · appended · nothing loaded by hand: B₁, B₃, B₅ come from her own earlier runs</div>
+  <h1 style="font-size:clamp(28px,5vw,56px)">Four runs, <span>each standing on the last</span></h1>
+  <div class="sub">In v0+3 the Store started with B₁, B₃, B₅ already in V21–V23, typed in. Here the same table runs for n = 1, 2, 3, 4 in turn. Each run leaves its answer in the next column, V21, V22, V23, V24, and the later runs read it from there, as the Engine would have.</div>
+</header>
+<section class="eli5" id="eli5e">
+  <div class="k">// explain it like I'm five</div>
+  <h2>A ladder where every rung is built from the ones below</h2>
+  <ol>
+    <li><b>Last time we cheated a little.</b> To get Ada's answer, the machine needed three earlier answers already sitting in jars 21, 22 and 23. We put them in by hand, like giving the machine a cheat sheet.</li>
+    <li><b>This time, no cheat sheet.</b> The machine runs Ada's recipe four times. The first run works out the first answer, <b>1/6</b>, and puts it in jar 21. The second run uses jar 21 to work out <b>−1/30</b> and puts it in jar 22. The third uses jars 21 and 22 to get <b>1/42</b> for jar 23. The fourth uses all three to get <b>−1/30</b> in jar 24.</li>
+    <li><b>Each run is longer than the last.</b> They take 9, 14, 25 and 36 turns of the crank, because each one has more earlier answers to fold in. That's 84 turns in all, and the strip on this page shows all 84, coloured by run.</li>
+    <li><b>Now flip the switch for the printed mistake.</b> With line 4 back to front, the first run gets <b>3/2</b> instead of 1/6. That wrong answer goes into jar 21, so the second run is built on it, and it comes out wrong too. By the fourth run the answer is <b>−25621/630</b>, about −40.7, when it should be about −0.03.</li>
+    <li><b>So one swapped line spreads.</b> In a chain, a mistake doesn't stay put: every later rung stands on the broken one. That's why the check here compares all four jars, not just the last one.</li>
+  </ol>
+</section>
+<div class="penta">
+  <div class="w w1">
+    <div class="wt">W1 · source · earth</div>
+    <h3>The four runs</h3>
+    <table id="runtab" style="font:11px 'JetBrains Mono',monospace;width:100%;border-collapse:collapse"></table>
+    <div class="board"><div class="wt" style="font-size:9.5px">feedback board · v0+4</div><div id="board5"></div></div>
+  </div>
+  <div class="w w2">
+    <div class="wt">W2 · contributions · wood</div>
+    <h3>Who brought what</h3>
+    <div class="card"><b>Ada Lovelace</b> <span class="y">1843</span><br>Note G sets out the table for the general case and says the results go into V21, V22, V23… in turn, each one used by the runs that follow.</div>
+    <div class="card"><b>This page</b><br>Clears the working columns V4–V13 between runs, keeps V1–V3 and the results, and runs n = 1 to 4. For n = 1 it goes straight from operation 7 to 24, because the counter is already 0 <span class="stamp AMBER">AMBER</span>: my reading of how the first run would go, not checked against her text.</div>
+    <div class="card"><b>Still open</b><br>Operation 24's sign, as in v0+3 <span class="stamp AMBER">AMBER</span>. No scan of the printed table has been checked.</div>
+  </div>
+  <div class="w w3">
+    <div class="wt">W3 · 1D · metal</div>
+    <h3>84 turns, coloured by run</h3>
+    <canvas id="tape4" width="420" height="120"></canvas>
+    <div class="ro" id="tape4ro">…</div>
+  </div>
+  <div class="w w4">
+    <div class="wt">W4 · 2D + interactive · fire</div>
+    <h3>The result columns fill</h3>
+    <div><button id="nextrun">next run ▸</button><button id="allruns">all four</button><button id="reset4">reset</button></div>
+    <label class="ro" style="display:block;margin:.4rem 0"><input type="checkbox" id="slip4"> operation 4 as printed: the known-bad, carried down the chain</label>
+    <div id="cols4" style="font:12px 'JetBrains Mono',monospace;line-height:1.9"></div>
+  </div>
+  <div class="w w5">
+    <div class="wt">W5 · 3D · water · drag to turn</div>
+    <h3>As meant against as printed</h3>
+    <canvas id="ladder" width="440" height="340"></canvas>
+    <div class="ro" id="ladderro">…</div>
+    <p style="font-size:13px"><b>What W1–W4 left out:</b> a real Engine would have needed the operation cards for runs 1 to 4 punched or looped. Her table is written for one value of n, not for the hand-off between runs. And the fractions here never round; the Engine's wheels would have. <b>Dissent, recorded:</b> v0+3's single run was "right" only because the three numbers it needed were typed in correctly. Run in a chain, the same table with the slip is wrong at every rung.</p>
+  </div>
+</div>
+<section class="after"><p><b>Verified before building</b> (Python, exact fractions): chained, the table gives V21–V24 = 1/6, −1/30, 1/42, −1/30 in 9, 14, 25, 36 turns (84) <span class="stamp LIT">LIT</span>; with operation 4 as printed, 3/2, −13/6, 211/30, −25621/630 (the known-bad) <span class="stamp LIT">LIT</span>.</p>
+<p><b>Ledger (v0+4):</b> 1 verification run · 5 windows appended · 0 edits above.</p></section>
+<div class="ad">
+  <div class="tag">ornament · labelled as ornament · a print ad, 1843</div>
+  <h3>"No crib sheet.<br>Every answer earns the next."</h3>
+  <p>Four runs, eighty-four turns, four Bernoulli numbers, and not one of them typed in by hand.</p>
+</div>
+</section>
+
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -533,6 +595,53 @@ cur=36;show();b4(`W3 → W1: tape ${tp.right}/${tp.n}`);b4(`W1: as meant V24 = $
 const firstDiff=good.trace.findIndex((s,i)=>str(s.r)!==str(bad.trace[i].r))+1;
 window.engine4={good:()=>({result:good.result,n:good.n}),bad:()=>({result:bad.result,n:bad.n}),tape:()=>tape(good.trace),tapeBad:()=>tape(bad.trace),firstDiff,
   A:()=>good.trace.filter(s=>s.no===9||s.no===20).map(s=>str(s.r))};
+})();
+</script>
+<script>
+/* v0+4 · 2026-12-09 · her table chained for n = 1..4, results fed forward through V21–V24 */
+(()=>{
+const $=id=>document.getElementById(id);
+const gcd=(a,b)=>{a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b];}return a;};
+const fr=(n,d=1n)=>{n=BigInt(n);d=BigInt(d);if(d<0n){n=-n;d=-d;}const g=gcd(n,d)||1n;return[n/g,d/g];};
+const add=(a,b)=>fr(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),sub=(a,b)=>fr(a[0]*b[1]-b[0]*a[1],a[1]*b[1]),mul=(a,b)=>fr(a[0]*b[0],a[1]*b[1]),dvd=(a,b)=>fr(a[0]*b[1],a[1]*b[0]);
+const str=f=>f[1]===1n?String(f[0]):f[0]+'/'+f[1],num=f=>Number(f[0])/Number(f[1]),pos=f=>f[0]>0n;
+function chain(slip){const V={};for(let i=1;i<=24;i++)V[i]=fr(0);V[1]=fr(1);V[2]=fr(2);V[3]=fr(1);const runs=[];
+  for(let n=1;n<=4;n++){for(let k=4;k<=13;k++)V[k]=fr(0);let t=0;const ops=[];const T=no=>{t++;ops.push(no);};
+    V[4]=V[5]=V[6]=mul(V[2],V[3]);T(1);V[4]=sub(V[4],V[1]);T(2);V[5]=add(V[5],V[1]);T(3);V[11]=slip?dvd(V[5],V[4]):dvd(V[4],V[5]);T(4);V[11]=dvd(V[11],V[2]);T(5);V[13]=sub(V[13],V[11]);T(6);V[10]=sub(V[3],V[1]);T(7);
+    if(pos(V[10])){V[7]=add(V[2],V[7]);T(8);V[11]=dvd(V[6],V[7]);T(9);V[12]=mul(V[21],V[11]);T(10);V[13]=add(V[12],V[13]);T(11);V[10]=sub(V[10],V[1]);T(12);let b=22;
+      while(pos(V[10])){V[6]=sub(V[6],V[1]);T(13);V[7]=add(V[1],V[7]);T(14);V[8]=dvd(V[6],V[7]);T(15);V[11]=mul(V[8],V[11]);T(16);V[6]=sub(V[6],V[1]);T(17);V[7]=add(V[1],V[7]);T(18);
+        V[9]=dvd(V[6],V[7]);T(19);V[11]=mul(V[9],V[11]);T(20);V[12]=mul(V[b],V[11]);T(21);V[13]=add(V[12],V[13]);T(22);V[10]=sub(V[10],V[1]);T(23);b++;}}
+    V[20+n]=sub(fr(0),V[13]);T(24);V[3]=add(V[1],V[3]);T(25);runs.push({n,col:20+n,turns:t,ops,r:V[20+n]});}
+  return runs;}
+const good=chain(false),bad=chain(true);let shown=0,slip=false;
+const b5=m=>{const d=document.createElement('div');d.textContent='· '+m;$('board5').appendChild(d);while($('board5').children.length>6)$('board5').firstChild.remove();};
+$('runtab').innerHTML='<tr><th>n</th><th>turns</th><th>→</th><th>as meant</th><th>as printed</th></tr>'+good.map((g,i)=>`<tr><td>${g.n}</td><td>${g.turns}</td><td>V${g.col}</td><td>${str(g.r)}</td><td style="color:#ffb0a0">${str(bad[i].r)}</td></tr>`).join('');
+/* W3: the 84 turns as a tape, one colour per run, then the run lengths read back off the paint */
+const RC=[[214,180,122],[111,179,154],[111,159,216],[232,138,74]];
+function tape(runs){const c=$('tape4'),x=c.getContext('2d'),W=c.width,tot=runs.reduce((s,r)=>s+r.turns,0),cw=W/tot;x.fillStyle='#17130e';x.fillRect(0,0,W,c.height);let k=0;
+  runs.forEach((r,i)=>{for(let j=0;j<r.turns;j++,k++){x.fillStyle=`rgb(${RC[i]})`;x.fillRect(k*cw+.6,24,cw-1.2,60);}});
+  const d=x.getImageData(0,0,W,c.height).data,cnt=[0,0,0,0];for(let j=0;j<tot;j++){const X=Math.round(j*cw+cw/2),p=(54*W+X)*4;let bi=0,bd=1e9;RC.forEach((q,i)=>{const dd=Math.abs(d[p]-q[0])+Math.abs(d[p+1]-q[1])+Math.abs(d[p+2]-q[2]);if(dd<bd){bd=dd;bi=i;}});cnt[bi]++;}
+  return cnt;}
+/* W4: the result columns */
+function cols(){const R=slip?bad:good;$('cols4').innerHTML=[0,1,2,3].map(i=>{const on=i<shown,g=good[i],v=R[i];const ok=str(v.r)===str(g.r);
+  return`<div style="padding:2px 6px;border-radius:4px;background:${on?(ok?'rgba(111,179,154,.25)':'rgba(255,120,100,.25)'):'rgba(255,255,255,.04)'}">V${v.col} ${on?`<b>${str(v.r)}</b> after ${v.turns} turns <span class="stamp ${ok?'LIT':'DEAD'}">${ok?'LIT':'DEAD'}</span>`:'… waiting for run '+(i+1)}</div>`;}).join('');ladder();}
+$('nextrun').onclick=()=>{if(shown<4)shown++;cols();b5(`W4 → W1: run ${shown} → V${20+shown} = ${str((slip?bad:good)[shown-1].r)}`);};
+$('allruns').onclick=()=>{shown=4;cols();};$('reset4').onclick=()=>{shown=0;cols();};
+$('slip4').onchange=e=>{slip=e.target.checked;cols();b5(slip?'W4 → W1: slip on; every rung wrong':'W4 → W1: slip off');};
+/* W5: 3D ladder, the four results as bars, meant (green) and printed (orange), signed log size */
+let yaw=-.5,pit=.35,dg=null;
+function ladder(){const c=$('ladder'),x=c.getContext('2d'),W=c.width,H=c.height;x.fillStyle='#0b1020';x.fillRect(0,0,W,H);
+  const pr=(X,Y,Z)=>{const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);let x1=X*cy-Z*sy,z1=X*sy+Z*cy;let y1=Y*cp-z1*sp,z2=Y*sp+z1*cp;const f=520/(520+z2);return[W/2+x1*f,H*.58-y1*f,z2];};
+  const it=[];[[good,-28,'#6fb39a'],[bad,28,'#e88a4a']].forEach(([R,Z,col])=>R.forEach((r,i)=>{const v=num(r.r);it.push({X:(i-1.5)*62,Z,h:Math.sign(v)*Math.log2(1+Math.abs(v)*30)*16,col,show:i<Math.max(shown,1)});}));
+  it.filter(o=>o.show).sort((a,b)=>pr(b.X,0,b.Z)[2]-pr(a.X,0,a.Z)[2]).forEach(o=>{const s=12,fc=(ps,a)=>{x.beginPath();ps.forEach((p,i)=>{const q=pr(...p);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);});x.closePath();x.fillStyle=o.col;x.globalAlpha=a;x.fill();x.globalAlpha=1;};
+    fc([[o.X-s,0,o.Z-s],[o.X+s,0,o.Z-s],[o.X+s,o.h,o.Z-s],[o.X-s,o.h,o.Z-s]],.85);fc([[o.X+s,0,o.Z-s],[o.X+s,0,o.Z+s],[o.X+s,o.h,o.Z+s],[o.X+s,o.h,o.Z-s]],.6);fc([[o.X-s,o.h,o.Z-s],[o.X+s,o.h,o.Z-s],[o.X+s,o.h,o.Z+s],[o.X-s,o.h,o.Z+s]],1);});
+  $('ladderro').textContent=`green: as meant · orange: as printed · height = signed log of size · runs shown: ${Math.max(shown,1)}`;}
+$('ladder').addEventListener('pointerdown',e=>{dg=[e.clientX,e.clientY];$('ladder').setPointerCapture(e.pointerId);});
+$('ladder').addEventListener('pointermove',e=>{if(!dg)return;yaw+=(e.clientX-dg[0])*.01;pit=Math.max(-1.2,Math.min(1.2,pit+(e.clientY-dg[1])*.01));dg=[e.clientX,e.clientY];ladder();});
+$('ladder').addEventListener('pointerup',()=>dg=null);
+const tc=tape(good);$('tape4ro').innerHTML=`run lengths read back from the paint: <b>${tc.join(', ')}</b> turns (${tc.reduce((a,b)=>a+b,0)} in all)`;
+shown=4;cols();b5(`W3 → W1: tape reads ${tc.join(', ')}`);b5(`W1: as meant ${good.map(g=>str(g.r)).join(', ')}`);
+window.engine5={good:()=>good.map(g=>str(g.r)),bad:()=>bad.map(g=>str(g.r)),turns:()=>good.map(g=>g.turns),tape:()=>tape(good)};
 })();
 </script>
 </body>
