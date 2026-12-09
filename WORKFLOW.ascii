@@ -87,3 +87,9 @@ TRACK 8 · THE GALLERY
   ~~> KNOWN-BAD (pixels): a lit letter blacked out while the page still claims 5 lit -> caught · a new seed gives a new night             [LIT]
   ~~> the seed lock caught my first draft: neighbouring seeds drew the same night (0.42%), correlated first draws (C: seedlock) ~~> seed scrambled, height varies
 SCOREBOARD (running)   control 10 · person 10 · retracted LIT stamps 0
+
+v0+21 · 2026-12-09 · appended (another workspace; number read from origin/main just before committing)
+TRACK 8 · THE GALLERY
+  ~~> batik, the ring after the bell: 20 seeds, all three wax ropes read pale along their length in the pixels; crackle only inside the wax  [LIT]
+  ~~> KNOWN-BAD (pixels): the middle rope dyed over while the page still says 3 ropes -> caught · a new seed gives a new cloth            [LIT]
+SCOREBOARD (running)   control 10 · person 10 · retracted LIT stamps 0
