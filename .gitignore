@@ -1,0 +1,11 @@
+*.o
+*.elf
+*.bin
+*.map
+book_kernel
+book_kernel32
+tests/tampered.txt
+node_modules/
+.DS_Store
+Thumbs.db
+shot_*.png

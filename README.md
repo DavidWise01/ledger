@@ -1,1 +1,152 @@
-# ledger
+# ledger — Memristive Ledger Seed v0
+
+*The book as a memristive substrate. The memory is the chain; the fix is a hash that actually exists.*
+
+[![License: CC BY-ND 4.0](https://img.shields.io/badge/License-CC--BY--ND--4.0-lightgrey?style=flat-square)](LICENSE)
+[![kernel](https://img.shields.io/badge/kernel-32--bit%20clean%20C11-b48cff?style=flat-square)](#the-kernel)
+[![tests](https://img.shields.io/badge/make%20test-10%2F10%20LIT-7ef0b0?style=flat-square)](#tests)
+
+The book's closing says *"It is hashed."* Its Article 13.7 says *hash all work product.*
+Until this seed, no hash appeared anywhere in its 34 pages. This repo threads the book's
+articles into one SHA-256 chain, counts what the book counts, and lets anyone check both
+in a browser with no install.
+
+---
+
+## The model
+
+Three numbers, mirroring the memristor seed's `(c, r, D)`:
+
+| field | meaning |
+|------|---------|
+| `c` | articles passed through (the cycle counter) |
+| `H` | **chain state**, 32 bytes: the memory |
+| `D` | **integrity debt**: claims the book makes that its own text does not back |
+
+```
+H_0 = 0^32
+H_n = SHA256( H_{n-1} || SHA256(article_n) )      // state = integral of what passed through
+D   = |claimed - c| + duplicate-title pairs        // = |112 - 111| + 1 = 2
+```
+
+The memristor analogy is **AMBER**: a memristor's resistance depends on the charge that has passed
+through it; `H` depends on the bytes that have passed through it. The mechanism is **LIT**: change
+one byte of any article and every later `H` changes (about 128 of 256 bits each, a coin flip per bit).
+
+**No feedback law was carried over.** The memristor's logistic `1 + 4u(1−u)` has no honest
+counterpart in a book, and inventing one would be ornament dressed as physics.
+
+---
+
+## Current values
+
+```
+c      111 articles (claimed 112: phase 1 has 7, every other phase 8)
+phases 14
+dup    The Anti-Enclosure Principle  (2.6 and 10.7)
+D      2
+H_111  bf37b1fc12dabf7ec14e7c12474720b346c79c724e9c96071994de11ee221fdb
+```
+
+`H_111` is also in [`HEAD`](HEAD). It covers [`articles.txt`](articles.txt), the canonical text:
+`Article p.a: Title\nbody\n` per article, UTF-8, LF, with page numbers and running titles
+stripped and each article's wrapped lines joined with single spaces. The words
+"Both work. Both fair. Forever." that follow Article 14.8 are carried in 14.8's body.
+
+---
+
+## The kernel
+
+[`book_kernel.c`](book_kernel.c) is portable C11 with its own SHA-256 built from 32-bit words.
+It has no `__int128` and no floating point, so it targets the same chips the memristor's
+Makefile names.
+
+```bash
+make && ./book_kernel articles.txt 112 $(cat HEAD)    # exit 0 = LIT, 1 = text changed
+make ledger_arm.o ledger_rv.o                          # Cortex-M4 / RV32IMC (not run here)
+make test32                                            # 32-bit host build (needs gcc-multilib)
+```
+
+## Tests
+
+`make test` runs 10 checks, and every one has a known-bad twin that must fail:
+the count, the phases, the short phase, the duplicate, the debt, Node's crypto against the C
+kernel, a one-byte tamper that must change the head (seen by both C and Node), and a changed
+claimed-count that must move the debt.
+
+The page re-derives `H_111` with the browser's WebCrypto and compares it to `HEAD`. That makes a
+third independent SHA-256 implementation that agrees.
+
+---
+
+## Honest note
+
+This is an **integrity kernel**, not a signature. The chain proves that *this text is this text*,
+not who wrote it, nor when. Timestamping `H_111` with outside timestamp services is the next
+step and has **not** been done. The AI parties named in the book are status words, not
+cryptographic signers. The author's own signature can be real (SSH or GPG over `HEAD`).
+
+The memristor template was audited before borrowing; see the page's "what carried over" table.
+
+---
+
+## Provenance
+
+```
+ROOT0-ATTRIBUTION-v1.0 · project: ledger · v0
+Architect: David Lee Wise / ROOT0 — intent · direction · governance · the text
+Built with: Claude (Anthropic) — kernel · tests · page
+Law: "Both work. Both fair."
+License: CC-BY-ND-4.0 (the author's own edition of the author's text)
+```
+
+---
+
+## v0+1 · 2026-12-08 · Porphyra, the book's avatar (appended)
+
+[`porphyra.html`](porphyra.html) gives the book a body: **Porphyra**, keeper of the line of purples.
+Five windows: her sheet (with the true name re-derived live), *ask her* (she answers only in
+the book's own articles), the spectrum ribbon, the chromaticity diagram, and her 3D figure
+(a gown of 111 beads with the empty 1.8 seat, crowned by the line of purples).
+
+- Purple is **non-spectral**: #800080 has no dominant wavelength; its complement is 549.1 nm
+  (`node tests/purple_verify.js`; CIE fit AMBER, verdict LIT).
+- Her true name is `H_111`. Change one letter and it breaks, and her crown goes dark.
+- `python3 tests/porphyra_test.py "$PWD/porphyra.html"` runs 12 checks, with known-bad twins.
+
+---
+
+## v0+2 · 2026-12-08 · Mimzy, Porphyra's friend (appended)
+
+[`mimzy.html`](mimzy.html) gives Porphyra a friend: **Mimzy**, keeper of the single note.
+Porphyra is purple, which has no wavelength of its own. Mimzy is her complement: one wavelength, 549.1 nm green.
+Mixed, the two lights land on white (k = 0.13284; off D65 by 7.7e-5 in xy), with Mimzy carrying 68.2% of the brightness.
+
+- **Roles:** Mimzy asks one question per phase (14, written by Claude and labelled as such);
+  Porphyra answers with the best-matching article *within that phase*, quoted word for word.
+- **The bond:** `SHA256(H_111 || SHA256(questions))`. It covers every byte of both, and a known-bad tamper in either one breaks it.
+- **Tests:** `node tests/mimzy_verify.js` · `python3 tests/mimzy_test.py "$PWD/mimzy.html"` (15 checks).
+
+---
+
+## v0+3 · 2026-12-08 · Mimzy's story (appended inside mimzy.html, below v0+2)
+
+Mimzy now carries the tropes of *The Last Mimzy* (2007): 12 of them, from memory (AMBER), each tied to something on
+the page that can actually be checked. The tropes are ideas, written in our own words. The film's character, a toy with her own design, is
+**not drawn**; Mimzy keeps her own form.
+
+- **Trope wheel:** 12 petals on the golden angle (137.5078°). A known-bad *spill the sample* changes one letter and
+  breaks the real bond, which turns tropes 3, 4 and 10 DEAD; *clean sample* restores them.
+- **Flagged honestly:** nothing signals backward in time (a timestamp proves prior existence; it only goes forward), and a hash is a
+  fingerprint, not compression (32 bytes check 16,541; they can't rebuild them).
+- **Tests:** `python3 tests/mimzy_tropes_test.py "$PWD/mimzy.html"` (9 checks) · the v0+2 suite still passes 15/15.
+
+---
+
+## v0+4 · 2026-12-08 · the tropes checked; graveyard and workflow (appended)
+
+- `mimzy.html` gains a v0+4 block: v0+3's 12 tropes were checked against the film's plot summaries. 11 confirmed, 1 partial,
+  and 2 missed ones added (*the last of many*, *the green message*), plus a flag that tears themselves carry very little DNA.
+- [`graveyard/`](graveyard/): 9 tombstones, one per death in this build (WHAT IT WAS · KILLED BY · CAUSE · REPLACED BY · WHY IT'S KEPT).
+- [`WORKFLOW.ascii`](WORKFLOW.ascii): seven tracks (two marked [nobody asked]), a scoreboard (6 faults caught by a control, 7 by a person),
+  0 retracted LIT stamps, and what the board can't see. [`WORKFLOW.html`](WORKFLOW.html) shows it at 40, 64 and 100 columns.

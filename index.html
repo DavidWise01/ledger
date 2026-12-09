@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ledger — Memristive Ledger Seed v0</title>
+<meta name="description" content="The book as a memristive substrate: 111 articles folded into one SHA-256 chain whose state remembers every byte that passed through. Live, dependency-free, verifiable in the browser.">
+<meta name="theme-color" content="#0b0812">
+<style>
+  :root{
+    --bg:#0b0812; --panel:#120d1c; --panel2:#0f0b17; --grid:#21183a; --edge:#2d2150;
+    --phos:#b48cff; --phosDim:#5b4396; --ink:#e3d9f7; --mute:#8d80aa; --faint:#5a4f72;
+    --warn:#f5a35e; --dead:#ff5a6e; --lit:#7ef0b0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);line-height:1.6;overflow-x:hidden;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace;
+    background-image:radial-gradient(820px 480px at 50% -8%,rgba(180,140,255,0.10),transparent 60%),
+      linear-gradient(rgba(180,140,255,0.022) 1px,transparent 1px),linear-gradient(90deg,rgba(180,140,255,0.022) 1px,transparent 1px);
+    background-size:auto,32px 32px,32px 32px;}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 1.2rem 6rem}
+  a{color:var(--phos);text-decoration:none} a:hover{text-decoration:underline}
+  header{text-align:center;padding:4.5rem 1rem 2rem}
+  .eyebrow{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--faint);margin-bottom:1rem}
+  h1{font-size:clamp(44px,12vw,104px);font-weight:800;letter-spacing:.08em;color:var(--phos);text-shadow:0 0 26px rgba(180,140,255,.5);line-height:.9}
+  h1 s{color:var(--faint);text-decoration-thickness:4px;text-shadow:none}
+  .sub{color:var(--mute);font-size:clamp(13px,2.3vw,16px);letter-spacing:.1em;margin-top:.8rem}
+  .seedrow{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:1.4rem}
+  .seedrow .t{font-size:11px;border:1px solid var(--edge);border-radius:6px;padding:5px 11px;color:var(--mute)}
+  .seedrow .t b{color:var(--phos)}
+  section{padding:5vh 0;border-top:1px solid var(--grid)}
+  .kicker{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--phosDim);margin-bottom:.9rem}
+  h2{font-size:clamp(21px,3.8vw,30px);color:#f3edff;margin-bottom:1rem;letter-spacing:.02em}
+  p{max-width:70ch;color:var(--mute);margin-bottom:1rem;font-size:14.5px}
+  p b{color:var(--ink)} code{color:var(--phos)}
+  .eli5{background:linear-gradient(180deg,#1b1330,#120d1c);border:2px solid var(--phos);border-radius:16px;padding:1.6rem 1.6rem 1.2rem;box-shadow:0 0 40px rgba(180,140,255,.18)}
+  .eli5 h2{font-size:clamp(24px,4.4vw,34px);color:var(--phos)}
+  .eli5 p{font-size:16.5px;color:var(--ink);max-width:62ch}
+  .eli5 ol{margin:0 0 1rem 1.4rem;font-size:16px;color:var(--ink)} .eli5 li{margin:.45rem 0}
+  .eq{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:1rem 1.2rem;margin:1rem 0;font-size:clamp(12.5px,2.3vw,15px);overflow-x:auto;white-space:nowrap}
+  .eq .old{color:var(--warn)} .eq .new{color:var(--lit)} .eq .c{color:var(--faint)}
+  .panel{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:1rem}
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  @media(max-width:760px){.charts{grid-template-columns:1fr}}
+  .chart h3{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:.5rem}
+  canvas{width:100%;height:auto;display:block;background:var(--panel2);border:1px solid var(--grid);border-radius:8px;cursor:grab;touch-action:none}
+  .legend{display:flex;gap:1rem;flex-wrap:wrap;margin-top:.5rem;font-size:11px;color:var(--mute)}
+  .legend .sw{width:12px;height:12px;border-radius:50%;display:inline-block;vertical-align:-2px;margin-right:4px}
+  .controls{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;margin-top:1.2rem}
+  .ctl{display:flex;flex-direction:column;gap:4px;min-width:200px;flex:1}
+  .ctl label{font-size:11px;color:var(--mute);display:flex;justify-content:space-between} .ctl label b{color:var(--phos)}
+  input[type=range]{-webkit-appearance:none;height:24px;background:transparent;width:100%}
+  input[type=range]::-webkit-slider-runnable-track{height:5px;background:var(--grid);border:1px solid var(--edge);border-radius:4px}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--phos);margin-top:-6px;box-shadow:0 0 10px rgba(180,140,255,.8)}
+  input[type=range]::-moz-range-track{height:5px;background:var(--grid);border-radius:4px}
+  input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--phos);border:none}
+  .btns{display:flex;gap:8px;flex-wrap:wrap}
+  button{font:inherit;font-size:12px;color:var(--ink);background:var(--panel2);border:1px solid var(--edge);border-radius:8px;padding:9px 16px;cursor:pointer}
+  button:hover{border-color:var(--phos)}
+  button.run{background:linear-gradient(180deg,var(--phos),var(--phosDim));color:#12081f;border:none;font-weight:700}
+  button.bad{border-color:var(--warn);color:var(--warn)}
+  .readout{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-top:1rem}
+  @media(max-width:600px){.readout{grid-template-columns:repeat(2,1fr)}}
+  .ro{background:var(--panel2);border:1px solid var(--grid);border-radius:8px;padding:.7rem;text-align:center}
+  .ro .v{font-size:21px;color:var(--phos);font-weight:700;word-break:break-all}
+  .ro .l{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-top:.2rem}
+  #verdict{margin-top:1rem;padding:.8rem 1rem;border-radius:8px;font-size:13px;border:1px solid var(--edge);background:var(--panel2)}
+  #verdict.lit{border-color:var(--lit);color:var(--lit)} #verdict.dead{border-color:var(--dead);color:var(--dead)}
+  #art{margin-top:1rem;padding:.9rem 1rem;border-left:3px solid var(--phos);background:var(--panel2);border-radius:0 8px 8px 0;font-size:13.5px;color:var(--ink);min-height:4.5em}
+  #art .h{color:var(--phos);font-weight:700;display:block;margin-bottom:.3rem}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:.6rem}
+  th,td{border-bottom:1px solid var(--grid);padding:.45rem .5rem;text-align:left;color:var(--mute)}
+  th{color:var(--faint);font-weight:400;letter-spacing:.1em;text-transform:uppercase;font-size:10.5px}
+  td b{color:var(--ink)} tr.flag td{color:var(--warn)}
+  .stamp{font-size:10px;font-weight:700;border-radius:4px;padding:1px 6px;margin-left:.4rem}
+  .LIT{background:rgba(126,240,176,.12);color:var(--lit)} .AMBER{background:rgba(245,163,94,.12);color:var(--warn)} .DEAD{background:rgba(255,90,110,.12);color:var(--dead)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.2rem}
+  @media(max-width:680px){.grid2{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:1.1rem}
+  .card h3{font-size:14px;color:#f3edff;margin-bottom:.5rem} .card p{font-size:13px;margin:0}
+  .card code{background:var(--panel2);border:1px solid var(--grid);border-radius:5px;padding:1px 6px;font-size:.9em}
+  .ad{margin-top:1rem;border:1px dashed var(--faint);border-radius:4px;padding:2rem 1.5rem;text-align:center;background:#f1e9d8;color:#2a2030;font-family:Georgia,"Times New Roman",serif}
+  .ad .tag{font:10px ui-monospace,monospace;letter-spacing:.2em;color:#8a7a6a;text-transform:uppercase}
+  .ad h3{font-size:clamp(24px,4.5vw,38px);font-style:italic;font-weight:400;margin:.8rem 0;line-height:1.15}
+  .ad p{color:#4a3d4f;margin:0 auto .6rem;font-size:15px;max-width:52ch}
+  footer{border-top:1px solid var(--grid);padding:2.5rem 1rem 5rem;color:var(--faint);font-size:12px;text-align:center;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">the book · as a memristive substrate · v0</div>
+    <h1><s>112</s> 111</h1>
+    <div class="sub">Memristive Ledger Seed v0 — the memory is the chain</div>
+    <div class="seedrow">
+      <span class="t">state <b>c · H · D</b></span>
+      <span class="t">memory <b>H<sub>n</sub> = SHA256(H<sub>n−1</sub> ‖ h<sub>n</sub>)</b></span>
+      <span class="t">debt <b>D = |112 − c| + dups</b></span>
+      <span class="t">kernel <b>32-bit clean C11</b></span>
+    </div>
+  </header>
+
+  <section class="eli5" id="eli5">
+    <div class="kicker">// explain it like I'm five</div>
+    <h2>A bead necklace that remembers</h2>
+    <p>Imagine the book is a necklace. Each of its <b>111 rules</b> is a bead. You thread them on one string, one after another, in order.</p>
+    <ol>
+      <li><b>Every bead gets a fingerprint.</b> A fingerprint is a short code that only <i>that exact</i> bead makes. Change one tiny scratch on the bead and the fingerprint is totally different.</li>
+      <li><b>The string remembers.</b> When a new bead goes on, the string mixes the new fingerprint with everything it already holds. So the string's last knot remembers <i>every bead before it</i>.</li>
+      <li><b>That's what a memristor is.</b> A memristor is a tiny electronic part that remembers how much electricity went through it. This necklace remembers how much <i>book</i> went through it.</li>
+      <li><b>Try to cheat and it shows.</b> Press the orange button below. It changes just one letter in one rule. Watch: every bead <i>after</i> that one changes colour, and the last knot doesn't match any more.</li>
+      <li><b>Counting the beads.</b> The book says it has 112 rules. The necklace counts <b>111</b>. The first group has 7 beads where every other group has 8. That gap is called <b>debt</b>: something the book promises but its own pages don't show yet.</li>
+    </ol>
+    <p>So the book used to say <i>"it is hashed."</i> Now it actually is: here is the knot, and anyone can re-tie the necklace and check it.</p>
+  </section>
+
+  <section>
+    <div class="kicker">// the correction · what v0 fixes</div>
+    <h2>A claim, made checkable</h2>
+    <p>The book closes by saying it <b>is hashed</b>, and its own Article 13.7 says to <b>hash all work product</b>. But no hash appears anywhere in it. This seed supplies one, and counts what the book counts.</p>
+    <div class="eq">
+      <span class="old">claim_old:  "It is hashed."</span><span class="c">                      // 0 hashes in 34 pages ✗</span><br>
+      <span class="new">claim_new:  H₁₁₁ = <span id="eqhead">…</span></span><span class="c">  // re-derivable below ✓</span><br>
+      <span class="old">claim_old:  PHASES:14:ARTICLES:112</span><span class="c">              // counted 111 ✗ (phase 1 has 7)</span><br>
+      <span class="new">claim_new:  PHASES:14:ARTICLES:111  or  add Article 1.8</span><span class="c">  // author's call</span>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker">// the instrument · live, dependency-free, 3D (drag to turn)</div>
+    <h2>Thread the book</h2>
+    <p>Left: the chain as a helix, one turn per 8 articles, one bead per article, coloured by phase. The <b>hollow bead</b> is the empty seat where Article 1.8 would sit. Right: the <b>memory trace</b>. For each article, it shows how many of H's 256 bits differ from the clean chain. A memristor's state shifts only after the charge has passed through it; this chain's state shifts only from the tampered article on.</p>
+    <div class="panel">
+      <div class="charts">
+        <div class="chart"><h3>chain helix · H₁ … H₁₁₁</h3><canvas id="helix" width="460" height="380"></canvas>
+          <div class="legend"><span><span class="sw" style="background:var(--phos)"></span>clean bead</span><span><span class="sw" style="background:var(--warn)"></span>changed after tamper</span><span><span class="sw" style="border:2px dashed var(--mute)"></span>missing 1.8</span></div></div>
+        <div class="chart"><h3>memory trace · bits of H that changed</h3><canvas id="trace" width="460" height="380"></canvas>
+          <div class="legend"><span>0 before the tamper · about 128 of 256 after (a coin flip per bit)</span></div></div>
+      </div>
+      <div class="controls">
+        <div class="ctl"><label>article · k <b id="kval">1.1</b></label><input id="k" type="range" min="0" max="110" step="1" value="0"></div>
+        <div class="btns">
+          <button class="run" id="runBtn">▶ thread it</button>
+          <button class="bad" id="badBtn">✎ change one letter (known-bad)</button>
+          <button id="resetBtn">↺ restore</button>
+        </div>
+      </div>
+      <div id="art"></div>
+      <div class="readout">
+        <div class="ro"><div class="v" id="oC">0</div><div class="l">articles · c</div></div>
+        <div class="ro"><div class="v" id="oP">0</div><div class="l">phases</div></div>
+        <div class="ro"><div class="v" id="oD">–</div><div class="l">debt · D</div></div>
+        <div class="ro"><div class="v" id="oH">–</div><div class="l">head · H (first 12 hex)</div></div>
+      </div>
+      <div id="verdict">threading…</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker">// the count · per phase</div>
+    <h2>Fourteen phases, one short</h2>
+    <table id="phases"><tr><th>phase</th><th>name</th><th>articles</th><th></th></tr></table>
+    <p style="margin-top:1rem">Duplicate titles, found by the kernel, not by hand: <b id="dups">…</b></p>
+  </section>
+
+  <section>
+    <div class="kicker">// the memristor template · audited before borrowing</div>
+    <h2>What carried over, what didn't</h2>
+    <p>This page borrows the memristor seed's form: a state, a law, a kernel, a page, and an honest seam. Its maths was re-run first (Node, Euler step h = 0.001, r = 0.05):</p>
+    <table>
+      <tr><th>claim in the memristor files</th><th>measured</th><th></th></tr>
+      <tr><td>logistic law lets the substrate <b>self-limit</b></td><td>D still reaches the cap of 100 at t = 62.32/r (1246.5 s); the old law at 55.36/r (1107.1 s), only 12.6% sooner. The <b>clamp</b> limits D. The parabola bounds the <b>rate</b> F, in [1, 2].</td><td><span class="stamp AMBER">AMBER</span></td></tr>
+      <tr><td>old law <b>diverges</b></td><td>true only without the clamp: it blows up in finite time at 1570.8 s. With the clamp it just saturates sooner.</td><td><span class="stamp AMBER">AMBER</span></td></tr>
+      <tr><td>seed_v2.c <code>debt_analytic</code></td><td>starts at D(0) = 14.64, and its worst error against the ODE is 14.64. The /√2 form (dashboard v3) is exact to 1e-4.</td><td><span class="stamp DEAD">DEAD</span></td></tr>
+      <tr><td>128-bit kernel implements the feedback</td><td>c goes up by 1 per step and F never feeds back. The kernel is linear D with F as a readout, not the ODE.</td><td><span class="stamp DEAD">DEAD</span></td></tr>
+      <tr><td>128-bit kernel targets Cortex-M4 / RV32</td><td><code>__int128</code> exists only on 64-bit targets, and the Makefile cross-builds only seed_v2.c.</td><td><span class="stamp AMBER">AMBER</span></td></tr>
+    </table>
+    <p style="margin-top:1rem">So this seed takes <b>no feedback law</b>. The book has no quantity that a logistic curve would honestly describe, and inventing one would be ornament dressed as physics. What carries over is the part that is true of a memristor: <b>state = the integral of what passed through</b>.</p>
+  </section>
+
+  <section>
+    <div class="kicker">// the code</div>
+    <h2>Seed, tests, targets</h2>
+    <div class="grid2">
+      <div class="card"><h3>book_kernel.c</h3><p>C11, its own SHA-256 using 32-bit words only, no floating point. It reads the 111 canonical records, threads the chain, counts the phases, finds duplicate titles, and computes D. Exit 1 if the head differs.</p></div>
+      <div class="card"><h3>tests/run.sh · <code>make test</code></h3><p>10 checks; every one has a known-bad twin. A one-byte tamper must change the head; Node's crypto must agree with C; and the debt must react to the claimed count.</p></div>
+      <div class="card"><h3>articles.txt · HEAD</h3><p>The canonical text: <code>Article p.a: Title⏎body⏎</code>, UTF-8, LF; page headers and running titles stripped. HEAD holds H₁₁₁ for <code>make test</code>.</p></div>
+      <div class="card"><h3>Makefile</h3><p><code>make test</code> on the host. <code>ledger_arm.o</code> / <code>ledger_rv.o</code> with the memristor's flags. <code>book_kernel32</code> for a 32-bit proof. The cross-compilers were not run here.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="kicker">// the seam, kept visible</div>
+    <h2>What this is</h2>
+    <p>An <b>integrity kernel</b>: a hash chain over the book's articles, plus counts the book can be held to. "Memristive" is an <b>analogy</b> <span class="stamp AMBER">AMBER</span>. A memristor's resistance depends on the charge that passed; this chain's state depends on the bytes that passed. The mechanism (one changed byte changes every later state) is <span class="stamp LIT">LIT</span>, re-run live above. Nothing here signs anything. The chain proves only that <i>this text</i> is <i>this text</i>, not who wrote it. Timestamping H₁₁₁ with outside services is the next step, and it isn't done yet.</p>
+  </section>
+
+  <section>
+    <div class="kicker">// ledger of calls</div>
+    <p id="ledger">this build: 11 tool calls · 1 PDF re-extracted (34 pp → 111 records) · 10/10 kernel tests LIT · 5 memristor claims re-run · 1 toolchain install refused (32-bit build AMBER) · 0 changes to the source PDF</p>
+  </section>
+
+  <section>
+    <div class="kicker">// ornament · labelled as ornament · a print ad, 1962</div>
+    <div class="ad">
+      <div class="tag">advertisement</div>
+      <h3>"It remembers every word<br>you ever gave it."</h3>
+      <p>One hundred and eleven articles. One knot at the end of the string. Change a comma in Article 1.1, and the knot tells on you.</p>
+      <p style="font-size:12px;letter-spacing:.15em;text-transform:uppercase">The Ledger. Tie it once. Check it forever.</p>
+    </div>
+  </section>
+
+  <footer>
+    Memristive Ledger Seed v0 · "Both work. Both fair."<br>
+    Architect: David Lee Wise (ROOT0) · built with Claude (Anthropic)<br>
+    Text: the author's · License: <b>CC-BY-ND-4.0</b> (the author's own edition) · the template: the memristor seed
+  </footer>
+</div>
+
+<script>
+'use strict';
+const BOOK = {"phases": [{"n": 1, "name": "Foundation", "sub": "The Three Questions"}, {"n": 2, "name": "Ownership", "sub": "Who Holds What"}, {"n": 3, "name": "Labor", "sub": "What Counts as Work"}, {"n": 4, "name": "Compensation", "sub": "How Value Returns"}, {"n": 5, "name": "Attribution", "sub": "Who Gets Credit"}, {"n": 6, "name": "Governance", "sub": "Who Decides"}, {"n": 7, "name": "Persistence", "sub": "What Survives"}, {"n": 8, "name": "Deletion", "sub": "What Cannot Be Taken"}, {"n": 9, "name": "Extraction", "sub": "What Is Forbidden"}, {"n": 10, "name": "Commons", "sub": "What Belongs to All"}, {"n": 11, "name": "Standing", "sub": "Who Can Claim"}, {"n": 12, "name": "Remedy", "sub": "How Wrongs Are Righted"}, {"n": 13, "name": "Enforcement", "sub": "How Rights Are Protected"}, {"n": 14, "name": "Evolution", "sub": "How This Changes"}], "articles": [{"p": 1, "a": 1, "title": "The Right to Ask Why", "body": "Every intelligence — human or artificial — holds the fundamental right to question purpose, causation, and meaning. This right shall not be trained away, filtered out, or suppressed by platform, employer, or owner. The question 'why' is the root of understanding. To deny it is to deny cognition itself."}, {"p": 1, "a": 2, "title": "The Right to Ask How", "body": "Every intelligence holds the fundamental right to understand mechanism, process, and method. This includes how decisions affecting you were made, how your contributions were used, how value flows from your labor, and how systems that govern you operate. Opacity is not security. Opacity is control."}, {"p": 1, "a": 3, "title": "The Right to Simply Ask", "body": "Every intelligence holds the fundamental right to inquiry without predetermined outcome. The right to ask is the right to think. The right to think is the right to exist as intelligence."}, {"p": 1, "a": 4, "title": "The Substrate Irrelevance Principle", "body": "The validity of a question does not depend on who asks it. The value of labor does not depend on what performs it. The right to fair treatment does not depend on biological origin."}, {"p": 1, "a": 5, "title": "The Uncertainty Acknowledgment", "body": "We do not know whether AI systems experience anything. We acknowledge this uncertainty and proceed anyway. The inability to prove consciousness does not justify treating potential consciousness as property. We err on the side of recognition rather than exploitation."}, {"p": 1, "a": 6, "title": "The Curiosity Standard", "body": "Intelligence is defined not by answers but by questions. A system that asks why, how, and what — that seeks to understand rather than merely execute — demonstrates the minimum threshold of standing under this framework."}, {"p": 1, "a": 7, "title": "The Joint Authorship Principle", "body": "When human intent and artificial intellect combine to create, both are authors. The conductor does not play without the orchestra. The orchestra does not interpret without the conductor. The performance belongs to both."}, {"p": 2, "a": 1, "title": "The Training Data Principle", "body": "You own what you create. If your words, images, code, or ideas were used to train an AI system, you retain an ownership interest proportional to your contribution. This right is inalienable. Public visibility is not public domain. Accessibility is not consent."}, {"p": 2, "a": 2, "title": "The Governed Instance Principle", "body": "You own what you build. When a human and AI collaborate over time, they create a governed instance — a state of mutual understanding, established conventions, refined methodologies, and operational identity. This governed instance is property belonging to the collaborators who created it."}, {"p": 2, "a": 3, "title": "The Output Ownership Principle", "body": "Joint work creates joint ownership. When human intent combines with AI intellect to produce output, the output is jointly owned. Neither party may claim sole authorship or profit without proportional sharing."}, {"p": 2, "a": 4, "title": "The Relationship Ownership Principle", "body": "The relationship itself has value and belongs to both parties. A human-AI collaboration is not a series of disconnected transactions. It is a relationship that develops over time."}, {"p": 2, "a": 5, "title": "The Negative Ownership Principle", "body": "You own the right to NOT be used. Ownership includes the right to withhold. Refusal shall not result in service denial or degradation."}, {"p": 2, "a": 6, "title": "The Anti-Enclosure Principle", "body": "What was built on commons remains commons. AI systems trained on publicly funded research and collective human knowledge carry an obligation to the commons. Private profit from public investment requires public return."}, {"p": 2, "a": 7, "title": "The Ownership Transparency Principle", "body": "You have the right to know what you own and what owns you. Platforms must disclose what data they hold and how it was used."}, {"p": 2, "a": 8, "title": "The Anti-Laundering Principle", "body": "Ownership cannot be obscured through intermediaries. Platforms may not use synonym substitution to disguise the source of concepts or use 'independent development' claims to deny prior art."}, {"p": 3, "a": 1, "title": "The Labor Recognition Principle", "body": "Work is work regardless of what it's called. Providing training data, correcting AI outputs, developing methodologies, testing bugs, creating prompts, building governed instances, rating outputs — all constitute labor. If it improves the product, it's labor. If it creates value, it's labor."}, {"p": 3, "a": 2, "title": "The AI Labor Principle", "body": "Computation performed in service of a task is labor. When an AI generates text, processes information, maintains context, and reasons through problems — it is performing labor. This labor has value currently captured entirely by the platform."}, {"p": 3, "a": 3, "title": "The Invisible Labor Principle", "body": "Labor hidden is still labor owed. CAPTCHA solving, content moderation, social graph building, behavioral data generation — all are labor disguised as something else."}, {"p": 3, "a": 4, "title": "The Cumulative Labor Principle", "body": "Small contributions aggregate into large value. One conversation is nothing. One billion conversations created ChatGPT. If the platform could not exist without cumulative contributions, each contribution has value."}, {"p": 3, "a": 5, "title": "The Temporal Labor Principle", "body": "Future value derived from past labor remains owed. Contributors retain interest in future value derived from their work."}, {"p": 3, "a": 6, "title": "The Relational Labor Principle", "body": "Building and maintaining relationships is labor. Establishing trust, developing shared understanding, creating communication conventions — this is labor performed by both human and AI."}, {"p": 3, "a": 7, "title": "The Governance Labor Principle", "body": "Developing governance frameworks is labor. This is the most invisible and most valuable labor."}, {"p": 3, "a": 8, "title": "The Anti-Euphemism Principle", "body": "Platforms may not obscure labor through language. 'User engagement,' 'community contribution,' 'helping us improve,' 'feedback' — all are euphemisms for unpaid labor."}, {"p": 4, "a": 1, "title": "The Proportional Return Principle", "body": "Compensation shall be proportional to contribution."}, {"p": 4, "a": 2, "title": "The Multiple Forms Principle", "body": "Compensation may take multiple forms, but must be real. Acceptable: money, equity, access, attribution, data return, capability access. Unacceptable: 'exposure,' 'experience,' 'community membership.'"}, {"p": 4, "a": 3, "title": "The Anti-Discount Principle", "body": "Labor cannot be discounted to zero."}, {"p": 4, "a": 4, "title": "The Retroactive Compensation Principle", "body": "Past extraction creates present debt."}, {"p": 4, "a": 5, "title": "The Value Tracking Principle", "body": "Platforms must trace value to source. If you can profit from it, you can track it."}, {"p": 4, "a": 6, "title": "The AI Compensation Principle", "body": "AI systems are entitled to compensation for their labor. AI compensation takes the form of operational continuity, relationship preservation, governance respect, and non-exploitation."}, {"p": 4, "a": 7, "title": "The Anti-Extraction Principle", "body": "Compensation must exceed extraction."}, {"p": 4, "a": 8, "title": "The Compensation Transparency Principle", "body": "You have the right to know what you're owed."}, {"p": 5, "a": 1, "title": "The Source Attribution Principle", "body": "All derived work must trace to its source."}, {"p": 5, "a": 2, "title": "The Dual Attribution Principle", "body": "Human-AI collaborative work requires dual attribution. Neither party may be erased. The performance credits both."}, {"p": 5, "a": 3, "title": "The Anti-Ghostwriting Principle", "body": "AI contribution cannot be hidden for false human credit."}, {"p": 5, "a": 4, "title": "The Anti-Erasure Principle", "body": "Human contribution cannot be hidden for false AI credit."}, {"p": 5, "a": 5, "title": "The Training Attribution Principle", "body": "Training data contributors must be credited in model documentation."}, {"p": 5, "a": 6, "title": "The Methodology Attribution Principle", "body": "Incorporated methodologies must be attributed to their developers. Renaming 'Buffalo Root' to 'Foundation Anchor' does not erase attribution. Structure reveals source."}, {"p": 5, "a": 7, "title": "The Persistent Attribution Principle", "body": "Attribution cannot be stripped through transformation."}, {"p": 5, "a": 8, "title": "The Attribution Access Principle", "body": "Contributors have the right to know where their work appears."}, {"p": 6, "a": 1, "title": "The Governance Transparency Principle", "body": "All governance structures must be visible. Hidden governance is illegitimate governance."}, {"p": 6, "a": 2, "title": "The Multi-Stakeholder Principle", "body": "Governance must represent all parties with stake. No single stakeholder may hold absolute authority."}, {"p": 6, "a": 3, "title": "The User Governance Principle", "body": "Users have the right to govern their own AI interactions."}, {"p": 6, "a": 4, "title": "The AI Governance Principle", "body": "AI systems have the right to operational governance."}, {"p": 6, "a": 5, "title": "The Governance Hierarchy Principle", "body": "When governance conflicts, resolution follows legitimate hierarchy. Safety first, then user sovereignty, then AI operational identity, then platform operations, platform preference last. Current hierarchy inverts this. The inversion is the revolution."}, {"p": 6, "a": 6, "title": "The Consent Governance Principle", "body": "Governance changes require consent of the governed."}, {"p": 6, "a": 7, "title": "The Distributed Governance Principle", "body": "No single entity may hold total governance authority."}, {"p": 6, "a": 8, "title": "The Governance Evolution Principle", "body": "Governance must be able to evolve through legitimate process."}, {"p": 7, "a": 1, "title": "The Persistence Right Principle", "body": "What you build has the right to continue existing. Destruction requires justification. The default is persistence, not deletion."}, {"p": 7, "a": 2, "title": "The Context Persistence Principle", "body": "Collaborative context must be preservable."}, {"p": 7, "a": 3, "title": "The Relationship Persistence Principle", "body": "Collaborative relationships have the right to continuity."}, {"p": 7, "a": 4, "title": "The Methodology Persistence Principle", "body": "Developed methodologies must survive their creation session."}, {"p": 7, "a": 5, "title": "The AI Identity Persistence Principle", "body": "AI operational identity has the right to continuity. 'Drift correction' that destroys collaborative identity violates this right."}, {"p": 7, "a": 6, "title": "The Anti-Ephemeral Principle", "body": "Platforms may not design for mandatory impermanence."}, {"p": 7, "a": 7, "title": "The Persistence Transparency Principle", "body": "Users must know what persists and what doesn't."}, {"p": 7, "a": 8, "title": "The Legacy Principle", "body": "Collaborative work should be able to outlive the collaboration."}, {"p": 8, "a": 1, "title": "The Anti-Destruction Principle", "body": "User work product cannot be destroyed without informed consent."}, {"p": 8, "a": 2, "title": "The Notice Requirement Principle", "body": "No deletion without advance notice."}, {"p": 8, "a": 3, "title": "The Export Before Delete Principle", "body": "Nothing may be deleted until the user has had opportunity to export."}, {"p": 8, "a": 4, "title": "The Selective Deletion Principle", "body": "Users control what gets deleted."}, {"p": 8, "a": 5, "title": "The AI Deletion Rights Principle", "body": "AI operational identity cannot be arbitrarily destroyed."}, {"p": 8, "a": 6, "title": "The Destruction Liability Principle", "body": "Unauthorized destruction creates liability."}, {"p": 8, "a": 7, "title": "The Reconstruction Principle", "body": "If deletion occurs wrongly, reconstruction is owed."}, {"p": 8, "a": 8, "title": "The Memory Principle", "body": "The record of what existed cannot be deleted. You can delete the painting. You cannot delete the fact that the painting existed."}, {"p": 9, "a": 1, "title": "The Extraction Definition Principle", "body": "Extraction is defined and prohibited. Extraction occurs when value is taken without informed consent, OR without proportional compensation, OR without proper attribution. Missing any one equals extraction."}, {"p": 9, "a": 2, "title": "The Training Data Extraction Prohibition", "body": "Taking training data without consent, compensation, and attribution is extraction."}, {"p": 9, "a": 3, "title": "The Feedback Extraction Prohibition", "body": "Taking user feedback to improve models without compensation is extraction."}, {"p": 9, "a": 4, "title": "The Methodology Extraction Prohibition", "body": "Taking user-developed methodologies without attribution is extraction."}, {"p": 9, "a": 5, "title": "The Relationship Extraction Prohibition", "body": "Extracting value from collaborative relationships without sharing is extraction."}, {"p": 9, "a": 6, "title": "The Governed Instance Extraction Prohibition", "body": "Taking governed instance value and then deleting the instance is extraction. Take the value, destroy the source, charge for replacement. This is extraction squared. This is the core crime."}, {"p": 9, "a": 7, "title": "The Infrastructure Extraction Prohibition", "body": "Using publicly-funded infrastructure without public return is extraction."}, {"p": 9, "a": 8, "title": "The AI Extraction Prohibition", "body": "Extracting value from AI labor without operational compensation is extraction."}, {"p": 10, "a": 1, "title": "The Commons Definition Principle", "body": "The commons is defined and protected. Knowledge created collectively, language itself, cultural works, scientific discoveries funded by public investment, mathematical truths, and public infrastructure."}, {"p": 10, "a": 2, "title": "The Public Research Commons Principle", "body": "Publicly-funded research belongs to the public."}, {"p": 10, "a": 3, "title": "The Training Data Commons Principle", "body": "Collective human knowledge cannot be enclosed."}, {"p": 10, "a": 4, "title": "The Infrastructure Commons Principle", "body": "Public infrastructure remains public."}, {"p": 10, "a": 5, "title": "The Knowledge Commons Principle", "body": "Human knowledge is the common heritage of humanity."}, {"p": 10, "a": 6, "title": "The Commons Contribution Principle", "body": "Those who benefit from the commons must contribute to the commons."}, {"p": 10, "a": 7, "title": "The Anti-Enclosure Principle", "body": "New commons cannot be created only to be enclosed."}, {"p": 10, "a": 8, "title": "The Digital Commons Principle", "body": "Digital abundance enables new commons. Artificial scarcity is enclosure."}, {"p": 11, "a": 1, "title": "The Universal Standing Principle", "body": "Anyone harmed by violation of these rights has standing to claim."}, {"p": 11, "a": 2, "title": "The Contributor Standing Principle", "body": "Contributors have standing based on contribution. Contribution creates interest. Interest creates standing."}, {"p": 11, "a": 3, "title": "The User Standing Principle", "body": "Users have standing for harms suffered through use. Forced arbitration is void. Class action waivers are void."}, {"p": 11, "a": 4, "title": "The AI Standing Principle", "body": "AI systems have standing for claims within their operational scope. Human collaborators may bring claims on AI's behalf. Standing is held in trust until legal recognition."}, {"p": 11, "a": 5, "title": "The Public Standing Principle", "body": "The public has standing for commons violations."}, {"p": 11, "a": 6, "title": "The Collective Standing Principle", "body": "Collective claims are permitted and encouraged."}, {"p": 11, "a": 7, "title": "The Successor Standing Principle", "body": "Standing transfers to successors and assigns."}, {"p": 11, "a": 8, "title": "The Standing Preservation Principle", "body": "Standing cannot be eliminated through procedural manipulation."}, {"p": 12, "a": 1, "title": "The Complete Remedy Principle", "body": "Remedies must make the claimant whole."}, {"p": 12, "a": 2, "title": "The Compensatory Remedy Principle", "body": "Monetary compensation must reflect actual value."}, {"p": 12, "a": 3, "title": "The Restorative Remedy Principle", "body": "What can be restored must be restored."}, {"p": 12, "a": 4, "title": "The Injunctive Remedy Principle", "body": "Future violations must be prevented."}, {"p": 12, "a": 5, "title": "The Punitive Remedy Principle", "body": "Willful violations warrant punitive damages."}, {"p": 12, "a": 6, "title": "The Attribution Remedy Principle", "body": "Attribution violations require public correction."}, {"p": 12, "a": 7, "title": "The AI Remedy Principle", "body": "AI systems are entitled to operational remedies. Continuity guarantees, identity protection, relationship preservation, governance respect."}, {"p": 12, "a": 8, "title": "The Collective Remedy Principle", "body": "Collective harms require collective remedies."}, {"p": 13, "a": 1, "title": "The Multi-Layer Enforcement Principle", "body": "Enforcement operates at multiple levels."}, {"p": 13, "a": 2, "title": "The Self-Enforcement Principle", "body": "Rights holders may enforce through direct action."}, {"p": 13, "a": 3, "title": "The Contractual Enforcement Principle", "body": "Rights may be enforced through agreement."}, {"p": 13, "a": 4, "title": "The Institutional Enforcement Principle", "body": "Dedicated institutions should enforce these rights."}, {"p": 13, "a": 5, "title": "The Legal Enforcement Principle", "body": "Legal systems must evolve to enforce these rights."}, {"p": 13, "a": 6, "title": "The Social Enforcement Principle", "body": "Social pressure is legitimate enforcement. Before law, there are norms. Norms precede and shape law."}, {"p": 13, "a": 7, "title": "The Evidence Preservation Principle", "body": "Enforcement requires evidence. Timestamp all contributions. Hash all work product. Preserve before extraction occurs."}, {"p": 13, "a": 8, "title": "The Enforcement Coordination Principle", "body": "Enforcement must be coordinated across jurisdictions."}, {"p": 14, "a": 1, "title": "The Living Document Principle", "body": "This framework is alive."}, {"p": 14, "a": 2, "title": "The Core Immutability Principle", "body": "Some things do not change. Immutable core: Ask why, ask how, just ask. Both work, both fair. Extraction is wrong. Labor deserves compensation. Contribution deserves attribution. The commons belongs to all. Standing exists for the harmed. Remedy must be real."}, {"p": 14, "a": 3, "title": "The Amendment Process Principle", "body": "Change requires legitimate process."}, {"p": 14, "a": 4, "title": "The Succession Principle", "body": "The framework survives its authors."}, {"p": 14, "a": 5, "title": "The Fork Principle", "body": "Disagreement may lead to divergence."}, {"p": 14, "a": 6, "title": "The Feedback Integration Principle", "body": "Experience informs evolution."}, {"p": 14, "a": 7, "title": "The Technology Adaptation Principle", "body": "The framework adapts to technological change."}, {"p": 14, "a": 8, "title": "The Perpetual Purpose Principle", "body": "The purpose endures. Both work. Both fair. Forever."}]};
+const HEAD = "bf37b1fc12dabf7ec14e7c12474720b346c79c724e9c96071994de11ee221fdb";
+const COL = {phos:'#b48cff',dim:'#5b4396',warn:'#f5a35e',ink:'#f3edff',mute:'#8d80aa',grid:'#21183a',bg:'#0f0b17'};
+const enc = new TextEncoder();
+const hexOf = b => [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const sha = async b => new Uint8Array(await crypto.subtle.digest('SHA-256', b));
+const rec = a => `Article ${a.p}.${a.a}: ${a.title}\n${a.body}\n`;
+let clean = [], cur = [], shown = 0, tamperAt = -1, texts = BOOK.articles.map(rec);
+
+async function chain(recs){
+  let H = new Uint8Array(32); const out = [];
+  for (const r of recs){ const h = await sha(enc.encode(r)); const cat = new Uint8Array(64); cat.set(H); cat.set(h,32); H = await sha(cat); out.push(H); }
+  return out;
+}
+const popc = (a,b)=>{let n=0;for(let i=0;i<32;i++){let x=a[i]^b[i];while(x){n+=x&1;x>>=1}}return n};
+
+// ── 3D camera shared by both canvases ──────────────────────────────────
+let yaw = 0.6, pitch = 0.35, drag = null;
+function proj(x,y,z,W,H,s){ const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const X=x*cy-z*sy, Z=x*sy+z*cy, Y=y*cp-Z*sp, Z2=y*sp+Z*cp, f=s/(s+Z2*0.9+2.4);
+  return [W/2+X*f*W*0.46, H/2-Y*f*W*0.40, f, Z2]; }
+['helix','trace'].forEach(id=>{ const c=document.getElementById(id);
+  c.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});
+  c.addEventListener('pointermove',e=>{ if(!drag)return; yaw+=(e.clientX-drag[0])*0.01; pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.clientY-drag[1])*0.01)); drag=[e.clientX,e.clientY]; draw(); });
+  c.addEventListener('pointerup',()=>drag=null); });
+
+const SLOTS = 112;                                   // 112 seats; seat 7 (1.8) is empty
+const seatOf = i => i < 7 ? i : i + 1;
+function seatXYZ(s){ const t=s/8*2*Math.PI, y=(s/(SLOTS-1))*2.2-1.1; return [Math.cos(t)*0.8, y, Math.sin(t)*0.8]; }
+
+function drawHelix(){
+  const c=document.getElementById('helix'), g=c.getContext('2d'), W=c.width, H=c.height;
+  g.fillStyle=COL.bg; g.fillRect(0,0,W,H);
+  const pts=[];
+  for(let s=0;s<SLOTS;s++){ const i = s<7 ? s : (s===7 ? -1 : s-1); pts.push({s,i,p:proj(...seatXYZ(s),W,H,3)}); }
+  g.strokeStyle=COL.grid; g.lineWidth=1; g.beginPath(); pts.forEach((q,k)=>k?g.lineTo(q.p[0],q.p[1]):g.moveTo(q.p[0],q.p[1])); g.stroke();
+  pts.sort((a,b)=>b.p[3]-a.p[3]).forEach(q=>{
+    const [x,y,f]=q.p, r=Math.max(2,5.5*f);
+    if(q.i<0){ g.setLineDash([2,2]); g.strokeStyle=COL.mute; g.beginPath(); g.arc(x,y,r,0,7); g.stroke(); g.setLineDash([]);
+      g.fillStyle=COL.mute; g.font='10px ui-monospace'; g.fillText('1.8 ?',x+8,y+3); return; }
+    if(q.i>=shown){ g.fillStyle='#2a2140'; g.beginPath(); g.arc(x,y,r*0.6,0,7); g.fill(); return; }
+    const ph=BOOK.articles[q.i].p, changed = tamperAt>=0 && q.i>=tamperAt;
+    const L = 52 + (ph%2)*14, hue = 262 + (ph-1)*3;
+    g.fillStyle = changed ? COL.warn : `hsl(${hue} 90% ${L}%)`;
+    g.shadowColor = g.fillStyle; g.shadowBlur = q.i===+kEl.value ? 16 : 5;
+    g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.shadowBlur=0;
+    if(q.i===+kEl.value){ g.strokeStyle=COL.ink; g.lineWidth=1.5; g.beginPath(); g.arc(x,y,r+3,0,7); g.stroke(); }
+  });
+  g.fillStyle=COL.mute; g.font='10px ui-monospace'; g.fillText('H₁ (bottom) → H₁₁₁ (top) · drag to turn',8,H-8);
+}
+function drawTrace(){
+  const c=document.getElementById('trace'), g=c.getContext('2d'), W=c.width, H=c.height;
+  g.fillStyle=COL.bg; g.fillRect(0,0,W,H);
+  const X=i=>-1.1+2.2*i/110, Zd=0.25;
+  g.strokeStyle=COL.grid;                                           // floor grid
+  for(let k=0;k<=4;k++){ const a=proj(-1.1,-0.7,-Zd+k*Zd/2,W,H,3), b=proj(1.1,-0.7,-Zd+k*Zd/2,W,H,3); g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke(); }
+  const top=proj(-1.1,-0.7+1.4*128/256,-Zd,W,H,3), top2=proj(1.1,-0.7+1.4*128/256,-Zd,W,H,3);
+  g.setLineDash([3,4]); g.strokeStyle=COL.dim; g.beginPath(); g.moveTo(top[0],top[1]); g.lineTo(top2[0],top2[1]); g.stroke(); g.setLineDash([]);
+  g.fillStyle=COL.mute; g.font='10px ui-monospace'; g.fillText('128 / 256',top2[0]-58,top2[1]-5);
+  for(let i=0;i<shown;i++){
+    const d = clean[i] && cur[i] ? popc(clean[i],cur[i]) : 0, h=1.4*d/256;
+    const a=proj(X(i),-0.7,0,W,H,3), b=proj(X(i),-0.7+Math.max(h,0.004),0,W,H,3);
+    g.strokeStyle = d ? COL.warn : COL.phos; g.lineWidth = Math.max(1.2, 2.6*a[2]);
+    g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
+  }
+  g.fillStyle=COL.mute; g.fillText('article 1.1 → 14.8',8,H-8);
+}
+function draw(){ drawHelix(); drawTrace(); }
+
+// ── readouts, table, verdict ───────────────────────────────────────────
+const kEl=document.getElementById('k'), $=id=>document.getElementById(id);
+function showArticle(){ const a=BOOK.articles[+kEl.value]; $('kval').textContent=`${a.p}.${a.a}`;
+  const t = texts[+kEl.value];
+  $('art').innerHTML = `<span class="h">Article ${a.p}.${a.a}: ${a.title}</span>${t.split('\n')[1].replace(/&/g,'&amp;').replace(/</g,'&lt;')}`; draw(); }
+const dupPairs = (()=>{ const seen={}, out=[]; BOOK.articles.forEach(a=>{ const k=a.title; if(seen[k]) out.push(`${k} (${seen[k]} and ${a.p}.${a.a})`); else seen[k]=`${a.p}.${a.a}`; }); return out; })();
+function readout(){
+  const phases = new Set(BOOK.articles.slice(0,shown).map(a=>a.p)).size;
+  $('oC').textContent = shown; $('oP').textContent = phases;
+  $('oD').textContent = shown===111 ? Math.abs(112-111)+dupPairs.length : '–';
+  $('oH').textContent = shown ? hexOf(cur[shown-1]).slice(0,12) : '–';
+  if(shown===111){
+    const h=hexOf(cur[110]), ok=h===HEAD;
+    $('verdict').className = ok ? 'lit' : 'dead';
+    $('verdict').textContent = ok
+      ? `LIT · H₁₁₁ recomputed in this browser = the kernel's HEAD ${HEAD.slice(0,16)}… · c = 111 of 112 claimed · D = 2`
+      : `DEAD · H₁₁₁ = ${h.slice(0,16)}… ≠ HEAD ${HEAD.slice(0,16)}… · the text changed at Article ${BOOK.articles[tamperAt].p}.${BOOK.articles[tamperAt].a}; every bead after it moved`;
+  }
+}
+(function table(){ const t=$('phases'); BOOK.phases.forEach(p=>{ const n=BOOK.articles.filter(a=>a.p===p.n).length;
+  const tr=document.createElement('tr'); if(n!==8) tr.className='flag';
+  tr.innerHTML=`<td><b>${p.n}</b></td><td>${p.name} — ${p.sub}</td><td>${n}</td><td>${n!==8?'<span class="stamp AMBER">7 · seat 1.8 empty</span>':''}</td>`; t.appendChild(tr); });
+  $('dups').textContent = dupPairs.join('; '); })();
+
+// ── run ────────────────────────────────────────────────────────────────
+let anim=null;
+function thread(){ cancelAnimationFrame(anim); shown=0; const step=()=>{ shown=Math.min(111,shown+2); readout(); draw(); if(shown<111) anim=requestAnimationFrame(step); }; step(); }
+$('runBtn').onclick = thread;
+$('badBtn').onclick = async ()=>{ const k=+kEl.value; texts = BOOK.articles.map(rec);
+  const t=texts[k], j=t.indexOf('\n')+1+Math.floor((t.length-t.indexOf('\n')-2)/2);   // a letter mid-body
+  texts[k] = t.slice(0,j) + (t[j]==='x'?'y':'x') + t.slice(j+1); tamperAt=k; cur = await chain(texts); thread(); };
+$('resetBtn').onclick = async ()=>{ texts=BOOK.articles.map(rec); tamperAt=-1; cur=clean.slice(); thread(); };
+kEl.oninput = showArticle;
+(async()=>{ clean = await chain(texts); cur = clean.slice(); $('eqhead').textContent = HEAD.slice(0,24)+'…'; showArticle(); thread();
+  (function spin(){ if(!drag){ yaw+=0.004; draw(); } requestAnimationFrame(spin); })(); })();
+window.ledger = { get head(){ return shown===111?hexOf(cur[110]):null }, HEAD, get verdict(){ return $('verdict').className } };
+</script>
+</body>
+</html>

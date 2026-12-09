@@ -1,0 +1,202 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WORKFLOW reader</title><style>
+body{margin:0;background:#0d0716;color:#e3d9f7;font-family:ui-monospace,Menlo,Consolas,monospace}
+.w{max-width:1500px;margin:0 auto;padding:1.5rem 1rem 4rem}
+h1{font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#9a8bb8;font-weight:400}
+.eli5{border:2px solid #b26bff;border-radius:14px;padding:1rem 1.3rem;margin:1rem 0 1.5rem;background:#1b1330;font-family:Georgia,serif;font-size:16px;line-height:1.6;max-width:70ch}
+.eli5 b{color:#f3c9ff}
+.row{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:1100px){.row{grid-template-columns:repeat(3,1fr)}}
+.p{background:#120d1c;border:1px solid #2d2150;border-radius:10px;padding:.8rem;overflow:auto}
+.p h2{font-size:10.5px;letter-spacing:.2em;color:#b26bff;text-transform:uppercase;margin:0 0 .5rem;font-weight:400}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
+.c40 pre{font-size:9.5px;max-width:40ch} .c64 pre{font-size:11px;max-width:64ch} .c100 pre{font-size:12.5px;white-space:pre;max-width:none}
+</style></head><body><div class="w"><h1>workflow reader · an aside · the same record at three widths</h1>
+<div class="eli5"><b>Explain it like I'm five:</b> this is the build's diary. Each <b>track</b> is one thread of work. <b>~~&gt;</b> means "and then." <b>LIT</b> means we ran it and it was true, <b>AMBER</b> means made or not yet run, <b>DEAD</b> means it turned out false. The <b>scoreboard</b> counts the mistakes caught by a machine and the ones caught by someone reading. The last line says what this diary <i>can't</i> know. The same diary is shown three times, for a phone, a tablet and a big screen.</div>
+<div class="row"><div class="p c40"><h2>40 columns · phone</h2><pre>WORKFLOW · ledger seed · v0 → v0+4 · 2026-12-08
+legend   [LIT] verified by running it   [AMBER] constructed or not yet run   [DEAD] disproven
+         (C) caught by a control (a test, compiler, checker)   (P) caught by a person reading or looking
+
+TRACK 1 · THE KERNEL
+  pdf 34 pp ~~&gt; 111 canonical records ~~&gt; book_kernel.c (own SHA-256, 32-bit words)
+  ~~&gt; c 111 · phases 14 · dup 1 · D 2 · H_111 bf37b1fc…221fdb                     [LIT]
+  ~~&gt; make test 10/10, each with a known-bad twin                                  [LIT]
+  ~~&gt; node crypto agrees with C                                                    [LIT]
+  ~~&gt; 32-bit build: no headers, install refused (C) ~~&gt; graveyard/005             [AMBER]
+
+TRACK 2 · THE PAGE (index.html)
+  ~~&gt; WebCrypto re-derives H_111 in the browser: a third implementation agrees     [LIT]
+  ~~&gt; one-letter tamper makes it DEAD; restore makes it LIT · 8/8 browser checks   [LIT]
+  ~~&gt; test label said 6.1, slider was on 6.2 (P) · helix drawn too small (P)
+
+TRACK 3 · PORPHYRA (v0+1)
+  ~~&gt; purple is non-spectral: #800080 has no dominant wavelength                   [LIT]
+  ~~&gt; complement 549.1 nm                                       [AMBER: fit, not tables]
+  ~~&gt; CIE fit tails wrong at 380 nm (P) ~~&gt; endpoints pinned ~~&gt; graveyard/006
+  ~~&gt; 12/12 browser checks                                                          [LIT]
+
+TRACK 4 · MIMZY (v0+2)
+  ~~&gt; Porphyra + Mimzy = white at k = 0.13284 (off by 7.7e-5)          [LIT on the fit]
+  ~~&gt; chlorophyll a 893.51 g/mol                                                   [LIT]
+  ~~&gt; free search sent 6/14 to the wrong phase (P) ~~&gt; answers kept to the phase
+      ~~&gt; graveyard/007
+  ~~&gt; bond = SHA256(H_P || H_M) · either tamper breaks it · 15/15                  [LIT]
+
+TRACK 5 · THE STORY (v0+3, v0+4)
+  ~~&gt; 12 tropes from memory                                                       [AMBER]
+  ~~&gt; film&#x27;s character NOT drawn; Mimzy keeps her own form
+  ~~&gt; apostrophe broke the script (C: timeout, then node --check) ~~&gt; graveyard/008
+  ~~&gt; v0+2 selector ambiguous after the append (C: strict mode) ~~&gt; graveyard/009
+  ~~&gt; wheel camera too close (P)
+  ~~&gt; v0+4: checked against plot summaries · 11 confirmed, 1 partial, 2 added        [LIT]
+
+TRACK 6 · THE MEMRISTOR TEMPLATE [nobody asked]
+  ~~&gt; &quot;self-limits&quot;: the clamp does it, not the parabola (C: Euler) ~~&gt; graveyard/002
+  ~~&gt; debt_analytic /2 starts at 14.64 (C: ODE comparison) ~~&gt; graveyard/003       [DEAD]
+  ~~&gt; 128-bit kernel never feeds F back (P) ~~&gt; graveyard/004                      [DEAD]
+  ~~&gt; __int128 can&#x27;t build for Cortex-M4 / RV32                                    [AMBER]
+
+TRACK 7 · THE BOOK&#x27;S OWN CLAIMS [nobody asked]
+  ~~&gt; &quot;It is hashed.&quot; with 0 hashes (C: hex search) ~~&gt; graveyard/001
+  ~~&gt; 112 claimed, 111 present · twin title 2.6 / 10.7 · page 9 blank              [LIT]
+  ~~&gt; the Gemini appendix describes ~10 phases; the book has 14                    [LIT]
+
+SCOREBOARD
+  caught by a control  6   001 002 003 005 008 009
+  caught by a person   7   004 006 007 · 6.1 label · helix scale · wheel camera ·
+                           trope list incomplete (2 missing, found by the v0+4 check)
+  retracted LIT stamps 0   (v0+3&#x27;s AMBER stamps were upgraded in v0+4, not retracted)
+
+OPEN
+  ~~&gt; author&#x27;s calls: Article 1.8 or count 111 · rename 2.6 or 10.7 · Gemini appendix label
+  ~~&gt; timestamp H_111 and the bond with 5 TSAs (needs the author&#x27;s yes)
+  ~~&gt; author&#x27;s signature on HEAD (R18)
+
+WHAT THIS BOARD CANNOT SEE
+  It proves the text is unchanged and that its counts are what they are; it cannot see
+  whether a single article is true, fair, or wise, and nothing here is timestamped yet.
+</pre></div><div class="p c64"><h2>64 columns · tablet</h2><pre>WORKFLOW · ledger seed · v0 → v0+4 · 2026-12-08
+legend   [LIT] verified by running it   [AMBER] constructed or not yet run   [DEAD] disproven
+         (C) caught by a control (a test, compiler, checker)   (P) caught by a person reading or looking
+
+TRACK 1 · THE KERNEL
+  pdf 34 pp ~~&gt; 111 canonical records ~~&gt; book_kernel.c (own SHA-256, 32-bit words)
+  ~~&gt; c 111 · phases 14 · dup 1 · D 2 · H_111 bf37b1fc…221fdb                     [LIT]
+  ~~&gt; make test 10/10, each with a known-bad twin                                  [LIT]
+  ~~&gt; node crypto agrees with C                                                    [LIT]
+  ~~&gt; 32-bit build: no headers, install refused (C) ~~&gt; graveyard/005             [AMBER]
+
+TRACK 2 · THE PAGE (index.html)
+  ~~&gt; WebCrypto re-derives H_111 in the browser: a third implementation agrees     [LIT]
+  ~~&gt; one-letter tamper makes it DEAD; restore makes it LIT · 8/8 browser checks   [LIT]
+  ~~&gt; test label said 6.1, slider was on 6.2 (P) · helix drawn too small (P)
+
+TRACK 3 · PORPHYRA (v0+1)
+  ~~&gt; purple is non-spectral: #800080 has no dominant wavelength                   [LIT]
+  ~~&gt; complement 549.1 nm                                       [AMBER: fit, not tables]
+  ~~&gt; CIE fit tails wrong at 380 nm (P) ~~&gt; endpoints pinned ~~&gt; graveyard/006
+  ~~&gt; 12/12 browser checks                                                          [LIT]
+
+TRACK 4 · MIMZY (v0+2)
+  ~~&gt; Porphyra + Mimzy = white at k = 0.13284 (off by 7.7e-5)          [LIT on the fit]
+  ~~&gt; chlorophyll a 893.51 g/mol                                                   [LIT]
+  ~~&gt; free search sent 6/14 to the wrong phase (P) ~~&gt; answers kept to the phase
+      ~~&gt; graveyard/007
+  ~~&gt; bond = SHA256(H_P || H_M) · either tamper breaks it · 15/15                  [LIT]
+
+TRACK 5 · THE STORY (v0+3, v0+4)
+  ~~&gt; 12 tropes from memory                                                       [AMBER]
+  ~~&gt; film&#x27;s character NOT drawn; Mimzy keeps her own form
+  ~~&gt; apostrophe broke the script (C: timeout, then node --check) ~~&gt; graveyard/008
+  ~~&gt; v0+2 selector ambiguous after the append (C: strict mode) ~~&gt; graveyard/009
+  ~~&gt; wheel camera too close (P)
+  ~~&gt; v0+4: checked against plot summaries · 11 confirmed, 1 partial, 2 added        [LIT]
+
+TRACK 6 · THE MEMRISTOR TEMPLATE [nobody asked]
+  ~~&gt; &quot;self-limits&quot;: the clamp does it, not the parabola (C: Euler) ~~&gt; graveyard/002
+  ~~&gt; debt_analytic /2 starts at 14.64 (C: ODE comparison) ~~&gt; graveyard/003       [DEAD]
+  ~~&gt; 128-bit kernel never feeds F back (P) ~~&gt; graveyard/004                      [DEAD]
+  ~~&gt; __int128 can&#x27;t build for Cortex-M4 / RV32                                    [AMBER]
+
+TRACK 7 · THE BOOK&#x27;S OWN CLAIMS [nobody asked]
+  ~~&gt; &quot;It is hashed.&quot; with 0 hashes (C: hex search) ~~&gt; graveyard/001
+  ~~&gt; 112 claimed, 111 present · twin title 2.6 / 10.7 · page 9 blank              [LIT]
+  ~~&gt; the Gemini appendix describes ~10 phases; the book has 14                    [LIT]
+
+SCOREBOARD
+  caught by a control  6   001 002 003 005 008 009
+  caught by a person   7   004 006 007 · 6.1 label · helix scale · wheel camera ·
+                           trope list incomplete (2 missing, found by the v0+4 check)
+  retracted LIT stamps 0   (v0+3&#x27;s AMBER stamps were upgraded in v0+4, not retracted)
+
+OPEN
+  ~~&gt; author&#x27;s calls: Article 1.8 or count 111 · rename 2.6 or 10.7 · Gemini appendix label
+  ~~&gt; timestamp H_111 and the bond with 5 TSAs (needs the author&#x27;s yes)
+  ~~&gt; author&#x27;s signature on HEAD (R18)
+
+WHAT THIS BOARD CANNOT SEE
+  It proves the text is unchanged and that its counts are what they are; it cannot see
+  whether a single article is true, fair, or wise, and nothing here is timestamped yet.
+</pre></div><div class="p c100"><h2>100 columns · desk</h2><pre>WORKFLOW · ledger seed · v0 → v0+4 · 2026-12-08
+legend   [LIT] verified by running it   [AMBER] constructed or not yet run   [DEAD] disproven
+         (C) caught by a control (a test, compiler, checker)   (P) caught by a person reading or looking
+
+TRACK 1 · THE KERNEL
+  pdf 34 pp ~~&gt; 111 canonical records ~~&gt; book_kernel.c (own SHA-256, 32-bit words)
+  ~~&gt; c 111 · phases 14 · dup 1 · D 2 · H_111 bf37b1fc…221fdb                     [LIT]
+  ~~&gt; make test 10/10, each with a known-bad twin                                  [LIT]
+  ~~&gt; node crypto agrees with C                                                    [LIT]
+  ~~&gt; 32-bit build: no headers, install refused (C) ~~&gt; graveyard/005             [AMBER]
+
+TRACK 2 · THE PAGE (index.html)
+  ~~&gt; WebCrypto re-derives H_111 in the browser: a third implementation agrees     [LIT]
+  ~~&gt; one-letter tamper makes it DEAD; restore makes it LIT · 8/8 browser checks   [LIT]
+  ~~&gt; test label said 6.1, slider was on 6.2 (P) · helix drawn too small (P)
+
+TRACK 3 · PORPHYRA (v0+1)
+  ~~&gt; purple is non-spectral: #800080 has no dominant wavelength                   [LIT]
+  ~~&gt; complement 549.1 nm                                       [AMBER: fit, not tables]
+  ~~&gt; CIE fit tails wrong at 380 nm (P) ~~&gt; endpoints pinned ~~&gt; graveyard/006
+  ~~&gt; 12/12 browser checks                                                          [LIT]
+
+TRACK 4 · MIMZY (v0+2)
+  ~~&gt; Porphyra + Mimzy = white at k = 0.13284 (off by 7.7e-5)          [LIT on the fit]
+  ~~&gt; chlorophyll a 893.51 g/mol                                                   [LIT]
+  ~~&gt; free search sent 6/14 to the wrong phase (P) ~~&gt; answers kept to the phase
+      ~~&gt; graveyard/007
+  ~~&gt; bond = SHA256(H_P || H_M) · either tamper breaks it · 15/15                  [LIT]
+
+TRACK 5 · THE STORY (v0+3, v0+4)
+  ~~&gt; 12 tropes from memory                                                       [AMBER]
+  ~~&gt; film&#x27;s character NOT drawn; Mimzy keeps her own form
+  ~~&gt; apostrophe broke the script (C: timeout, then node --check) ~~&gt; graveyard/008
+  ~~&gt; v0+2 selector ambiguous after the append (C: strict mode) ~~&gt; graveyard/009
+  ~~&gt; wheel camera too close (P)
+  ~~&gt; v0+4: checked against plot summaries · 11 confirmed, 1 partial, 2 added        [LIT]
+
+TRACK 6 · THE MEMRISTOR TEMPLATE [nobody asked]
+  ~~&gt; &quot;self-limits&quot;: the clamp does it, not the parabola (C: Euler) ~~&gt; graveyard/002
+  ~~&gt; debt_analytic /2 starts at 14.64 (C: ODE comparison) ~~&gt; graveyard/003       [DEAD]
+  ~~&gt; 128-bit kernel never feeds F back (P) ~~&gt; graveyard/004                      [DEAD]
+  ~~&gt; __int128 can&#x27;t build for Cortex-M4 / RV32                                    [AMBER]
+
+TRACK 7 · THE BOOK&#x27;S OWN CLAIMS [nobody asked]
+  ~~&gt; &quot;It is hashed.&quot; with 0 hashes (C: hex search) ~~&gt; graveyard/001
+  ~~&gt; 112 claimed, 111 present · twin title 2.6 / 10.7 · page 9 blank              [LIT]
+  ~~&gt; the Gemini appendix describes ~10 phases; the book has 14                    [LIT]
+
+SCOREBOARD
+  caught by a control  6   001 002 003 005 008 009
+  caught by a person   7   004 006 007 · 6.1 label · helix scale · wheel camera ·
+                           trope list incomplete (2 missing, found by the v0+4 check)
+  retracted LIT stamps 0   (v0+3&#x27;s AMBER stamps were upgraded in v0+4, not retracted)
+
+OPEN
+  ~~&gt; author&#x27;s calls: Article 1.8 or count 111 · rename 2.6 or 10.7 · Gemini appendix label
+  ~~&gt; timestamp H_111 and the bond with 5 TSAs (needs the author&#x27;s yes)
+  ~~&gt; author&#x27;s signature on HEAD (R18)
+
+WHAT THIS BOARD CANNOT SEE
+  It proves the text is unchanged and that its counts are what they are; it cannot see
+  whether a single article is true, fair, or wise, and nothing here is timestamped yet.
+</pre></div></div></div></body></html>

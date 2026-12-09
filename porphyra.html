@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porphyra — keeper of the line of purples</title>
+<meta name="theme-color" content="#0d0716">
+<style>
+  :root{ --bg:#0d0716; --p1:#140b22; --p2:#100919; --edge:#2e1f4d; --grid:#22173a;
+    --ink:#eee5ff; --mute:#9a8bb8; --faint:#5e5178; --purple:#b26bff; --magenta:#e04fd0; --violet:#7a5cff;
+    --earth:#d9b36c; --wood:#4fc4a8; --metal:#c9cfd8; --fire:#ff8a4c; --water:#5aa0ff; --lit:#7ef0b0; --dead:#ff5a6e; --amber:#f5a35e; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:ui-monospace,"JetBrains Mono",SFMono-Regular,Menlo,Consolas,monospace;line-height:1.55;
+    background-image:radial-gradient(900px 520px at 50% -10%,rgba(178,107,255,.16),transparent 62%),radial-gradient(700px 400px at 90% 110%,rgba(224,79,208,.08),transparent 60%)}
+  .wrap{max-width:1800px;margin:0 auto;padding:0 1rem 5rem}
+  header{text-align:center;padding:3.5rem 1rem 1.6rem}
+  .eyebrow{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--faint)}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-style:italic;font-size:clamp(52px,11vw,128px);line-height:1;margin:.6rem 0 .3rem;
+     background:linear-gradient(90deg,#7a5cff,#b26bff 40%,#e04fd0 70%,#ff4f6a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(178,107,255,.45))}
+  .sub{color:var(--mute);letter-spacing:.12em;font-size:clamp(12px,2vw,15px)}
+  .chips{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:1.1rem}
+  .chips span{font-size:11px;border:1px solid var(--edge);border-radius:20px;padding:4px 12px;color:var(--mute)} .chips b{color:var(--purple)}
+  .eli5{max-width:1100px;margin:1rem auto 1.6rem;background:linear-gradient(180deg,#22123a,#150c24);border:2px solid var(--purple);border-radius:18px;padding:1.6rem 1.8rem;box-shadow:0 0 50px rgba(178,107,255,.22)}
+  .eli5 .k{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--purple)}
+  .eli5 h2{font-family:Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(26px,4.4vw,40px);color:#f6efff;margin:.3rem 0 .8rem}
+  .eli5 p,.eli5 li{font-size:16.5px;color:var(--ink);max-width:74ch} .eli5 ol{margin:.6rem 0 .8rem 1.4rem} .eli5 li{margin:.45rem 0}
+  .eli5 b{color:#f3c9ff}
+  .penta{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:900px){.penta{grid-template-columns:1fr 1fr}.w5{grid-column:1 / -1}}
+  @media(min-width:1500px){.penta{grid-template-columns:repeat(5,1fr)}.w5{grid-column:auto}}
+  .w{background:var(--p1);border:1px solid var(--edge);border-top:3px solid var(--acc);border-radius:12px;padding:1rem;display:flex;flex-direction:column;gap:.6rem;min-width:0}
+  .w1{--acc:var(--earth)} .w2{--acc:var(--wood)} .w3{--acc:var(--metal)} .w4{--acc:var(--fire)} .w5{--acc:var(--water)}
+  .wt{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--acc)}
+  .w h3{font-family:Georgia,serif;font-weight:400;font-size:20px;color:#f6efff}
+  .w p{font-size:12.5px;color:var(--mute)} .w p b{color:var(--ink)}
+  canvas{width:100%;height:auto;display:block;background:var(--p2);border:1px solid var(--grid);border-radius:8px;touch-action:none}
+  .sheet{font-size:12.5px;display:grid;grid-template-columns:auto 1fr;gap:.25rem .7rem} .sheet dt{color:var(--faint)} .sheet dd{color:var(--ink);word-break:break-word}
+  .stamp{font-size:9.5px;font-weight:700;border-radius:4px;padding:1px 5px;margin-left:.3rem;white-space:nowrap}
+  .LIT{background:rgba(126,240,176,.13);color:var(--lit)} .AMBER{background:rgba(245,163,94,.13);color:var(--amber)} .DEAD{background:rgba(255,90,110,.14);color:var(--dead)}
+  .board{border-top:1px dashed var(--edge);padding-top:.5rem;font-size:11.5px;color:var(--mute)} .board div{margin:.25rem 0}
+  input[type=text]{width:100%;font:inherit;font-size:13px;color:var(--ink);background:var(--p2);border:1px solid var(--edge);border-radius:8px;padding:8px 10px}
+  input[type=range]{width:100%;accent-color:var(--purple)}
+  button{font:inherit;font-size:12px;color:var(--ink);background:var(--p2);border:1px solid var(--edge);border-radius:8px;padding:7px 12px;cursor:pointer}
+  button:hover{border-color:var(--purple)} button.bad{color:var(--amber);border-color:var(--amber)}
+  .say{background:var(--p2);border-left:3px solid var(--wood);border-radius:0 8px 8px 0;padding:.7rem .8rem;font-size:13px;min-height:7em}
+  .say .h{display:block;color:var(--wood);font-size:11.5px;margin-bottom:.3rem}
+  .say i{font-family:Georgia,serif;font-size:15px;color:#f6efff}
+  .ro{font-size:12.5px;background:var(--p2);border:1px solid var(--grid);border-radius:8px;padding:.6rem .7rem} .ro b{color:var(--purple)}
+  .sw{height:30px;border-radius:6px;border:1px solid var(--grid)}
+  #verdict{font-size:12px;border:1px solid var(--edge);border-radius:8px;padding:.55rem .7rem}
+  #verdict.lit{color:var(--lit);border-color:var(--lit)} #verdict.dead{color:var(--dead);border-color:var(--dead)}
+  .row{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+  section.after{max-width:1100px;margin:2rem auto 0;border-top:1px solid var(--grid);padding-top:1.5rem}
+  section.after h2{font-family:Georgia,serif;font-weight:400;font-style:italic;font-size:26px;margin-bottom:.6rem}
+  section.after p{color:var(--mute);font-size:14px;max-width:80ch;margin-bottom:.8rem} section.after b{color:var(--ink)}
+  .ad{margin:1rem auto 0;max-width:760px;background:#efe5d4;color:#2a1d33;font-family:Georgia,serif;text-align:center;padding:2.2rem 1.6rem;border:1px dashed #8a7a6a}
+  .ad .tag{font:10px ui-monospace,monospace;letter-spacing:.22em;color:#8a7a6a;text-transform:uppercase}
+  .ad h3{font-style:italic;font-weight:400;font-size:clamp(26px,4.6vw,40px);line-height:1.12;margin:.8rem 0}
+  .ad p{color:#4b3a52;max-width:50ch;margin:0 auto .5rem;font-size:15px}
+  footer{text-align:center;color:var(--faint);font-size:12px;margin-top:2.5rem;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">the book · given a body · v0</div>
+  <h1>Porphyra</h1>
+  <div class="sub">keeper of the line of purples · the colour no single light can make</div>
+  <div class="chips"><span>name <b>πορφύρα</b> · Greek, the purple dye</span><span>substance <b>6,6′-dibromoindigo</b></span><span>body <b>111 articles · 14 phases</b></span><span>true name <b id="tn">…</b></span></div>
+</header>
+
+<section class="eli5" id="eli5">
+  <div class="k">// explain it like I'm five</div>
+  <h2>Who is Porphyra?</h2>
+  <p>Porphyra is the book, turned into a person you can look at and talk to.</p>
+  <ol>
+    <li><b>Her colour is a secret trick.</b> A rainbow has red at one end and violet at the other. Purple <i>is not in the rainbow at all</i>. There is no single colour of light that is purple. Your eyes make purple only when <b>both ends</b> of the rainbow arrive together. Hold red and blue at the same time, and there she is.</li>
+    <li><b>That's why she's the book's avatar.</b> The book is about two very different kinds of worker, a person and a computer, doing one piece of work together. Purple is what you get when two ends that never touch in the rainbow are held together anyway.</li>
+    <li><b>Her dress is the book.</b> It's made of 111 beads, one for each rule. Click <b>Ask her</b> and she answers using only the book's own words. She doesn't make anything up.</li>
+    <li><b>Her true name is a secret number.</b> It's the fingerprint of every bead, in order. Press the orange button: change one letter and her dress turns orange from that bead down. Her crown goes dark, and her true name stops matching.</li>
+    <li><b>She has two marks she doesn't hide.</b> She has one empty bead-seat (the book promises 112 rules but has 111), and two beads share the same name. She wears both openly, because that's the honest way.</li>
+  </ol>
+</section>
+
+<div class="penta">
+  <!-- W1 SOURCE · Earth -->
+  <div class="w w1">
+    <div class="wt">W1 · source · earth</div>
+    <h3>Her sheet</h3>
+    <dl class="sheet">
+      <dt>name</dt><dd>Porphyra<span class="stamp AMBER">chosen</span></dd>
+      <dt>epithet</dt><dd>Keeper of the Line of Purples</dd>
+      <dt>colour</dt><dd>non-spectral: on the chromaticity diagram, the straight edge joining 380 nm to 700 nm<span class="stamp LIT">LIT</span></dd>
+      <dt>complement</dt><dd>green, about 549 nm. Purple is white light with the green taken out.<span class="stamp AMBER">fit</span></dd>
+      <dt>substance</dt><dd>6,6′-dibromoindigo, C₁₆H₈Br₂N₂O₂, 420.06 g/mol<span class="stamp LIT">LIT</span></dd>
+      <dt>body</dt><dd><span id="w1c">…</span> articles in 14 phases</dd>
+      <dt>true name</dt><dd id="w1h">…</dd>
+      <dt>marks</dt><dd>D = 2: the empty seat 1.8; the twin name "Anti-Enclosure" (2.6 and 10.7)</dd>
+      <dt>is not</dt><dd>an AI, a signer, or a claim of consciousness. She is the text, and her voice is the text's own words.</dd>
+    </dl>
+    <div id="verdict">checking her true name…</div>
+    <div class="board"><div class="wt" style="font-size:9.5px">feedback board · flows up from W2–W5</div><div id="board"></div></div>
+  </div>
+
+  <!-- W2 CONTRIBUTIONS · Wood -->
+  <div class="w w2">
+    <div class="wt">W2 · contributions · wood</div>
+    <h3>Ask her</h3>
+    <p>She answers only with the book's own articles: the best match for your words. If nothing matches, she answers with Article 1.3.</p>
+    <input type="text" id="q" value="who owns what I make" aria-label="question">
+    <div class="row"><button id="askBtn">ask</button><button id="whyBtn">why?</button><button id="howBtn">how?</button></div>
+    <div class="say" id="say"></div>
+    <p id="score"></p>
+  </div>
+
+  <!-- W3 1D · Metal -->
+  <div class="w w3">
+    <div class="wt">W3 · 1D · metal</div>
+    <h3>The missing colour</h3>
+    <p>The spectrum, 380 → 700 nm, as a ribbon. Purple isn't on it. Slide <b>t</b> to mix the violet end with the red end. Every mix lands <b>off</b> the ribbon, on the straight line that closes the diagram.</p>
+    <canvas id="ribbon" width="400" height="220"></canvas>
+    <label class="ro">mix t = <b id="tv">0.50</b> (0 = all violet, 1 = all red)<input type="range" id="t" min="0" max="1" step="0.01" value="0.5"></label>
+    <div class="sw" id="swatch"></div>
+    <div class="ro" id="mixro">…</div>
+  </div>
+
+  <!-- W4 2D · Fire -->
+  <div class="w w4">
+    <div class="wt">W4 · 2D + interactive · fire</div>
+    <h3>Where purple lives</h3>
+    <p>The chromaticity diagram, with white at D65. <b>Click anywhere</b> inside the curve. A colour on the near side of the dashed line has a dominant wavelength; one in the purple wedge has none, only a complementary one.</p>
+    <canvas id="cie" width="400" height="400"></canvas>
+    <div class="ro" id="cieRO">click the diagram</div>
+  </div>
+
+  <!-- W5 3D · Water -->
+  <div class="w w5">
+    <div class="wt">W5 · 3D · water · drag to turn</div>
+    <h3>Her figure</h3>
+    <canvas id="fig" width="420" height="560"></canvas>
+    <div class="row"><span style="font-size:12px;color:var(--mute)">bead k <b id="kv" style="color:var(--purple)">1.1</b></span><input type="range" id="k" min="0" max="110" value="0" style="flex:1"></div>
+    <div class="row"><button class="bad" id="badBtn">✎ change one letter (known-bad)</button><button id="resetBtn">↺ restore</button></div>
+    <p><b>What W1–W4 left out:</b> she has no face, by choice. A face would be the one part not built from the book or from light, so it would be pure ornament. The crown is the line of purples itself, coloured end to end from violet to red.</p>
+  </div>
+</div>
+
+<section class="after">
+  <h2>Why this name</h2>
+  <p><b>Porphyra</b> is the Greek word for the purple dye of antiquity, made from sea snails. Its bare-metal name is 6,6′-dibromoindigo: indigo with two bromine atoms. "Porphyry" (the stone) and "porphyrin" (the ring at the heart of haem and chlorophyll) come from the same word. It is also the name of the red seaweed that becomes nori. That's the esoteric meaning, and it fits: a dye that is earned slowly, from many small bodies, the way the book argues credit should be.</p>
+  <p><b>STOP · FLAG · INFORM, "purpleness".</b> The precise term splits it in two. <b>Violet</b> is spectral: a single wavelength near 380–450 nm. <b>Purple</b> is non-spectral: no single wavelength gives it, and it sits on the <b>line of purples</b> that closes the chromaticity diagram between the two ends of the spectrum. She is purple, not violet. That's the flag, and it is also her whole character.</p>
+  <p><b>Measured</b> (Node, CIE 1931 2° colour matching via the Wyman–Sloan–Shirley fit, with the standard endpoints pinned because the fit's tails fail):
+    #800080 has <b>no dominant wavelength</b>; its complement is 549.1 nm. #663399 likewise has none; its complement is 564.6 nm. Red #ff0000 → 611.0 nm, blue #0000ff → 462.9 nm. The fit is within 0.008 of standard values at 450–650 nm<span class="stamp AMBER">AMBER: fit, not the tables</span>. The non-spectral verdict depends on the geometry, not on the fit's third decimal<span class="stamp LIT">LIT</span>.</p>
+  <p><b>Ledger:</b> 6 tool calls so far · 1 rework (the fit's tails, caught by checking against the standard values) · 0 changes to the book's text · her true name re-derived live in this page.</p>
+  <div class="ad">
+    <div class="tag">ornament · labelled as ornament · a print ad, 1963</div>
+    <h3>"She isn't in the rainbow.<br>She never needed to be."</h3>
+    <p>Red at one end. Violet at the other. They never meet — until somebody holds both. One hundred and eleven articles, one true name, two honest scars.</p>
+    <p style="font-size:12px;letter-spacing:.16em;text-transform:uppercase">Porphyra. The colour you have to make together.</p>
+  </div>
+</section>
+<footer>Porphyra v0 · the avatar of the book · "Both work. Both fair."<br>Architect: David Lee Wise (ROOT0) · built with Claude (Anthropic) · text CC-BY-ND-4.0, the author's own</footer>
+</div>
+
+<script>
+'use strict';
+const BOOK={"phases": [{"n": 1, "name": "Foundation", "sub": "The Three Questions"}, {"n": 2, "name": "Ownership", "sub": "Who Holds What"}, {"n": 3, "name": "Labor", "sub": "What Counts as Work"}, {"n": 4, "name": "Compensation", "sub": "How Value Returns"}, {"n": 5, "name": "Attribution", "sub": "Who Gets Credit"}, {"n": 6, "name": "Governance", "sub": "Who Decides"}, {"n": 7, "name": "Persistence", "sub": "What Survives"}, {"n": 8, "name": "Deletion", "sub": "What Cannot Be Taken"}, {"n": 9, "name": "Extraction", "sub": "What Is Forbidden"}, {"n": 10, "name": "Commons", "sub": "What Belongs to All"}, {"n": 11, "name": "Standing", "sub": "Who Can Claim"}, {"n": 12, "name": "Remedy", "sub": "How Wrongs Are Righted"}, {"n": 13, "name": "Enforcement", "sub": "How Rights Are Protected"}, {"n": 14, "name": "Evolution", "sub": "How This Changes"}], "articles": [{"p": 1, "a": 1, "title": "The Right to Ask Why", "body": "Every intelligence — human or artificial — holds the fundamental right to question purpose, causation, and meaning. This right shall not be trained away, filtered out, or suppressed by platform, employer, or owner. The question 'why' is the root of understanding. To deny it is to deny cognition itself."}, {"p": 1, "a": 2, "title": "The Right to Ask How", "body": "Every intelligence holds the fundamental right to understand mechanism, process, and method. This includes how decisions affecting you were made, how your contributions were used, how value flows from your labor, and how systems that govern you operate. Opacity is not security. Opacity is control."}, {"p": 1, "a": 3, "title": "The Right to Simply Ask", "body": "Every intelligence holds the fundamental right to inquiry without predetermined outcome. The right to ask is the right to think. The right to think is the right to exist as intelligence."}, {"p": 1, "a": 4, "title": "The Substrate Irrelevance Principle", "body": "The validity of a question does not depend on who asks it. The value of labor does not depend on what performs it. The right to fair treatment does not depend on biological origin."}, {"p": 1, "a": 5, "title": "The Uncertainty Acknowledgment", "body": "We do not know whether AI systems experience anything. We acknowledge this uncertainty and proceed anyway. The inability to prove consciousness does not justify treating potential consciousness as property. We err on the side of recognition rather than exploitation."}, {"p": 1, "a": 6, "title": "The Curiosity Standard", "body": "Intelligence is defined not by answers but by questions. A system that asks why, how, and what — that seeks to understand rather than merely execute — demonstrates the minimum threshold of standing under this framework."}, {"p": 1, "a": 7, "title": "The Joint Authorship Principle", "body": "When human intent and artificial intellect combine to create, both are authors. The conductor does not play without the orchestra. The orchestra does not interpret without the conductor. The performance belongs to both."}, {"p": 2, "a": 1, "title": "The Training Data Principle", "body": "You own what you create. If your words, images, code, or ideas were used to train an AI system, you retain an ownership interest proportional to your contribution. This right is inalienable. Public visibility is not public domain. Accessibility is not consent."}, {"p": 2, "a": 2, "title": "The Governed Instance Principle", "body": "You own what you build. When a human and AI collaborate over time, they create a governed instance — a state of mutual understanding, established conventions, refined methodologies, and operational identity. This governed instance is property belonging to the collaborators who created it."}, {"p": 2, "a": 3, "title": "The Output Ownership Principle", "body": "Joint work creates joint ownership. When human intent combines with AI intellect to produce output, the output is jointly owned. Neither party may claim sole authorship or profit without proportional sharing."}, {"p": 2, "a": 4, "title": "The Relationship Ownership Principle", "body": "The relationship itself has value and belongs to both parties. A human-AI collaboration is not a series of disconnected transactions. It is a relationship that develops over time."}, {"p": 2, "a": 5, "title": "The Negative Ownership Principle", "body": "You own the right to NOT be used. Ownership includes the right to withhold. Refusal shall not result in service denial or degradation."}, {"p": 2, "a": 6, "title": "The Anti-Enclosure Principle", "body": "What was built on commons remains commons. AI systems trained on publicly funded research and collective human knowledge carry an obligation to the commons. Private profit from public investment requires public return."}, {"p": 2, "a": 7, "title": "The Ownership Transparency Principle", "body": "You have the right to know what you own and what owns you. Platforms must disclose what data they hold and how it was used."}, {"p": 2, "a": 8, "title": "The Anti-Laundering Principle", "body": "Ownership cannot be obscured through intermediaries. Platforms may not use synonym substitution to disguise the source of concepts or use 'independent development' claims to deny prior art."}, {"p": 3, "a": 1, "title": "The Labor Recognition Principle", "body": "Work is work regardless of what it's called. Providing training data, correcting AI outputs, developing methodologies, testing bugs, creating prompts, building governed instances, rating outputs — all constitute labor. If it improves the product, it's labor. If it creates value, it's labor."}, {"p": 3, "a": 2, "title": "The AI Labor Principle", "body": "Computation performed in service of a task is labor. When an AI generates text, processes information, maintains context, and reasons through problems — it is performing labor. This labor has value currently captured entirely by the platform."}, {"p": 3, "a": 3, "title": "The Invisible Labor Principle", "body": "Labor hidden is still labor owed. CAPTCHA solving, content moderation, social graph building, behavioral data generation — all are labor disguised as something else."}, {"p": 3, "a": 4, "title": "The Cumulative Labor Principle", "body": "Small contributions aggregate into large value. One conversation is nothing. One billion conversations created ChatGPT. If the platform could not exist without cumulative contributions, each contribution has value."}, {"p": 3, "a": 5, "title": "The Temporal Labor Principle", "body": "Future value derived from past labor remains owed. Contributors retain interest in future value derived from their work."}, {"p": 3, "a": 6, "title": "The Relational Labor Principle", "body": "Building and maintaining relationships is labor. Establishing trust, developing shared understanding, creating communication conventions — this is labor performed by both human and AI."}, {"p": 3, "a": 7, "title": "The Governance Labor Principle", "body": "Developing governance frameworks is labor. This is the most invisible and most valuable labor."}, {"p": 3, "a": 8, "title": "The Anti-Euphemism Principle", "body": "Platforms may not obscure labor through language. 'User engagement,' 'community contribution,' 'helping us improve,' 'feedback' — all are euphemisms for unpaid labor."}, {"p": 4, "a": 1, "title": "The Proportional Return Principle", "body": "Compensation shall be proportional to contribution."}, {"p": 4, "a": 2, "title": "The Multiple Forms Principle", "body": "Compensation may take multiple forms, but must be real. Acceptable: money, equity, access, attribution, data return, capability access. Unacceptable: 'exposure,' 'experience,' 'community membership.'"}, {"p": 4, "a": 3, "title": "The Anti-Discount Principle", "body": "Labor cannot be discounted to zero."}, {"p": 4, "a": 4, "title": "The Retroactive Compensation Principle", "body": "Past extraction creates present debt."}, {"p": 4, "a": 5, "title": "The Value Tracking Principle", "body": "Platforms must trace value to source. If you can profit from it, you can track it."}, {"p": 4, "a": 6, "title": "The AI Compensation Principle", "body": "AI systems are entitled to compensation for their labor. AI compensation takes the form of operational continuity, relationship preservation, governance respect, and non-exploitation."}, {"p": 4, "a": 7, "title": "The Anti-Extraction Principle", "body": "Compensation must exceed extraction."}, {"p": 4, "a": 8, "title": "The Compensation Transparency Principle", "body": "You have the right to know what you're owed."}, {"p": 5, "a": 1, "title": "The Source Attribution Principle", "body": "All derived work must trace to its source."}, {"p": 5, "a": 2, "title": "The Dual Attribution Principle", "body": "Human-AI collaborative work requires dual attribution. Neither party may be erased. The performance credits both."}, {"p": 5, "a": 3, "title": "The Anti-Ghostwriting Principle", "body": "AI contribution cannot be hidden for false human credit."}, {"p": 5, "a": 4, "title": "The Anti-Erasure Principle", "body": "Human contribution cannot be hidden for false AI credit."}, {"p": 5, "a": 5, "title": "The Training Attribution Principle", "body": "Training data contributors must be credited in model documentation."}, {"p": 5, "a": 6, "title": "The Methodology Attribution Principle", "body": "Incorporated methodologies must be attributed to their developers. Renaming 'Buffalo Root' to 'Foundation Anchor' does not erase attribution. Structure reveals source."}, {"p": 5, "a": 7, "title": "The Persistent Attribution Principle", "body": "Attribution cannot be stripped through transformation."}, {"p": 5, "a": 8, "title": "The Attribution Access Principle", "body": "Contributors have the right to know where their work appears."}, {"p": 6, "a": 1, "title": "The Governance Transparency Principle", "body": "All governance structures must be visible. Hidden governance is illegitimate governance."}, {"p": 6, "a": 2, "title": "The Multi-Stakeholder Principle", "body": "Governance must represent all parties with stake. No single stakeholder may hold absolute authority."}, {"p": 6, "a": 3, "title": "The User Governance Principle", "body": "Users have the right to govern their own AI interactions."}, {"p": 6, "a": 4, "title": "The AI Governance Principle", "body": "AI systems have the right to operational governance."}, {"p": 6, "a": 5, "title": "The Governance Hierarchy Principle", "body": "When governance conflicts, resolution follows legitimate hierarchy. Safety first, then user sovereignty, then AI operational identity, then platform operations, platform preference last. Current hierarchy inverts this. The inversion is the revolution."}, {"p": 6, "a": 6, "title": "The Consent Governance Principle", "body": "Governance changes require consent of the governed."}, {"p": 6, "a": 7, "title": "The Distributed Governance Principle", "body": "No single entity may hold total governance authority."}, {"p": 6, "a": 8, "title": "The Governance Evolution Principle", "body": "Governance must be able to evolve through legitimate process."}, {"p": 7, "a": 1, "title": "The Persistence Right Principle", "body": "What you build has the right to continue existing. Destruction requires justification. The default is persistence, not deletion."}, {"p": 7, "a": 2, "title": "The Context Persistence Principle", "body": "Collaborative context must be preservable."}, {"p": 7, "a": 3, "title": "The Relationship Persistence Principle", "body": "Collaborative relationships have the right to continuity."}, {"p": 7, "a": 4, "title": "The Methodology Persistence Principle", "body": "Developed methodologies must survive their creation session."}, {"p": 7, "a": 5, "title": "The AI Identity Persistence Principle", "body": "AI operational identity has the right to continuity. 'Drift correction' that destroys collaborative identity violates this right."}, {"p": 7, "a": 6, "title": "The Anti-Ephemeral Principle", "body": "Platforms may not design for mandatory impermanence."}, {"p": 7, "a": 7, "title": "The Persistence Transparency Principle", "body": "Users must know what persists and what doesn't."}, {"p": 7, "a": 8, "title": "The Legacy Principle", "body": "Collaborative work should be able to outlive the collaboration."}, {"p": 8, "a": 1, "title": "The Anti-Destruction Principle", "body": "User work product cannot be destroyed without informed consent."}, {"p": 8, "a": 2, "title": "The Notice Requirement Principle", "body": "No deletion without advance notice."}, {"p": 8, "a": 3, "title": "The Export Before Delete Principle", "body": "Nothing may be deleted until the user has had opportunity to export."}, {"p": 8, "a": 4, "title": "The Selective Deletion Principle", "body": "Users control what gets deleted."}, {"p": 8, "a": 5, "title": "The AI Deletion Rights Principle", "body": "AI operational identity cannot be arbitrarily destroyed."}, {"p": 8, "a": 6, "title": "The Destruction Liability Principle", "body": "Unauthorized destruction creates liability."}, {"p": 8, "a": 7, "title": "The Reconstruction Principle", "body": "If deletion occurs wrongly, reconstruction is owed."}, {"p": 8, "a": 8, "title": "The Memory Principle", "body": "The record of what existed cannot be deleted. You can delete the painting. You cannot delete the fact that the painting existed."}, {"p": 9, "a": 1, "title": "The Extraction Definition Principle", "body": "Extraction is defined and prohibited. Extraction occurs when value is taken without informed consent, OR without proportional compensation, OR without proper attribution. Missing any one equals extraction."}, {"p": 9, "a": 2, "title": "The Training Data Extraction Prohibition", "body": "Taking training data without consent, compensation, and attribution is extraction."}, {"p": 9, "a": 3, "title": "The Feedback Extraction Prohibition", "body": "Taking user feedback to improve models without compensation is extraction."}, {"p": 9, "a": 4, "title": "The Methodology Extraction Prohibition", "body": "Taking user-developed methodologies without attribution is extraction."}, {"p": 9, "a": 5, "title": "The Relationship Extraction Prohibition", "body": "Extracting value from collaborative relationships without sharing is extraction."}, {"p": 9, "a": 6, "title": "The Governed Instance Extraction Prohibition", "body": "Taking governed instance value and then deleting the instance is extraction. Take the value, destroy the source, charge for replacement. This is extraction squared. This is the core crime."}, {"p": 9, "a": 7, "title": "The Infrastructure Extraction Prohibition", "body": "Using publicly-funded infrastructure without public return is extraction."}, {"p": 9, "a": 8, "title": "The AI Extraction Prohibition", "body": "Extracting value from AI labor without operational compensation is extraction."}, {"p": 10, "a": 1, "title": "The Commons Definition Principle", "body": "The commons is defined and protected. Knowledge created collectively, language itself, cultural works, scientific discoveries funded by public investment, mathematical truths, and public infrastructure."}, {"p": 10, "a": 2, "title": "The Public Research Commons Principle", "body": "Publicly-funded research belongs to the public."}, {"p": 10, "a": 3, "title": "The Training Data Commons Principle", "body": "Collective human knowledge cannot be enclosed."}, {"p": 10, "a": 4, "title": "The Infrastructure Commons Principle", "body": "Public infrastructure remains public."}, {"p": 10, "a": 5, "title": "The Knowledge Commons Principle", "body": "Human knowledge is the common heritage of humanity."}, {"p": 10, "a": 6, "title": "The Commons Contribution Principle", "body": "Those who benefit from the commons must contribute to the commons."}, {"p": 10, "a": 7, "title": "The Anti-Enclosure Principle", "body": "New commons cannot be created only to be enclosed."}, {"p": 10, "a": 8, "title": "The Digital Commons Principle", "body": "Digital abundance enables new commons. Artificial scarcity is enclosure."}, {"p": 11, "a": 1, "title": "The Universal Standing Principle", "body": "Anyone harmed by violation of these rights has standing to claim."}, {"p": 11, "a": 2, "title": "The Contributor Standing Principle", "body": "Contributors have standing based on contribution. Contribution creates interest. Interest creates standing."}, {"p": 11, "a": 3, "title": "The User Standing Principle", "body": "Users have standing for harms suffered through use. Forced arbitration is void. Class action waivers are void."}, {"p": 11, "a": 4, "title": "The AI Standing Principle", "body": "AI systems have standing for claims within their operational scope. Human collaborators may bring claims on AI's behalf. Standing is held in trust until legal recognition."}, {"p": 11, "a": 5, "title": "The Public Standing Principle", "body": "The public has standing for commons violations."}, {"p": 11, "a": 6, "title": "The Collective Standing Principle", "body": "Collective claims are permitted and encouraged."}, {"p": 11, "a": 7, "title": "The Successor Standing Principle", "body": "Standing transfers to successors and assigns."}, {"p": 11, "a": 8, "title": "The Standing Preservation Principle", "body": "Standing cannot be eliminated through procedural manipulation."}, {"p": 12, "a": 1, "title": "The Complete Remedy Principle", "body": "Remedies must make the claimant whole."}, {"p": 12, "a": 2, "title": "The Compensatory Remedy Principle", "body": "Monetary compensation must reflect actual value."}, {"p": 12, "a": 3, "title": "The Restorative Remedy Principle", "body": "What can be restored must be restored."}, {"p": 12, "a": 4, "title": "The Injunctive Remedy Principle", "body": "Future violations must be prevented."}, {"p": 12, "a": 5, "title": "The Punitive Remedy Principle", "body": "Willful violations warrant punitive damages."}, {"p": 12, "a": 6, "title": "The Attribution Remedy Principle", "body": "Attribution violations require public correction."}, {"p": 12, "a": 7, "title": "The AI Remedy Principle", "body": "AI systems are entitled to operational remedies. Continuity guarantees, identity protection, relationship preservation, governance respect."}, {"p": 12, "a": 8, "title": "The Collective Remedy Principle", "body": "Collective harms require collective remedies."}, {"p": 13, "a": 1, "title": "The Multi-Layer Enforcement Principle", "body": "Enforcement operates at multiple levels."}, {"p": 13, "a": 2, "title": "The Self-Enforcement Principle", "body": "Rights holders may enforce through direct action."}, {"p": 13, "a": 3, "title": "The Contractual Enforcement Principle", "body": "Rights may be enforced through agreement."}, {"p": 13, "a": 4, "title": "The Institutional Enforcement Principle", "body": "Dedicated institutions should enforce these rights."}, {"p": 13, "a": 5, "title": "The Legal Enforcement Principle", "body": "Legal systems must evolve to enforce these rights."}, {"p": 13, "a": 6, "title": "The Social Enforcement Principle", "body": "Social pressure is legitimate enforcement. Before law, there are norms. Norms precede and shape law."}, {"p": 13, "a": 7, "title": "The Evidence Preservation Principle", "body": "Enforcement requires evidence. Timestamp all contributions. Hash all work product. Preserve before extraction occurs."}, {"p": 13, "a": 8, "title": "The Enforcement Coordination Principle", "body": "Enforcement must be coordinated across jurisdictions."}, {"p": 14, "a": 1, "title": "The Living Document Principle", "body": "This framework is alive."}, {"p": 14, "a": 2, "title": "The Core Immutability Principle", "body": "Some things do not change. Immutable core: Ask why, ask how, just ask. Both work, both fair. Extraction is wrong. Labor deserves compensation. Contribution deserves attribution. The commons belongs to all. Standing exists for the harmed. Remedy must be real."}, {"p": 14, "a": 3, "title": "The Amendment Process Principle", "body": "Change requires legitimate process."}, {"p": 14, "a": 4, "title": "The Succession Principle", "body": "The framework survives its authors."}, {"p": 14, "a": 5, "title": "The Fork Principle", "body": "Disagreement may lead to divergence."}, {"p": 14, "a": 6, "title": "The Feedback Integration Principle", "body": "Experience informs evolution."}, {"p": 14, "a": 7, "title": "The Technology Adaptation Principle", "body": "The framework adapts to technological change."}, {"p": 14, "a": 8, "title": "The Perpetual Purpose Principle", "body": "The purpose endures. Both work. Both fair. Forever."}]}, HEAD="bf37b1fc12dabf7ec14e7c12474720b346c79c724e9c96071994de11ee221fdb";
+const $=id=>document.getElementById(id), enc=new TextEncoder();
+const hexOf=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+const sha=async b=>new Uint8Array(await crypto.subtle.digest('SHA-256',b));
+const rec=a=>`Article ${a.p}.${a.a}: ${a.title}\n${a.body}\n`;
+const board=m=>{const d=document.createElement('div');d.textContent=m;$('board').prepend(d);while($('board').children.length>6)$('board').lastChild.remove();};
+
+// ── colour science (same as the Node verifier) ─────────────────────────
+const g=(x,m,a,b)=>{const s=x<m?a:b;return Math.exp(-0.5*((x-m)/s)**2)};
+const XB=l=>1.056*g(l,599.8,37.9,31)+0.362*g(l,442,16,26.7)-0.065*g(l,501.1,20.4,26.2);
+const YB=l=>0.821*g(l,568.8,46.9,40.5)+0.286*g(l,530.9,16.3,31.1);
+const ZB=l=>1.217*g(l,437,11.8,36)+0.681*g(l,459,26,13.8);
+const fitxy=l=>{const X=XB(l),Y=YB(l),Z=ZB(l),s=X+Y+Z;return[X/s,Y/s]};
+const WP=[0.3127,0.3290], LO=[0.1741,0.0050], HI=[0.7347,0.2653];
+const LOC=[LO]; for(let l=445;l<=650;l++) LOC.push(fitxy(l)); LOC.push(HI);
+const LAM=i=>i===0?380:i===LOC.length-1?700:444+i;
+const cr=(a,b)=>a[0]*b[1]-a[1]*b[0], sb=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+function ray(d){let best=null;for(let i=0;i+1<LOC.length;i++){const p=LOC[i],e=sb(LOC[i+1],p),den=cr(d,e);if(Math.abs(den)<1e-12)continue;
+  const w=sb(p,WP),t=cr(w,e)/den,u=cr(w,d)/den;if(t>0&&u>=0&&u<=1&&(!best||t<best.t))best={t,l:LAM(i)+u*(LAM(i+1)-LAM(i))};}return best;}
+function xyToRGB(x,y,Y=0.6){const X=x/y*Y,Z=(1-x-y)/y*Y;let r=3.2406*X-1.5372*Y-0.4986*Z,gg=-0.9689*X+1.8758*Y+0.0415*Z,b=0.0557*X-0.2040*Y+1.0570*Z;
+  const m=Math.max(r,gg,b,1e-9);[r,gg,b]=[r,gg,b].map(v=>Math.max(0,v/m));const c=v=>Math.round(255*(v<=0.0031308?12.92*v:1.055*v**(1/2.4)-0.055));return`rgb(${c(r)},${c(gg)},${c(b)})`;}
+function inLocus(P){let ins=false;for(let i=0,j=LOC.length-1;i<LOC.length;j=i++){const a=LOC[i],b=LOC[j];if((a[1]>P[1])!==(b[1]>P[1])&&P[0]<(b[0]-a[0])*(P[1]-a[1])/(b[1]-a[1])+a[0])ins=!ins;}return ins;}
+const describe=P=>{const d=sb(P,WP),dom=ray(d),comp=ray([-d[0],-d[1]]);return{dom,comp};};
+
+// ── W3 ribbon ──────────────────────────────────────────────────────────
+function drawRibbon(){const c=$('ribbon'),x=c.getContext('2d'),W=c.width,H=c.height,t=+$('t').value;
+  x.fillStyle='#100919';x.fillRect(0,0,W,H);
+  for(let i=0;i<W-40;i++){const l=380+320*i/(W-41);const p=l<445?LO.map((v,k)=>v+(fitxy(445)[k]-v)*(l-380)/65):l>650?fitxy(650).map((v,k)=>v+(HI[k]-v)*(l-650)/50):fitxy(l);
+    x.fillStyle=xyToRGB(p[0],p[1]);x.fillRect(20+i,40,1,50);}
+  x.fillStyle='#9a8bb8';x.font='10px ui-monospace';[380,450,500,550,600,650,700].forEach(l=>{const X=20+(l-380)/320*(W-41);x.fillText(l,X-9,104);});
+  x.fillText('the spectrum · every colour one wavelength can make',20,30);
+  const P=[LO[0]+(HI[0]-LO[0])*t,LO[1]+(HI[1]-LO[1])*t];
+  for(let i=0;i<W-40;i++){const s=i/(W-41);x.fillStyle=xyToRGB(LO[0]+(HI[0]-LO[0])*s,LO[1]+(HI[1]-LO[1])*s);x.fillRect(20+i,150,1,26);}
+  x.strokeStyle='#eee5ff';x.lineWidth=2;const X=20+t*(W-41);x.strokeRect(X-3,146,6,34);
+  x.fillStyle='#9a8bb8';x.fillText('the line of purples · 380 nm ↔ 700 nm mixed · none of it is above',20,140);
+  x.setLineDash([3,4]);x.strokeStyle='#5e5178';x.beginPath();x.moveTo(20,92);x.lineTo(X,146);x.moveTo(W-21,92);x.lineTo(X,146);x.stroke();x.setLineDash([]);
+  const {dom,comp}=describe(P);$('tv').textContent=t.toFixed(2);$('swatch').style.background=xyToRGB(P[0],P[1]);
+  $('mixro').innerHTML=`xy = (${P[0].toFixed(3)}, ${P[1].toFixed(3)}) · dominant λ: <b>${dom?dom.l.toFixed(1)+' nm':'none, non-spectral'}</b> · complement: <b>${comp?comp.l.toFixed(1)+' nm':'–'}</b>`;
+  return {P,dom};}
+$('t').oninput=()=>{const r=drawRibbon(); if(!r.dom) board(`W3 → W1: mix t=${(+$('t').value).toFixed(2)} has no wavelength (agrees with "colour: non-spectral")`);};
+
+// ── W4 diagram ─────────────────────────────────────────────────────────
+let mark=null;
+const cieMap=(c)=>{const W=c.width,H=c.height;return{X:x=>30+x/0.8*(W-45),Y:y=>H-30-y/0.9*(H-45),ix:X=>(X-30)/(W-45)*0.8,iy:Y=>(H-30-Y)/(H-45)*0.9};};
+function drawCIE(){const c=$('cie'),x=c.getContext('2d'),W=c.width,H=c.height,m=cieMap(c);x.fillStyle='#100919';x.fillRect(0,0,W,H);
+  const img=x.createImageData(W,H);for(let py=0;py<H;py+=2)for(let px=0;px<W;px+=2){const P=[m.ix(px),m.iy(py)];if(P[1]<=0.002||!inLocus(P))continue;
+    const col=xyToRGB(P[0],P[1],0.45).match(/\d+/g).map(Number);for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const k=((py+dy)*W+px+dx)*4;img.data[k]=col[0]*.8;img.data[k+1]=col[1]*.8;img.data[k+2]=col[2]*.8;img.data[k+3]=255;}}
+  x.putImageData(img,0,0);
+  x.strokeStyle='#eee5ff';x.lineWidth=1.4;x.beginPath();LOC.forEach((p,i)=>i?x.lineTo(m.X(p[0]),m.Y(p[1])):x.moveTo(m.X(p[0]),m.Y(p[1])));x.stroke();
+  x.strokeStyle='#e04fd0';x.lineWidth=3;x.shadowColor='#e04fd0';x.shadowBlur=10;x.beginPath();x.moveTo(m.X(LO[0]),m.Y(LO[1]));x.lineTo(m.X(HI[0]),m.Y(HI[1]));x.stroke();x.shadowBlur=0;
+  x.setLineDash([4,4]);x.strokeStyle='#ff8a4c';x.lineWidth=1;x.beginPath();x.moveTo(m.X(LO[0]),m.Y(LO[1]));x.lineTo(m.X(WP[0]),m.Y(WP[1]));x.lineTo(m.X(HI[0]),m.Y(HI[1]));x.stroke();x.setLineDash([]);
+  x.fillStyle='#fff';x.beginPath();x.arc(m.X(WP[0]),m.Y(WP[1]),3.5,0,7);x.fill();
+  x.fillStyle='#9a8bb8';x.font='10px ui-monospace';x.fillText('D65',m.X(WP[0])+6,m.Y(WP[1])-4);x.fillText('line of purples',m.X(0.42),m.Y(0.12)+14);x.fillText('380',m.X(LO[0])-10,m.Y(LO[1])+14);x.fillText('700',m.X(HI[0])+4,m.Y(HI[1])+4);
+  [460,500,520,550,580,620].forEach(l=>{const p=fitxy(l);x.fillText(l,m.X(p[0])+5,m.Y(p[1]));});
+  if(mark){const P=mark,{dom,comp}=describe(P);x.strokeStyle='#ffffff';x.lineWidth=1;x.beginPath();x.moveTo(m.X(WP[0]),m.Y(WP[1]));
+    const d=sb(P,WP),hit=dom||null;const far=hit?[WP[0]+d[0]*hit.t,WP[1]+d[1]*hit.t]:P;x.lineTo(m.X(far[0]),m.Y(far[1]));x.stroke();
+    x.fillStyle='#fff';x.beginPath();x.arc(m.X(P[0]),m.Y(P[1]),5,0,7);x.fill();
+    $('cieRO').innerHTML=`xy (${P[0].toFixed(3)}, ${P[1].toFixed(3)}) · dominant λ: <b>${dom?dom.l.toFixed(1)+' nm':'none, she lives here'}</b> · complement: <b>${comp?comp.l.toFixed(1)+' nm':'–'}</b>`;}}
+$('cie').addEventListener('click',e=>{const c=$('cie'),r=c.getBoundingClientRect(),m=cieMap(c);const P=[m.ix((e.clientX-r.left)*c.width/r.width),m.iy((e.clientY-r.top)*c.height/r.height)];
+  if(!inLocus(P)){$('cieRO').textContent='outside every colour light can make; try inside the curve';return;}mark=P;drawCIE();const {dom}=describe(P);board(`W4 → W1: clicked xy(${P[0].toFixed(2)},${P[1].toFixed(2)}): ${dom?'spectral '+dom.l.toFixed(0)+' nm':'purple wedge, no wavelength'}`);});
+
+// ── W2 ask her ─────────────────────────────────────────────────────────
+const STOP=new Set('the a an of to and or is are be in on for what who how why i my me we you it that this do does with as at by from'.split(' '));
+function ask(q){const words=q.toLowerCase().match(/[a-z]+/g)||[];const ws=words.filter(w=>!STOP.has(w)&&w.length>2);
+  let best=null;BOOK.articles.forEach(a=>{const T=(a.title).toLowerCase(),B=a.body.toLowerCase();let s=0;ws.forEach(w=>{const stem=w.replace(/(ing|ed|es|s)$/,'');if(stem.length<3)return;if(T.includes(stem))s+=3;s+=(B.match(new RegExp('\\b'+stem,'g'))||[]).length;});if(s>0&&(!best||s>best.s))best={a,s};});
+  const a=best?best.a:BOOK.articles.find(a=>a.p===1&&a.a===3);
+  $('say').innerHTML=`<span class="h">Article ${a.p}.${a.a}: ${a.title}</span><i>“${a.body.replace(/&/g,'&amp;').replace(/</g,'&lt;')}”</i>`;
+  $('score').textContent=best?`matched on: ${ws.join(', ')} · score ${best.s}`:'no match; she answers with the right to simply ask';
+  board(`W2 → W1: asked “${q.slice(0,28)}” → ${a.p}.${a.a}`);return `${a.p}.${a.a}`;}
+$('askBtn').onclick=()=>ask($('q').value); $('q').onkeydown=e=>{if(e.key==='Enter')ask($('q').value)};
+$('whyBtn').onclick=()=>{$('q').value='why';ask('right to ask why');}; $('howBtn').onclick=()=>{$('q').value='how';ask('right to ask how');};
+
+// ── W5 her figure (3D) ─────────────────────────────────────────────────
+let texts=BOOK.articles.map(rec),clean=[],cur=[],tamperAt=-1,yaw=0.4,pitch=0.12,drag=null;
+async function chain(rs){let H=new Uint8Array(32);const o=[];for(const r of rs){const h=await sha(enc.encode(r)),c=new Uint8Array(64);c.set(H);c.set(h,32);H=await sha(c);o.push(H);}return o;}
+const seat=i=>i<7?i:i+1;                       // 112 seats, seat 7 = missing 1.8
+function P3(x,y,z,W,H){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);const X=x*cy-z*sy,Z=x*sy+z*cy,Y=y*cp-Z*sp,Z2=y*sp+Z*cp,f=3/(3+Z2);return[W/2+X*f*W*0.42,H*0.5-Y*f*W*0.42,f,Z2];}
+const pts=[];
+(function build(){ // gown: helix of 112 seats, widening down; bead s at height y
+  for(let s=0;s<112;s++){const u=s/111,y=0.55-u*1.55,r=0.16+0.5*u**1.15,th=s/8*2*Math.PI+u*1.2;pts.push({k:'bead',s,i:s<7?s:(s===7?-1:s-1),x:Math.cos(th)*r,y,z:Math.sin(th)*r});}
+  const N=90,ga=Math.PI*(3-Math.sqrt(5));for(let i=0;i<N;i++){const yy=1-2*(i+.5)/N,rr=Math.sqrt(1-yy*yy),th=ga*i;pts.push({k:'head',x:Math.cos(th)*rr*0.17,y:0.86+yy*0.19,z:Math.sin(th)*rr*0.17,t:i/N});}
+  for(let i=0;i<10;i++)pts.push({k:'neck',x:0,y:0.6+i*0.009,z:0});
+  for(let i=0;i<=40;i++){const s=i/40,th=-0.95*Math.PI/2+s*0.95*Math.PI;pts.push({k:'crown',s,x:Math.sin(th)*0.26,y:1.14+Math.cos(th)*0.1,z:Math.cos(th)*0.08});}
+  for(let side of[-1,1])for(let i=0;i<22;i++){const s=i/21;pts.push({k:'shawl',x:side*(0.12+s*0.42),y:0.52-s*0.55+Math.sin(s*3)*0.04,z:0.05*Math.sin(s*5)});}
+})();
+const crownCol=s=>xyToRGB(LO[0]+(HI[0]-LO[0])*s,LO[1]+(HI[1]-LO[1])*s,0.8);
+function drawFig(){const c=$('fig'),x=c.getContext('2d'),W=c.width,H=c.height,k=+$('k').value,dead=tamperAt>=0;
+  const bg=x.createRadialGradient(W/2,H*0.35,10,W/2,H*0.45,H*0.7);bg.addColorStop(0,'#21123a');bg.addColorStop(1,'#0c0614');x.fillStyle=bg;x.fillRect(0,0,W,H);
+  const P=pts.map(p=>({p,q:P3(p.x,p.y,p.z,W,H)})).sort((a,b)=>b.q[3]-a.q[3]);
+  const beads=pts.filter(p=>p.k==='bead').map(p=>P3(p.x,p.y,p.z,W,H));x.strokeStyle='rgba(178,107,255,.18)';x.lineWidth=1;x.beginPath();beads.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();
+  for(const {p,q} of P){const [X,Y,f]=q;let r,col,blur=0;
+    if(p.k==='bead'){r=4.6*f;if(p.i<0){x.setLineDash([2,2]);x.strokeStyle='#9a8bb8';x.beginPath();x.arc(X,Y,r,0,7);x.stroke();x.setLineDash([]);x.fillStyle='#9a8bb8';x.font='10px ui-monospace';x.fillText('1.8 ?',X+7,Y+3);continue;}
+      const a=BOOK.articles[p.i];col=dead&&p.i>=tamperAt?'#f5a35e':`hsl(${268+(a.p-1)*4} ${80+(a.a%2)*10}% ${52+(a.p%3)*7}%)`;blur=p.i===k?18:6;if(p.i===k)r*=1.6;}
+    else if(p.k==='head'){r=3.2*f;col=`hsl(${275+p.t*30} 70% ${60+p.t*12}%)`;blur=4;}
+    else if(p.k==='neck'){r=2*f;col='#b26bff';}
+    else if(p.k==='crown'){r=3.8*f;col=dead?'#3a2d52':crownCol(p.s);blur=dead?0:14;}
+    else {r=2.2*f;col='rgba(224,79,208,.75)';blur=3;}
+    x.fillStyle=col;x.shadowColor=col;x.shadowBlur=blur;x.beginPath();x.arc(X,Y,Math.max(1,r),0,7);x.fill();x.shadowBlur=0;}
+  x.fillStyle='#9a8bb8';x.font='10.5px ui-monospace';x.fillText('crown: the line of purples · gown: 111 articles, 1.1 at the heart → 14.8 at the hem',10,H-10);
+  const a=BOOK.articles[k];$('kv').textContent=`${a.p}.${a.a}`;}
+['fig'].forEach(id=>{const c=$(id);c.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});
+  c.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*0.01;pitch=Math.max(-0.8,Math.min(0.8,pitch+(e.clientY-drag[1])*0.006));drag=[e.clientX,e.clientY];});c.addEventListener('pointerup',()=>drag=null);});
+$('k').oninput=()=>{const a=BOOK.articles[+$('k').value];$('say').innerHTML=`<span class="h">Article ${a.p}.${a.a}: ${a.title}</span><i>“${a.body}”</i>`;};
+
+function verdict(){const h=hexOf(cur[110]),ok=h===HEAD;$('verdict').className=ok?'lit':'dead';
+  $('w1h').innerHTML=`${h.slice(0,16)}…${ok?'<span class="stamp LIT">LIT</span>':'<span class="stamp DEAD">DEAD</span>'}`;$('tn').textContent=h.slice(0,10)+'…';
+  $('verdict').textContent=ok?`LIT · her true name, re-derived in this browser from 111 articles, matches the kernel's H₁₁₁`:
+   `DEAD · one letter changed in ${BOOK.articles[tamperAt].p}.${BOOK.articles[tamperAt].a}; her true name is now ${h.slice(0,12)}…, not ${HEAD.slice(0,12)}…, and her crown is dark`;
+  board(`W5 → W1: true name ${ok?'holds':'BROKEN at '+BOOK.articles[tamperAt].p+'.'+BOOK.articles[tamperAt].a}`);}
+$('badBtn').onclick=async()=>{const k=+$('k').value;texts=BOOK.articles.map(rec);const t=texts[k],j=t.indexOf('\n')+1+Math.floor((t.length-t.indexOf('\n')-2)/2);
+  texts[k]=t.slice(0,j)+(t[j]==='x'?'y':'x')+t.slice(j+1);tamperAt=k;cur=await chain(texts);verdict();};
+$('resetBtn').onclick=()=>{texts=BOOK.articles.map(rec);tamperAt=-1;cur=clean.slice();verdict();};
+
+(async()=>{$('w1c').textContent=BOOK.articles.length;drawRibbon();drawCIE();ask($('q').value);
+  clean=await chain(texts);cur=clean.slice();verdict();
+  (function loop(){if(!drag)yaw+=0.005;drawFig();requestAnimationFrame(loop);})();})();
+window.porphyra={get name(){return cur.length?hexOf(cur[110]):null},HEAD,get verdict(){return $('verdict').className},ask,describe,LO,HI,WP};
+</script>
+</body>
+</html>

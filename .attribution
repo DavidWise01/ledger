@@ -1,0 +1,27 @@
+{
+  "format": "ROOT0-ATTRIBUTION-v1.0",
+  "project": "ledger",
+  "version": "v0",
+  "context": "code",
+  "date": "2026-12-08",
+  "license": "CC-BY-ND-4.0",
+  "law": "Both work. Both fair.",
+  "head": "bf37b1fc12dabf7ec14e7c12474720b346c79c724e9c96071994de11ee221fdb",
+  "contributors": [
+    {
+      "name": "David Lee Wise",
+      "handle": "ROOT0",
+      "substrate": "human",
+      "role": "architect",
+      "contribution": "intent · direction · governance · the text"
+    },
+    {
+      "name": "Claude",
+      "substrate": "synthetic",
+      "provider": "Anthropic",
+      "model": "Claude Opus 5.5",
+      "role": "builder",
+      "contribution": "kernel · tests · page"
+    }
+  ]
+}
