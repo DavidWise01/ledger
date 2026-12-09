@@ -1,132 +1,137 @@
 [
-  {
-    "page": "score-copyists-air.html",
-    "seed": 1843,
-    "label": "the copyist's air"
-  },
-  {
-    "page": "planisphere-night-watch.html",
-    "seed": 1603,
-    "label": "the night watch"
-  },
-  {
-    "page": "jacquard-flowers-and-leaves.html",
-    "seed": 1804,
-    "label": "flowers and leaves"
-  },
-  {
-    "page": "mezzotint-lit-window.html",
-    "seed": 3,
-    "label": "one window lit"
-  },
-  {
-    "page": "ukiyoe-snow-bridge.html",
-    "seed": 1833,
-    "label": "snow on the bridge"
-  },
-  {
-    "page": "pixel-ice-village.html",
-    "seed": 1983,
-    "label": "the ice village"
-  },
-  {
-    "page": "batik-ring-ropes.html",
-    "seed": 43,
-    "label": "the ring after the bell"
-  },
-  {
-    "page": "neon-arcade-sign.html",
-    "seed": 1979,
-    "label": "the letter that is always out"
-  },
-  {
-    "page": "papercut-lighthouse.html",
-    "seed": 1850,
-    "label": "the lighthouse keeper's box"
-  },
-  {
-    "page": "contour-island-survey.html",
-    "seed": 1890,
-    "label": "the island survey"
-  },
-  {
-    "page": "engraving-lightning-rod.html",
-    "seed": 1760,
-    "label": "the rod on the barn"
-  },
-  {
-    "page": "mosaic-heron.html",
-    "seed": 79,
-    "label": "heron on the bathhouse floor"
-  },
-  {
-    "page": "deco-lake-limited.html",
-    "seed": 1934,
-    "label": "the lake limited"
-  },
-  {
-    "page": "cyanotype-fern.html",
-    "seed": 1843,
-    "label": "fern on the windowsill"
-  },
-  {
-    "page": "cylinder-seal-river-road.html",
-    "seed": 2350,
-    "label": "the river road"
-  },
-  {
-    "page": "sumi-e-moon-over-ur.html",
-    "seed": 2300,
-    "label": "moon over Ur"
-  },
-  {
-    "page": "watercolour-two-ships.html",
-    "seed": 1948,
-    "label": "two ships"
-  },
-  {
-    "page": "op-art-einstein-rosen.html",
-    "seed": 1935,
-    "label": "the bridge"
-  },
-  {
-    "page": "riso-ferris-wheel.html",
-    "seed": 1908,
-    "label": "county fair"
-  },
-  {
-    "page": "marbling-bobber.html",
-    "seed": 623,
-    "label": "bobber on the pond"
-  },
-  {
-    "page": "stained-glass-water-tower.html",
-    "seed": 1926,
-    "label": "library window"
-  },
-  {
-    "page": "knotwork-mailbox.html",
-    "seed": 42,
-    "label": "knot on the mailbox"
-  },
-  {
-    "page": "chalkboard-grain-truck.html",
-    "seed": 20261209,
-    "label": "grain truck"
-  },
-  {
-    "page": "stipple-canoe.html",
-    "seed": 28,
-    "label": "canoe"
-  },
-  {
-    "page": "sampler-icehouse.html",
-    "seed": 7,
-    "label": "sampler"
-  },
-  {
-    "page": "linocut-radio.html",
-    "seed": 73,
-    "label": "73"
-  }
+ {
+  "page": "score-copyists-air.html",
+  "seed": 1843,
+  "label": "the copyist's air"
+ },
+ {
+  "page": "planisphere-night-watch.html",
+  "seed": 1603,
+  "label": "the night watch"
+ },
+ {
+  "page": "jacquard-flowers-and-leaves.html",
+  "seed": 1804,
+  "label": "flowers and leaves"
+ },
+ {
+  "page": "mezzotint-lit-window.html",
+  "seed": 3,
+  "label": "one window lit"
+ },
+ {
+  "page": "ukiyoe-snow-bridge.html",
+  "seed": 1833,
+  "label": "snow on the bridge"
+ },
+ {
+  "page": "pixel-ice-village.html",
+  "seed": 1983,
+  "label": "the ice village"
+ },
+ {
+  "page": "batik-ring-ropes.html",
+  "seed": 43,
+  "label": "the ring after the bell"
+ },
+ {
+  "page": "neon-arcade-sign.html",
+  "seed": 1979,
+  "label": "the letter that is always out"
+ },
+ {
+  "page": "papercut-lighthouse.html",
+  "seed": 1850,
+  "label": "the lighthouse keeper's box"
+ },
+ {
+  "page": "contour-island-survey.html",
+  "seed": 1890,
+  "label": "the island survey"
+ },
+ {
+  "page": "engraving-lightning-rod.html",
+  "seed": 1760,
+  "label": "the rod on the barn"
+ },
+ {
+  "page": "mosaic-heron.html",
+  "seed": 79,
+  "label": "heron on the bathhouse floor"
+ },
+ {
+  "page": "deco-lake-limited.html",
+  "seed": 1934,
+  "label": "the lake limited"
+ },
+ {
+  "page": "cyanotype-fern.html",
+  "seed": 1843,
+  "label": "fern on the windowsill"
+ },
+ {
+  "page": "cylinder-seal-river-road.html",
+  "seed": 2350,
+  "label": "the river road"
+ },
+ {
+  "page": "sumi-e-moon-over-ur.html",
+  "seed": 2300,
+  "label": "moon over Ur"
+ },
+ {
+  "page": "watercolour-two-ships.html",
+  "seed": 1948,
+  "label": "two ships"
+ },
+ {
+  "page": "op-art-einstein-rosen.html",
+  "seed": 1935,
+  "label": "the bridge"
+ },
+ {
+  "page": "riso-ferris-wheel.html",
+  "seed": 1908,
+  "label": "county fair"
+ },
+ {
+  "page": "marbling-bobber.html",
+  "seed": 623,
+  "label": "bobber on the pond"
+ },
+ {
+  "page": "stained-glass-water-tower.html",
+  "seed": 1926,
+  "label": "library window"
+ },
+ {
+  "page": "knotwork-mailbox.html",
+  "seed": 42,
+  "label": "knot on the mailbox"
+ },
+ {
+  "page": "chalkboard-grain-truck.html",
+  "seed": 20261209,
+  "label": "grain truck"
+ },
+ {
+  "page": "stipple-canoe.html",
+  "seed": 28,
+  "label": "canoe"
+ },
+ {
+  "page": "sampler-icehouse.html",
+  "seed": 7,
+  "label": "sampler"
+ },
+ {
+  "page": "linocut-radio.html",
+  "seed": 73,
+  "label": "73"
+ },
+ {
+  "page": "benday-last-coin.html",
+  "seed": 1984,
+  "label": "1984"
+ }
 ]

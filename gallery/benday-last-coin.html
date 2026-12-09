@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ben-day panel · the last coin · generative</title>
+<style>
+  body{margin:0;background:#f4ecd6;color:#1d1a17;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 12px 34px rgba(40,20,10,.3)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#5f5547}
+  button{font:inherit;background:#fffaf0;border:2px solid #1d1a17;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#b5121b}
+  .eli5{border:3px solid #b5121b;border-radius:12px;padding:1rem 1.3rem;background:#fffaf0;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#b5121b} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#5f5547;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8f826f;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="900" height="1300"></canvas>
+  <div class="bar"><button id="again">print another panel</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> old comic books were printed with only a few inks, so how did they make <b>pink</b> from red, or <b>light blue</b> from dark blue? With <b>dots</b>. Lots of little dots, all the same colour. Big dots close together look dark; tiny dots with lots of paper between them look light. Your eye is too far away to see each dot, so it blends them into a shade. That trick is called <b>ben-day dots</b>. In this picture the sky is made only of dots: small at the top, getting bigger as you go down, so the sky goes from pale to strong. Then the computer does something fun: after it draws the picture, it <b>looks at its own pixels</b>, counts how much of each strip of sky is ink, and checks that the amount grows in a straight, steady line, just as planned. If someone printed all the dots the same size, the check would catch it, and you can make it try that yourself (it's tested). Press the button and you get a new panel: new colours, new words, a new sky.</div>
+  <p class="story">It was the last coin in the jar by the till, and the arcade was closing. The owner had already pulled the shutter halfway, so the evening came in underneath it as a stripe of colour on the floor. The kid put the coin in anyway. On the little screen two boxers squared up in a blue ring, and nothing happened, because the kid was not pressing anything; the kid was watching the cabinet the way you watch a friend who is thinking. The owner leaned on the counter and said the machine had been doing that lately: standing still until somebody nudged it. Then the speech balloon came up from the speaker grille, and the owner laughed, because he had never put a speech balloon in that cabinet. The kid pressed START. The boxers moved. Outside, the sky did what skies do in comic books: it went from almost nothing at the top to deep colour at the bottom, one dot at a time, every dot a little larger than the one above it, the way a crowd gets louder as you walk toward the ring. Nobody remembers who won. Everybody remembers that the machine asked.</p>
+  <div class="check" id="check"></div>
+  <div class="orn">ornament: the starburst, the cabinet and the words are decoration; the measured part is the dot sky</div>
+</div>
+<script>
+const W=900,H=1300,c=document.getElementById('c'),g=c.getContext('2d');
+function mix(s){ s=(s^61)^(s>>>16); s=(s+(s<<3))>>>0; s^=s>>>4; s=Math.imul(s,0x27d4eb2d)>>>0; s^=s>>>15; return s>>>0; }
+function rng(seed){ let a=mix(seed)||1; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const INKS=[[214,24,74],[0,150,210],[230,60,30],[120,60,190],[0,140,90]];
+const CABS=['#f6c90e','#e8412c','#2a7de1','#18a558','#f28c28'];
+const WORDS=['PRESS START!','ONE MORE GO!','STILL HERE?','YOUR TURN!','INSERT COURAGE','READY...','KEEP SWINGING!'];
+const SKY={x0:40,y0:40,x1:860,y1:640,pitch:14}, MEAS={x0:54,x1:432,y0:68,y1:460};   // whole dot cells, clear of the frame line and the cabinet
+function tone(y,t0,t1){ return t0+(t1-t0)*(y-SKY.y0)/(SKY.y1-SKY.y0); }
+function draw(seed,flat){
+  const R=rng(seed), ink=INKS[Math.floor(R()*INKS.length)], cab=CABS[Math.floor(R()*CABS.length)], word=WORDS[Math.floor(R()*WORDS.length)];
+  const t0=.04+R()*.1, t1=.55+R()*.2, shift=Math.round((R()-.5)*160), burstN=10+Math.floor(R()*8);
+  g.fillStyle='#fbf3df'; g.fillRect(0,0,W,H);
+  g.fillStyle=`rgb(${ink})`; const p=SKY.pitch;
+  for(let y=SKY.y0+p/2;y<SKY.y1;y+=p) for(let x=SKY.x0+p/2;x<SKY.x1;x+=p){ const t=flat?.3:tone(y,t0,t1), r=p*Math.sqrt(t/Math.PI); g.beginPath(); g.arc(x,y,r,0,7); g.fill(); }
+  g.lineWidth=8; g.strokeStyle='#111'; g.strokeRect(SKY.x0,SKY.y0,SKY.x1-SKY.x0,H-80);
+  // starburst + balloon (right side, outside the measured strip)
+  const bx=680,by=250; g.beginPath(); for(let i=0;i<burstN*2;i++){ const a=i*Math.PI/burstN, rr=i%2?95:150+R()*40; g.lineTo(bx+Math.cos(a)*rr,by+Math.sin(a)*rr*.8); } g.closePath(); g.fillStyle='#ffe14d'; g.fill(); g.lineWidth=5; g.stroke();
+  g.beginPath(); g.ellipse(bx,by,150,70,0,0,7); g.fillStyle='#fff'; g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(bx-40,by+60); g.lineTo(bx-110+shift*.2,by+330); g.lineTo(bx+10,by+64); g.fillStyle='#fff'; g.fill(); g.stroke();
+  g.fillStyle='#111'; g.font='bold 34px Impact, "Arial Black", sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(word,bx,by,270);
+  // the cabinet
+  const cx=330+shift; g.fillStyle=cab; g.beginPath(); g.moveTo(cx-170,1240); g.lineTo(cx-170,560); g.lineTo(cx-120,470); g.lineTo(cx+170,470); g.lineTo(cx+170,1240); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle='#111'; g.fillRect(cx-130,520,260,200); g.fillStyle='#1f5bd8'; g.fillRect(cx-110,545,220,150);
+  g.strokeStyle='#fff'; g.lineWidth=3; g.strokeRect(cx-95,600,190,80);
+  g.fillStyle='#f5d0a0'; g.fillRect(cx-40,615,22,50); g.fillRect(cx+18,630,22,40); g.fillStyle='#2bd94f'; g.fillRect(cx-44,640,30,18); g.fillStyle='#e8412c'; g.fillRect(cx+14,650,30,14);
+  g.strokeStyle='#111'; g.lineWidth=8; g.fillStyle='#333'; g.fillRect(cx-150,760,300,90); g.strokeRect(cx-150,760,300,90);
+  g.fillStyle='#111'; g.fillRect(cx-90,770,10,50); g.beginPath(); g.arc(cx-85,768,16,0,7); g.fillStyle='#e8412c'; g.fill(); g.stroke();
+  [[cx+20,'#e8412c'],[cx+70,'#2a7de1'],[cx+120,'#f6c90e']].forEach(([x,col])=>{ g.beginPath(); g.arc(x,805,17,0,7); g.fillStyle=col; g.fill(); g.lineWidth=4; g.stroke(); });
+  g.fillStyle='#111'; g.fillRect(cx-25,930,50,80); g.fillStyle='#f6c90e'; g.fillRect(cx-6,945,12,50);
+  g.lineWidth=8; g.strokeStyle='#111';
+  return {t0,t1,ink};
+}
+function measure(d){ // read the finished pixels: ink share per band of the measured strip vs the planned tone
+  const px=g.getImageData(0,0,W,H).data, p=SKY.pitch, bands=[];
+  for(let y=MEAS.y0;y+2*p<=MEAS.y1;y+=2*p){ let ink=0,n=0;
+    for(let yy=y;yy<y+2*p;yy++) for(let x=MEAS.x0;x<MEAS.x1;x++){ const o=(yy*W+x)*4; const dd=Math.abs(px[o]-251)+Math.abs(px[o+1]-243)+Math.abs(px[o+2]-223), full=Math.abs(d.ink[0]-251)+Math.abs(d.ink[1]-243)+Math.abs(d.ink[2]-223); ink+=Math.min(1,dd/full); n++; }
+    bands.push([tone(y+p,d.t0,d.t1),ink/n]); }
+  const m=bands.length, mx=bands.reduce((a,b)=>a+b[0],0)/m, my=bands.reduce((a,b)=>a+b[1],0)/m;
+  let sxy=0,sxx=0,syy=0; for(const [x,y] of bands){ sxy+=(x-mx)*(y-my); sxx+=(x-mx)**2; syy+=(y-my)**2; }
+  const slope=sxy/sxx, r=sxy/Math.sqrt(sxx*syy||1e-12);
+  return {slope,r,bands:m};
+}
+function show(seed){
+  const d=draw(seed,false), m=measure(d), ok=Math.abs(m.slope-1)<.1&&m.r>.98;
+  window.print_={seed,ok,slope:+m.slope.toFixed(3),r:+m.r.toFixed(4),bands:m.bands,t0:+d.t0.toFixed(3),t1:+d.t1.toFixed(3)};
+  document.getElementById('seedlbl').textContent='seed '+seed;
+  const u=new URL(location.href); u.searchParams.set('seed',seed); document.getElementById('perma').href=u.href;
+  document.getElementById('check').textContent=`read from the finished pixels: ${m.bands} bands of sky, ink vs planned tone slope ${m.slope.toFixed(3)} (want 1 ± 0.1), r ${m.r.toFixed(4)} (want > 0.98) · ${ok?'LIT':'DEAD'}`;
+}
+window.flatSky=()=>{ const s=window.print_.seed, d=draw(s,true), m=measure({...d,t0:window.print_.t0,t1:window.print_.t1}); const out={slope:m.slope,r:m.r}; show(s); return out; };
+const q=new URLSearchParams(location.search), first=q.has('seed')?(+q.get('seed')|0):(Math.random()*1e6|0);
+show(first);
+document.getElementById('again').onclick=()=>{ let s; do{ s=Math.random()*1e6|0; }while(s===window.print_.seed); show(s); };
+</script>
+</body>
+</html>

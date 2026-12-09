@@ -55,4 +55,5 @@ jobs:
       - run: python tests/gallery_sky_test.py "$PWD/gallery"
       - run: python tests/engine_hymns_test.py "$PWD/engine/index.html"
       - run: python tests/gallery_score_test.py "$PWD/gallery"
+      - run: python tests/gallery_benday_test.py "$PWD/gallery"
       - run: python tests/seedlock_test.py

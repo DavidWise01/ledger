@@ -98,3 +98,5 @@ v0+24 · 2026-12-09 · appended (another workspace; rebuilt on top of v0+22 and 
 TRACK 8 · THE GALLERY
   ~~> mezzotint, one window lit: light scraped out of a dark plate; 20 seeds, exactly one bright window in the pixels, the one the page reports  [LIT]
   ~~> KNOWN-BAD (pixels): the lit window inked over while the page still reports it lit -> caught · a new seed gives a new print              [LIT]
+  ~~> v0+29 ben-day panel, the last coin: the sky is dots only; read back from the finished pixels, 14 bands, ink vs planned tone slope 0.94, r 0.9996; 25/25 seeds  [LIT]
+  ~~> KNOWN-BAD (pixels): every dot the same size -> slope 0.00, caught · a new seed gives a new panel · seed lock + neighbour gap recorded                [LIT]
