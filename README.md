@@ -356,3 +356,11 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
 - `tests/seedlock_test.py` + `gallery/seedlock_tol.json`: each page now has its own bar, a third of the gap to its neighbour seed, clamped to 0.4–1.0%.
   The planisphere's dark sky had left a neighbour gap of only 1.09% against the shared 1.0% bar; its bar is now 0.40%.
   GitHub's machine drifts only the riso page (0.73%, bar 1.0%).
+
+---
+
+## v0+28 · 2026-12-09 · the copyist's air, an engraved score (appended)
+
+- `gallery/score-copyists-air.html`: an original 64-note air in four systems, engraved on cream paper, with a play button.
+  The self-check finds each notehead on the finished **page** (rows where a staff or ledger line runs past the head are skipped),
+  turns its height into a step of the staff, and compares it with the tune: 64/64 on 31 of 31 seeds. Known-bad: note 21 a step too high, and only note 21 reads wrong.

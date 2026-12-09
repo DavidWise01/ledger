@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>engraved score · the copyist's air · generative</title>
+<style>
+  body{margin:0;background:#3a332b;color:#efe6d6;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#d1c4ac}
+  button{font:inherit;background:#4a4136;color:#efe6d6;border:1px solid #c6a96a;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#f0c98a}
+  .eli5{border:2px solid #c6a96a;border-radius:12px;padding:1rem 1.3rem;background:#443c33;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#f6d79a} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#d1c4ac;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#a8977a;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1000" height="1300"></canvas>
+  <div class="bar"><button id="again">copy another air</button><button id="play">▶ play it</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> music can be written down. The five lines are the <b>staff</b>. Each round black dot is a <b>note</b>, and how high it sits on the lines tells you how high the note sounds: up one line or one gap means one step up the scale. The tall lines across the staff split the tune into <b>bars</b>, each with the same number of beats. Before photocopiers, music was copied by hand or <b>engraved</b> into metal plates and printed. This page makes up a new little tune every time, writes it out as an old engraved page, and can play it. Then it <b>checks its own work</b>: it looks at every note on the finished page, measures how high it sits on the staff, and makes sure that's the note the tune actually has. One note written a step too high would be caught.</div>
+  <p class="story">The music shop on the square had a copyist in the back room, a thin man with ink on his cuff who wrote out parts for the town band and the church choir, because printed music was dear and every player needed their own copy. He worked from a single master sheet, propped on a stand, and his rule was the one his own teacher had beaten into him: never copy a phrase, copy a note. You look at one note, you find its line or its space, you put it down, you look back. Copy a phrase from memory and your hand writes what your ear expects, and your ear expects the tune to go where tunes usually go. The trouble was always the one note that didn't. On Saturdays his niece came in and sang the finished parts back to him from the page, slowly, note by note, while he followed the master; when she sang a note he hadn't meant, he'd stop her, find it, scrape it off the paper with a little knife and write it again. She said it was like proofreading a song. He said it was the only kind of proofreading there was: you don't read what you meant, you read what's there.</p>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the paper, the clef, the title, the tune's shape and its dedication are decoration. Each note's height, measured on the finished page, is the instrument.</div>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+const SP=14,X0=150,X1=W-70,SYS=[330,590,850,1110],INK='#221c17';     // line spacing, systems' bottom-line y
+let TUNE,PLACED;
+// steps: 0 = E4 (bottom line), 1 = F4, 2 = G4 ... 8 = F5 (top line); the tune stays on the staff, -2..10
+function tune(){const n=4*4*4,t=[];let s=ri(2,6);for(let i=0;i<n;i++){const leap=(R()<.2?ri(-4,4):ri(-2,2))+(s>6&&R()<.6?-1:0)+(s<2&&R()<.6?1:0);s=Math.max(-1,Math.min(9,s+leap));   /* a tune leans back toward the middle of the staff */if(i%16===15)s=[0,2,4][ri(0,2)]+ (R()<.5?0:7);t.push(Math.max(-1,Math.min(9,s)));}return t;}
+function draw(opts){opts=opts||{};R=rng(seed);TUNE=tune();PLACED=[];
+  x.fillStyle='#f1e8d4';x.fillRect(0,0,W,H);for(let i=0;i<4000;i++){x.fillStyle=`rgba(120,95,60,${rr(.02,.06)})`;x.fillRect(rr(0,W),rr(0,H),rr(1,3),1);}   // paper (ornament)
+  x.fillStyle=INK;x.textAlign='center';x.font='italic 40px Georgia';x.fillText(['Air for the Bridge Band','A Short Air in G','The Copyist\'s Air','Air, with Variations to Follow'][ri(0,3)],W/2,120);
+  x.font='italic 16px Georgia';x.fillText('for voice or flute · copied from the master sheet',W/2,150);x.textAlign='left';
+  SYS.forEach((by,sy)=>{x.strokeStyle=INK;x.lineWidth=1.2;for(let l=0;l<5;l++){x.beginPath();x.moveTo(X0-60,by-l*SP);x.lineTo(X1,by-l*SP);x.stroke();}
+    x.lineWidth=2;x.beginPath();x.moveTo(X0-60,by);x.lineTo(X0-60,by-4*SP);x.stroke();
+    // a drawn treble clef (ornament): spiral round the G line, a tall stem, a tail
+    x.lineWidth=2.6;x.beginPath();for(let a=0;a<=Math.PI*3.4;a+=.1){const r=4+a*2.4,cx=X0-38,cy=by-SP;const px=cx+r*Math.cos(a+Math.PI),py=cy+r*Math.sin(a+Math.PI)*1.25;a?x.lineTo(px,py):x.moveTo(px,py);}x.lineTo(X0-34,by-6.2*SP);x.quadraticCurveTo(X0-20,by-5*SP,X0-36,by-3*SP);x.lineTo(X0-40,by+1.6*SP);x.stroke();
+    if(sy===0){x.font='bold 26px Georgia';x.fillText('4',X0-14,by-2*SP-3);x.fillText('4',X0-14,by+1);}
+    const bw=(X1-(X0+18))/4;for(let b=0;b<4;b++){const bx=X0+18+b*bw;x.lineWidth=1.4;x.beginPath();x.moveTo(bx+bw,by);x.lineTo(bx+bw,by-4*SP);x.stroke();
+      for(let k=0;k<4;k++){const i=sy*16+b*4+k;let st=TUNE[i];if(opts.wrong===i)st+=1;                       // KNOWN-BAD: one note engraved a step too high
+        const nx=bx+bw*(k+.5)/4,ny=by-st*SP/2;PLACED.push([nx,by]);
+        x.fillStyle=INK;x.save();x.translate(nx,ny);x.rotate(-.35);x.beginPath();x.ellipse(0,0,7.2,5.2,0,0,7);x.fill();x.restore();
+        x.lineWidth=1.5;x.beginPath();if(st<4){x.moveTo(nx+6.4,ny-1.5);x.lineTo(nx+6.4,ny-3.4*SP);}else{x.moveTo(nx-6.4,ny+1.5);x.lineTo(nx-6.4,ny+3.4*SP);}x.stroke();
+        for(let l=-2;l>=st&&st<0;l-=2){x.beginPath();x.moveTo(nx-11,by-l/2*SP+SP);x.lineTo(nx+11,by-l/2*SP+SP);x.stroke();}            // ledger line below
+        if(st>=10){x.beginPath();x.moveTo(nx-11,by-5*SP);x.lineTo(nx+11,by-5*SP);x.stroke();}}}
+    if(sy===SYS.length-1){x.lineWidth=4;x.beginPath();x.moveTo(X1-3,by);x.lineTo(X1-3,by-4*SP);x.stroke();}});
+  x.font='italic 15px Georgia';x.fillText(`seed ${seed} · copied note by note`,X0-60,H-60);}
+// read every note from the finished page: in a narrow column at the note's x, find the dark blob's centre, turn its height into a step
+function readNotes(){const d=x.getImageData(0,0,W,H).data;const out=[];
+  PLACED.forEach(([nx,by])=>{let sy=0,sw=0;for(let y=by-6*SP;y<=by+3*SP;y++){let run=0;for(let X=Math.round(nx-4);X<=Math.round(nx+1);X++){const p=(y*W+X)*4;if(d[p]+d[p+1]+d[p+2]<220)run++;}const q=(y*W+Math.round(nx+10))*4,line=d[q]+d[q+1]+d[q+2]<330;if(run>=5&&!line){sy+=y;sw++;}}   // skip rows where a staff or ledger line runs past the head
+    out.push(sw?Math.round((by-(sy/sw+.5))/(SP/2)):null);});
+  const right=out.filter((s,i)=>s===TUNE[i]).length,wrong=out.map((s,i)=>s===TUNE[i]?-1:i).filter(i=>i>=0);return{right,wrong,n:TUNE.length};}
+function run(){document.getElementById('seedlbl').textContent='seed '+seed;document.getElementById('perma').href='?seed='+seed;draw();const r=readNotes();
+  window.score={seed,right:r.right,n:r.n,ok:r.right===r.n};
+  document.getElementById('chk').innerHTML=`<b>self-check, read from the finished page:</b> <b>${r.right}</b> of ${r.n} notes sit exactly where the tune puts them on the staff. ${window.score.ok?'Read back, note by note, with nothing to scrape off.':'MISMATCH at note '+r.wrong.map(i=>i+1).join(', ')+'.'}`;}
+window.wrongNote=i=>{draw({wrong:i});const r=readNotes();draw();return r;};
+document.getElementById('play').onclick=()=>{const ac=new (window.AudioContext||window.webkitAudioContext)(),scale=[0,2,4,5,7,9,11],t0=ac.currentTime+.1;
+  TUNE.forEach((s,i)=>{const deg=s+2,oct=Math.floor(deg/7),semi=scale[((deg%7)+7)%7]+12*oct,f=261.63*Math.pow(2,(semi+4)/12);const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.2,t0+i*.32);g.gain.exponentialRampToValueAtTime(.001,t0+i*.32+.3);o.connect(g).connect(ac.destination);o.start(t0+i*.32);o.stop(t0+i*.32+.31);});};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>
