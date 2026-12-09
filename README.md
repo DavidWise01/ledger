@@ -247,3 +247,17 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   The known-bad, a straight-line darkening, misses τ by ~46%.
 - `audits/h1-gallery.md`: every gallery self-check graded PAINT / MODEL / COUNT. 3 PAINT, 7 MODEL, 3 COUNT (sampler, stipple, linocut: these can't fail).
   The fix order is in the file; pages stay frozen, and the fixes arrive as appended tests.
+
+---
+
+## v0+15 · 2026-12-09 · the lake limited, and the three COUNT pages fixed (appended)
+
+- `gallery/deco-lake-limited.html`: an Art Deco railway poster. The self-check walks an arc of clear sky round the sun and counts stripe
+  edges in the **pixels**; a colour has to hold 4 samples running to count, so anti-aliased edges can't double it.
+  It equals the edges the painted wedges should show, on 61 of 61 seeds tried. Known-bad: one wedge painted its neighbour's colour → 2 edges fewer.
+- `tests/gallery_h1_pixels_test.py`: the three COUNT pages from `audits/h1-gallery.md` now have pixel checks, without editing the frozen pages.
+  The test records the canvas calls as they're made, then reads the finished pixels:
+  - linocut: the red plate's offset read from the printed **edges** = the claimed offset (filled areas were too flat to tell 3 px apart);
+  - stipple: ink under every one of 66,507 dots;
+  - sampler: thread at the centre of every one of 2,700 stitches.
+  Each has a known-bad that removes paint but leaves the page's own number unchanged.

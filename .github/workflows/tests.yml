@@ -34,4 +34,6 @@ jobs:
       - run: python tests/gallery_ur_test.py "$PWD/gallery"
       - run: python tests/gallery_seal_test.py "$PWD/gallery"
       - run: python tests/gallery_cyan_test.py "$PWD/gallery"
+      - run: python tests/gallery_deco_test.py "$PWD/gallery"
+      - run: python tests/gallery_h1_pixels_test.py "$PWD/gallery"
       - run: python tests/seedlock_test.py

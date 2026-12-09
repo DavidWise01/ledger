@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>art deco · the lake limited · generative</title>
+<style>
+  body{margin:0;background:#141820;color:#efe6d2;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c9bda4}
+  button{font:inherit;background:#232a36;color:#efe6d2;border:1px solid #c9a75a;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#e8c46a}
+  .eli5{border:2px solid #c9a75a;border-radius:12px;padding:1rem 1.3rem;background:#1d2330;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#f0cf7a} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c9bda4;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8b8068;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1000" height="1400"></canvas>
+  <div class="bar"><button id="again">another dawn</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> about a hundred years ago, railways sold tickets with <b>posters</b> like this. The style is called <b>Art Deco</b>: no soft brush strokes, just <b>flat shapes of solid colour</b>, straight lines, steps like a staircase, and a sun that bursts out in <b>stripes</b>, like a fan. The train is made of smooth rounded shapes with lines streaming behind it so it looks fast even standing still. This page paints a new poster every time. Then it <b>checks its own sunburst</b>: it walks round the sun with its eyes on the picture, counts every stripe it can actually see, and makes sure that's the number of stripes it meant to paint. If one stripe were missing, the count would come up two short.</div>
+  <p class="story">The poster went up in the city station in the spring the line opened, and for years people waited under it without looking at it. Then a woman who had come in on the late bus, with a cardboard suitcase and a ticket for the overnight, sat on the bench across from it for three hours and looked at nothing else. She had grown up at the lake. Her father had worked on the trestle, riveting the cross-braces, and had told her you could tell a good bridge by counting the Xs: if every one was there, the train would hold. She counted them on the poster to pass the time, and the cars, and the lit windows, and finally the stripes of the sunrise fanning up behind the mountains, which she thought was silly at first, because who counts a sunrise, and then didn't, because the artist had plainly counted it too: every stripe the same width, light and dark and light, all the way round. The train in the picture is coming in at dawn. Hers did too. She woke up as it ran onto the bridge, and the sun came up out of the gap in the hills exactly where the poster had put it, and the river under the trestle broke it into the same flat gold bars. Somebody in the dining car said it looked just like the advertisement. She said no, the advertisement looks like this; this was first.</p>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the railway and its name are invented; every colour, the type and the frame are decoration. The sunburst count in the line above is the instrument.</div>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)];
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+const PALS=[{sky:['#1b2a4a','#2d3f66','#4a5f8c','#e08a5b','#f3c46b'],rayA:'#f6d27e',rayB:'#e9a85c',m:['#2a2440','#3c3358','#55497a'],river:'#1f3350',train:'#c8382f',trim:'#f3e3c0'},
+            {sky:['#0f2a33','#1d4650','#2f6b70','#d98f5a','#f4cf86'],rayA:'#f7dc94',rayB:'#e3a464',m:['#1a2b2c','#24403f','#355a55'],river:'#173c45',train:'#1f6f8b',trim:'#f1e6c8'},
+            {sky:['#2b1b38','#4a2c52','#7a3f62','#e48a6a','#f7c98a'],rayA:'#fbd99a',rayB:'#ee9f73',m:['#231a2c','#36263f','#4f3756'],river:'#2b2440',train:'#d4a72c',trim:'#2b1b38'}];
+let S;                                                     // what the sunburst was meant to be
+function draw(opts){opts=opts||{};R=rng(seed);const P=pick(PALS);
+  x.fillStyle=P.trim;x.fillRect(0,0,W,H);const F=34,iw=W-2*F,ih=H-2*F;
+  x.save();x.beginPath();x.rect(F,F,iw,ih);x.clip();
+  const hz=rr(560,640);P.sky.forEach((c,i)=>{x.fillStyle=c;x.fillRect(F,F+i*(hz-F)/5,iw,(hz-F)/5+1);});                 // stepped sky bands
+  // the sunburst: 2N wedges of equal angle above the horizon, alternating two flat colours
+  const N=ri(9,15),cx=rr(.38,.62)*W,cy=hz+rr(-10,30),w=Math.PI/(2*N),Rr=1400;
+  for(let k=0;k<2*N;k++){if(opts.dropWedge===k)continue;const a0=Math.PI+k*w,a1=a0+w;x.fillStyle=k%2?P.rayB:P.rayA;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a0)*Rr,cy+Math.sin(a0)*Rr);x.lineTo(cx+Math.cos(a1)*Rr,cy+Math.sin(a1)*Rr);x.closePath();x.fill();}
+  if(opts.dropWedge!==undefined){const k=opts.dropWedge,a0=Math.PI+k*w;x.fillStyle=k%2?P.rayA:P.rayB;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a0)*Rr,cy+Math.sin(a0)*Rr);x.lineTo(cx+Math.cos(a0+w)*Rr,cy+Math.sin(a0+w)*Rr);x.closePath();x.fill();}  // KNOWN-BAD: one wedge painted its neighbour's colour
+  const sr=rr(90,120);x.fillStyle='#fff3d6';x.beginPath();x.arc(cx,cy,sr,Math.PI,0);x.fill();
+  for(let k=1;k<6;k++){x.fillStyle=P.rayB;x.fillRect(cx-sr,cy-k*sr/6-2,2*sr,3+k*.6);}                                       // the sun's deco slots
+  // stepped mountains, three flat layers
+  P.m.forEach((c,l)=>{x.fillStyle=c;x.beginPath();x.moveTo(F,H);let px=F,py=hz+40-l*10;x.lineTo(px,py);
+    while(px<W-F){const st=rr(40,90),up=rr(-70,70)*(1-l*.2);px+=st;py=Math.max(hz-90+l*45,Math.min(hz+80,py-up));x.lineTo(px,py);x.lineTo(px+st*.25,py);px+=st*.25;}
+    x.lineTo(W,H);x.closePath();x.fill();});
+  // the river, with the sun broken into flat bars
+  const ry=hz+150;x.fillStyle=P.river;x.fillRect(F,ry,iw,H-ry);
+  for(let k=0;k<9;k++){const bw=sr*1.8*(1-k*.09),by=ry+18+k*26;x.fillStyle=k%2?P.rayB:P.rayA;x.fillRect(cx-bw/2+rr(-12,12),by,bw,7);}
+  for(let k=0;k<6;k++){x.fillStyle=k%2?'rgba(255,255,255,.05)':'rgba(0,0,0,.12)';x.fillRect(F,ry+270+k*42,iw,20);}   // deep-water bands
+  // the trestle: piers and cross-braces
+  const ty=ry-30;x.fillStyle=P.trim;x.fillRect(F,ty,iw,12);x.strokeStyle=P.trim;x.lineWidth=3;
+  for(let px=F+20;px<W-F;px+=70){x.fillRect(px,ty+12,6,230);x.beginPath();x.moveTo(px+6,ty+14);x.lineTo(px+70,ty+120);x.moveTo(px+70,ty+14);x.lineTo(px+6,ty+120);x.stroke();}
+  // the streamliner
+  const cars=ri(3,4),cl=140,tx=rr(F+50,W-F-cars*cl-270);x.fillStyle=P.train;
+  x.beginPath();x.moveTo(tx+cars*cl,ty-6);x.lineTo(tx+cars*cl+170,ty-6);x.quadraticCurveTo(tx+cars*cl+260,ty-10,tx+cars*cl+250,ty-46);x.quadraticCurveTo(tx+cars*cl+210,ty-86,tx+cars*cl+120,ty-86);x.lineTo(tx+cars*cl,ty-86);x.closePath();x.fill();
+  for(let c=0;c<cars;c++){const X=tx+c*cl;x.fillStyle=P.train;x.beginPath();x.roundRect(X+4,ty-80,cl-8,74,10);x.fill();x.fillStyle=P.trim;for(let wv=0;wv<5;wv++)x.fillRect(X+16+wv*25,ty-64,16,18);}
+  x.fillStyle=P.trim;x.fillRect(tx,ty-30,cars*cl+240,5);for(let k=0;k<5;k++)x.fillRect(tx-40-k*55,ty-70+k*12,rr(40,140),4);             // speed lines
+  x.fillStyle='#fff3d6';x.beginPath();x.arc(tx+cars*cl+232,ty-40,9,0,7);x.fill();
+  x.restore();
+  // type
+  x.fillStyle=P.trim;x.fillRect(0,H-210,W,210);x.fillStyle=P.sky[0];
+  x.font='bold 86px "Futura","Century Gothic","Avenir Next",sans-serif';x.textAlign='center';x.fillText('THE LAKE LIMITED',W/2,H-112);
+  x.font='26px "Futura","Century Gothic","Avenir Next",sans-serif';x.fillText(`OVERNIGHT  ·  ${cars} CARS  ·  ARRIVE AT DAWN`,W/2,H-62);x.textAlign='left';
+  S={N,cx,cy,w,sr,P,hz,F};}
+
+// count the stripes by looking: walk an arc round the sun on the finished poster and count colour changes
+function countRays(){const {cx,cy,w,sr,P}=S,hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=hex(P.rayA),B=hex(P.rayB);
+  const r=330,cap=S.hz-110,ok=a=>{const px=cx+Math.cos(a)*r,py=cy+Math.sin(a)*r;return py<cap&&px>S.F+4&&px<W-S.F-4&&py>S.F+4;};
+  let a0=null,a1=null;for(let i=0;i<=2000;i++){const a=Math.PI+Math.PI*i/2000;if(ok(a)){if(a0===null)a0=a;a1=a;}else if(a0!==null)break;}const n=4000;let prev=null,changes=0,seen=0,cand=null,run=0;
+  for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n,px=Math.round(cx+Math.cos(a)*r),py=Math.round(cy+Math.sin(a)*r);const d=x.getImageData(px,py,1,1).data;
+    const dA=Math.abs(d[0]-A[0])+Math.abs(d[1]-A[1])+Math.abs(d[2]-A[2]),dB=Math.abs(d[0]-B[0])+Math.abs(d[1]-B[1])+Math.abs(d[2]-B[2]);
+    if(Math.min(dA,dB)>40)continue;seen++;const c=dA<dB?'A':'B';if(c===cand)run++;else{cand=c;run=1;}if(run===4&&c!==prev){if(prev)changes++;prev=c;}}   // a colour must hold 4 samples in a row: anti-aliased edge pixels can't flicker the count
+  let expect=0;for(let k=1;k<2*S.N;k++){const a=Math.PI+k*w;if(a>a0&&a<a1)expect++;}
+  return{changes,expect,seen};}
+function run(){document.getElementById('seedlbl').textContent='seed '+seed;document.getElementById('perma').href='?seed='+seed;draw();const c=countRays();
+  window.deco={seed,N:S.N,wedges:2*S.N,changes:c.changes,expect:c.expect,seen:c.seen,ok:c.changes===c.expect};
+  document.getElementById('chk').innerHTML=`<b>self-check, read from the finished poster:</b> walking the arc round the sun, the eye sees <b>${c.changes}</b> stripe edges; ${2*S.N} equal stripes painted should show <b>${c.expect}</b> on that arc. ${window.deco.ok?'Every stripe is there.':'MISMATCH: a stripe is missing or merged.'}`;}
+window.dropOne=()=>{const k=Math.floor(S.N);draw({dropWedge:k});const c=countRays();draw();return c;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

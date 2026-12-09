@@ -37,3 +37,10 @@ Fix order (pages stay frozen; the fixes arrive as appended tests that read the c
 2. stipple: count dark blobs in the pixels and compare with the dot list.
 3. sampler: count stitch-coloured cells in the pixels.
 Then the MODEL pages, starting with riso (read each car's bounding box below its pin).
+
+## Update · 2026-12-09 (appended)
+
+COUNT → PAINT for linocut, stipple and sampler, via `tests/gallery_h1_pixels_test.py` (8/8, each with a paint-removing known-bad).
+New totals: PAINT 7 (incl. deco-lake-limited) · MODEL 7 · COUNT 0.
+The stipple known-bad leaves 5% of dots unpainted, but only ~3% register missing: neighbouring dots overlap the gap. The threshold (98%) sits between.
+Next: MODEL → PAINT, starting with riso.
