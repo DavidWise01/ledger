@@ -150,3 +150,14 @@ the page that can actually be checked. The tropes are ideas, written in our own 
 - [`graveyard/`](graveyard/): 9 tombstones, one per death in this build (WHAT IT WAS · KILLED BY · CAUSE · REPLACED BY · WHY IT'S KEPT).
 - [`WORKFLOW.ascii`](WORKFLOW.ascii): seven tracks (two marked [nobody asked]), a scoreboard (6 faults caught by a control, 7 by a person),
   0 retracted LIT stamps, and what the board can't see. [`WORKFLOW.html`](WORKFLOW.html) shows it at 40, 64 and 100 columns.
+
+---
+
+## v0+5 · 2026-12-09 · the gallery (appended)
+
+[`gallery/`](gallery/): one generative picture per turn, live at `/gallery/`. Each page draws a new variation
+on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg` pull beside it.
+
+- `chalkboard-grain-truck.html`: a teacher's chalk diagram that works out a grain truck's load (V ÷ 1.2445 ft³/bu × lb/bu), with the box and the grain re-rolled each load.
+- `sampler-icehouse.html`: the cross-stitch sampler, re-sewn each load (smoke, trees, snow, the fishing hole).
+- Tested: the same seed gives the identical picture pixel for pixel; a new seed gives a different one (the known-bad); no page errors.

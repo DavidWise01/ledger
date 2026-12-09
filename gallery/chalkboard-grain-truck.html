@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chalkboard · a grain truck at dawn · generative</title>
+<style>
+  body{margin:0;background:#1d1a17;color:#e8e2d4;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1300px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#a99f8c}
+  button{font:inherit;background:#2f3b33;color:#e8e2d4;border:1px solid #55665a;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#d9c98f}
+  .eli5{border:2px solid #d9c98f;border-radius:12px;padding:1rem 1.3rem;background:#26231f;font-size:16.5px;line-height:1.65;max-width:78ch}
+  .eli5 b{color:#f3e7b8} .story{font-style:italic;max-width:78ch;line-height:1.7;margin-top:1.2rem;color:#d8d0bd}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1600" height="1000"></canvas>
+  <div class="bar"><button id="again">draw it again</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this chalkboard draws itself. Every time you open it, the truck's box comes out a different size and the grain changes. Then the board works out <b>how much the truck can carry</b>, step by step, like a teacher at the front of the class. The chalk wobbles a little differently every time, too. The <b>seed</b> number is the picture's recipe: keep the link and you'll get this exact board back.
+    <br><br><b>The real math on the board:</b> box volume in cubic feet, divided by 1.2445 (the cubic feet in one bushel), times the grain's weight per bushel: corn 56 lb, soybeans and wheat 60 lb.</div>
+  <p class="story">A county extension agent teaches a winter class for new farmers in the basement of the co-op. Every year someone asks the same thing: how do you know the truck's not overloaded before you get to the scale? So every year she draws the same truck at the same sunrise, because harvest starts before dawn, and works it out in chalk. Somebody always says the sun looks like an egg yolk. She never erases it until spring.</p>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), pick=a=>a[Math.floor(R()*a.length)];
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+
+function chalkLine(x0,y0,x1,y1,col,w){        // a chalk stroke: many short jittered passes, broken coverage, dust
+  const n=Math.max(4,Math.hypot(x1-x0,y1-y0)/6);
+  for(let p=0;p<3;p++){x.strokeStyle=col;x.globalAlpha=rr(.35,.7);x.lineWidth=w*rr(.6,1.1);x.lineCap='round';x.beginPath();
+    for(let i=0;i<=n;i++){const t=i/n,px=x0+(x1-x0)*t+rr(-1.2,1.2),py=y0+(y1-y0)*t+rr(-1.2,1.2);
+      if(R()<0.08){x.stroke();x.beginPath();x.moveTo(px,py);}else if(i)x.lineTo(px,py);else x.moveTo(px,py);}x.stroke();}
+  x.fillStyle=col;for(let i=0;i<n*0.6;i++){x.globalAlpha=rr(.1,.35);const t=R();x.fillRect(x0+(x1-x0)*t+rr(-5,5),y0+(y1-y0)*t+rr(-5,5),rr(.6,1.8),rr(.6,1.8));}
+  x.globalAlpha=1;}
+function chalkPoly(pts,col,w,close=true){for(let i=0;i+1<pts.length;i++)chalkLine(...pts[i],...pts[i+1],col,w);if(close)chalkLine(...pts[pts.length-1],...pts[0],col,w);}
+function chalkCircle(cx,cy,r,col,w,a0=0,a1=Math.PI*2){const n=Math.max(12,r/3);let prev=null;for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n,p=[cx+Math.cos(a)*r*rr(.98,1.02),cy+Math.sin(a)*r*rr(.98,1.02)];if(prev)chalkLine(...prev,...p,col,w);prev=p;}}
+function chalkText(s,px,py,size,col,font='italic'){x.font=`${font} ${size}px Georgia, serif`;x.fillStyle=col;
+  for(let k=0;k<4;k++){x.globalAlpha=rr(.18,.38);x.fillText(s,px+rr(-1,1),py+rr(-1,1));}
+  const m=x.measureText(s).width;for(let i=0;i<m*0.5;i++){x.globalAlpha=rr(.05,.25);x.fillRect(px+R()*m,py-size*R()*.8,1,1);}x.globalAlpha=1;}
+function arrow(x0,y0,x1,y1,col){chalkLine(x0,y0,x1,y1,col,2.2);const a=Math.atan2(y1-y0,x1-x0);
+  for(const s of[-1,1]){chalkLine(x1,y1,x1-14*Math.cos(a+s*.45),y1-14*Math.sin(a+s*.45),col,2.2);chalkLine(x0,y0,x0+14*Math.cos(a+s*.45),y0+14*Math.sin(a+s*.45),col,2.2);}}
+
+function draw(){
+  R=rng(seed);
+  // the board: slate green, uneven, with ghosts of old lessons erased
+  const g=x.createRadialGradient(W*.5,H*.42,80,W*.5,H*.5,W*.75);g.addColorStop(0,'#33473b');g.addColorStop(1,'#1f2d25');x.fillStyle=g;x.fillRect(0,0,W,H);
+  for(let i=0;i<9;i++){x.strokeStyle='rgba(220,230,220,.035)';x.lineWidth=rr(60,140);x.lineCap='round';x.beginPath();const sx=rr(0,W),sy=rr(0,H*.8);x.moveTo(sx,sy);
+    for(let k=0;k<5;k++)x.lineTo(sx+rr(-260,260),sy+rr(-60,60));x.stroke();}
+  for(let i=0;i<5;i++)chalkText(pick(['x²','∑','17×4','½mv²','√2','acres','bu/ac']),rr(80,W-200),rr(60,H*.7),rr(26,40),'rgba(230,230,220,.25)');
+  const WHT='#efe9db',YEL='#f3d36b',PNK='#f0a3a0',BLU='#9fc6e6',ORG='#f2b36a';
+  // dawn: horizon, a rising sun with rays
+  const hy=rr(560,600),sx=rr(1150,1380),sr=rr(70,95);
+  chalkLine(40,hy,W-40,hy,WHT,2.5);
+  for(let k=0;k<3;k++)chalkCircle(sx,hy,sr-k*8,k?ORG:YEL,3,Math.PI,Math.PI*2);
+  for(let a=Math.PI*1.08;a<Math.PI*1.95;a+=rr(.14,.22)){chalkLine(sx+Math.cos(a)*(sr+16),hy+Math.sin(a)*(sr+16),sx+Math.cos(a)*(sr+rr(55,90)),hy+Math.sin(a)*(sr+rr(55,90)),PNK,2.2);}
+  for(let i=0;i<3;i++){const fy=hy+rr(18,60);chalkLine(rr(1000,1150),fy,rr(1350,1560),fy+rr(-4,4),'rgba(240,163,160,.8)',1.6);}   // field furrows in pink light
+  // the truck, side view
+  const L=pick([16,18,20,22]),Wd=pick([8,8,8.5]),Hh=pick([4,5,5,6]);
+  const grain=pick([['corn',56,YEL],['soybeans',60,ORG],['wheat',60,'#e8d39a']]);
+  const sc=26, bx0=200, by1=hy-60, bx1=bx0+L*sc, by0=by1-Hh*sc;
+  chalkPoly([[bx0,by0],[bx1,by0],[bx1,by1],[bx0,by1]],WHT,3.2);
+  for(let k=1;k<5;k++)chalkLine(bx0+(bx1-bx0)*k/5,by0+4,bx0+(bx1-bx0)*k/5,by1-4,'rgba(239,233,219,.5)',1.3);     // stake ribs
+  const peak=rr(.3,.7);for(let i=0;i<160;i++){const t=R(),hgt=Math.sin(Math.PI*t)*rr(14,34);x.fillStyle=grain[2];x.globalAlpha=rr(.3,.8);x.beginPath();x.arc(bx0+8+(bx1-bx0-16)*t,by0-R()*hgt,rr(1.2,2.6),0,7);x.fill();}x.globalAlpha=1;  // the heap
+  const cx0=bx1+14,cx1=cx0+150,cy0=by1-130;                                          // cab and hood
+  chalkPoly([[cx0,by1],[cx0,cy0+10],[cx0+20,cy0],[cx0+95,cy0],[cx0+110,cy0+55],[cx1+70,cy0+60],[cx1+80,by1]],WHT,3.2,false);
+  chalkLine(cx0,by1,cx1+80,by1,WHT,3);chalkPoly([[cx0+26,cy0+12],[cx0+86,cy0+12],[cx0+98,cy0+52],[cx0+26,cy0+52]],BLU,2.4);
+  chalkLine(cx0+130,cy0-40,cx0+130,cy0+58,WHT,2.6);                                  // stack
+  for(let i=0;i<5;i++)chalkCircle(cx0+124-i*22+rr(-4,4),cy0-50-i*12,7+i*3,'rgba(239,233,219,.45)',1.4);   // exhaust puffs
+  const wy=by1+30;for(const[wx,dual]of[[bx0+60,1],[bx0+130,1],[cx1+30,0]]){chalkCircle(wx,wy,30,WHT,3.2);chalkCircle(wx,wy,9,WHT,2);if(dual)chalkCircle(wx+10,wy,30,'rgba(239,233,219,.5)',1.8);}
+  chalkLine(bx0-10,by1,bx0-10,by1+8,WHT,2);
+  // dimensions and the lesson
+  arrow(bx0,by1+80,bx1,by1+80,BLU);chalkText(`${L} ft`,(bx0+bx1)/2-30,by1+112,30,BLU,'');
+  arrow(bx0-40,by0,bx0-40,by1,BLU);chalkText(`${Hh} ft`,bx0-120,(by0+by1)/2+10,30,BLU,'');
+  chalkText(`(${Wd} ft wide)`,bx0+10,by0-48,24,BLU,'italic');
+  const V=L*Wd*Hh,bu=V/1.2445,lb=bu*grain[1];
+  chalkText('How much does she haul?',70,90,48,WHT);
+  chalkLine(70,104,640,108,WHT,2);
+  const fx=rr(640,760);let ly=hy+190;
+  const line=(s,c=WHT,sz=31)=>{chalkText(s,fx,ly,sz,c,'');ly+=50;};
+  line(`V = ${L} × ${Wd} × ${Hh} = ${V.toLocaleString()} ft³`);
+  line(`÷ 1.2445 ft³ per bushel = ${bu.toFixed(1)} bu`);
+  line(`× ${grain[1]} lb/bu (${grain[0]}) = ${Math.round(lb).toLocaleString()} lb`,grain[2]);
+  line(`≈ ${(lb/2000).toFixed(1)} tons, before the truck`,WHT,28);
+  chalkLine(fx-6,ly-38,fx+rr(300,340),ly-36,YEL,2.2);chalkLine(fx+4,ly-30,fx+rr(280,320),ly-29,YEL,1.8);    // the teacher's double underline under the answer
+  // tray, chalk sticks, an eraser
+  x.fillStyle='#5a4330';x.fillRect(0,H-46,W,46);x.fillStyle='#6d523a';x.fillRect(0,H-46,W,8);
+  for(let i=0;i<4;i++){x.fillStyle=pick([WHT,YEL,PNK,BLU]);x.save();x.translate(rr(200,1300),H-30);x.rotate(rr(-.2,.2));x.fillRect(0,0,rr(30,60),9);x.restore();}
+  x.fillStyle='#3b3b45';x.fillRect(rr(1350,1480),H-40,95,26);x.fillStyle='#c9c4b8';x.fillRect(0,0,0,0);
+  document.getElementById('seedlbl').textContent='seed '+seed+' · '+grain[0]+' · '+L+'×'+Wd+'×'+Hh+' ft';
+  const u=new URL(location.href);u.searchParams.set('seed',seed);document.getElementById('perma').href=u.toString();
+  window.board={seed,L,Wd,Hh,grain:grain[0],V,bu,lb};
+}
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);draw();};
+draw();
+</script>
+</body>
+</html>

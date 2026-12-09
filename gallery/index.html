@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>gallery · one picture per turn</title>
+<style>
+body{margin:0;background:#14110f;color:#e8e2d4;font-family:Georgia,"Times New Roman",serif}
+.wrap{max-width:1200px;margin:0 auto;padding:2.5rem 1rem 4rem}
+h1{font-weight:400;font-style:italic;font-size:clamp(34px,6vw,58px);margin:0}
+.sub{font:12px ui-monospace,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase;color:#9a8f7c;margin:.5rem 0 1.5rem}
+.eli5{border:2px solid #d9c98f;border-radius:12px;padding:1rem 1.3rem;background:#211d19;font-size:16px;line-height:1.65;max-width:78ch;margin-bottom:2rem}
+.eli5 b{color:#f3e7b8}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.4rem}
+a.card{display:block;color:inherit;text-decoration:none;background:#1f1b17;border:1px solid #3a332b;border-radius:10px;overflow:hidden;transition:transform .15s}
+a.card:hover{transform:translateY(-3px);border-color:#d9c98f}
+a.card img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}
+.meta{padding:.8rem 1rem}.meta b{display:block;font-size:18px;font-weight:400}.meta span{font:12px ui-monospace,Menlo,monospace;color:#9a8f7c}
+</style></head><body><div class="wrap">
+<h1>the gallery</h1><div class="sub">one picture per turn · each one draws itself fresh on every visit</div>
+<div class="eli5"><b>Explain it like I'm five:</b> every picture here is a little machine that draws itself. Open one and it draws a picture nobody has seen before. Open it again and it draws a new one. The small photo on each card is one copy it once made. Each picture has a <b>seed</b> number, and if you like one, keep its link: the seed brings back that exact picture.</div>
+<div class="grid">
+<!--ENTRIES (newest first; append new cards here)-->
+<a class="card" href="chalkboard-grain-truck.html"><img src="chalkboard-grain-truck.jpg" alt="chalk drawing of a grain truck at dawn with its load worked out"><div class="meta"><b>A Grain Truck at Dawn</b><span>chalkboard diagram · 2026-12-09 · the box and grain change every load</span></div></a>
+<a class="card" href="sampler-icehouse.html"><img src="sampler-icehouse.jpg" alt="cross-stitch sampler of an ice-fishing house"><div class="meta"><b>Wait For It</b><span>cross-stitch sampler · 2026-12-09 · sewn anew every load</span></div></a>
+</div></div></body></html>
