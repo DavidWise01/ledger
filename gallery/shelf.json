@@ -1,5 +1,10 @@
 [
   {
+    "page": "neon-arcade-sign.html",
+    "seed": 1979,
+    "label": "the letter that is always out"
+  },
+  {
     "page": "papercut-lighthouse.html",
     "seed": 1850,
     "label": "the lighthouse keeper's box"

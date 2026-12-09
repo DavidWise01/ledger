@@ -80,3 +80,10 @@ TRACK 8 · THE GALLERY
   ~~> my first draw threw on '-(x)**2' (a JS syntax rule); the test timed out instead of naming it (C: test)
   ~~> my first test only echoed the page's own number; H1 (read from the v0+15 audit) caught that (P)
 SCOREBOARD (running)   control 9 · person 10 · retracted LIT stamps 0
+
+v0+20 · 2026-12-09 · appended (another workspace; number read from origin/main just before committing)
+TRACK 8 · THE GALLERY
+  ~~> neon sign, the letter that is always out: 20 seeds, exactly one letter dark, and the pixels agree (5 bright, the reported one dark)  [LIT]
+  ~~> KNOWN-BAD (pixels): a lit letter blacked out while the page still claims 5 lit -> caught · a new seed gives a new night             [LIT]
+  ~~> the seed lock caught my first draft: neighbouring seeds drew the same night (0.42%), correlated first draws (C: seedlock) ~~> seed scrambled, height varies
+SCOREBOARD (running)   control 10 · person 10 · retracted LIT stamps 0
