@@ -44,4 +44,5 @@ jobs:
       - run: python tests/gallery_survey_test.py "$PWD/gallery"
       - run: python tests/gallery_h1_opart_test.py "$PWD/gallery"
       - run: python tests/gallery_papercut_test.py "$PWD/gallery"
+      - run: python tests/gallery_neon_test.py "$PWD/gallery"
       - run: python tests/seedlock_test.py

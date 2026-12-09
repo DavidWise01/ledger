@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neon sign · the letter that is always out</title>
+<style>
+html,body{margin:0;background:#0b0710;color:#efe6f4;font-family:Georgia,"Times New Roman",serif}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 14px 40px}
+h1{font:italic 400 30px/1.1 Georgia,serif;margin:6px 0 2px;text-align:center;color:#ff8ad8;text-shadow:0 0 12px rgba(255,90,200,.6)}
+.sub{text-align:center;font:12px/1.4 "Courier New",monospace;letter-spacing:.18em;text-transform:uppercase;color:#9a86a8}
+canvas{display:block;width:100%;height:auto;margin:14px 0;border-radius:6px}
+.bar{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;font:13px "Courier New",monospace}
+button{font:13px "Courier New",monospace;background:#ff5aa8;color:#1a0b18;border:0;padding:8px 16px;cursor:pointer;border-radius:4px}
+a{color:#7ae8ff}
+.eli5{border:2px solid #ffd27a;padding:12px 16px;margin:18px 0;background:#1a1220;font-size:16px;line-height:1.6;border-radius:6px}
+.eli5 b{display:block;font:700 12px "Courier New",monospace;letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px;color:#ffd27a}
+.story{font-size:15px;line-height:1.65}
+.orn{font:italic 11px Georgia,serif;color:#8a7a98;text-align:center}
+</style></head><body><div class="wrap">
+<h1>The Letter That Is Always Out</h1>
+<div class="sub">neon sign · glass tube, glow and a brick wall</div>
+<canvas id="c" width="1200" height="760"></canvas>
+<div class="bar"><button id="again">another night</button><a id="perma" href="#">this night</a><span id="info"></span></div>
+<div class="eli5"><b>Like you’re five</b>A neon sign is a glass tube bent into letters and filled with a gas. When electricity runs through the gas, it glows: neon gas glows orange-red, and other gases, or tubes painted inside, glow pink, blue or green. The glow spills onto the wall around it, which is why neon looks fuzzy and warm. Old signs break one letter at a time when a tube cracks or a transformer gets tired, so the dark letter here is the one that has gone out. Press the button for another night: the colours, the bricks and which letter is broken all change, but there is always exactly one letter out, and a test checks that in the picture’s own pixels.</div>
+<div class="story"><b>The story.</b> The arcade on Front Street had the same sign for forty years, and for thirty-nine of them one letter was out. Nobody agreed which. The owner said it changed by itself, a different letter every night, and that the sign was telling you which game to play: dark A, the boxing cabinet; dark R, the racers; dark E, the one in the back that ate quarters. Kids wrote it down in a notebook by the change machine. When the building was sold they found the notebook under the counter, eleven years of nights, one letter each, and not one night with every letter lit.</div>
+<div class="orn">ornament: bricks, colours, glow and the broken letter are drawn from the seed at runtime; the same seed always gives the same night</div>
+</div>
+<script>
+'use strict';
+const c=document.getElementById('c'), g=c.getContext('2d'), W=c.width, H=c.height;
+const lcg=seed=>{ let s=seed>>>0; return ()=>(s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296; };
+// block letters as tube paths in a unit box (x right, y down)
+const GLYPH={A:[[[0,1],[0,.25],[.5,0],[1,.25],[1,1]],[[0,.55],[1,.55]]],R:[[[0,1],[0,0],[.8,0],[1,.2],[1,.35],[.8,.5],[0,.5]],[[.45,.5],[1,1]]],
+  C:[[[1,.12],[.8,0],[.2,0],[0,.2],[0,.8],[.2,1],[.8,1],[1,.88]]],D:[[[0,0],[0,1],[.65,1],[1,.75],[1,.25],[.65,0],[0,0]]],E:[[[1,0],[0,0],[0,1],[1,1]],[[0,.5],[.75,.5]]]};
+const WORD='ARCADE', HUES=[[255,90,168],[122,232,255],[255,138,92],[140,255,170],[200,140,255],[255,210,122]];
+const mix=x=>{ x=Math.imul(x^(x>>>16),0x45d9f3b); x=Math.imul(x^(x>>>16),0x45d9f3b); return (x^(x>>>16))>>>0; }; // scramble so neighbouring seeds share nothing
+function draw(seed){ const R=lcg(mix(seed));
+  g.fillStyle='#120c14'; g.fillRect(0,0,W,H);
+  // brick wall, each brick its own shade
+  for(let y=0,row=0;y<H;y+=34,row++) for(let x=-(row%2)*40;x<W;x+=80){ const v=24+R()*16; g.fillStyle=`rgb(${v+14},${v},${v+4})`; g.fillRect(x+2,y+2,76,30); }
+  const dead=Math.floor(R()*WORD.length), hue=HUES[Math.floor(R()*HUES.length)], hue2=HUES[Math.floor(R()*HUES.length)];
+  const L=150, gap=26, x0=(W-(WORD.length*L+(WORD.length-1)*gap))/2, y0=150+Math.floor(R()*150), tubes=[]; // each night the sign hangs at its own height
+  for(let i=0;i<WORD.length;i++) for(const path of GLYPH[WORD[i]]) tubes.push({i,pts:path.map(([u,v])=>[x0+i*(L+gap)+u*L,y0+v*L*1.45])});
+  const stroke=(pts,w,col)=>{ g.lineWidth=w; g.strokeStyle=col; g.lineJoin='round'; g.lineCap='round'; g.beginPath(); pts.forEach((p,k)=>k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.stroke(); };
+  // the dead letter: grey glass, no glow
+  for(const t of tubes) if(t.i===dead){ stroke(t.pts,9,'#3a3440'); stroke(t.pts,3,'#5a5262'); }
+  // lit letters: wide soft glow, then the hot core
+  const [r,gg,b]=hue; g.globalCompositeOperation='lighter';
+  for(const t of tubes) if(t.i!==dead){ for(const [w,a] of [[46,.05],[30,.08],[18,.16]]) stroke(t.pts,w,`rgba(${r},${gg},${b},${a})`); stroke(t.pts,8,`rgba(${r},${gg},${b},.9)`); }
+  g.globalCompositeOperation='source-over'; for(const t of tubes) if(t.i!==dead) stroke(t.pts,3,'rgba(255,250,255,.95)');
+  // a second, smaller tube underneath: a joystick, in the second colour
+  const [r2,g2,b2]=hue2, jx=W/2, jy=Math.min(H-70,y0+L*1.45+110), joy=[[[jx-90,jy+40],[jx+90,jy+40]],[[jx,jy+40],[jx,jy-30]]];
+  g.globalCompositeOperation='lighter'; for(const p of joy){ for(const [w,a] of [[30,.06],[16,.14]]) stroke(p,w,`rgba(${r2},${g2},${b2},${a})`); stroke(p,6,`rgba(${r2},${g2},${b2},.9)`); }
+  g.beginPath(); g.arc(jx,jy-42,16,0,6.283); g.fillStyle=`rgba(${r2},${g2},${b2},.9)`; g.fill(); g.globalCompositeOperation='source-over';
+  // the light the sign throws on the wall below it
+  const grd=g.createRadialGradient(W/2,y0+120,40,W/2,y0+120,620); grd.addColorStop(0,`rgba(${r},${gg},${b},.13)`); grd.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=grd; g.fillRect(0,0,W,H);
+  const centres=WORD.split('').map((ch,i)=>{ const t=tubes.find(q=>q.i===i), a=t.pts[0], bb=t.pts[1]; return [(a[0]+bb[0])/2,(a[1]+bb[1])/2]; });
+  window.neon={seed,dead,letters:WORD.length,lit:WORD.length-1,hue,centres};
+  document.getElementById('perma').href='?seed='+seed; document.getElementById('info').textContent='seed '+seed+' · letter '+(dead+1)+' ('+WORD[dead]+') is out';
+}
+const q=new URLSearchParams(location.search); let seed=parseInt(q.get('seed'),10); if(!Number.isFinite(seed)) seed=1979;
+draw(seed);
+document.getElementById('again').onclick=()=>{ seed=(Math.imul(seed,48271)>>>0)%100000+1; history.replaceState(null,'','?seed='+seed); draw(seed); };
+</script></body></html>
