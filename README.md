@@ -237,3 +237,13 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   crescent, Inana's star, a name panel in wedges), rolled across clay with uneven pressure and lit as relief.
   The self-check reads the finished clay **pixels**: the autocorrelation peak must sit at exactly one turn of the seal (±1 px), r > 0.9.
   The known-bad draws five separate hand copies instead of one rolled seal; the repeat at the circumference drops to ~0.46.
+
+---
+
+## v0+14 · 2026-12-09 · the fern on the windowsill, and the H1 audit (appended)
+
+- `gallery/cyanotype-fern.html`: a sun print (fern, dandelion clock, a key) with an 8-step test strip. Darkness follows
+  D = 1 − e^(−t/τ). The self-check reads the strip's **pixels**, fits τ and matches it to the paper's τ (to under 0.1%).
+  The known-bad, a straight-line darkening, misses τ by ~46%.
+- `audits/h1-gallery.md`: every gallery self-check graded PAINT / MODEL / COUNT. 3 PAINT, 7 MODEL, 3 COUNT (sampler, stipple, linocut: these can't fail).
+  The fix order is in the file; pages stay frozen, and the fixes arrive as appended tests.

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cyanotype · the fern on the windowsill · generative</title>
+<style>
+  body{margin:0;background:#e9e3d4;color:#1d2a40;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1100px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 12px 34px rgba(20,30,60,.25)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#4a5670}
+  button{font:inherit;background:#f6f2e8;border:1px solid #7d8aa6;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#1d4fa3}
+  .eli5{border:2px solid #1d4fa3;border-radius:12px;padding:1rem 1.3rem;background:#f6f2e8;font-size:16.5px;line-height:1.65;max-width:80ch}
+  .eli5 b{color:#1d4fa3} .story{font-style:italic;max-width:80ch;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#4a5670;margin-top:1rem;max-width:80ch;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#7d8aa6;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1100" height="1400"></canvas>
+  <div class="bar"><button id="again">another afternoon</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this is a <b>sun print</b>. You paint paper with a special yellow-green liquid and let it dry in the dark. Then you lay a fern on it and put it in the sun. Wherever the sun hits, the paper turns <b>deep blue</b>. Wherever the fern blocks the sun, the paper stays <b>white</b>. Wash it in water and the picture stays forever. The strip of squares along the bottom is the <b>test strip</b>: each square was left in the sun a bit longer than the last. It gets darker fast at first, then slower and slower, because once most of the paper has turned blue there's less left to turn. The page measures those squares from the finished picture and works out how fast this paper turns blue, then checks that against the number it used to make it.</div>
+  <p class="story">Every July the great-aunt with the garden hat sets up her printing on the porch windowsill, the one that gets the sun from noon until three. She has coated the paper the night before, in the pantry with the door shut, brushing the green-gold liquid on with a wide flat brush so the edges come out ragged; she says the ragged edge is how you know it's a real one. This year she lets the children choose what goes on the sheet. One brings a fern from the shady side of the house, still damp; one brings a dandelion gone to seed, holding it like it might explode; the smallest brings the key to the shed, because it's the only thing in her pocket. The great-aunt lays them on the paper, presses a pane of old window glass on top to keep them flat, and along the bottom she lays her test strip: a card she slides along a little further every few minutes, so each square gets more sun than the one before. Then nobody touches anything. The paper goes from yellow to green to grey-blue while they eat lunch. At three she carries it to the garden tap and rinses it, and the blue comes up dark and the fern comes up white, every leaflet, with a soft halo where the frond curled up off the paper and the light crept under. The children always look at the fern. She always looks at the test strip first, holding it to the light, counting the squares: dark fast, then slower, then nearly flat. That, she says, is the paper telling you how it was made.</p>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the brush edge, paper grain, the fern's shape and the halo are decoration. The test strip and its measurement are the instrument.</div>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+const PAPER=[240,234,218],BLUE=[16,44,104];                    // unexposed paper, fully exposed Prussian blue
+const STEPS=8,WEDGE={x:110,y:1190,w:880,h:110};
+
+function fern(g,x0,y0,len,ang,depth,w){                           // a pinnate frond: a curving rachis with leaflets either side
+  let px=x0,py=y0,a=ang;const n=26;
+  for(let i=0;i<n;i++){const t=i/n,seg=len/n;a+=.018*(depth?1:-1)*R()*2+.012;const nx=px+Math.cos(a)*seg,ny=py+Math.sin(a)*seg;
+    g.lineWidth=w*(1-t*.8);g.beginPath();g.moveTo(px,py);g.lineTo(nx,ny);g.stroke();
+    if(depth>0&&i>1){const L=len*.26*Math.sin(Math.PI*(t*.92+.06));[-1,1].forEach(s=>fern(g,nx,ny,L,a+s*rr(1.0,1.25),depth-1,w*.55));}
+    else if(depth===0&&i>0){const L=len*.17*(1-t*.7);[-1,1].forEach(s=>{g.save();g.translate(nx,ny);g.rotate(a+s*1.2);g.beginPath();g.ellipse(L*.5,0,L*.5,L*.17,0,0,7);g.fill();g.restore();});}
+    px=nx;py=ny;}
+}
+function draw(opts){opts=opts||{};R=rng(seed);
+  const tau=rr(9,16),T=tau*rr(2.6,3.4);                                 // minutes: this paper's speed, and the full exposure
+  const m=document.createElement('canvas');m.width=W;m.height=H;const g=m.getContext('2d');   // the mask: white = light blocked
+  g.fillStyle='#000';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.strokeStyle='#fff';g.lineCap='round';
+  fern(g,rr(300,380),1110,rr(860,940),-Math.PI/2+rr(-.05,.18),1,9);                          // the fern
+  const dx=rr(790,860),dy=rr(260,330),dr=rr(100,125);                                     // the dandelion clock
+  g.lineWidth=3;g.beginPath();g.moveTo(dx,dy);g.quadraticCurveTo(dx+rr(-40,40),dy+260,dx+rr(-30,30),dy+520);g.stroke();
+  for(let k=0;k<160;k++){const a=R()*Math.PI*2,r=dr*rr(.7,1);g.lineWidth=1.1;g.beginPath();g.moveTo(dx,dy);g.lineTo(dx+Math.cos(a)*r,dy+Math.sin(a)*r);g.stroke();
+    for(let f=0;f<6;f++){const b=a+(f-2.5)*.16;g.lineWidth=.7;g.beginPath();g.moveTo(dx+Math.cos(a)*r,dy+Math.sin(a)*r);g.lineTo(dx+Math.cos(a)*r+Math.cos(b)*16,dy+Math.sin(a)*r+Math.sin(b)*16);g.stroke();}}
+  g.beginPath();g.arc(dx,dy,14,0,7);g.fill();
+  const kx=rr(700,760),ky=rr(940,1010),ka=rr(-.35,.1);g.save();g.translate(kx,ky);g.rotate(ka);          // the shed key
+  g.lineWidth=16;g.beginPath();g.arc(0,0,38,0,7);g.stroke();g.fillRect(36,-9,170,18);g.fillRect(170,9,14,30);g.fillRect(140,9,12,22);g.restore();
+  const soft=document.createElement('canvas');soft.width=W;soft.height=H;const sg=soft.getContext('2d');sg.filter='blur(3px)';sg.drawImage(m,0,0);   // light creeping under the edges
+  const md=sg.getImageData(0,0,W,H).data,hard=g.getImageData(0,0,W,H).data;
+  // the coated area: a brushed rectangle with ragged edges (outside it the paper stays paper)
+  const E=[0,1,2,3].map(()=>{const a=[];for(let i=0;i<=40;i++)a.push(rr(-12,12));return a;});
+  const ed=(a,t)=>{const u=t*40,i=Math.min(39,Math.floor(u)),f=u-i,s=f*f*(3-2*f);return a[i]+(a[i+1]-a[i])*s+3*Math.sin(t*517+a[0]);};
+  const coat=(px,py)=>{const L=70+ed(E[0],py/H),Rr=W-70+ed(E[1],py/H),Tp=60+ed(E[2],px/W),B=H-50+ed(E[3],px/W);return px>L&&px<Rr&&py>Tp&&py<B;};
+  const img=x.createImageData(W,H),d=img.data;
+  const law=opts.linear?(e=>Math.min(1,e/T)):(e=>1-Math.exp(-e/tau));     // KNOWN-BAD swaps in a straight-line darkening
+  for(let py=0;py<H;py++)for(let px=0;px<W;px++){const k=(py*W+px)*4;let D=0;
+    if(coat(px,py)){let e;
+      if(py>=WEDGE.y&&py<WEDGE.y+WEDGE.h&&px>=WEDGE.x&&px<WEDGE.x+WEDGE.w){const s=Math.floor((px-WEDGE.x)/(WEDGE.w/STEPS));e=T*(s+1)/STEPS;}   // each square a step longer in the sun
+      else{const block=Math.max(md[k]/255,hard[k]/255*.97);e=T*(1-block);}
+      D=law(e);}
+    const n=(R()-.5)*6;for(let c=0;c<3;c++)d[k+c]=PAPER[c]+(BLUE[c]-PAPER[c])*D+n;d[k+3]=255;}
+  x.putImageData(img,0,0);
+  for(let s=1;s<STEPS;s++){const px=WEDGE.x+s*WEDGE.w/STEPS;x.strokeStyle='rgba(240,234,218,.9)';x.lineWidth=2;x.beginPath();x.moveTo(px,WEDGE.y);x.lineTo(px,WEDGE.y+WEDGE.h);x.stroke();}
+  for(let i=0;i<900;i++){x.fillStyle=`rgba(255,255,255,${rr(.02,.06)})`;x.fillRect(rr(0,W),rr(0,H),rr(1,3),rr(1,3));}   // paper fibres (ornament)
+  x.fillStyle='rgba(240,234,218,.85)';x.font='15px ui-monospace,Menlo,monospace';x.fillText(`seed ${seed} · ${STEPS}-step test strip, ${(T/STEPS).toFixed(1)} min a step`,WEDGE.x,WEDGE.y-14);
+  return{tau,T};}
+
+// read the test strip back from the painted pixels, then fit this paper's speed
+function readStrip(T){const D=[];for(let s=0;s<STEPS;s++){const x0=Math.round(WEDGE.x+s*WEDGE.w/STEPS+16),w=Math.round(WEDGE.w/STEPS-32);
+    const p=x.getImageData(x0,WEDGE.y+20,w,WEDGE.h-40).data;let r=0,n=0;for(let i=0;i<p.length;i+=4){r+=p[i];n++;}r/=n;D.push((PAPER[0]-r)/(PAPER[0]-BLUE[0]));}
+  // fit 1 - D = exp(-t/tau): least squares on -ln(1-D) = t/tau through the origin
+  let sxy=0,sxx=0;const pts=D.map((v,s)=>[T*(s+1)/STEPS,-Math.log(Math.max(1e-6,1-v))]);pts.forEach(([t,y])=>{sxy+=t*y;sxx+=t*t;});const k=sxy/sxx;
+  const res=Math.sqrt(pts.reduce((a,[t,y])=>a+(y-k*t)**2,0)/pts.length);return{D,tauHat:1/k,res};}
+
+function run(){document.getElementById('seedlbl').textContent='seed '+seed;document.getElementById('perma').href='?seed='+seed;
+  const info=draw(),r=readStrip(info.T),err=Math.abs(r.tauHat/info.tau-1),mono=r.D.every((v,i,a)=>i===0||v>a[i-1]),slows=r.D.slice(1).map((v,i)=>v-r.D[i]).every((v,i,a)=>i===0||v<a[i-1]+.005);
+  window.cyan={seed,tau:+info.tau.toFixed(3),tauHat:+r.tauHat.toFixed(3),err:+err.toFixed(4),res:+r.res.toFixed(4),D:r.D.map(v=>+v.toFixed(3)),mono,slows,ok:err<.05&&mono&&slows};
+  document.getElementById('chk').innerHTML=`<b>self-check, read from the finished print:</b> test-strip darkness ${r.D.map(v=>v.toFixed(2)).join(' → ')}. Fitting 1 − D = e<sup>−t/τ</sup> to those squares gives τ = <b>${r.tauHat.toFixed(2)} min</b>; the paper was made with τ = <b>${info.tau.toFixed(2)} min</b> (${(err*100).toFixed(1)}% apart). ${window.cyan.ok?'Each step darker, each gain smaller: real cyanotype behaviour.':'MISMATCH.'}`;}
+window.linearStrip=()=>{const info=draw({linear:1}),r=readStrip(info.T);const out={tauHat:+r.tauHat.toFixed(3),tau:+info.tau.toFixed(3),err:+Math.abs(r.tauHat/info.tau-1).toFixed(3),res:+r.res.toFixed(3)};draw();return out;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>
