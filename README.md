@@ -342,3 +342,17 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   The self-check finds every star whose dot stands clear of its neighbours on the finished **map** and measures its brightness-weighted centre against the projection:
   within 0.6 px on 41 of 41 skies (worst 0.35 px). Known-bad: drawn with the equidistant rule, most stars are not where stereographic puts them.
   First reader judged in degrees, but near the pole a degree is about 2 px. It also read in a square window that let neighbours in at the corners. Both are fixed.
+
+---
+
+## v0+27 · 2026-12-09 · the Engine Hymns go live; seed lock bars per page (appended)
+
+- `engine/index.html` (live at `/ledger/engine/`): the 42 temple hymns as **poetical science**, Lovelace's phrase for her method.
+  - v0: each hymn is a 12-hole card (6 holes for its number, 5 for its lines, 1 parity) with an operation in a Note-G-style running total and an original couplet. The woven cloth decodes back from its pixels, 42/42.
+  - v0+1: the total added in base 60 with carries (8 carries → 8,20 = 500, drawn in wedges and counted back), a reading loom, and the card chain up close.
+  - v0+2: Note G's own task, the Bernoulli numbers in exact fractions (her B₇ = today's B₈ = −1/30), beside the hymns; the card chain as two voices, which the page renders offline and decodes back from pitch, 42/42.
+  - `tests/engine_hymns_test.py`: 20 checks, each section with a known-bad.
+- `index.html`: an appended door to the Engine Hymns.
+- `tests/seedlock_test.py` + `gallery/seedlock_tol.json`: each page now has its own bar, a third of the gap to its neighbour seed, clamped to 0.4–1.0%.
+  The planisphere's dark sky had left a neighbour gap of only 1.09% against the shared 1.0% bar; its bar is now 0.40%.
+  GitHub's machine drifts only the riso page (0.73%, bar 1.0%).

@@ -7,6 +7,9 @@ import json, os, sys, base64
 from playwright.sync_api import sync_playwright
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'gallery')
 LOCK = os.path.join(ROOT, 'seedlock.json'); TOL = 1.0
+# Per-page bars (gallery/seedlock_tol.json, added 2026-12-09): a page whose neighbour seed differs by little (a dark sky with small stars)
+# gets a tighter bar, a third of its neighbour gap, never below 0.4% (GitHub's machine drifts riso by 0.73%; every other page 0.00).
+TOLS = json.load(open(os.path.join(ROOT, 'seedlock_tol.json'))) if os.path.exists(os.path.join(ROOT, 'seedlock_tol.json')) else {}
 THUMB = """(()=>{const c=document.getElementById('c'),t=document.createElement('canvas');t.width=160;t.height=112;const g=t.getContext('2d');
 g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(c,0,0,160,112);return Array.from(g.getImageData(0,0,160,112).data).filter((v,i)=>i%4!==3);})()"""
 def thumb(pg, page, seed):
@@ -29,8 +32,8 @@ with sync_playwright() as p:
         if key not in lock: print(f'  DEAD {key}: no lock stored'); continue
         d0 = dist(thumb(pg, e['page'], e['seed']), lock[key]); d1 = dist(thumb(pg, e['page'], e['seed'] + 1), lock[key])
         worst = max(worst, d0); closest = min(closest, d1)
-        ok += d0 <= TOL; kb += d1 > TOL
-        print(f"  {'LIT ' if d0 <= TOL else 'DEAD'} {key:48s} drift {d0:5.2f}   neighbour seed {d1:6.2f} {'(caught)' if d1 > TOL else '(NOT CAUGHT)'}")
+        T = TOLS.get(key, TOL); ok += d0 <= T; kb += d1 > T
+        print(f"  {'LIT ' if d0 <= T else 'DEAD'} {key:48s} drift {d0:5.2f} / bar {T:.2f}   neighbour seed {d1:6.2f} {'(caught)' if d1 > T else '(NOT CAUGHT)'}")
     b.close()
-print(f'  {ok}/{len(shelf)} seeds hold their picture · {kb}/{len(shelf)} neighbour seeds caught · tolerance {TOL} · worst drift {worst:.2f} · closest neighbour {closest:.2f}')
+print(f'  {ok}/{len(shelf)} seeds hold their picture · {kb}/{len(shelf)} neighbour seeds caught · bars per page (default {TOL}) · worst drift {worst:.2f} · closest neighbour {closest:.2f}')
 sys.exit(0 if ok == len(shelf) and kb == len(shelf) else 1)

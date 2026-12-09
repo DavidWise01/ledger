@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Engine Hymns · forty-two temple hymns as poetical science</title>
+<style>
+  :root{--ground:#17130e;--ink:#efe4cc;--brass:#c9a45c;--earth:#d6b47a;--wood:#6fb39a;--metal:#c9ced6;--fire:#e88a4a;--water:#6f9fd8;--dim:#9c8f78}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at 50% -10%,#2c2418 0%,var(--ground) 60%);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+  .mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+  header{padding:2rem 1.5rem 1rem;text-align:center}
+  .eyebrow{font:12px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--brass)}
+  h1{font-size:clamp(34px,6vw,74px);margin:.3rem 0;font-weight:normal;letter-spacing:.01em;text-shadow:0 0 28px rgba(201,164,92,.35)}
+  h1 span{color:var(--brass);font-style:italic}
+  .sub{color:var(--dim);font-style:italic;max-width:72ch;margin:0 auto}
+  .eli5{max-width:1100px;margin:1.4rem auto;border:2px solid var(--brass);border-radius:14px;padding:1.2rem 1.6rem;background:rgba(201,164,92,.07);font-size:18px;line-height:1.7;box-shadow:0 0 40px rgba(201,164,92,.12)}
+  .eli5 .k{font:12px "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--brass);text-transform:uppercase}
+  .eli5 h2{margin:.3rem 0 .6rem;font-weight:normal;font-size:26px} .eli5 b{color:#f3cf86}
+  .penta{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:0 12px}
+  @media(max-width:1100px){.penta{grid-template-columns:1fr}}
+  .w{border-radius:12px;padding:12px;background:rgba(255,255,255,.025);border-top:3px solid;min-width:0}
+  .w1{border-color:var(--earth)}.w2{border-color:var(--wood)}.w3{border-color:var(--metal)}.w4{border-color:var(--fire)}.w5{border-color:var(--water)}
+  .wt{font:11px "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+  .w h3{margin:.3rem 0 .5rem;font-weight:normal;font-size:19px}
+  canvas{width:100%;height:auto;display:block;border-radius:8px;background:#0e0b08}
+  .ro{font:12px "JetBrains Mono",monospace;color:#d8ccb2;margin-top:.5rem;line-height:1.5}
+  .card{border:1px solid rgba(111,179,154,.4);border-radius:8px;padding:.55rem .7rem;margin:.45rem 0;font-size:13.5px;line-height:1.5}
+  .card b{color:var(--wood)} .y{font:11px "JetBrains Mono",monospace;color:var(--dim)}
+  table{border-collapse:collapse;width:100%;font:11px "JetBrains Mono",monospace} td,th{padding:2px 4px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left}
+  .board{margin-top:.6rem;border-top:1px dashed rgba(214,180,122,.4);padding-top:.4rem;font:11px "JetBrains Mono",monospace;color:#cdbb95;min-height:5em}
+  button{font:12px "JetBrains Mono",monospace;background:#241d14;color:var(--ink);border:1px solid var(--fire);border-radius:6px;padding:5px 9px;cursor:pointer;margin:.3rem .3rem 0 0}
+  .stamp{font:10px "JetBrains Mono",monospace;padding:1px 5px;border-radius:4px;margin-left:3px}.LIT{background:#1f4d2e;color:#a6f0b8}.AMBER{background:#5a420f;color:#ffd77a}.DEAD{background:#5a1a1a;color:#ffb0a0}
+  .folio{max-width:1180px;margin:2.4rem auto;padding:0 1rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+  .leaf{border:1px solid rgba(201,164,92,.35);border-radius:10px;padding:.9rem 1rem;background:linear-gradient(180deg,rgba(201,164,92,.06),rgba(0,0,0,0))}
+  .leaf .op{font:11.5px "JetBrains Mono",monospace;color:var(--brass)}
+  .leaf .holes{display:flex;gap:4px;margin:.5rem 0}
+  .leaf .holes i{width:13px;height:13px;border-radius:50%;border:1px solid #5d5038;display:inline-block}
+  .leaf .holes i.p{background:#f3cf86;box-shadow:0 0 6px rgba(243,207,134,.7);border-color:#f3cf86}
+  .leaf .holes i.par{outline:1px dashed #6fb39a;outline-offset:1px}
+  .leaf .verse{font-style:italic;font-size:16.5px;line-height:1.6;margin-top:.3rem}
+  .leaf .meta{font:11px "JetBrains Mono",monospace;color:var(--dim);margin-top:.4rem}
+  .colophon{max-width:900px;margin:1rem auto 2rem;text-align:center;font-size:20px;font-style:italic;color:#f3cf86;text-shadow:0 0 18px rgba(243,207,134,.3)}
+  .after{max-width:1100px;margin:1rem auto;padding:0 1rem;font-size:14px;line-height:1.6;color:#d8ccb2}
+  .ad{max-width:760px;margin:2rem auto 3rem;border:3px double var(--brass);padding:1.6rem 2rem;text-align:center;background:#efe4cc;color:#1d1710}
+  .ad .tag{font:10px "JetBrains Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:#7a6a4e}
+  .ad h3{font-size:34px;font-weight:normal;margin:.6rem 0;line-height:1.15} .ad p{font-size:15px;letter-spacing:.02em}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">v0 · 2026-12-09 · poetical science · forty-two cards</div>
+  <h1>The <span>Engine</span> Hymns</h1>
+  <div class="sub">Enheduanna's forty-two temple hymns, each set as a punched card, an operation for the Analytical Engine, and a couplet of poetical science</div>
+</header>
+<section class="eli5" id="eli5">
+  <div class="k">// explain it like I'm five</div>
+  <h2>A priestess's songs, turned into cards for a counting machine, turned into little poems</h2>
+  <ol>
+    <li><b>Two women, 4,000 years apart.</b> Enheduanna, a priestess in Ur, wrote 42 short songs, one to each big temple in her land, and signed her name. Ada Lovelace, in London in 1843, wrote the first <b>computer program</b> for a machine called the Analytical Engine that was never finished.</li>
+    <li><b>The machine read cards with holes in them</b>, like the cards that told a weaving loom which threads to lift. Ada said the machine "weaves algebraical patterns just as the Jacquard-loom weaves flowers and leaves". She called her way of thinking <b>poetical science</b>: using imagination and maths together.</li>
+    <li><b>So each song gets a card.</b> Six holes spell the song's number, five holes spell how many lines it has, and one more hole, the <b>check hole</b>, makes the total number of holes even. If any single hole were punched wrong, the count would come out odd and the machine would know.</li>
+    <li><b>The machine adds them up.</b> Card by card it adds each song's lines to a running total, like Ada's program did with its numbers. At the end it reads <b>500 lines</b>, which in Enheduanna's counting-by-sixty is <b>8,20</b>.</li>
+    <li><b>Stack the cards and you get cloth.</b> Put all 42 cards in a row and the holes make a woven pattern. This page reads that pattern back from the picture, card by card, to prove nothing got lost.</li>
+    <li><b>And each card has a little poem.</b> Two lines for each temple, naming its god, and saying something about it in the machine's own language: adding, storing, checking. The poems are new; the songs' own words aren't copied here.</li>
+  </ol>
+</section>
+<div class="penta">
+  <div class="w w1">
+    <div class="wt">W1 · source · earth</div>
+    <h3>The forty-two cards</h3>
+    <div style="max-height:430px;overflow:auto"><table id="tab"></table></div>
+    <div class="board"><div class="wt" style="font-size:9.5px">feedback board</div><div id="board"></div></div>
+  </div>
+  <div class="w w2">
+    <div class="wt">W2 · contributions · wood</div>
+    <h3>Who brought what</h3>
+    <div class="card"><b>Enheduanna</b> <span class="y">c. 2300 BCE</span><br>High priestess of the moon at Ur, named as compiler in the collection's closing line. The forty-two hymns, their order and their line counts.</div>
+    <div class="card"><b>Joseph-Marie Jacquard</b> <span class="y">1804</span><br>The loom driven by a chain of punched cards: one card per row of weave, a hole lifts a thread.</div>
+    <div class="card"><b>Charles Babbage</b> <span class="y">1834–1871</span><br>The Analytical Engine: a Store of numbered variables, a Mill that operates on them, instructions on cards. Never completed.</div>
+    <div class="card"><b>Ada Lovelace</b> <span class="y">1843</span><br>The Notes to her translation of Menabrea's paper. Note G's table of operations is the first published program. "Poetical science" is her own phrase for her method.</div>
+    <div class="card"><b>The ETCSL</b> <span class="y">Oxford</span><br>Temple, god, city and line count for each hymn: the same rows as the earlier instrument.</div>
+    <div class="card"><b>This page</b><br>The card code (6 + 5 + 1 parity), the running-total program, the weave, and forty-two original couplets. Not a translation of any hymn.</div>
+  </div>
+  <div class="w w3">
+    <div class="wt">W3 · 1D · metal</div>
+    <h3>The Mill, card by card</h3>
+    <p style="font-size:13px">Like Note G: one operation per card. V<sub>1</sub> = this card's lines, V<sub>0</sub> = the running sum. Each bar is the sum after that card; the last bar is read back from the paint.</p>
+    <canvas id="mill" width="420" height="260"></canvas>
+    <label class="ro">step to card <b id="stepv">…</b><input type="range" id="step" min="1" max="42" value="42" style="width:100%"></label>
+    <div class="ro" id="millro">…</div>
+  </div>
+  <div class="w w4">
+    <div class="wt">W4 · 2D + interactive · fire</div>
+    <h3>The cloth the cards weave</h3>
+    <p style="font-size:13px">Each row is a card, each column a hole: six for the number, five for the lines, the last for the check. Click a row to read its couplet. The cloth is decoded back from its pixels.</p>
+    <canvas id="loom" width="420" height="420"></canvas>
+    <div><button id="flip">known-bad: punch one hole wrong</button><button id="mend">mend it</button></div>
+    <div class="ro" id="loomro">…</div>
+  </div>
+  <div class="w w5">
+    <div class="wt">W5 · 3D · water · drag to turn</div>
+    <h3>The card chain, laced in a loop</h3>
+    <canvas id="chain" width="440" height="400"></canvas>
+    <div class="ro" id="chainro">…</div>
+    <p style="font-size:13px"><b>What W1–W4 left out:</b> Lovelace never saw these hymns; the tablets weren't read until the twentieth century. The Engine was never built, so this program has only ever run on a modern machine pretending. Hymn 9 is to King Šulgi, who reigned about two centuries after Enheduanna: the collection was added to after her, and the card says so. And the couplets are mine. They're written in her register, not in her words.</p>
+  </div>
+</div>
+<section class="after">
+  <p><b>Verified before building</b> (Python): every hymn number fits 6 holes (42 < 64) and every line count 5 holes (23 < 32); all 42 cards are distinct; every card has an even number of holes; decoding returns all 42 (number, lines) pairs; all 504 single-hole mistakes (42 cards × 12 holes) are caught by parity; the running total ends at 500 = 8,20; 224 holes in all <span class="stamp LIT">LIT</span>. Line counts for hymns 28 and 32 are uncertain on the tablets <span class="stamp AMBER">AMBER</span>. The couplets are original verse <span class="stamp AMBER">AMBER</span> (constructed, not sourced).</p>
+</section>
+<h2 style="text-align:center;font-weight:normal;font-size:30px;margin-top:2.4rem">The folio · <span style="color:var(--brass);font-style:italic">forty-two cards</span></h2>
+<div class="folio" id="folio"></div>
+<div class="colophon">Result: five hundred lines; eight sixties and twenty.<br>The compiler of the tablet, Enheduanna. The Engine prints her name.</div>
+<section class="after"><p><b>Ledger (v0):</b> 1 verification run · 42 couplets written · 1 check that each couplet names its god (4 fixed) · 1 build · 1 test run.</p></section>
+<div class="ad">
+  <div class="tag">ornament · labelled as ornament · a print ad, 1843 meets 2300 BCE</div>
+  <h3>"She signed the songs.<br>She wrote the program.<br>We punched the cards."</h3>
+  <p>Forty-two hymns. Five hundred lines. One parity hole per card, so not a single one goes astray.</p>
+</div>
+<!-- ═══ v0+1 · 2026-12-09 · appended: the Babylonian program, the reading loom, the chain up close ═══ -->
+<section style="border-top:2px solid var(--brass);margin-top:2.5rem;padding-top:1.5rem">
+<header>
+  <div class="eyebrow">v0+1 · appended · the second program, and a loom you can read</div>
+  <h1 style="font-size:clamp(28px,5vw,56px)">The Engine counts <span>in sixties</span></h1>
+  <div class="sub">Note G's real task was the Bernoulli numbers. This program's task is the hymns' own: add the 42 line counts the way Enheduanna's scribes would, one sixties place at a time, carrying</div>
+</header>
+<section class="eli5" id="eli5b">
+  <div class="k">// explain it like I'm five</div>
+  <h2>Counting to 500 the way they counted at Ur</h2>
+  <ol>
+    <li><b>We count in tens.</b> When the ones column gets to 10, you write 0 and <b>carry</b> 1 to the tens column. That's what happens when 9 becomes 10.</li>
+    <li><b>Enheduanna's people counted in sixties.</b> Their "ones" column could hold anything up to 59. When it reached 60, they wrote 0 and carried 1 to the <b>sixties</b> column, just as a clock turns 60 seconds into a minute.</li>
+    <li><b>So the Engine does it their way.</b> It adds each song's lines to the ones column. Every time that column passes 60, it carries one to the sixties column. Across all 42 songs that happens exactly <b>8 times</b>, and the ones column ends on 20. So the answer is 8 sixties and 20, written <b>8,20</b>, which is 500.</li>
+    <li><b>Written their way, too.</b> They wrote numbers with two marks pressed into clay: a tall wedge for 1 and a sideways wedge for 10. So 8,20 is <b>eight tall wedges</b>, a gap, then <b>two sideways ones</b>. The page draws them, then counts the wedges back from the picture to make sure.</li>
+    <li><b>Why carrying is the clever bit.</b> If you forgot even one carry, you'd lose a whole sixty in one go: the answer would come out 7,20, which is 440, not 500. The page has a button that does exactly that, so you can watch the wedges come up one short.</li>
+    <li><b>And the loom you can read.</b> Now there's a single card on show at a time, big, with its holes lit, and the poem underneath. Step through all 42 like the loom does, one throw of the shuttle per card.</li>
+  </ol>
+</section>
+<div class="penta">
+  <div class="w w1">
+    <div class="wt">W1 · source · earth</div>
+    <h3>The second program</h3>
+    <div style="max-height:400px;overflow:auto"><table id="prog2"></table></div>
+    <div class="board"><div class="wt" style="font-size:9.5px">feedback board · v0+1</div><div id="board2"></div></div>
+  </div>
+  <div class="w w2">
+    <div class="wt">W2 · contributions · wood</div>
+    <h3>Who brought what</h3>
+    <div class="card"><b>The Babylonian scribes</b> <span class="y">2nd–1st millennium BCE</span><br>Place value in base 60: two wedge shapes, a vertical for 1 and a corner for 10, with each place worth sixty of the one to its right.</div>
+    <div class="card"><b>Lovelace's Note G</b> <span class="y">1843</span><br>A table of operations for the Engine computing the Bernoulli numbers: variables in the Store, each step one operation in the Mill. The second program here keeps that form, with a carry column.</div>
+    <div class="card"><b>The loom</b><br>One card per throw of the shuttle. The reading view steps card by card, the way the chain feeds the loom.</div>
+    <div class="card"><b>v0's W5, enlarged</b><br>v0 is frozen, so the bigger card chain arrives here as a new window, not an edit.</div>
+  </div>
+  <div class="w w3">
+    <div class="wt">W3 · 1D · metal</div>
+    <h3>The ones column, and the carries</h3>
+    <p style="font-size:13px">Each bar is the ones column after that card; a gold mark is a carry. Below, the final sum in wedges. Both are counted back from the pixels.</p>
+    <canvas id="ones" width="420" height="200"></canvas>
+    <canvas id="wedge" width="420" height="140" style="margin-top:8px"></canvas>
+    <div><button id="dropc">known-bad: forget the 4th carry</button><button id="keepc">carry properly</button></div>
+    <div class="ro" id="onesro">…</div>
+  </div>
+  <div class="w w4">
+    <div class="wt">W4 · 2D + interactive · fire</div>
+    <h3>The reading loom</h3>
+    <canvas id="read" width="420" height="300"></canvas>
+    <div><button id="prev">◀ card</button><button id="next">card ▶</button><button id="play">weave all 42</button></div>
+    <div id="readv" style="font-style:italic;font-size:16px;line-height:1.55;margin-top:.5rem;min-height:5em"></div>
+    <div class="ro" id="readro">…</div>
+  </div>
+  <div class="w w5">
+    <div class="wt">W5 · 3D · water · drag to turn</div>
+    <h3>The chain, close up</h3>
+    <canvas id="chain2" width="440" height="460"></canvas>
+    <label class="ro">turn to card <b id="c2v">…</b><input type="range" id="c2" min="1" max="42" value="1" style="width:100%"></label>
+    <div class="ro" id="chain2ro">…</div>
+    <p style="font-size:13px"><b>What W1–W4 left out:</b> the scribes would have added the line counts with tables and a reckoning board, not a carry column. The carry column is the Engine's way of doing their arithmetic. And the line counts for hymns 28 and 32 are uncertain on the tablets, so "8,20" is the sum of the numbers the scribes wrote, not a certain count of lines.</p>
+  </div>
+</div>
+<section class="after"><p><b>Verified before building</b> (Python): adding the 42 line counts with a base-60 carry gives 8 carries, after hymns 5, 9, 15, 20, 26, 30, 35, 41, and ends at 8,20 = 500 <span class="stamp LIT">LIT</span>. Dropping the 4th carry gives 7,20 = 440 (the known-bad) <span class="stamp LIT">LIT</span>.</p>
+<p><b>Ledger (v0+1):</b> 1 verification run · 5 windows appended · 0 edits to v0.</p></section>
+<div class="ad">
+  <div class="tag">ornament · labelled as ornament · a print ad, 1843 meets 2300 BCE</div>
+  <h3>"Eight carries.<br>Twenty left over.<br>Five hundred lines."</h3>
+  <p>The Engine counts the way Ur counted, and writes it the way Ur wrote it: eight tall wedges and two on their side.</p>
+</div>
+</section>
+
+<!-- ═══ v0+2 · 2026-12-09 · appended: Note G's own task, and the cards as sound ═══ -->
+<section style="border-top:2px solid var(--brass);margin-top:2.5rem;padding-top:1.5rem">
+<header>
+  <div class="eyebrow">v0+2 · appended · the Bernoulli numbers beside the hymns, and a loom you can hear</div>
+  <h1 style="font-size:clamp(28px,5vw,56px)">What Note G <span>actually computed</span></h1>
+  <div class="sub">Lovelace's program worked out the Bernoulli numbers, ending at the one she called B₇. Here the same Engine runs that task beside the hymns, in exact fractions, and the card chain plays as notes you can decode by ear</div>
+</header>
+<section class="eli5" id="eli5c">
+  <div class="k">// explain it like I'm five</div>
+  <h2>The real job Ada gave the machine, and a song made of the cards</h2>
+  <ol>
+    <li><b>Ada's program had a real job.</b> It wasn't adding up songs. It worked out a famous list of fractions called the <b>Bernoulli numbers</b>: 1/6, −1/30, 1/42, −1/30, 5/66… Mathematicians need them for adding up long lists of powers, like 1 + 4 + 9 + 16 + … very quickly.</li>
+    <li><b>Each one is built from the ones before.</b> To get the next Bernoulli number you need all the earlier ones. That's exactly the kind of chore a machine is good at: do the same steps again and again, storing each answer to use later.</li>
+    <li><b>Her program stopped at the one she called B₇.</b> She numbered them differently from how we do now; her B₇ is today's B₈. Its value is <b>−1/30</b>. This page computes the list in <b>exact fractions</b>, never rounding, and checks it lands on −1/30 where hers did.</li>
+    <li><b>Now listen to the cards.</b> Each card plays two notes. The first note's height is the song's number (higher number, higher note). The second is how many lines the song has. A click means the check hole was punched. Press play and you hear the whole chain of 42.</li>
+    <li><b>And the page listens back.</b> It records the sound it just made, measures each note's pitch, and turns the pitches back into numbers. All 42 cards come back exactly. If one note were out of tune, that card would come back wrong.</li>
+  </ol>
+</section>
+<div class="penta">
+  <div class="w w1">
+    <div class="wt">W1 · source · earth</div>
+    <h3>The Bernoulli table</h3>
+    <table id="bern"></table>
+    <div class="board"><div class="wt" style="font-size:9.5px">feedback board · v0+2</div><div id="board3"></div></div>
+  </div>
+  <div class="w w2">
+    <div class="wt">W2 · contributions · wood</div>
+    <h3>Who brought what</h3>
+    <div class="card"><b>Jacob Bernoulli</b> <span class="y">1713</span><br>The numbers, in <i>Ars Conjectandi</i>, from the sums of powers.</div>
+    <div class="card"><b>Ada Lovelace</b> <span class="y">1843</span><br>Note G: a table of operations for the Engine that computes them in turn, ending at her B₇. Her numbering counts only the non-zero ones, so her B₁, B₃, B₅, B₇ are today's B₂, B₄, B₆, B₈.</div>
+    <div class="card"><b>A known slip</b> <span class="y">widely noted</span><br>Operation 4 of her table divides two variables the wrong way round, often called the first bug in a published program. The method in her text is right; this page runs the method, not the slip.</div>
+    <div class="card"><b>This page</b><br>The modern recurrence B<sub>n</sub> = −1/(n+1) Σ C(n+1,k) B<sub>k</sub>, in exact fractions (big integers, no rounding); and the cards as tones: number → semitones above C3, lines → semitones above A1.</div>
+  </div>
+  <div class="w w3">
+    <div class="wt">W3 · 1D · metal</div>
+    <h3>How big they get</h3>
+    <p style="font-size:13px">|B<sub>2k</sub>| on a log scale, k = 1…10: small at first, then growing fast. Each bar's height is read back from the paint and turned into a value.</p>
+    <canvas id="bbar" width="420" height="240"></canvas>
+    <div class="ro" id="bbarro">…</div>
+  </div>
+  <div class="w w4">
+    <div class="wt">W4 · 2D + interactive · fire</div>
+    <h3>The chain, heard</h3>
+    <canvas id="score" width="420" height="260"></canvas>
+    <div><button id="playa">▶ play the 42 cards</button><button id="stopa">■ stop</button><button id="detune">known-bad: card 18 a semitone sharp</button><button id="tune">retune</button></div>
+    <div class="ro" id="scorero">…</div>
+  </div>
+  <div class="w w5">
+    <div class="wt">W5 · 3D · water · drag to turn</div>
+    <h3>Two programs, one Store</h3>
+    <canvas id="store" width="440" height="380"></canvas>
+    <label class="ro">step <b id="stv">…</b><input type="range" id="st" min="1" max="42" value="8" style="width:100%"></label>
+    <div class="ro" id="storero">…</div>
+    <p style="font-size:13px"><b>What W1–W4 left out:</b> her Engine would have held these fractions as pairs of decimal numbers on wheels, with a fixed number of digits; this page cheats with unlimited big integers. Her program also reused variables to save wheels, which a modern loop doesn't need. The notes are this page's invention: the Engine had no voice.</p>
+  </div>
+</div>
+<section class="after"><p><b>Verified before building</b> (Python, exact fractions): B₀…B₁₄ = 1, −1/2, 1/6, 0, −1/30, 0, 1/42, 0, −1/30, 0, 5/66, 0, −691/2730, 0, 7/6; Lovelace's B₁, B₃, B₅, B₇ = 1/6, −1/30, 1/42, −1/30 <span class="stamp LIT">LIT</span>. With the wrong binomial coefficient, C(n,k) for C(n+1,k), B₂ comes out 0 (the known-bad) <span class="stamp LIT">LIT</span>. The operation-4 slip is from the secondary literature <span class="stamp AMBER">AMBER</span>.</p>
+<p><b>Ledger (v0+2):</b> 1 verification run (my first pass got her signs wrong; caught before building) · 5 windows appended · 0 edits above.</p></section>
+<div class="ad">
+  <div class="tag">ornament · labelled as ornament · a print ad, 1843 meets 2300 BCE</div>
+  <h3>"Minus one-thirtieth.<br>Exactly where she left it."</h3>
+  <p>The Engine finishes her table to the last fraction, then plays you forty-two songs in two voices.</p>
+</div>
+</section>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const H=[[1, 23, "E-engura", "Enki", "Eridug"], [2, 13, "Nibru shrine", "Enlil", "Nibru"], [3, 8, "E-Tummal", "Ninlil", "Nibru"], [4, 12, "E-melem-huš", "Nuska", "Nibru"], [5, 15, "E-šu-me-ša", "Ninurta", "Nibru"], [6, 9, "Dul-saĝ-dili", "Šu-zi-ana", "Ĝa-gi-mah"], [7, 13, "Keš", "Ninhursaĝa", "Keš"], [8, 17, "Urim shrine", "Nanna", "Urim"], [9, 15, "E-hursaĝ", "Šulgi", "Urim"], [10, 11, "Kuara", "Asarluhi", "Kuara"], [11, 10, "Ki-abrig", "Ningublaga", "Ki-abrig"], [12, 10, "Kar-zida", "Nanna", "Gaeš"], [13, 9, "Larsa", "Utu", "Larsa"], [14, 7, "Enegir", "Ninazu", "Enegir"], [15, 10, "Ĝišbanda", "Ninĝišzida", "Ĝišbanda"], [16, 11, "E-ana", "Inana", "Unug"], [17, 10, "E-muš", "Dumuzid", "Bad-tibira"], [18, 8, "E-akkil", "Ninšubur", "Akkil"], [19, 9, "Murum", "Ningirim", "Murum"], [20, 22, "E-ninnu", "Ninĝirsu", "Lagaš"], [21, 8, "E-Iri-kug", "Bau", "Iri-kug"], [22, 10, "Sirara", "Nanše", "Sirara"], [23, 10, "Gu-aba", "Ninmarki", "Gu-aba"], [24, 7, "Kinirša", "Dumuzid-abzu", "Kinirša"], [25, 11, "Umma", "Šara", "Umma"], [26, 12, "Zabalam", "Inana", "Zabalam"], [27, 23, "Karkara", "Iškur", "Karkara"], [28, 10, null, null, null], [29, 15, "Adab", "Ninhursaĝa", "Adab"], [30, 16, "Isin", "Nininsina", "Isin"], [31, 10, "Kazallu", "Numušda", "Kazallu"], [32, 8, null, "Lugal-Marda", "Marda"], [33, 8, "E-dim-gal-kalama", "Ištaran", "Der"], [34, 22, "E-sikil", "Ninazu", "Ešnunna"], [35, 8, "E-dub", "Zababa", "Kiš"], [36, 10, "E-kešda-kalama", "Nergal", "Gudua"], [37, 10, "Urum", "Suen", "Urum"], [38, 14, "Zimbir", "Utu", "Zimbir"], [39, 12, null, "Ninhursaĝa", null], [40, 12, "Ulmaš", "Inana", "Ulmaš"], [41, 8, "Agade", "Aba", "Agade"], [42, 14, "E-zagin-guna", "Nisaba", "Ereš"]],V=[["Let the first card hold the deep: E-engura, rooted where the sweet water rises;", "Enki punches the first number, and every later sum flows down from his."], ["Operation two: the wind itself is carried to the Mill —", "Enlil's house at Nippur, the holy city, where all the reckoning is kept."], ["E-Tummal, eight lines: the smallest sum that Nippur has to give;", "Ninlil's house, a short card, punched with patience."], ["Nuska trims the lamp at E-melem-huš, the minister of light;", "twelve lines, and in the card a hole where the flame should stand."], ["E-šu-me-ša, fifteen: the plough and the spear kept in a single register;", "Ninurta adds his field to the running total, and the total holds."], ["Dul-saĝ-dili, nine lines, a house on one mound in a city no one can find;", "Šu-zi-ana's card still punches true. The Engine does not need the map."], ["Keš, thirteen: Ninhursaĝa, mother of the mountains, takes the seventh place;", "her house is lost beneath the plain. Her number is not."], ["Now Ur, and the moon: seventeen lines for Nanna, in the priestess's own house;", "the card she would have known by touch, in the dark, before the others."], ["E-hursaĝ, fifteen: King Šulgi's house, written two hundred years after her —", "the program was extended; a later hand appended a card, and dated it by doing so."], ["Kuara, eleven: Asarluhi, who knows the words that loosen harm;", "a charm is only a procedure, said exactly, in the right order."], ["Ki-abrig, ten: Ningublaga, keeper of the moon's cattle;", "the herd is counted twice, once by the herdsman, once by the parity hole, and the counts agree."], ["Kar-zida, the pure quay at Gaeš, ten: Nanna again, the moon at the water's edge;", "the same god twice is not an error. The Engine lets a variable recur."], ["Larsa, nine: Utu, the sun, who sees each sum and lets none pass unchecked;", "the light of the thirteenth card falls on all the others."], ["Enegir, seven: the shortest hymn of all, to Ninazu, who heals;", "the least of the cards is still a whole card, with every hole it needs."], ["Ĝišbanda, ten: Ninĝišzida, god of the good tree and the winding root;", "a branch in the program, set down somewhere between Lagash and Ur."], ["E-ana, eleven: Inana's house in Uruk, the house of heaven;", "the Engine holds no star, and yet it can compute the evening one."], ["E-muš, ten: Dumuzid the shepherd, at Bad-tibira;", "a quantity that leaves and returns each year: grief as a periodic function."], ["E-akkil, eight: Ninšubur, the messenger, who carries word between;", "she is the rack that brings the numbers from the Store into the Mill."], ["Murum, nine: Ningirim, of the spells and of the holy water;", "an incantation is a loop that must end exactly where it began."], ["E-ninnu, twenty-two: the house of fifty, Ninĝirsu's, the longest in the south;", "the Mill turns twenty-two times for him and does not tire."], ["E-Iri-kug, eight: Bau, who heals, and the dogs that keep her door;", "a small card, stored with care, and fetched without a mistake."], ["Sirara, ten: Nanše, who reads the dreams and counts the fish;", "the numbers of the sea are punched in the same holes as the land's."], ["Gu-aba, ten: Ninmarki at the harbour, and the cattle on the shore;", "a port is where one register empties into another."], ["Kinirša, seven: Dumuzid of the deep water;", "the second shortest, and the second Dumuzid: one name, bound in a different scope."], ["Umma, eleven: Šara, Inana's son, at Umma's gate;", "the operation carries, and the sum steps over into the twenty-fifth place."], ["Zabalam, twelve: Inana's second house; a third waits up at Ulmaš;", "one goddess held in three variables, each bound to its own city."], ["Karkara, twenty-three: Iškur's storm, as long as Eridu's hymn;", "thunder is long division: the rain comes down in exact parts."], ["The twenty-eighth: the clay is broken here; the house, the god, the city gone;", "ten lines, the scribes believed. The card is punched with only what survives."], ["Adab, fifteen: Ninhursaĝa again, the mother coming home;", "a value read twice from the Store returns the same answer twice."], ["Isin, sixteen: Nininsina, the healer, whose dog lies at the door;", "sixteen is a square, and the Engine takes a quiet pleasure in it."], ["Kazallu, ten: Numušda, in a city somewhere near Marad and Kish;", "the position is an estimate. The number is exact."], ["Marda, eight: Lugal-Marda's house, its name worn off the tablet;", "the variable is declared, its value lost, and the program runs on around it."], ["E-dim-gal-kalama, eight: Ištaran at Der, the judge on the eastern border;", "the boundary condition of the whole equation."], ["E-sikil, twenty-two: Ninazu again, far north at Ešnunna;", "the healer called at both ends of the land, a function and its inverse."], ["E-dub, eight: Zababa, the warrior of Kiš, the city that named the kings;", "eight lines, punched hard into the card."], ["E-kešda-kalama, ten: Nergal at Gudua, by the door below;", "every program has a place where values go and are not returned."], ["Urum, ten: Suen, the moon under his northern name;", "the same orbit, computed again from a second station."], ["Zimbir, fourteen: Utu again, the sun of Sippar, in the north;", "the light that opened at Larsa closes here: the loop's second term."], ["The thirty-ninth: Ninhursaĝa, but the house and the city are broken off;", "twelve lines, a mother's name, and a hole the clay would not keep."], ["Ulmaš, twelve: Inana's third house, inside a capital no one has found;", "a variable whose address is lost, whose value is twelve still."], ["Agade, eight: Aba, the god of her father's city;", "the second-to-last card, and the one that lies nearest home."], ["E-zagin-guna, fourteen: Nisaba, who holds the stylus and the grain;", "the last card is the goddess of writing: the program ends in the act of recording itself."]],C=[[0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1], [0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 1, 0], [0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 1], [0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1], [0, 0, 0, 1, 0, 1, 0, 1, 1, 1, 1, 0], [0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0], [0, 0, 0, 1, 1, 1, 0, 1, 1, 0, 1, 0], [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1], [0, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 0], [0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1], [0, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1], [0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0, 0], [0, 0, 1, 1, 0, 1, 0, 1, 0, 0, 1, 1], [0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1, 0], [0, 0, 1, 1, 1, 1, 0, 1, 0, 1, 0, 0], [0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0], [0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0], [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1], [0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 1], [0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1], [0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0], [0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 0, 1], [0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 0], [0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1], [0, 1, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0], [0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 0, 1], [0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0], [0, 1, 1, 1, 0, 0, 0, 1, 0, 1, 0, 1], [0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0], [0, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 1], [0, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 1], [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0], [1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1], [1, 0, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1], [1, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0], [1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0], [1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1], [1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 0], [1, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0], [1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0], [1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0], [1, 0, 1, 0, 1, 0, 0, 1, 1, 1, 0, 0]],RUN=[23, 36, 44, 56, 71, 80, 93, 110, 125, 136, 146, 156, 165, 172, 182, 193, 203, 211, 220, 242, 250, 260, 270, 277, 288, 300, 323, 333, 348, 364, 374, 382, 390, 412, 420, 430, 440, 454, 466, 478, 486, 500];
+const board=m=>{const d=document.createElement('div');d.textContent='• '+m;const B=$('board');B.prepend(d);while(B.children.length>6)B.lastChild.remove();};
+const s60=n=>n<60?''+n:Math.floor(n/60)+','+(n%60);
+// W1 table
+$('tab').innerHTML='<tr><th>#</th><th>god</th><th>city</th><th>lines</th><th>card</th></tr>'+H.map((h,i)=>`<tr id="tr${h[0]}"><td>${h[0]}</td><td>${h[3]||'<i>broken</i>'}</td><td>${h[4]||'<i>broken</i>'}</td><td>${h[1]}</td><td>${C[i].map(b=>b?'●':'○').join('')}</td></tr>`).join('');
+// folio
+$('folio').innerHTML=H.map((h,i)=>`<div class="leaf" id="leaf${h[0]}"><div class="op">Card ${h[0]} · V₁ ← ${h[1]} · V₀ ← V₀ + V₁ = ${RUN[i]}${i===41?' = '+s60(RUN[i])+' (base 60)':''}</div>
+  <div class="holes">${C[i].map((b,k)=>`<i class="${b?'p':''} ${k===11?'par':''}" title="${k<6?'number':k<11?'lines':'check'}"></i>`).join('')}</div>
+  <div class="verse">${V[i][0]}<br>${V[i][1]}</div><div class="meta">${h[2]||'house broken'} · ${h[3]||'god broken'} · ${h[4]||'city broken'} · ${h[1]} lines${[28,32].includes(h[0])?' (uncertain)':''}</div></div>`).join('');
+// W3 the Mill
+function mill(){const c=$('mill'),x=c.getContext('2d'),W=c.width,Hh=c.height,n=+$('step').value;x.fillStyle='#0e0b08';x.fillRect(0,0,W,Hh);const bw=W/42,sc=(Hh-30)/500;
+  for(let i=0;i<n;i++){const h=Math.round(RUN[i]*sc);x.fillStyle=i===n-1?'#f3cf86':'#c9ced6';x.fillRect(Math.round(i*bw)+1,Hh-20-h,Math.max(1,Math.round(bw)-2),h);}
+  x.strokeStyle='rgba(243,207,134,.4)';x.setLineDash([4,4]);x.beginPath();x.moveTo(0,Hh-20-500*sc);x.lineTo(W,Hh-20-500*sc);x.stroke();x.setLineDash([]);x.fillStyle='#9c8f78';x.font='10px JetBrains Mono,monospace';x.fillText('500 = 8,20',W-70,Hh-24-500*sc);
+  const d=x.getImageData(0,0,W,Hh).data,cx=Math.round((n-1)*bw)+Math.max(1,Math.floor((Math.round(bw)-2)/2));let run=0;for(let y=Hh-21;y>=0;y--){const p=(y*W+cx)*4;if(d[p]>150&&d[p+1]>150)run++;else break;}
+  const read=Math.round(run/sc);$('stepv').textContent=n;$('millro').innerHTML=`card ${n}: V₀ = <b>${RUN[n-1]}</b> (${s60(RUN[n-1])}) · read back from the painted bar ≈ <b>${read}</b>`;return read;}
+$('step').oninput=()=>{const r=mill();board(`W3 → W1: card ${$('step').value}, sum ${r}`);};
+// W4 the loom
+let cards=C.map(c=>c.slice()),sel=1;
+function loom(){const c=$('loom'),x=c.getContext('2d'),W=c.width,Hh=c.height;x.fillStyle='#0e0b08';x.fillRect(0,0,W,Hh);const cw=W/12,rh=Hh/42;
+  cards.forEach((cd,i)=>{cd.forEach((b,k)=>{const x0=Math.round(k*cw),y0=Math.round(i*rh),w=Math.round((k+1)*cw)-x0,h=Math.round((i+1)*rh)-y0;
+    x.fillStyle=b?(k===11?'#6fb39a':k<6?'#e88a4a':'#f3cf86'):((i+k)%2?'#2a2216':'#211b12');x.fillRect(x0,y0,w-1,h-1);});});
+  const y0=Math.round((sel-1)*rh);x.strokeStyle='#fff';x.lineWidth=1.5;x.strokeRect(1,y0,W-2,Math.round(rh));
+  // decode the cloth from its pixels: a hole is any cell whose centre is lit (orange, gold or green)
+  const d=x.getImageData(0,0,W,Hh).data,dec=[];let bad=[];
+  for(let i=0;i<42;i++){const bits=[];for(let k=0;k<12;k++){const px=Math.round((k+.5)*cw),py=Math.round((i+.5)*rh),p=(py*W+px)*4;bits.push(d[p]+d[p+1]+d[p+2]>300?1:0);}
+    const n=parseInt(bits.slice(0,6).join(''),2),L=parseInt(bits.slice(6,11).join(''),2),par=bits.reduce((a,b)=>a+b,0)%2===0;dec.push([n,L,par]);if(!par)bad.push(i+1);}
+  const right=dec.filter((v,i)=>v[0]===H[i][0]&&v[1]===H[i][1]&&v[2]).length;
+  $('loomro').innerHTML=`cloth read back from its pixels: <b>${right}/42</b> cards decode to the right hymn and line count${bad.length?` · <span style="color:#ff9a7a">parity fails on card ${bad.join(', ')}</span>`:' · every card passes parity'}`;
+  return{right,bad,dec};}
+$('loom').addEventListener('click',e=>{const r=$('loom').getBoundingClientRect();sel=Math.min(42,Math.max(1,1+Math.floor((e.clientY-r.top)/r.height*42)));loom();const v=V[sel-1];board(`W4 → W1: card ${sel} · ${H[sel-1][3]||'broken'}`);
+  $('loomro').innerHTML+=`<br><i style="font-family:Georgia;font-size:14px">${v[0]}<br>${v[1]}</i>`;document.querySelectorAll('#tab tr').forEach(t=>t.style.background='');const tr=$('tr'+sel);if(tr){tr.style.background='rgba(232,138,74,.18)';tr.scrollIntoView({block:'nearest'});}});
+$('flip').onclick=()=>{cards[17][7]^=1;const r=loom();board(`W4 → W1: hole flipped on card 18, parity flags ${r.bad.join(',')}`);};
+$('mend').onclick=()=>{cards=C.map(c=>c.slice());loom();board('W4 → W1: cloth mended');};
+// W5 the chain
+let yaw=.4,pit=.3,dg=null;
+function chain(){const c=$('chain'),x=c.getContext('2d'),W=c.width,Hh=c.height;x.fillStyle='#0b0e16';x.fillRect(0,0,W,Hh);const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),f=620;
+  const pr=(X,Y,Z)=>{const x1=X*cy-Z*sy,z1=X*sy+Z*cy,y1=Y*cp-z1*sp,z2=Y*sp+z1*cp,s=f/(f+z2+340);return[W/2+x1*s,Hh/2-y1*s,z2];};
+  const R0=150,quads=[];
+  for(let i=0;i<42;i++){const a0=i/42*2*Math.PI,a1=(i+.86)/42*2*Math.PI;for(let k=0;k<12;k++){const y0=-90+k*15,y1=y0+13;
+      const P=[[a0,y0],[a1,y0],[a1,y1],[a0,y1]].map(([a,y])=>pr(R0*Math.cos(a),y,R0*Math.sin(a)));quads.push({P,z:P.reduce((s,p)=>s+p[2],0)/4,on:C[i][k],k,i});}}
+  quads.sort((a,b)=>b.z-a.z).forEach(q=>{x.beginPath();q.P.forEach((p,j)=>j?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();const fog=Math.max(.25,1-(q.z+150)/400);
+    x.fillStyle=q.on?`rgba(${q.k===11?'111,179,154':q.k<6?'232,138,74':'243,207,134'},${fog})`:`rgba(60,52,40,${fog*.8})`;x.fill();});
+  x.fillStyle='#9fb3d1';x.font='10px JetBrains Mono,monospace';x.fillText('42 cards laced into a loop, as Jacquard laced them · drag to turn',8,Hh-8);$('chainro').textContent='orange: the hymn number · gold: the lines · green: the check hole';}
+$('chain').addEventListener('pointerdown',e=>{dg=[e.clientX,e.clientY];$('chain').setPointerCapture(e.pointerId);});
+$('chain').addEventListener('pointermove',e=>{if(!dg)return;yaw+=(e.clientX-dg[0])*.01;pit=Math.max(-1.3,Math.min(1.3,pit+(e.clientY-dg[1])*.01));dg=[e.clientX,e.clientY];chain();});
+$('chain').addEventListener('pointerup',()=>dg=null);
+const M0=mill(),L0=loom();chain();board(`W3 → W1: the Mill reads ${M0} = ${s60(M0)}`);board(`W4 → W1: ${L0.right}/42 cards read back from the cloth`);
+window.engine={mill,loom,flip:()=>{cards[17][7]^=1;const r=loom();cards=C.map(c=>c.slice());loom();return r;},n:H.length,verses:V.length,total:RUN[41]};
+</script>
+<script>
+(()=>{const $=id=>document.getElementById(id);
+const b2=m=>{const d=document.createElement('div');d.textContent='• '+m;const B=$('board2');B.prepend(d);while(B.children.length>6)B.lastChild.remove();};
+function program(drop){let six=0,one=0;const st=[],car=[];let nc=0;H.forEach(h=>{one+=h[1];let c=0;if(one>=60){one-=60;nc++;if(drop!==nc){six++;c=1;car.push(h[0]);}}st.push({n:h[0],L:h[1],one,six,c});});return{st,car,six,one};}
+let drop=0,P=program(0);
+$('prog2').innerHTML='<tr><th>card</th><th>V₁ lines</th><th>V₂ ones</th><th>carry</th><th>V₃ sixties</th></tr>'+P.st.map(s=>`<tr${s.c?' style="background:rgba(243,207,134,.12)"':''}><td>${s.n}</td><td>${s.L}</td><td>${s.one}</td><td>${s.c?'↑ 1':''}</td><td>${s.six}</td></tr>`).join('');
+function wedges(six,one){const c=$('wedge'),x=c.getContext('2d'),W=c.width,Hh=c.height;x.fillStyle='#0e0b08';x.fillRect(0,0,W,Hh);x.fillStyle='#e9d6a8';
+  const vert=(px,py)=>{x.beginPath();x.moveTo(px-7,py);x.lineTo(px+7,py);x.lineTo(px,py+14);x.closePath();x.fill();x.fillRect(px-1.5,py+10,3,34);};
+  const corner=(px,py)=>{x.beginPath();x.moveTo(px,py);x.lineTo(px+22,py-11);x.lineTo(px+22,py+11);x.closePath();x.fill();};
+  let px=20;const draw=(d)=>{for(let k=0;k<Math.floor(d/10);k++){corner(px,70);px+=28;}for(let k=0;k<d%10;k++){vert(px+7,48);px+=18;}};
+  draw(six);px+=30;x.fillStyle='rgba(233,214,168,.25)';x.fillRect(px-20,40,2,60);x.fillStyle='#e9d6a8';draw(one);
+  // count them back from the picture: a vertical is a tall thin column of paint, a corner a short wide triangle
+  const d=x.getImageData(0,0,W,Hh).data,lit=(X,Y)=>d[(Y*W+X)*4]>150;let verts=0,corners=0,inV=false,inC=false,gapAt=null;
+  for(let X=0;X<W;X++){const v=lit(X,85),cc=lit(X,70)&&!lit(X,85)&&!lit(X,52);if(v&&!inV)verts++;inV=v;if(cc&&!inC)corners++;inC=cc;}
+  // split by the place-gap: count wedges left and right of the faint divider
+  let vl=0,vr=0,cl=0,cr=0;inV=false;inC=false;const div=(()=>{for(let X=0;X<W;X++){const p=(70*W+X)*4;if(d[p]>40&&d[p]<120&&d[p+1]<110)return X;}return W;})();
+  for(let X=0;X<W;X++){const v=lit(X,85),cc=lit(X,70)&&!lit(X,85)&&!lit(X,52);if(v&&!inV)(X<div?vl++:vr++);inV=v;if(cc&&!inC)(X<div?cl++:cr++);inC=cc;}
+  return{six:cl*10+vl,one:cr*10+vr};}
+function ones(){const c=$('ones'),x=c.getContext('2d'),W=c.width,Hh=c.height;x.fillStyle='#0e0b08';x.fillRect(0,0,W,Hh);const bw=W/42,sc=(Hh-30)/60;
+  x.strokeStyle='rgba(243,207,134,.35)';x.setLineDash([4,4]);x.beginPath();x.moveTo(0,Hh-20-60*sc);x.lineTo(W,Hh-20-60*sc);x.stroke();x.setLineDash([]);
+  P.st.forEach((s,i)=>{const h=Math.round(s.one*sc);x.fillStyle='#c9ced6';x.fillRect(Math.round(i*bw)+1,Hh-20-h,Math.max(1,Math.round(bw)-2),h);if(s.c){x.fillStyle='#f3cf86';x.fillRect(Math.round(i*bw)+1,4,Math.max(1,Math.round(bw)-2),8);}});
+  const d=x.getImageData(0,0,W,Hh).data;let n=0,inside=false;for(let X=0;X<W;X++){const p=(8*W+X)*4,on=d[p]>200&&d[p+1]>170&&d[p+2]<170;if(on&&!inside)n++;inside=on;}
+  const w=wedges(P.six,P.one);$('onesro').innerHTML=`carries counted from the gold marks: <b>${n}</b> · wedges read back: <b>${w.six},${w.one}</b> = ${w.six*60+w.one}${drop?' <span style="color:#ff9a7a">(a carry was forgotten)</span>':''}`;return{n,w};}
+$('dropc').onclick=()=>{drop=4;P=program(4);const r=ones();b2(`W3 → W1: forgot a carry: reads ${r.w.six},${r.w.one}`);};$('keepc').onclick=()=>{drop=0;P=program(0);const r=ones();b2(`W3 → W1: ${r.n} carries, ${r.w.six},${r.w.one}`);};
+// the reading loom
+let cur=1,timer=null;
+function readCard(){const c=$('read'),x=c.getContext('2d'),W=c.width,Hh=c.height,i=cur-1;x.fillStyle='#0e0b08';x.fillRect(0,0,W,Hh);
+  x.fillStyle='#e9dcc0';x.beginPath();x.roundRect(20,40,W-40,170,10);x.fill();x.fillStyle='#0e0b08';x.beginPath();x.arc(36,125,6,0,7);x.arc(W-36,125,6,0,7);x.fill();
+  const gx=k=>60+k*((W-120)/11);C[i].forEach((b,k)=>{x.beginPath();x.arc(gx(k),125,13,0,7);if(b){x.fillStyle=k===11?'#6fb39a':k<6?'#e88a4a':'#f3cf86';x.shadowColor=x.fillStyle;x.shadowBlur=14;x.fill();x.shadowBlur=0;}else{x.strokeStyle='#8c7c5c';x.lineWidth=1.5;x.stroke();}});
+  x.fillStyle='#3a2f20';x.font='12px JetBrains Mono,monospace';x.fillText(`CARD ${cur} · ${H[i][3]||'broken'} · ${H[i][4]||'broken'}`,34,62);x.fillText('number ← 6 →   lines ← 5 →  check',60,195);
+  x.fillStyle='#9c8f78';x.fillText(`${cur} of 42`,W-80,28);
+  const d=x.getImageData(0,0,W,Hh).data,bits=[],LIT=[[232,138,74],[243,207,134],[111,179,154]];for(let k=0;k<12;k++){const p=(125*W+Math.round(gx(k)))*4;bits.push(LIT.some(q=>Math.abs(d[p]-q[0])+Math.abs(d[p+1]-q[1])+Math.abs(d[p+2]-q[2])<40)?1:0);}   // a hole is lit only if it shows one of the three hole colours; the bare card face is pale too
+  const nRead=parseInt(bits.slice(0,6).join(''),2),lRead=parseInt(bits.slice(6,11).join(''),2);
+  $('readv').innerHTML=`${V[i][0]}<br>${V[i][1]}`;$('readro').innerHTML=`holes read from the lit card: number <b>${nRead}</b>, lines <b>${lRead}</b>, parity ${bits.reduce((a,b)=>a+b,0)%2===0?'<b>even ✓</b>':'<b style="color:#ff9a7a">odd ✗</b>'}`;
+  $('c2').value=cur;chain2();return{nRead,lRead,ok:nRead===H[i][0]&&lRead===H[i][1]};}
+$('prev').onclick=()=>{cur=cur>1?cur-1:42;readCard();b2('W4 → W1: card '+cur);};$('next').onclick=()=>{cur=cur<42?cur+1:1;readCard();b2('W4 → W1: card '+cur);};
+$('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;return;}cur=0;timer=setInterval(()=>{cur++;readCard();if(cur>=42){clearInterval(timer);timer=null;b2('W4 → W1: all 42 woven');}},700);};
+// the chain, close up: a wide loop, the chosen card turned to face you
+let yaw=0,pit=.18,dg=null;
+function chain2(){const c=$('chain2'),x=c.getContext('2d'),W=c.width,Hh=c.height,sel=+$('c2').value;x.fillStyle='#0b0e16';x.fillRect(0,0,W,Hh);
+  const base=-((sel-.5)/42)*2*Math.PI-Math.PI/2+yaw,cy=Math.cos(base),sy=Math.sin(base),cp=Math.cos(pit),sp=Math.sin(pit),f=420;
+  const pr=(X,Y,Z)=>{const x1=X*cy-Z*sy,z1=X*sy+Z*cy,y1=Y*cp-z1*sp,z2=Y*sp+z1*cp,s=f/(f+z2+260);return[W/2+x1*s*1.7,Hh/2-y1*s*1.7,z2];};
+  const R0=170,qs=[];for(let i=0;i<42;i++){const a0=i/42*2*Math.PI,a1=(i+.88)/42*2*Math.PI;for(let k=0;k<12;k++){const y0=-108+k*18,y1=y0+15;const P=[[a0,y0],[a1,y0],[a1,y1],[a0,y1]].map(([a,y])=>pr(R0*Math.cos(a),y,R0*Math.sin(a)));qs.push({P,z:P.reduce((s,p)=>s+p[2],0)/4,on:C[i][k],k,i});}}
+  qs.sort((a,b)=>b.z-a.z).forEach(q=>{if(q.z>60)return;x.beginPath();q.P.forEach((p,j)=>j?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();const fog=Math.max(.2,1-(q.z+170)/260),hl=q.i===sel-1;
+    x.fillStyle=q.on?`rgba(${q.k===11?'111,179,154':q.k<6?'232,138,74':'243,207,134'},${hl?1:fog*.8})`:`rgba(${hl?'90,78,58':'50,44,34'},${hl?1:fog})`;x.fill();if(hl){x.strokeStyle='#fff';x.lineWidth=.8;x.stroke();}});
+  x.fillStyle='#9fb3d1';x.font='10px JetBrains Mono,monospace';x.fillText('the chosen card faces you, outlined · drag to turn',8,Hh-8);$('c2v').textContent=sel;$('chain2ro').textContent=`card ${sel}: ${C[sel-1].map(b=>b?'●':'○').join('')}`;}
+$('c2').oninput=()=>{cur=+$('c2').value;readCard();};
+$('chain2').addEventListener('pointerdown',e=>{dg=[e.clientX,e.clientY];$('chain2').setPointerCapture(e.pointerId);});
+$('chain2').addEventListener('pointermove',e=>{if(!dg)return;yaw+=(e.clientX-dg[0])*.01;pit=Math.max(-1.2,Math.min(1.2,pit+(e.clientY-dg[1])*.01));dg=[e.clientX,e.clientY];chain2();});
+$('chain2').addEventListener('pointerup',()=>dg=null);
+const O=ones();readCard();b2(`W3 → W1: ${O.n} carries · wedges ${O.w.six},${O.w.one}`);
+window.engine2={program,ones,readAll:()=>{const out=[];for(let k=1;k<=42;k++){cur=k;out.push(readCard().ok);}cur=1;readCard();return out.filter(Boolean).length;},dropKB:()=>{drop=4;P=program(4);const r=ones();drop=0;P=program(0);ones();return r;}};
+})();
+</script>
+<script>
+(()=>{const $=id=>document.getElementById(id);
+const b3=m=>{const d=document.createElement('div');d.textContent='• '+m;const B=$('board3');B.prepend(d);while(B.children.length>6)B.lastChild.remove();};
+// exact fractions with BigInt
+const g=(a,b)=>{a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b];}return a;};
+const fr=(n,d=1n)=>{if(d<0n){n=-n;d=-d;}const k=g(n,d)||1n;return[n/k,d/k];};
+const add=(a,b)=>fr(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),mul=(a,b)=>fr(a[0]*b[0],a[1]*b[1]);
+const binom=(n,k)=>{let r=1n;for(let i=0n;i<k;i++)r=r*(n-i)/(i+1n);return r;};
+function bern(N,wrong){const B=[fr(1n)];for(let n=1;n<=N;n++){let s=fr(0n);for(let k=0;k<n;k++)s=add(s,mul(fr(binom(BigInt(wrong?n:n+1),BigInt(k))),B[k]));B.push(mul(s,fr(-1n,BigInt(n+1))));}return B;}
+const B=bern(20),str=f=>f[1]===1n?''+f[0]:f[0]+'/'+f[1];
+const lov={2:'B₁',4:'B₃',6:'B₅',8:'B₇'};
+$('bern').innerHTML='<tr><th>n</th><th>Bₙ (today)</th><th>Lovelace</th></tr>'+B.slice(0,15).map((b,n)=>`<tr${n===8?' style="background:rgba(243,207,134,.15)"':''}><td>${n}</td><td>${str(b)}</td><td>${lov[n]||''}${n===8?' ← Note G ends here':''}</td></tr>`).join('');
+function bbar(){const c=$('bbar'),x=c.getContext('2d'),W=c.width,Hh=c.height;x.fillStyle='#0e0b08';x.fillRect(0,0,W,Hh);const lo=-2,hi=6,bw=W/10,sc=(Hh-30)/(hi-lo),vals=[];
+  for(let k=1;k<=10;k++){const b=B[2*k],v=Math.log10(Math.abs(Number(b[0])/Number(b[1])));vals.push(v);const h=Math.round((v-lo)*sc);x.fillStyle=k===4?'#f3cf86':'#c9ced6';x.fillRect(Math.round((k-1)*bw)+4,Hh-20-h,Math.round(bw)-8,h);x.fillStyle='#9c8f78';x.font='10px JetBrains Mono,monospace';x.fillText('B'+(2*k),Math.round((k-1)*bw)+6,Hh-6);}
+  const d=x.getImageData(0,0,W,Hh).data,read=vals.map((_,k)=>{const cx=Math.round(k*bw)+Math.round(bw/2);let run=0;for(let y=Hh-21;y>=0;y--){const p=(y*W+cx)*4;if(d[p]>150)run++;else break;}return lo+run/sc;});
+  const worst=Math.max(...read.map((r,k)=>Math.abs(r-vals[k])));$('bbarro').innerHTML=`B₂₀ = ${str(B[20])} · bar heights read back to within <b>${worst.toFixed(3)}</b> in log₁₀ (gold: B₈, her B₇)`;return worst;}
+// the cards as two voices: number → semitones above C3, lines → semitones above A1, click for the check hole
+const fNum=n=>130.8128*Math.pow(2,n/12),fLin=L=>55*Math.pow(2,L/12),SEG=.22,GAP=.04;let tune=H.map(()=>0);
+function schedule(ctx,t0){H.forEach((h,i)=>{const t=t0+i*(2*SEG+2*GAP);[[fNum(h[0])*Math.pow(2,tune[i]/12),0],[fLin(h[1]),1]].forEach(([f,v])=>{const o=ctx.createOscillator(),gn=ctx.createGain();o.type='sine';o.frequency.value=f;gn.gain.setValueAtTime(0,t+v*(SEG+GAP));gn.gain.linearRampToValueAtTime(.25,t+v*(SEG+GAP)+.01);gn.gain.setValueAtTime(.25,t+v*(SEG+GAP)+SEG-.01);gn.gain.linearRampToValueAtTime(0,t+v*(SEG+GAP)+SEG);o.connect(gn).connect(ctx.destination);o.start(t+v*(SEG+GAP));o.stop(t+v*(SEG+GAP)+SEG+.01);});
+  if(C_[i][11]){const n=ctx.createBufferSource(),buf=ctx.createBuffer(1,200,ctx.sampleRate),dd=buf.getChannelData(0);for(let k=0;k<200;k++)dd[k]=(Math.random()*2-1)*(1-k/200)*.4;n.buffer=buf;n.connect(ctx.destination);n.start(t+2*SEG+GAP);}});}
+const C_=C;let live=null;
+$('playa').onclick=()=>{if(live){live.close();}live=new (window.AudioContext||window.webkitAudioContext)();schedule(live,live.currentTime+.1);b3('W4 → W1: playing 42 cards');};
+$('stopa').onclick=()=>{if(live){live.close();live=null;}};
+// listen back: render offline, measure each note by its zero crossings, turn pitch back into numbers
+async function listen(){const sr=22050,len=H.length*(2*SEG+2*GAP)+.5,ctx=new OfflineAudioContext(1,Math.ceil(sr*len),sr);schedule(ctx,0);const buf=await ctx.startRendering(),d=buf.getChannelData(0),out=[];
+  const pitch=(t0,t1)=>{const a=Math.floor((t0+.03)*sr),b=Math.floor((t1-.03)*sr);const z=[];for(let i=a;i<b;i++)if(d[i]<=0&&d[i+1]>0)z.push(i+(-d[i])/(d[i+1]-d[i]));return z.length>2?(z.length-1)*sr/(z[z.length-1]-z[0]):0;};
+  H.forEach((h,i)=>{const t=i*(2*SEG+2*GAP),fn=pitch(t,t+SEG),fl=pitch(t+SEG+GAP,t+2*SEG+GAP);out.push([Math.round(12*Math.log2(fn/130.8128)),Math.round(12*Math.log2(fl/55))]);});
+  return out;}
+async function score(){const c=$('score'),x=c.getContext('2d'),W=c.width,Hh=c.height;x.fillStyle='#0e0b08';x.fillRect(0,0,W,Hh);const heard=await listen(),bw=W/42;
+  heard.forEach(([n,L],i)=>{const ok=n===H[i][0]&&L===H[i][1];x.fillStyle=ok?'#e88a4a':'#ff3b3b';x.fillRect(Math.round(i*bw)+1,Hh-20-n*4,Math.max(2,Math.round(bw)-2),4);x.fillStyle=ok?'#f3cf86':'#ff3b3b';x.fillRect(Math.round(i*bw)+1,Hh-20-L*4-2+0,Math.max(2,Math.round(bw)-2),3);});
+  x.fillStyle='#9c8f78';x.font='10px JetBrains Mono,monospace';x.fillText('orange: number heard · gold: lines heard · red: a card that came back wrong',6,12);
+  const right=heard.filter((v,i)=>v[0]===H[i][0]&&v[1]===H[i][1]).length,wrong=heard.map((v,i)=>v[0]===H[i][0]&&v[1]===H[i][1]?0:i+1).filter(Boolean);
+  $('scorero').innerHTML=`the page listened to its own sound: <b>${right}/42</b> cards decoded from pitch alone${wrong.length?` · <span style="color:#ff9a7a">wrong: card ${wrong.join(', ')}</span>`:''}`;return{right,wrong};}
+$('detune').onclick=async()=>{tune[17]=1;const r=await score();b3('W4 → W1: card 18 sharp → heard wrong: '+r.wrong.join(','));};$('tune').onclick=async()=>{tune=H.map(()=>0);const r=await score();b3(`W4 → W1: ${r.right}/42 heard right`);};
+// the Store: both programs' variables at step k, as columns
+let yaw=.6,pit=.35,dg=null;
+function store(){const c=$('store'),x=c.getContext('2d'),W=c.width,Hh=c.height,k=+$('st').value;x.fillStyle='#0b0e16';x.fillRect(0,0,W,Hh);const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),f=600;
+  const pr=(X,Y,Z)=>{const x1=X*cy-Z*sy,z1=X*sy+Z*cy,y1=Y*cp-z1*sp,z2=Y*sp+z1*cp,s=f/(f+z2+300);return[W/2+x1*s,Hh/2-y1*s,z2];};
+  const six=(()=>{let s=0,o=0;for(let i=0;i<k;i++){o+=H[i][1];if(o>=60){o-=60;s++;}}return[s,o];})();
+  const bn=k<=20?B[k]:B[20],bv=Math.abs(Number(bn[0])/Number(bn[1]));
+  const cols=[['V₁ lines',H[k-1][1],23,'#c9ced6'],['V₂ ones',six[1],59,'#f3cf86'],['V₃ sixties',six[0],8,'#e88a4a'],['B'+Math.min(k,20)+' (log)',bv?Math.log10(bv)+2:0,9,'#6fb39a']];
+  const items=cols.map(([lab,v,mx,col],i)=>({X:-120+i*80,h:Math.max(2,v/mx*160),lab,col,v}));
+  items.sort((a,b)=>pr(b.X,0,0)[2]-pr(a.X,0,0)[2]).forEach(o=>{const s=18,base=-80,top=base+o.h;const fc=(ps,a)=>{x.beginPath();ps.forEach((p,i)=>{const q=pr(...p);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);});x.closePath();x.fillStyle=o.col;x.globalAlpha=a;x.fill();x.globalAlpha=1;};
+    fc([[o.X-s,base,-s],[o.X+s,base,-s],[o.X+s,top,-s],[o.X-s,top,-s]],.9);fc([[o.X+s,base,-s],[o.X+s,base,s],[o.X+s,top,s],[o.X+s,top,-s]],.6);fc([[o.X-s,top,-s],[o.X+s,top,-s],[o.X+s,top,s],[o.X-s,top,s]],1);
+    const q=pr(o.X,base-22,0);x.fillStyle='#cdd6e8';x.font='10px JetBrains Mono,monospace';x.fillText(o.lab,q[0]-26,q[1]);});
+  $('stv').textContent=k;$('storero').innerHTML=`step ${k}: hymn ${H[k-1][0]} adds ${H[k-1][1]} → ${six[0]},${six[1]} · Bernoulli B${Math.min(k,20)} = ${str(bn)}`;}
+$('st').oninput=()=>{store();b3('W5 → W1: step '+$('st').value);};
+$('store').addEventListener('pointerdown',e=>{dg=[e.clientX,e.clientY];$('store').setPointerCapture(e.pointerId);});
+$('store').addEventListener('pointermove',e=>{if(!dg)return;yaw+=(e.clientX-dg[0])*.01;pit=Math.max(-1.3,Math.min(1.3,pit+(e.clientY-dg[1])*.01));dg=[e.clientX,e.clientY];store();});
+$('store').addEventListener('pointerup',()=>dg=null);
+bbar();store();score().then(r=>b3(`W4 → W1: ${r.right}/42 heard back`));
+window.engine3={B:()=>B.slice(0,15).map(str),wrongB2:()=>str(bern(4,true)[2]),bbar,score,detuneKB:async()=>{tune[17]=1;const r=await score();tune=H.map(()=>0);await score();return r;}};
+})();
+</script>
+</body>
+</html>
