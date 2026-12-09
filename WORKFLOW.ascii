@@ -100,3 +100,5 @@ TRACK 8 · THE GALLERY
   ~~> KNOWN-BAD (pixels): the lit window inked over while the page still reports it lit -> caught · a new seed gives a new print              [LIT]
   ~~> v0+29 ben-day panel, the last coin: the sky is dots only; read back from the finished pixels, 14 bands, ink vs planned tone slope 0.94, r 0.9996; 25/25 seeds  [LIT]
   ~~> KNOWN-BAD (pixels): every dot the same size -> slope 0.00, caught · a new seed gives a new panel · seed lock + neighbour gap recorded                [LIT]
+  ~~> v0+32 bauhaus poster, three primaries: red/blue/yellow shares planned by the seed, counted back from every pixel; worst miss < 0.3 points on 25/25 seeds  [LIT]
+  ~~> KNOWN-BAD (pixels): the triangle inked blue -> miss 5.69 points, caught · seed lock, neighbour gap 13.5%                                  [LIT]
