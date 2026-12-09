@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jacquard weave · flowers and leaves · generative</title>
+<style>
+  body{margin:0;background:#1a1412;color:#efe3d0;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c9b597}
+  button{font:inherit;background:#2a201b;color:#efe3d0;border:1px solid #a8825a;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#e8b77a}
+  .eli5{border:2px solid #a8825a;border-radius:12px;padding:1rem 1.3rem;background:#241c18;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#f0c98e} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c9b597;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8a7258;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="960" height="960"></canvas>
+  <div class="bar"><button id="again">weave another</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> cloth is made of two sets of threads: long ones running up and down (the <b>warp</b>) and one that goes back and forth across them (the <b>weft</b>). At every crossing, one of them is on top. If the up-and-down thread is on top you see its colour; if the across thread is on top you see the other colour. A <b>Jacquard loom</b> reads a punched card for every row: a hole means "lift this warp thread", so it shows. Change the holes and you can weave any picture you like: flowers, leaves, even a portrait. This page draws a new flower pattern, punches the cards and weaves them. Then it <b>checks its own work</b>: it looks at every crossing in the finished cloth, decides which thread is on top from the thread's shine, and makes sure that's exactly what the card said. A single broken warp thread would show up as a wrong column.</div>
+  <p class="story">In the silk quarter of the city on the hill, where the streets were steep and the workshops had tall windows to light the looms, a weaver's daughter was given the job her grandmother had done before her: reading the cards. The loom took a card for every throw of the shuttle, laced into a chain that ran up over the top of the machine and down again, hundreds of them for a single repeat of the pattern, and if one hole was in the wrong place, one thread in one row came up when it should have stayed down, and a petal grew a fleck that no one had drawn. Her grandmother had taught her to catch it by eye: you don't look at the flower, you look at the cloth up close, row by row, and ask at every crossing whether the long thread or the short one is on top, and whether that's what the card said. The flowers were never the hard part, she said. The flowers were only the sum. The work was in the crossings. Years later, when a visitor from England asked what the machine was really doing, she showed him a single card, held it up to the window so the light came through the holes, and said: it's counting, it's only counting, it counts very carefully and the counting comes out as a rose.</p>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the motif, the colours and the thread shading are decoration. Which thread is on top at every crossing, read from the cloth, is the instrument.</div>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height,CS=8,N=W/CS;
+const PALS=[{warp:[176,36,52],weft:[232,206,150]},{warp:[34,62,104],weft:[226,214,186]},{warp:[44,92,64],weft:[236,212,160]},{warp:[92,40,92],weft:[230,200,170]}];
+let DRAFT,PAL;
+function motif(){const cx=N/2+rr(-6,6),cy=N/2+rr(-8,4),petals=ri(5,8),pr=rr(16,22),tw=rr(0,6),leaves=ri(2,4),lv=[];for(let k=0;k<leaves;k++)lv.push({a:rr(0,6.28),len:rr(18,28),w:rr(5,8)});
+  return (i,j)=>{const dx=i-cx,dy=j-cy,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
+    if(r<4.5)return 1;if(r<pr*(.55+.45*Math.abs(Math.cos(petals*a/2+tw))))return r>pr*.35&&(Math.floor(r)%5===0)?0:1;   // petals, with a vein ring
+    if(Math.abs(dx+6*Math.sin(dy*.08))<1.6&&dy>0&&dy<40)return 1;                                                         // the stem
+    for(const L of lv){const ca=Math.cos(L.a),sa=Math.sin(L.a),u=(dx-ca*(pr+2))*ca+(dy-sa*(pr+2))*sa,v=-(dx-ca*(pr+2))*sa+(dy-sa*(pr+2))*ca;if(u>0&&u<L.len&&Math.abs(v)<L.w*Math.sin(Math.PI*u/L.len))return Math.abs(v)<.6?0:1;}
+    const bd=Math.min(i,j,N-1-i,N-1-j);if(bd===3||bd===5)return 1;                                                         // the border bands
+    return 0;};}
+function draw(opts){opts=opts||{};R=rng(seed);PAL=PALS[ri(0,PALS.length-1)];const m=motif();
+  // the draft: where the motif is, the warp shows in a 5-end satin; elsewhere the weft shows (also a satin, for a damask)
+  DRAFT=[];for(let j=0;j<N;j++){const row=[];for(let i=0;i<N;i++){const fig=m(i,j),sat=((i*2+j)%5===0);row.push(fig?(sat?0:1):(sat?1:0));}DRAFT.push(row);}
+  if(opts.broken!==undefined)for(let j=0;j<N;j++)DRAFT[j]=DRAFT[j].slice();
+  // weave it: each crossing shows the thread on top, shaded along its own direction (a warp float is lit top-to-bottom, a weft float side-to-side)
+  const img=x.createImageData(W,H),d=img.data;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){let up=DRAFT[j][i];if(opts.broken===i)up=0;                                 // KNOWN-BAD: a broken warp end never lifts
+    const c=up?PAL.warp:PAL.weft;
+    for(let v=0;v<CS;v++)for(let u=0;u<CS;u++){const t=up?(v+.5)/CS:(u+.5)/CS,sh=.72+.5*Math.sin(Math.PI*t)-(up?(u===0||u===CS-1?.18:0):(v===0||v===CS-1?.18:0));
+      const p=((j*CS+v)*W+(i*CS+u))*4;d[p]=Math.min(255,c[0]*sh);d[p+1]=Math.min(255,c[1]*sh);d[p+2]=Math.min(255,c[2]*sh);d[p+3]=255;}}
+  x.putImageData(img,0,0);
+  if(!opts.bare){x.fillStyle='rgba(255,255,255,.035)';for(let k=0;k<1500;k++)x.fillRect(rr(0,W),rr(0,H),1,1);}           // a little sheen (ornament)
+  return{N};}
+// read every crossing back from the cloth: the top thread is the one whose shading runs along it
+function readCloth(){const d=x.getImageData(0,0,W,H).data;let ok=0,cols=new Set();const lum=(px,py)=>{const p=(py*W+px)*4;return d[p]+d[p+1]+d[p+2];};
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x0=i*CS,y0=j*CS;const vert=Math.abs(lum(x0+3,y0+1)-lum(x0+3,y0+3))+Math.abs(lum(x0+4,y0+6)-lum(x0+4,y0+4)),horiz=Math.abs(lum(x0+1,y0+3)-lum(x0+3,y0+3))+Math.abs(lum(x0+6,y0+4)-lum(x0+4,y0+4));
+    const up=vert>horiz?1:0;if(up===DRAFT[j][i])ok++;else cols.add(i);}
+  return{ok,total:N*N,badCols:[...cols]};}
+function run(){document.getElementById('seedlbl').textContent='seed '+seed;document.getElementById('perma').href='?seed='+seed;draw();const r=readCloth();
+  window.jacquard={seed,ok:r.ok,total:r.total,allRight:r.ok===r.total};
+  document.getElementById('chk').innerHTML=`<b>self-check, read from the finished cloth:</b> at <b>${r.ok.toLocaleString()}</b> of ${r.total.toLocaleString()} crossings, the thread on top (judged by which way its shine runs) is the one the card said. ${window.jacquard.allRight?'Every crossing matches its card.':'MISMATCH.'}`;}
+window.brokenEnd=i=>{draw({broken:i});const r=readCloth();draw();return r;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

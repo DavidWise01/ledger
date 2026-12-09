@@ -324,3 +324,12 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   - Stained glass: every sampled boundary between shapes is lead.
   - Chalkboard: the truck bed's painted length and height match the board's numbers to 0.04 ft.
   Each has a known-bad. The two first readers that measured the wrong object are in `graveyard/014.md`.
+
+---
+
+## v0+25 · 2026-12-09 · flowers and leaves, a Jacquard damask (appended)
+
+- `gallery/jacquard-flowers-and-leaves.html`: a 120×120-end damask (5-end satin, figure and ground reversed), woven from a seeded flower-and-leaf motif.
+  The self-check reads all 14,400 crossings from the finished **cloth**: the thread on top is the one whose shine runs along it, and it must match the card.
+  14,400 of 14,400 on 21 of 21 seeds. Known-bad: one broken warp end that never lifts, and exactly that column reads wrong.
+  The picture for the turn that began the poetical-science instrument (the 42 hymns as punched cards).

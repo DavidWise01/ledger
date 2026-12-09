@@ -1,5 +1,10 @@
 [
   {
+    "page": "jacquard-flowers-and-leaves.html",
+    "seed": 1804,
+    "label": "flowers and leaves"
+  },
+  {
     "page": "mezzotint-lit-window.html",
     "seed": 3,
     "label": "one window lit"
