@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Batik · the ring after the bell</title>
+<style>
+html,body{margin:0;background:#f1e6cf;color:#2a1a10;font-family:Georgia,"Times New Roman",serif}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 14px 40px}
+h1{font:italic 400 30px/1.1 Georgia,serif;margin:6px 0 2px;text-align:center;color:#5a2410}
+.sub{text-align:center;font:12px/1.4 "Courier New",monospace;letter-spacing:.18em;text-transform:uppercase;color:#7a5a40}
+canvas{display:block;width:100%;height:auto;margin:14px 0;border-radius:4px;box-shadow:0 4px 18px rgba(60,30,10,.25)}
+.bar{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;font:13px "Courier New",monospace}
+button{font:13px "Courier New",monospace;background:#5a2410;color:#f1e6cf;border:0;padding:8px 16px;cursor:pointer;border-radius:4px}
+a{color:#8a3010}
+.eli5{border:2px solid #8a3010;padding:12px 16px;margin:18px 0;background:#f8efdc;font-size:16px;line-height:1.6;border-radius:6px}
+.eli5 b{display:block;font:700 12px "Courier New",monospace;letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px;color:#8a3010}
+.story{font-size:15px;line-height:1.65}.orn{font:italic 11px Georgia,serif;color:#8a7058;text-align:center}
+</style></head><body><div class="wrap">
+<h1>The Ring After the Bell</h1>
+<div class="sub">batik · wax keeps the cloth pale, cracks let the dye in</div>
+<canvas id="c" width="1200" height="760"></canvas>
+<div class="bar"><button id="again">another cloth</button><a id="perma" href="#">this cloth</a><span id="info"></span></div>
+<div class="eli5"><b>Like you’re five</b>Batik is a way of painting cloth with wax. You draw with hot wax where you want the cloth to stay pale, then dip the whole cloth in dye. The dye colours everything except the waxed parts. Wax gets brittle and cracks when the cloth bends, and dye sneaks into the cracks, so the pale shapes end up full of thin dark lines like tree roots: that is called crackle, and every cloth cracks differently. This one shows a boxing ring after the last bell: three ropes, the posts, and the bell. Press the button for another cloth: the dye colour and the crackle change, but there are always three ropes, and a test checks that in the picture’s pixels.</div>
+<div class="story"><b>The story.</b> The cloth hung behind the counter of the gym for as long as anyone could remember, three pale ropes on a dark dye and a bell in the corner. The old trainer said a woman from across the river had made it the night her brother won his only title, by knockout, in the first round, before the crowd had even sat down. She waxed the ropes from memory and dipped it before the wax had set, and it cracked all over. She said that was right: the ropes had been shaking. When the gym closed, the trainer gave it to the youngest fighter there, a girl who had never won a bout, and told her to hang it where she could see it from the ring.</div>
+<div class="orn">ornament: dye colour, crackle and the cloth’s wrinkles are drawn from the seed at runtime; the same seed always gives the same cloth</div>
+</div>
+<script>
+'use strict';
+const c=document.getElementById('c'), g=c.getContext('2d'), W=c.width, H=c.height;
+const lcg=seed=>{ let s=seed>>>0; return ()=>(s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296; };
+const mix=x=>{ x=Math.imul(x^(x>>>16),0x45d9f3b); x=Math.imul(x^(x>>>16),0x45d9f3b); return (x^(x>>>16))>>>0; };
+const DYES=[[38,48,110],[110,30,24],[30,70,50],[70,30,80],[120,70,20],[20,60,90]];
+function draw(seed){ const R=lcg(mix(seed)), dye=DYES[Math.floor(R()*DYES.length)], wax=[240,226,196];
+  // the dyed ground, uneven like real dye
+  g.fillStyle=`rgb(${dye})`; g.fillRect(0,0,W,H);
+  for(let i=0;i<900;i++){ const x=R()*W, y=R()*H, r=20+R()*60, k=.85+R()*.25; g.fillStyle=`rgba(${dye.map(v=>Math.min(255,v*k)|0)},.18)`; g.beginPath(); g.arc(x,y,r,0,6.283); g.fill(); }
+  // the waxed shapes: posts, three ropes, the bell; each drawn as a pale resist with a soft edge
+  const tilt=(R()-.5)*30, ropes=[0,1,2].map(i=>{ const y=250+i*110+R()*16; return {y0:y-tilt,y1:y+tilt}; }), shapes=[];
+  g.fillStyle=`rgb(${wax})`; g.strokeStyle=`rgb(${wax})`; g.lineCap='round';
+  for(const x of [140,W-140]){ g.fillRect(x-22,170,44,460); shapes.push({kind:'post',x}); }
+  ropes.forEach(r=>{ g.lineWidth=26; g.beginPath(); g.moveTo(140,r.y0); g.quadraticCurveTo(W/2,(r.y0+r.y1)/2+24,W-140,r.y1); g.stroke(); });
+  const bx=W-260+R()*40, by=120; g.beginPath(); g.moveTo(bx-60,by+70); g.quadraticCurveTo(bx-58,by,bx,by-6); g.quadraticCurveTo(bx+58,by,bx+60,by+70); g.closePath(); g.fill(); g.beginPath(); g.arc(bx,by+82,12,0,6.283); g.fill();
+  // crackle: dye seeps into the cracked wax; random-walk veins, kept only where wax is
+  const img=g.getImageData(0,0,W,H), d=img.data, isWax=(x,y)=>{ const i=(y*W+x)*4; return d[i]>200&&d[i+1]>190; };
+  const veinMask=new Uint8Array(W*H); let veins=0;
+  for(let v=0;v<420;v++){ let x=Math.floor(R()*W), y=Math.floor(R()*H), a=R()*6.283; if(!isWax(x,y)) continue; veins++;
+    for(let s=0;s<60;s++){ a+=(R()-.5)*1.1; x+=Math.round(Math.cos(a)*2); y+=Math.round(Math.sin(a)*2); if(x<1||y<1||x>=W-1||y>=H-1||!isWax(x,y)) break; veinMask[y*W+x]=1; } }
+  for(let i=0;i<W*H;i++) if(veinMask[i]){ const o=i*4; d[o]=dye[0]*.8; d[o+1]=dye[1]*.8; d[o+2]=dye[2]*.8; }
+  // the cloth's weave, very faint
+  for(let y=0;y<H;y+=3) for(let x=0;x<W;x+=1){ const o=(y*W+x)*4; d[o]*=.97; d[o+1]*=.97; d[o+2]*=.97; }
+  g.putImageData(img,0,0);
+  // where to look for each rope: the middle of the cloth along each rope's curve
+  const ropeMid=ropes.map(r=>[W/2,Math.round(.25*r.y0+.5*((r.y0+r.y1)/2+24)+.25*r.y1)]);
+  window.batik={seed,ropes:3,bell:1,veins,ropeMid,dye};
+  document.getElementById('perma').href='?seed='+seed; document.getElementById('info').textContent='seed '+seed+' · '+veins+' cracks dyed';
+}
+const q=new URLSearchParams(location.search); let seed=parseInt(q.get('seed'),10); if(!Number.isFinite(seed)) seed=43;
+draw(seed);
+document.getElementById('again').onclick=()=>{ seed=(Math.imul(seed,48271)>>>0)%100000+1; history.replaceState(null,'','?seed='+seed); draw(seed); };
+</script></body></html>
