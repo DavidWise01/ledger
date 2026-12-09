@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pixel art · the ice village · generative</title>
+<style>
+  body{margin:0;background:#0c0f1a;color:#e6ecf5;font-family:"Courier New",ui-monospace,monospace}
+  .wrap{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;image-rendering:pixelated;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font-size:13px;color:#9fb0cc}
+  button{font:inherit;background:#1b2238;color:#e6ecf5;border:1px solid #5a6a9a;border-radius:4px;padding:7px 14px;cursor:pointer}
+  a{color:#7fe3c4}
+  .eli5{border:2px solid #5a6a9a;border-radius:8px;padding:1rem 1.3rem;background:#141a2c;font-size:16px;line-height:1.65;font-family:Georgia,serif}
+  .eli5 b{color:#7fe3c4} .story{font-style:italic;line-height:1.75;margin-top:1.2rem;font-family:Georgia,serif}
+  .check{font-size:13px;color:#9fb0cc;margin-top:1rem;line-height:1.6}
+  .orn{font-size:11px;color:#5a6a9a;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1000" height="750"></canvas>
+  <div class="bar"><button id="again">another night on the ice</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> old video games could only show <b>16 colours</b> at once. So how did they make a smooth sky that fades from dark to light? They <b>mixed two colours in a checkerboard pattern</b>, called <b>dithering</b>. Close up it's just dots; step back and your eye blends them into an in-between colour. More light dots means a lighter blend. This picture is drawn on a grid of big square pixels with only 16 colours, and every smooth fade is dithered. Then it <b>checks its own work</b>: on the frozen lake, which fades from bright near the shore to dark in the distance, it counts the light and dark pixels in every little block and makes sure the mix matches how light that spot was meant to be. If the dithering were switched off, the fade would turn into stripes and the count would be wrong.</div>
+  <p class="story">Every January the lake freezes thick enough to drive on, and by the second week a little town grows out on the ice: a dozen fishing houses on skids, dragged out behind pickups and set down over holes drilled with an auger. They have names painted over the doors, the Bait Shack, the Walleye Hilton, Gramps' Place, and at night each one has a lantern or a little heater going, so from the shore the lake looks like a second, smaller town with its lights on. The boy who drew this one had a handheld game that could show sixteen colours, and he copied the view from the shore on graph paper one square at a time, a dark green for the pines, three blues for the sky, and the trick from the game's sunsets: when he wanted a colour in between, he alternated two, like a checkerboard. He did the whole lake that way, light near the shore and darker toward the far side, and his grandfather, who had built the Walleye Hilton, held the graph paper out at arm's length and said, there, that's the ice, that's exactly how it goes grey before it goes black. The aurora was the hardest part. He only had one green.</p>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the houses, trees, aurora, stars and their colours are decoration. The dither count on the ice is the instrument.</div>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const cv=document.getElementById('c'),x=cv.getContext('2d'),S=5,GW=200,GH=150;
+const PAL=['#0b0e1c','#141c38','#223060','#3b5196','#6a86c8','#a8c0ea','#e6eefa','#0f2a1e','#1e4a33','#3fa36a','#7fe3c4','#5a3a2a','#a0602e','#e0a040','#ffe08a','#c03a3a'];
+const BAYER=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+let G,HZ,ICE;
+function put(i,j,c){if(i>=0&&j>=0&&i<GW&&j<GH)G[j*GW+i]=c;}
+function dith(i,j,a,b,t,noDither){const th=(BAYER[j%4][i%4]+.5)/16;return noDither?(t>=.5?b:a):(t>th?b:a);}
+function draw(opts){opts=opts||{};R=rng(seed);G=new Uint8Array(GW*GH);HZ=ri(64,78);
+  // sky: three bands, each a dithered fade between two palette blues
+  for(let j=0;j<HZ;j++){const t=j/HZ;for(let i=0;i<GW;i++){const u=t*3,k=Math.min(2,Math.floor(u)),f=u-k;put(i,j,dith(i,j,[0,1,2][k],[1,2,3][k],f));}}
+  for(let s=0;s<70;s++)put(ri(0,GW-1),ri(0,HZ-20),R()<.2?6:5);                                     // stars
+  const ax=rr(0,6),aw=rr(.03,.06);for(let i=0;i<GW;i++){const top=Math.round(8+10*Math.sin(i*aw+ax)+6*Math.sin(i*aw*2.7+ax)),len=ri(10,22);   // the aurora: one green, dithered thin
+    for(let j=Math.max(0,top);j<top+len&&j<HZ-10;j++){const f=1-(j-top)/len;if((BAYER[j%4][i%4]+.5)/16<f*.7)put(i,j,j-top<3?10:9);}}
+  const mx=ri(130,180),my=ri(12,24);for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++)if(i*i+j*j<=36)put(mx+i,my+j,6);
+  // far shore: pines
+  for(let i=0;i<GW;i++){const h=ri(2,4);for(let j=HZ-h;j<HZ;j++)put(i,j,7);}
+  for(let k=0;k<ri(14,22);k++){const px=ri(2,GW-3),ht=ri(6,14);for(let j=0;j<ht;j++){const w=Math.floor(j/3);for(let d=-w;d<=w;d++)put(px+d,HZ-ht+j,j<2?8:7);}}
+  // the ice: one long dithered fade from near-black at the far shore to pale at our feet
+  ICE={a:2,b:5};for(let j=HZ;j<GH;j++){const t=(j-HZ)/(GH-1-HZ);for(let i=0;i<GW;i++)put(i,j,dith(i,j,ICE.a,ICE.b,t,opts.noDither));}
+  // the fishing houses (kept off the left strip, which is the instrument's sample)
+  const n=ri(6,10),houses=[];for(let k=0;k<n;k++){const d=R(),y=Math.round(HZ+6+d*d*(GH-HZ-30)),w=Math.round(6+d*12),h=Math.round(5+d*9),xx=ri(48,GW-w-2);houses.push({xx,y,w,h});}
+  houses.sort((a,b)=>a.y-b.y).forEach(({xx,y,w,h})=>{const body=[11,12,15][ri(0,2)];for(let j=0;j<h;j++)for(let i=0;i<w;i++)put(xx+i,y-h+j,body);
+    for(let i=-1;i<=w;i++)put(xx+i,y-h-1,1);for(let i=0;i<w;i++)put(xx+i,y-h-2,i%2?1:0);
+    const wx=xx+Math.floor(w/2)-1,wy=y-h+Math.floor(h/3);put(wx,wy,14);put(wx+1,wy,14);put(wx,wy+1,13);put(wx+1,wy+1,13);
+    for(let r=1;r<4;r++)for(let i=-r;i<=r+1;i++)if((BAYER[(y+r)%4][(wx+i)&3]+.5)/16<.35/r)put(wx+i,y+r,13);});        // window light on the ice
+  // paint the grid as big square pixels
+  const rgb=PAL.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));const img=x.createImageData(GW*S,GH*S),d=img.data;
+  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const c=rgb[G[j*GW+i]];for(let v=0;v<S;v++)for(let u=0;u<S;u++){const p=(((j*S+v)*GW*S)+(i*S+u))*4;d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];d[p+3]=255;}}
+  x.putImageData(img,0,0);return{houses:n};}
+// read the ice back from the painted canvas: in each 4x4 block of the left strip, the share of pale pixels must equal the intended lightness
+function readIce(){const d=x.getImageData(0,0,GW*S,GH*S).data,pale=[1,3,5].map(i=>parseInt(PAL[ICE.b].slice(i,i+2),16));let worst=0,blocks=0,cols=new Set();
+  for(let j=0;j<GH*S;j+=S)for(let i=0;i<GW*S;i+=S){const p=((j+2)*GW*S+(i+2))*4;cols.add(d[p]+','+d[p+1]+','+d[p+2]);}
+  for(let J=Math.ceil(HZ/4)*4;J+4<=GH;J+=4)for(let I=0;I+4<=40;I+=4){let n=0,ts=0;for(let j=J;j<J+4;j++)for(let i=I;i<I+4;i++){const p=((j*S+2)*GW*S+(i*S+2))*4;if(d[p]===pale[0]&&d[p+1]===pale[1]&&d[p+2]===pale[2])n++;ts+=(j-HZ)/(GH-1-HZ);}
+    const err=Math.abs(n/16-ts/16);worst=Math.max(worst,err);blocks++;}
+  return{worst,blocks,colours:cols.size};}
+function run(){document.getElementById('seedlbl').textContent='seed '+seed;document.getElementById('perma').href='?seed='+seed;draw();const r=readIce();
+  window.pixel={seed,worst:+r.worst.toFixed(4),blocks:r.blocks,colours:r.colours,ok:r.worst<=1/16+1e-9&&r.colours<=16};
+  document.getElementById('chk').innerHTML=`<b>self-check, read from the finished picture:</b> ${r.colours} colours on screen (limit 16) · in ${r.blocks} blocks of ice, the share of pale pixels matches the intended lightness to within <b>${(r.worst*16).toFixed(2)}/16</b> (limit 1/16). ${window.pixel.ok?'The dither holds.':'MISMATCH.'}`;}
+window.noDither=()=>{draw({noDither:1});const r=readIce();draw();return r;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

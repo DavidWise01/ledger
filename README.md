@@ -300,3 +300,14 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   between its corners, not the circle, and the expected edge is that chord, projected. The outer 45% of edges are scored (inner rings hide behind the far sheet):
   12 of 12 boards, every edge at equal proper distance. Known-bad: rings equally spaced in plain radius fit at most 52% of the same edges.
 - `gallery/index.html`: a card for the other session's engraving (v0+17), which had none.
+
+---
+
+## v0+22 · 2026-12-09 · the ice village; marbling read from its rings (appended)
+
+- `gallery/pixel-ice-village.html`: 16-colour pixel art on a 200×150 grid, with every fade Bayer-dithered.
+  The self-check reads the ice from the finished **pixels**: in each 4×4 block of a reserved strip, the share of pale pixels must match the intended lightness
+  within 1/16, with 16 or fewer colours on screen (31 of 31 seeds). Known-bad: dither off, and the ice bands into stripes (7.3/16 off).
+- `tests/gallery_h1_ebru_test.py`: marbling's bobber drops measured from the painted rings. Edges are read along 180 rays at the half-coverage crossing,
+  sub-pixel: the worst edge error is 0.17 px, and the drawn rings hold πr² apart from polygon corners (1.14%). Known-bad: a drop that pushes paint without keeping area grows the red ring by 92% or more.
+  Two earlier readers are in `graveyard/013.md`: comb-area (a shear carries paint across the frame) and pixel-count (it loses edge pixels).

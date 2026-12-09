@@ -60,3 +60,8 @@ Totals: PAINT 11 · MODEL 5 (op art, marbling, knotwork, glass, chalkboard) · C
 
 op art: MODEL → PAINT (outer rings; inner rings unread, behind the far sheet). papercut-lighthouse and engraving-lightning-rod (other session) counted as PAINT.
 Totals: PAINT 14 · MODEL 4 (marbling, knotwork, glass, chalkboard) · COUNT 0.
+
+## Update 5 · 2026-12-09 (appended)
+
+marbling: MODEL → PAINT. pixel-ice-village added as PAINT. The other session's neon and batik (v0+20, v0+21) report pixel checks of their own.
+Totals among the pages graded here: PAINT 16 · MODEL 3 (knotwork, glass, chalkboard) · COUNT 0.
