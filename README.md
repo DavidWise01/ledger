@@ -181,3 +181,14 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
 - `gallery/linocut-radio.html`: the last early picture, now generative (two plates, red off register, new pull each load).
 - The gallery's front page now has a **shelf**: seed links to the exact pulls sent each turn.
 - `.github/workflows/tests.yml`: every push runs the kernel (`make test`), both colour verifiers, and all nine browser suites.
+
+---
+
+## v0+8 · 2026-12-09 · marbling, the shelf as a file, and the light (appended)
+
+[![tests](https://github.com/DavidWise01/ledger/actions/workflows/tests.yml/badge.svg)](https://github.com/DavidWise01/ledger/actions/workflows/tests.yml)
+
+- `gallery/marbling-bobber.html`: ebru. Each drop moves the floating paint by p → c + (p − c)·√(1 + r²/|p − c|²), which preserves area
+  exactly. The page checks itself: a square keeps 10,000 px² under a drop and under a comb, and a wrong rule inflates it 81% (the known-bad).
+- `gallery/shelf.json`: the shelf is now one line per seed; `tests/shelf_test.py` checks every entry points at a real page.
+- The badge above is CI's light: green when every suite passes.

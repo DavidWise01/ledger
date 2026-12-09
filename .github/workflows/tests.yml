@@ -26,3 +26,5 @@ jobs:
       - run: python tests/gallery_stipple_test.py "$PWD/gallery"
       - run: python tests/gallery_glass_test.py "$PWD/gallery"
       - run: python tests/gallery_linocut_test.py "$PWD/gallery"
+      - run: python tests/gallery_ebru_test.py "$PWD/gallery"
+      - run: python tests/shelf_test.py
