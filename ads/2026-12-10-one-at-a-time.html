@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"137.5 degrees. Not one less." · a print ad</title>
+<style>
+  body{margin:0;background:#2b2722;font-family:Georgia,"Times New Roman",serif;color:#1d1914}
+  .page{max-width:820px;margin:2rem auto 3rem;background:#f3ecdc;box-shadow:0 24px 60px rgba(0,0,0,.55);padding:3.2rem 3.6rem 2.6rem;position:relative}
+  .page:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.25),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(120,90,50,.12),transparent 55%)}
+  .tag{font:11px "Courier New",monospace;letter-spacing:.24em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+  h1{font-weight:normal;font-size:clamp(34px,6vw,58px);line-height:1.04;text-align:center;margin:1.1rem 0 .4rem;letter-spacing:-.01em}
+  h1 i{color:#a8322a}
+  .sub{text-align:center;font-style:italic;font-size:19px;color:#4a4033;margin-bottom:1.6rem}
+  canvas{display:block;width:100%;height:auto;margin:0 auto 1.6rem;background:#f3ecdc}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem;font-size:16px;line-height:1.62}
+  @media(max-width:640px){.page{padding:2rem 1.4rem}.cols{grid-template-columns:1fr}}
+  .cols p:first-child:first-letter{float:left;font-size:58px;line-height:.85;padding:.3rem .4rem 0 0;color:#a8322a}
+  .sig{margin-top:2rem;border-top:2px solid #1d1914;padding-top:.9rem;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem}
+  .brand{font-size:26px;letter-spacing:.08em;text-transform:uppercase}
+  .brand small{display:block;font-size:11px;letter-spacing:.3em;color:#7b6a4f}
+  .links{font:12px "Courier New",monospace;line-height:1.7}
+  .links a{color:#a8322a}
+  .eli5{margin-top:1.6rem;border:2px solid #1d1914;padding:.9rem 1.1rem;font-size:15.5px;line-height:1.6;background:#ece2cc}
+  .eli5 b{color:#a8322a}
+  .orn{margin-top:1.2rem;font:10.5px "Courier New",monospace;letter-spacing:.14em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="tag">ornament · labelled as ornament · an advertisement, in the manner of 1968</div>
+  <h1>137.5 degrees.<br><i>Not one less.</i></h1>
+  <div class="sub">She drew it one seed at a time. So does the flower.</div>
+  <canvas id="ad" width="1400" height="660"></canvas>
+  <div class="cols">
+    <p>A sunflower lays its seeds one at a time, each turned the golden angle from the last and set a little further out, so no two ever line up and the head fills without a gap. Our batik is drawn the same way, a hundred and fifty seeds in wax under the indigo, and then it reads its own cloth: finds every pale seed, finds the middle, and measures the turn. Golden to a fortieth of a degree on every cloth. Turn the seeds 137.0° instead, half a degree short, and it says so.</p>
+    <p>And the pendulum floor got more honest about itself. We had blamed a half-fallen peg. We counted, and the floor had read every peg right on two hundred nights; the slip was in the sum afterwards, which about one night in 250 called a good floor wrong. Now it starts its ruler where the chalk line really sits, and knows its latitude to within one degree.</p>
+  </div>
+  <div class="sig">
+    <div class="brand">The Ledger<small>instruments that check themselves</small></div>
+    <div class="links">see it working:<br>
+      <a href="../gallery/batik-sunflower.html">the dyer's sunflower</a> · <a href="../gallery/foucault-pendulum-pegs.html">the pit, recounted</a><br>
+      <a href="../graveyard/">the graveyard</a> · <a href="index.html">all the ads</a></div>
+  </div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this is a pretend old magazine advert about this turn's work. On the left, a sunflower's seeds drawn one at a time, each turned a little more than a third of the way round from the one before, so they make curly lines without ever lining up. On the right, a little ruler on a ring of pegs, showing where the counting should start. The words say the sunflower picture checks its own seeds, and the pendulum page now counts from the right place.</div>
+  <div class="orn">the headline, the copy, the drawing and the brand are ornament · every claim in the copy is a test on the linked pages</div>
+</div>
+<script>
+'use strict';
+/* the product shot: 300 seeds at the golden angle on indigo; a ring of pegs with the chalk line falling between two (drawn once, deterministic) */
+const c=document.getElementById('ad'),x=c.getContext('2d'),W=c.width,H=c.height,G=Math.PI*(3-Math.sqrt(5));
+x.fillStyle='#f3ecdc';x.fillRect(0,0,W,H);x.fillStyle='#1c2a57';x.fillRect(40,40,600,560);
+for(let k=1;k<=300;k++){const r=15*Math.sqrt(k),t=k*G;x.fillStyle=k<=12?'#f0b54a':'#eee2c6';x.beginPath();x.arc(340+r*Math.cos(t),320+r*Math.sin(t),5+3*k/300,0,7);x.fill();}
+x.fillStyle='#d9cfbb';x.fillRect(720,40,640,560);const cx=1040,cy=320,RP=220;
+for(let k=0;k<60;k++){const a=k*Math.PI/30;x.fillStyle='#3b2a1a';x.beginPath();x.arc(cx+RP*Math.cos(a),cy+RP*Math.sin(a),7,0,7);x.fill();}
+const st=0.4*Math.PI/30;x.strokeStyle='#ffffff';x.lineWidth=3;x.setLineDash([12,8]);x.beginPath();x.moveTo(cx-Math.cos(st)*240,cy-Math.sin(st)*240);x.lineTo(cx+Math.cos(st)*250,cy+Math.sin(st)*250);x.stroke();x.setLineDash([]);
+x.strokeStyle='#e0533a';x.lineWidth=5;x.beginPath();x.arc(cx,cy,RP+26,st,Math.PI/30);x.stroke();x.font='italic 22px Georgia';x.fillStyle='#e0533a';x.fillText('φ',cx+RP+40,cy+18);
+x.font='italic 24px Georgia';x.fillStyle='#7b3a20';x.textAlign='center';x.fillText('one seed at a time · count from where the line really falls',W/2,H-22);
+</script>
+</body>
+</html>

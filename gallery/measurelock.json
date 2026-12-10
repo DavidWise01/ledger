@@ -868,6 +868,20 @@
 "foucault.lat": 37.43,
 "foucault.latPlan": 36.75,
 "foucault.dir": 1,
-"foucault.ok": true
+"foucault.ok": true,
+"foucault2.n": 80,
+"foucault2.lat": 37.24,
+"foucault2.latPlan": 36.75,
+"foucault2.err": 0.496,
+"foucault2.errV0": 0.684,
+"foucault2.phi": 1.653,
+"foucault2.ok": true
+},
+"batik-sunflower.html?seed=1618": {
+"sunflower.alpha": 137.523,
+"sunflower.lin": 0.027,
+"sunflower.centreErr": 0.02,
+"sunflower.n": 150,
+"sunflower.ok": true
 }
 }

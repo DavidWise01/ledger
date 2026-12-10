@@ -28,6 +28,15 @@
   <div class="orn">ornament · labelled as ornament: the marble, the pit's rim and its brass rail, the chalk line and time, the bob and its shadow, the fallen pegs' bodies, the wash. Each peg place on the finished pixels judged standing or fallen by the darkness at its base; the fallen pegs counted and their direction from the chalk line read; the swing's turn (2° a peg) over the printed hours, against 15.0411° an hour × sin(latitude), is the instrument. Checked in Node first: over 8–12 hours with 180 pegs the count gives the latitude to 0.87°. Peg places come from the plan.</div>
 </div>
 
+<!-- ═══ v0+1 · 2026-12-10 · appended: the count read from the right edge of its bin ═══ -->
+<div class="wrap" style="border-top:2px solid #8d7d5e;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · the right bin</div>
+  <div class="bar"><button id="kb3">known-bad: pegs knocked for a city only 3° further north</button></div>
+  <div class="check" id="chk2">recounting…</div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> the pegs stand 2 degrees apart, so counting fallen pegs is like measuring with a ruler that only has a mark every 2 centimetres. If 57 pegs fell on one side, the swing turned somewhere between two marks, and the fair guess is the middle of that gap. The first version of this page guessed a little too far along, almost a whole mark too far, because it started counting from the wrong place: it forgot that the chalk line usually sits partway between two pegs, not right on one. Most nights that didn't matter, but about one night in 250 it pushed the answer more than 2 degrees off and the page wrongly said MISMATCH. This part counts again, but first measures how far the chalk line sits from the next peg, and starts the ruler there. Now the guess is never more than about one degree of latitude off, so the bar can be tightened from 2 degrees to 1.2. To prove the tighter bar still means something, it checks that pegs knocked for a city just 3 degrees further north get caught.</div>
+  <div class="orn">ornament · labelled as ornament: none new. The first version's count is kept as it was (v0 is frozen) and read beside this one. Here the fallen count n on the finished pixels (unchanged), plus φ, the angle from the chalk line to the first peg past it (in (0, 2]°), give the swing's turn as φ + n − 1 degrees: the middle of the only interval that count allows. Against 15.0411° an hour × sin(latitude), bar 1.2°, is the instrument. Measured in Node first, 20 000 nights: v0's 2·(n/2) + 1 is off by up to 2.8° and fails the 2° bar on 0.41% of them; φ + n − 1 is off by at most 0.92°, and a city 3° further north is caught on all 20 000.</div>
+</div>
+
 <script>
 'use strict';
 const qs=new URLSearchParams(location.search);
@@ -64,6 +73,18 @@ document.getElementById('kb').onclick=()=>{const k=knownBadNorth();document.getE
 document.getElementById('kb2').onclick=()=>{const k=knownBadWay();document.getElementById('chk').innerHTML+=`<br>known-bad (the swing turned anticlockwise, as it would south of the equator): ${k.caught?'caught':'NOT CAUGHT'}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+'use strict';
+/* v0+1 · the turn read as the middle of its interval: the first peg past the chalk line sits φ degrees on, so n/2 fallen pegs a side mean a turn in [φ + n − 2, φ + n) */
+function phiDeg(){const S=((PL.start/DEG)%2+2)%2;let ph=2-S;if(ph<=0.0001/DEG)ph+=2;return ph;}   /* a peg within 0.0001 rad of the line is not knocked (as fallen() draws it) */
+function judge2(r){const th=phiDeg()+r.n-1,s=th/(RATE*PL.T),lat=s<=1?Math.asin(s)/DEG:NaN;return{lat,ok:r.dir===1&&Math.abs(lat-PL.lat)<=1.2,n:r.n,dir:r.dir,th};}
+function report1(){const r=read(),j=judge2(r),j0=judge(r);
+  window.foucault2={seed,n:j.n,lat:+(j.lat||0).toFixed(2),latPlan:+PL.lat.toFixed(2),err:+Math.abs((j.lat||0)-PL.lat).toFixed(3),errV0:+Math.abs((j0.lat||0)-PL.lat).toFixed(3),phi:+phiDeg().toFixed(3),ok:j.ok};
+  document.getElementById('chk2').innerHTML=`<b>recounting from the right edge:</b> the chalk line sits ${phiDeg().toFixed(2)}° short of the next peg, so ${j.n} pegs down means the swing turned ${j.th.toFixed(1)}° (±1°), which puts the museum at ${(j.lat||0).toFixed(2)}° north (drawn at ${PL.lat.toFixed(2)}°, ${Math.abs((j.lat||0)-PL.lat).toFixed(2)}° off, bar 1.2°; the first version's count said ${(j0.lat||0).toFixed(2)}°). ${j.ok?'The floor knows where it is, closer.':'MISMATCH.'}`;}
+const run1=run;run=function(){run1();report1();};report1();
+window.knownBadNorth3=()=>{draw({lat:Math.min(89,PL.lat+3)});const j=judge2(read());draw();return{lat:j.lat,caught:!j.ok};};
+document.getElementById('kb3').onclick=()=>{const k=knownBadNorth3();document.getElementById('chk2').innerHTML+=`<br>known-bad (pegs knocked as if 3° further north): the floor reads ${(k.lat||0).toFixed(2)}°: ${k.caught?'caught':'NOT CAUGHT'}.`;};
 </script>
 </body>
 </html>

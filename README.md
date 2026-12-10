@@ -795,3 +795,29 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   is judged standing or fallen and the fallen ones' direction read: the latitude within 1.84° on 61 of 61 nights (bar 2°), always clockwise.
   Known-bads, 61/61 each: pegs knocked for a city 20° further north; the swing turning the southern way.
 - `ads/2026-12-10-where-on-earth.html`: this turn's print ad.
+
+---
+
+## v0+73 · 2026-12-10 · the Foucault count, read from the right edge of its bin (appended)
+
+- Measured first: on 201 nights the page's pixel reader counted every fallen peg exactly. My guess, a half-fallen peg, was wrong. The error was
+  in the formula after the count: n fallen pegs allow any turn in [φ + n − 2, φ + n), with φ the gap from the chalk line to the next peg, and v0 read
+  n + 1 regardless. Node, 20 000 nights: v0 is off by up to 2.8° and wrongly says MISMATCH on 0.41% of them; φ + n − 1 is off by at most 0.92°.
+- `gallery/foucault-pendulum-pegs.html` v0+1 (v0 frozen): the recount, bar tightened from 2° to 1.2°. 120/120 within 0.74°; v0's five false-alarm
+  nights in the first 3000 (354, 414, 566, 1380, 1697) all read right; known-bad, a city only 3° further north, caught 120/120. graveyard/035.md.
+
+## v0+74 · 2026-12-10 · measured, not changed: the weighted chain's weight, and CI time
+
+- Weighted chain, 120 drawings: the weight's error is unbiased (mean +0.4%, sd 4.2%) and doesn't depend on how long the halves are (correlation −0.05).
+  It is entirely the error in where the fit puts each half's lowest point (sd 3.8 px), divided by how far beyond the middle that point is: correlation
+  1.0. Short offsets and flat chains do worst. No page change.
+- CI pages job, last run: 29.1 min. The two biggest single steps are the smoke test (4.5 min) and the garden test (4.5 min), then the rainbow test (2.4);
+  the 67 gallery tests together take 22.6 min.
+
+## v0+75 · 2026-12-10 · one at a time, a batik sunflower (appended)
+
+- `gallery/batik-sunflower.html`: wax and indigo, 150 seeds laid down one at a time, each 137.508° round from the last and √k out. Checked in Node first.
+  On the finished pixels: every pale seed found (150/150), the centre found as the point where squared distance climbs in a straight line with order
+  (within 0.09 px), the median turn among the 30 innermost within 0.025° of the golden angle on 61/61 cloths (bar 0.25°). Known-bads 61/61 each: seeds
+  turned 137.0°; seeds spaced evenly outward like a coiled rope.
+- `ads/2026-12-10-one-at-a-time.html`: this turn's print ad.
