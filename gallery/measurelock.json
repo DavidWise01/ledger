@@ -883,5 +883,13 @@
 "sunflower.centreErr": 0.02,
 "sunflower.n": 150,
 "sunflower.ok": true
+},
+"wayang-golden-shadow.html?seed=1984": {
+"shadow.n": 41,
+"shadow.ratio": 1.61685,
+"shadow.err": 0.00073,
+"shadow.bal": true,
+"shadow.match": true,
+"shadow.ok": true
 }
 }

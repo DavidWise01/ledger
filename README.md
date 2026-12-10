@@ -821,3 +821,18 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   (within 0.09 px), the median turn among the 30 innermost within 0.025° of the golden angle on 61/61 cloths (bar 0.25°). Known-bads 61/61 each: seeds
   turned 137.0°; seeds spaced evenly outward like a coiled rope.
 - `ads/2026-12-10-one-at-a-time.html`: this turn's print ad.
+
+---
+
+## v0+76 · 2026-12-10 · the golden shadow, I-13 first (appended)
+
+- `i13/shadow.i13`, written in I-13 and run in the H1.1 VM built from source (DavidWise01/I13-H1.1 at b246828; transcript in `i13/shadow.run.txt`).
+  The square lattice walked under a line of slope s, each step right (a long gap in the shadow) or up (a short one). s comes from its own equation
+  s² + s − 1 = 0 by Newton (residual −1.1e−16), never from Fibonacci numbers; the walk's counts are checked against Fibonacci numbers made
+  separately. At every second Fibonacci length out to 2584 steps the walk's rights and ups are consecutive Fibonacci numbers (1597 and 987; ratio
+  1.6180344). KNOWN-BADS all come back 0: 3/5 (fails by 21 steps), 0.62 (by 1597), 0.618 (by 377). A fraction near enough fools a short look; the
+  depth needed to catch it is how near it is. 485,203 steps, call depth 2587 of 4096.
+- `gallery/wayang-golden-shadow.html`: the same shadow as a shadow play. On the finished pixels: 41 rod shadows found, the order read equals the order
+  drawn on 61/61 nights, long ÷ short within 0.215% of φ (bar 0.5%). Known-bads 61/61 each: the line at 3/5; the same gaps shuffled (balance fails).
+  graveyard/036.md.
+- `ads/2026-12-10-the-golden-slant.html`: this turn's print ad.

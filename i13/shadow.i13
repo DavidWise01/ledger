@@ -1,0 +1,57 @@
+// THE SHADOW · v0 · 2026-12-10
+// The square lattice, walked along a line of slope s, cast onto that line.
+// Each step of the walk is right (one long gap in the shadow) or up (one short gap).
+// The long/short gap ratio is 1/s. The question the walk answers: is the line's slope
+// the golden one, irrational, or only a fraction close to it?
+// s comes from its own equation s*s + s - 1 = 0 (Newton), never from Fibonacci numbers.
+// The answer is read against Fibonacci numbers made separately (fib). Two sources, one check.
+
+def newton(I g, I n) {
+    if n == 0 {
+        -> g
+    }
+    -> newton(g - (g * g + g - 1) / (2 * g + 1), n - 1)
+}
+
+// rights taken in k steps, staying under the line: up when the next row is still under it
+def walk(I s, I x, I y, I k) {
+    if k == 0 {
+        -> x
+    }
+    if y + 1 <= s * x {
+        -> walk(s, x, y + 1, k - 1)
+    }
+    -> walk(s, x + 1, y, k - 1)
+}
+
+def fib(I a, I b, I n) {
+    if n == 0 {
+        -> a
+    }
+    -> fib(b, a + b, n - 1)
+}
+
+// at a walk of length F(m), a golden walk has taken exactly F(m-1) rights and F(m-2) ups
+def holds(I s, I m) {
+    -> walk(s, 0, 0, fib(0, 1, m)) == fib(0, 1, m - 1)
+}
+
+// every second Fibonacci length, out to 2584 steps
+def golden(I s) {
+    -> holds(s, 8) * holds(s, 10) * holds(s, 12) * holds(s, 14) * holds(s, 16) * holds(s, 18)
+}
+
+I S <- newton(1, 40)
+I S_EQUATION <- S * S + S - 1
+I RIGHTS <- walk(S, 0, 0, 2584)
+I UPS <- 2584 - RIGHTS
+I GAP_RATIO <- RIGHTS / UPS
+I GOLDEN_OK <- golden(S)
+
+// KNOWN-BADS: each must come back 0. A fraction near the golden slope fools a short walk
+// and is caught by a longer one: 3/5 at 21 steps, 0.618 at 377, 0.62 at 1597.
+I BAD_060 <- golden(0.6)
+I BAD_0618 <- golden(0.618)
+I BAD_062 <- golden(0.62)
+I KNOWN_BAD_CAUGHT <- (BAD_060 == 0) * (BAD_0618 == 0) * (BAD_062 == 0)
+I RIVER_OUT <- GOLDEN_OK * KNOWN_BAD_CAUGHT

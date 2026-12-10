@@ -93,6 +93,7 @@ jobs:
       - run: python tests/gallery_foucault_test.py "$PWD/gallery"
       - run: python tests/gallery_foucault_recount_test.py "$PWD/gallery"
       - run: python tests/gallery_sunflower_test.py "$PWD/gallery"
+      - run: python tests/gallery_wayang_test.py "$PWD/gallery"
       - run: python tests/pages_smoke_test.py
       - if: always()
         uses: actions/upload-artifact@v4

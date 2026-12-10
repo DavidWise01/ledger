@@ -1,0 +1,15 @@
+# shadow.i13, run in the I13 H1.1 VM: DavidWise01/I13-H1.1 at commit b246828, built from source (cargo build --release --bin i13), 2026-12-10.
+# command: i13 run i13/shadow.i13
+
+RUN OK · 485203 step(s) · peak stack 8 · call depth 2587
+S = 0.6180339887498948
+S_EQUATION = -0.00000000000000011102230246251565
+RIGHTS = 1597
+UPS = 987
+GAP_RATIO = 1.618034447821682
+GOLDEN_OK = 1
+BAD_060 = 0
+BAD_0618 = 0
+BAD_062 = 0
+KNOWN_BAD_CAUGHT = 1
+RIVER_OUT = 1
