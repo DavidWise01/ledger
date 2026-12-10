@@ -12,7 +12,7 @@ jobs:
       - run: node tests/purple_verify.js && node tests/mimzy_verify.js
   pages:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35   # raised 2026-12-10: the suite outgrew 20 min (the smoke step was cut off at the end); splitting it into parallel jobs is the better fix
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
