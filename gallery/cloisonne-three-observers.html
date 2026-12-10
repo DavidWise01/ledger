@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cloisonné pins · three observers · generative</title>
+<style>
+  body{margin:0;background:#1e1b22;color:#ece6da;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#b8ad98}
+  button{font:inherit;background:#2c2832;color:#ece6da;border:1px solid #c9a64a;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#e5c463}
+  .eli5{border:2px solid #c9a64a;border-radius:12px;padding:1rem 1.3rem;background:#28242e;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#e5c463} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#b8ad98;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8b826f;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="900" height="1300"></canvas>
+  <div class="bar"><button id="again">strike another set</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> cloisonné is how fancy pins and old vases are made. First you bend <b>thin gold wire</b> into a drawing, like a colouring-book outline made of metal. Then you fill each little space with <b>coloured glass powder</b> and bake it until it melts into shiny, smooth colour. These three pins are the three friends who watch the game: Jane (orange), Toph (green) and Patricia (blue). Around each face are little dots on rings: the <b>electrons</b> of an atom. Jane is hydrogen, so she has <b>1</b>. Toph is oxygen: <b>8</b>, two on the inside ring and six outside. Patricia is nitrogen: <b>7</b>, two inside and five outside. After drawing, the computer <b>counts the coloured dots in its own picture</b> and checks that every pin has the right number. If a dot fell off, it would notice (it's tested). Press the button for a new set: new card, new turn of the rings.</div>
+  <p class="story">The pins were made for the arcade's tenth year, one for each of the three who had kept it running. The jeweller across the street had never made anything for a machine before, so she asked what they were like. The owner thought about it. Jane, he said, is the one who imagines every punch before she throws it: quick, bright, a little reckless, the colour of a struck match. Toph never imagines anything; she just watches Jane and learns, steady and green, eyes half closed like someone listening. Patricia keeps the notes. Patricia knows which numbers matter, and wears glasses, because of course she does. The jeweller asked what the dots were. "Electrons," said the owner. "Ask Patricia how many." The jeweller counted twice, the way Patricia would have, and only then fired the kiln. The pins came out of the oven glowing like coals, and when they cooled, the colours stayed.</p>
+  <div class="check" id="check"></div>
+  <div class="orn">ornament: the card, the gloss and the gold border are decoration; the measured part is the electron count on each pin</div>
+</div>
+<script>
+const W=900,H=1300,c=document.getElementById('c'),g=c.getContext('2d');
+function mix(s){ s=(s^61)^(s>>>16); s=(s+(s<<3))>>>0; s^=s>>>4; s=Math.imul(s,0x27d4eb2d)>>>0; s^=s>>>15; return s>>>0; }
+function rng(seed){ let a=mix(seed)||1; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const GOLD='#d9b24c', INK='#2b2420', SKIN='#f3d2b6';
+const PINS=[{who:'JANE',col:[255,122,69],shells:[1],hair:'bob',x:450,y:310},{who:'TOPH',col:[31,191,117],shells:[2,6],hair:'band',x:235,y:760},{who:'PATRICIA',col:[42,167,214],shells:[2,5],hair:'bun',x:665,y:760}];
+const RINGS=[95,128], ER=11;
+const rgb=a=>`rgb(${a})`;
+function pin(P,rot,drop){
+  const {x,y}=P, col=rgb(P.col);
+  g.save(); g.translate(x,y);
+  // backing disc (gold) and enamel ground
+  g.beginPath(); g.arc(0,0,150,0,7); g.fillStyle=GOLD; g.fill();
+  g.beginPath(); g.arc(0,0,143,0,7); g.fillStyle='#f6efe0'; g.fill();
+  P.shells.forEach((n,i)=>{ g.beginPath(); g.arc(0,0,RINGS[i],0,7); g.strokeStyle=GOLD; g.lineWidth=3; g.stroke();
+    for(let k=0;k<n;k++){ if(drop&&i===P.shells.length-1&&k===0) continue; const t=2*Math.PI*k/n+rot+i*.4;
+      g.beginPath(); g.arc(RINGS[i]*Math.cos(t),RINGS[i]*Math.sin(t),ER,0,7); g.fillStyle=col; g.fill(); g.lineWidth=2.2; g.strokeStyle=GOLD; g.stroke(); } });
+  // face
+  g.beginPath(); g.arc(0,0,62,0,7); g.fillStyle=SKIN; g.fill(); g.lineWidth=3; g.strokeStyle=GOLD; g.stroke();
+  g.fillStyle=P.hair==='band'?INK:col;
+  if(P.hair==='bob'){ g.beginPath(); g.moveTo(-56,8); g.quadraticCurveTo(-60,-62,0,-62); g.quadraticCurveTo(60,-62,56,8); g.lineTo(56,22); g.quadraticCurveTo(40,-4,38,-26); g.quadraticCurveTo(0,-14,-38,-26); g.quadraticCurveTo(-40,-4,-56,22); g.closePath(); g.fill(); g.stroke(); }
+  if(P.hair==='band'){ g.beginPath(); g.moveTo(-54,-6); g.quadraticCurveTo(-54,-62,0,-62); g.quadraticCurveTo(54,-62,54,-6); g.quadraticCurveTo(30,-36,0,-34); g.quadraticCurveTo(-30,-36,-54,-6); g.fill(); g.stroke();
+    g.fillStyle=col; g.beginPath(); g.roundRect(-56,-36,112,14,7); g.fill(); g.stroke(); }
+  if(P.hair==='bun'){ g.beginPath(); g.arc(0,-64,12,0,7); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-54,-2); g.quadraticCurveTo(-56,-60,0,-60); g.quadraticCurveTo(56,-60,54,-2); g.quadraticCurveTo(36,-36,0,-36); g.quadraticCurveTo(-36,-36,-54,-2); g.fill(); g.stroke(); }
+  g.strokeStyle=INK; g.lineWidth=4; g.lineCap='round';
+  if(P.hair==='band'){ g.beginPath(); g.moveTo(-28,2); g.quadraticCurveTo(-19,-5,-10,2); g.moveTo(10,2); g.quadraticCurveTo(19,-5,28,2); g.stroke(); }
+  else { g.fillStyle=INK; g.beginPath(); g.arc(-19,2,5,0,7); g.arc(19,2,5,0,7); g.fill(); }
+  if(P.hair==='bun'){ g.lineWidth=3; g.beginPath(); g.arc(-19,2,14,0,7); g.moveTo(33,2); g.arc(19,2,14,0,7); g.moveTo(-5,2); g.lineTo(5,2); g.stroke(); }
+  g.lineWidth=4; g.beginPath(); g.moveTo(-14,26); g.quadraticCurveTo(0,36,14,26); g.stroke();
+  // gloss (ornament)
+  const gl=g.createRadialGradient(-50,-70,5,-50,-70,140); gl.addColorStop(0,'rgba(255,255,255,.12)'); gl.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gl; g.beginPath(); g.arc(0,0,150,0,7); g.fill();
+  g.restore();
+  g.fillStyle='#ece6da'; g.font='bold 26px Georgia'; g.textAlign='center'; g.fillText(P.who,x,y+190);
+}
+function draw(seed,drop){ const R=rng(seed), hue=Math.floor(R()*360);
+  const bg=g.createLinearGradient(0,0,0,H); bg.addColorStop(0,`hsl(${hue},22%,16%)`); bg.addColorStop(1,`hsl(${(hue+40)%360},26%,9%)`); g.fillStyle=bg; g.fillRect(0,0,W,H);
+  g.strokeStyle=GOLD; g.lineWidth=6; g.strokeRect(24,24,W-48,H-48);
+  const rots=PINS.map(()=>R()*Math.PI*2); PINS.forEach((P,i)=>pin(P,rots[i],drop&&i===1));
+  g.fillStyle=GOLD; g.font='italic 30px Georgia'; g.textAlign='center'; g.fillText('three observers · tenth year',W/2,1150);
+  g.font='16px ui-monospace,Menlo,monospace'; g.fillText('H · 1      O · 2 + 6      N · 2 + 5',W/2,1195);
+}
+function countElectrons(P){ // read the finished pixels: blobs of the pin's enamel colour on its rings
+  const d=g.getImageData(0,0,W,H).data, seen=new Uint8Array(W*H), near=(i)=>{ const o=i*4; return Math.abs(d[o]-P.col[0])+Math.abs(d[o+1]-P.col[1])+Math.abs(d[o+2]-P.col[2])<80; };
+  let blobs=0;
+  for(let yy=P.y-150;yy<P.y+150;yy++) for(let xx=P.x-150;xx<P.x+150;xx++){ const r=Math.hypot(xx-P.x,yy-P.y); if(r<RINGS[0]-ER-4||r>RINGS[1]+ER+4) continue; const i=yy*W+xx; if(seen[i]||!near(i)) continue;
+    blobs++; const st=[i]; seen[i]=1; while(st.length){ const j=st.pop(), jx=j%W, jy=(j/W)|0; for(const k of [j-1,j+1,j-W,j+W]){ const kx=k%W, ky=(k/W)|0; if(Math.abs(kx-jx)+Math.abs(ky-jy)!==1||seen[k]) continue; const rk=Math.hypot(kx-P.x,ky-P.y); if(rk<RINGS[0]-ER-4||rk>RINGS[1]+ER+4) continue; if(near(k)){ seen[k]=1; st.push(k); } } } }
+  return blobs; }
+function show(seed){
+  draw(seed,false); const got=PINS.map(countElectrons), want=PINS.map(P=>P.shells.reduce((a,b)=>a+b,0)), ok=got.every((v,i)=>v===want[i]);
+  window.print_={seed,ok,got,want};
+  document.getElementById('seedlbl').textContent='seed '+seed;
+  const u=new URL(location.href); u.searchParams.set('seed',seed); document.getElementById('perma').href=u.href;
+  document.getElementById('check').textContent=`counted from the finished pixels: Jane ${got[0]}/${want[0]} · Toph ${got[1]}/${want[1]} · Patricia ${got[2]}/${want[2]} electrons · ${ok?'LIT':'DEAD'}`;
+}
+window.lostElectron=()=>{ const s=window.print_.seed; draw(s,true); const got=PINS.map(countElectrons); show(s); return {got}; };
+const q=new URLSearchParams(location.search), first=q.has('seed')?(+q.get('seed')|0):(Math.random()*1e6|0);
+show(first);
+document.getElementById('again').onclick=()=>{ let s; do{ s=Math.random()*1e6|0; }while(s===window.print_.seed); show(s); };
+</script>
+</body>
+</html>
