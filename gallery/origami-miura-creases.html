@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>origami crease pattern · the sheet that folds itself flat · generative</title>
+<style>
+  body{margin:0;background:#1b1f24;color:#ecebe4;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 16px 44px rgba(0,0,0,.55);border-radius:3px}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c8cbc6}
+  button{font:inherit;background:#2a3038;color:#ecebe4;border:1px solid #c4473c;border-radius:6px;padding:7px 14px;cursor:pointer}
+  button.v{border-color:#3f63c0}
+  a{color:#f0a89f}
+  .eli5{border:2px solid #c4473c;border-left-color:#3f63c0;border-top-color:#3f63c0;border-radius:12px;padding:1rem 1.3rem;background:#232830;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#ffb2a8} .eli5 i{color:#a9c1ff;font-style:normal;font-weight:bold}
+  .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c8cbc6;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8c918c;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1000" height="1000"></canvas>
+  <div class="bar"><button id="again">rule another sheet</button><button id="kbk">known-bad: one crease bent 6°</button><button id="kbm" class="v">known-bad: one fold marked the wrong way</button><button id="kbr">known-bad: every row one colour</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this is a sheet of paper with folding lines drawn on it, like instructions. A <b>red</b> line means fold it so the crease pokes up like a mountain ridge. A <i>blue</i> line means fold it the other way, so it sinks like a valley. Folded along all of them, this pattern squashes the whole sheet down flat into a tiny packet, and it can spring back open in one pull. That's why people use it for maps and for solar panels on satellites. But it only works if every spot where lines meet follows three rules. <b>Rule one</b> is about angles: going round the meeting spot, take every other gap between lines and add them up. You must get exactly half a turn, 180 degrees, or the paper bunches up instead of lying flat. <b>Rule two</b> is about colours: at every meeting spot the number of mountains and the number of valleys must differ by exactly two. Here there are always three of one and one of the other. <b>Rule three</b> is about the narrow corners: where two small angles sit side by side, the line between them has to be the odd one out, the one colour different from the other three. A sheet can pass the first two rules and still jam on the third. The page checks all three rules at every inside meeting spot. It draws a tiny circle round the spot on the finished picture, finds where the lines cross the circle and what colour each one is, then does the sums. Bend one line a little, or colour one fold the wrong way, and the page points at exactly the spots that broke.
+    <p class="story">The drafting room at the map company had one desk that faced the wall instead of the window, and that was where the folding patterns were ruled. Every new map went past it before it went to the printer, because the sales people had promised a map that opened with one tug on its corners and closed again without a fight, and only one pattern did that. The woman at the wall desk had learned it from her father, who had learned it from a paper engineer who swore it came from looking at leaves. She ruled it in two inks, red for the ridges and blue for the valleys, and before she signed a sheet she went round every crossing with a pair of dividers and a protractor, adding the angles two at a time. If one crossing came out at a hundred and eighty-one degrees she threw the sheet away. The new apprentice said a degree couldn't matter. She folded his version for him, and it went down flat for three rows and then buckled into a small ugly tent that wouldn't close. She left it on his desk all week, and on the Friday he asked to borrow the protractor. The next thing she taught him was harder: that a sheet could pass every angle and every count and still jam, if the odd fold at a narrow corner was on the wrong side, and that she checked that too, by eye, at every crossing.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the paper and its fibres, the desk, the ruler, the pencil marks and the ink colours chosen. At every interior crossing, the angles between creases and their colours, read from a small ring on the finished pixels, checked against Kawasaki (alternate angles 180°), Maekawa (mountains minus valleys ±2) and Big-Little-Big (the crease between the two small angles is the odd one out), are the instrument. These are the local rules for folding flat; whether the whole sheet folds flat is not checked here.</div>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+const MTN=[196,48,40],VAL=[40,86,190];
+let G;                                                                                        // the sheet's plan: rows, columns, zigzag offset, interior crossings
+function draw(opts){opts=opts||{};R=rng(seed);
+  const L=110,T=120,Wd=780,Hd=760,rows=ri(7,9),cols=ri(5,7),h=Hd/(rows+1),sp=Wd/(cols+1),d=rr(.16,.3)*sp,flip=R()<.5;
+  const ys=Array.from({length:rows},(_,i)=>T+(i+1)*h),xs=Array.from({length:cols},(_,j)=>L+(j+.5)*sp+(flip?d/2:0)),off=i=>(((i%2)+2)%2)*d;      // row i's zigzag offset: 0, d, 0, d…
+  G={rows,cols,ys,xs,h,sp,d,L,T,Wd,Hd,V:[]};
+  x.fillStyle='#2c3238';x.fillRect(0,0,W,H);for(let i=0;i<300;i++){x.fillStyle=`rgba(255,255,255,${rr(.01,.03)})`;x.fillRect(rr(0,W),rr(0,H),rr(20,200),1);}   // desk (ornament)
+  x.fillStyle='rgba(0,0,0,.35)';x.fillRect(L+10,T+14,Wd,Hd);x.fillStyle='#f1ebdd';x.fillRect(L,T,Wd,Hd);                                            // the sheet and its shadow
+  for(let i=0;i<2500;i++){x.strokeStyle=`rgba(150,130,100,${rr(.03,.08)})`;x.lineWidth=.6;const a=rr(0,W),b=rr(0,H);if(a<L||a>L+Wd||b<T||b>T+Hd)continue;x.beginPath();x.moveTo(a,b);x.lineTo(a+rr(-6,6),b+rr(-6,6));x.stroke();}   // paper fibres (ornament, faint)
+  const ink=(a,b,c,bent)=>{x.strokeStyle=`rgb(${c?MTN:VAL})`;x.lineWidth=2.4;x.lineCap='butt';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0]+(bent||0),b[1]);x.stroke();};
+  // horizontal creases: row i is all mountain or all valley, alternating; segment j runs between columns j-1 and j (cols+1 segments, edge to edge)
+  // Miura: zigzag column j is all one type, Z(j) = j even; on row i the piece beside the two small angles (right of a crossing when the row sits at
+  // offset 0, left when at offset d) is the odd one out, which makes row pieces alternate along the row. (opts.rowsUniform: my first, wrong, assignment)
+  const Z=j=>j%2===0,small=i=>off(i)===0;
+  for(let i=0;i<rows;i++){const xsI=[L].concat(xs.map(X=>X+off(i)),[L+Wd]);for(let j=0;j<=cols;j++){
+    let m=opts.rowsUniform?i%2===0:(j===0?(small(i)?Z(0):!Z(0)):(small(i)?!Z(j-1):Z(j-1)));if(opts.flipSeg&&opts.flipSeg[0]===i&&opts.flipSeg[1]===j)m=!m;ink([xsI[j],ys[i]],[xsI[j+1],ys[i]],m);}}
+  // zigzag columns: the piece between row i-1 and row i (i = 0 is from the sheet's top edge) alternates type down the column and across
+  for(let j=0;j<cols;j++){const yy=[T].concat(ys,[T+Hd]),ox=k=>off(k===0?-1:k===rows+1?rows:k-1);
+    for(let k=0;k<=rows;k++){const a=[xs[j]+ox(k),yy[k]],b=[xs[j]+ox(k+1),yy[k+1]],m=opts.rowsUniform?(k+j)%2===0:Z(j),bent=opts.bend&&opts.bend[0]===k&&opts.bend[1]===j?Math.tan(6*Math.PI/180)*h:0;ink(a,b,m,bent);}}
+  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++)G.V.push({i,j,x:xs[j]+off(i),y:ys[i]});                                                                // every interior crossing
+  x.fillStyle='#c9a46a';x.fillRect(L+60,T+Hd+40,Wd-120,22);x.fillStyle='#3a2c1a';for(let k=0;k<=40;k++){x.fillRect(L+60+k*(Wd-120)/40,T+Hd+40,1,k%5?6:12);}   // ruler (ornament)
+  x.fillStyle='#ecebe4';x.font='italic 15px Georgia';x.fillText(`Miura sheet · ${rows} rows × ${cols} zigzags · seed ${seed}`,L,T-22);
+  x.fillStyle=`rgb(${MTN})`;x.fillText('— mountain',L+Wd-210,T-22);x.fillStyle=`rgb(${VAL})`;x.fillText('— valley',L+Wd-100,T-22);}
+// READER · a ring of radius 0.45 × the shortest crease piece round each interior crossing; runs of red or blue ink on it are the creases.
+// (first cut: nearest-pixel samples and the midpoint of an on/off run read good sheets at up to 1.56°; now bilinear samples, ink-weighted mean angle, measured from the paper's own tint: bare paper sat at the threshold, and a fibre tipped it into a fifth 'crease')
+// Kawasaki: the four gaps between creases, taken alternately, must each sum to 180° (degrees are the rule's own unit). Maekawa: |mountains - valleys| = 2.
+function readVertices(){const d=x.getImageData(0,0,W,H).data,rad=.45*Math.min(G.h,G.sp-G.d),N=2880;
+  const px=(X,Y,c)=>{const x0=Math.floor(X),y0=Math.floor(Y),fx=X-x0,fy=Y-y0,v=(a,b)=>d[(b*W+a)*4+c];return v(x0,y0)*(1-fx)*(1-fy)+v(x0+1,y0)*fx*(1-fy)+v(x0,y0+1)*(1-fx)*fy+v(x0+1,y0+1)*fx*fy;};
+  const ink=(X,Y)=>{const r=px(X,Y,0),b=px(X,Y,2),dl=r-b-20;return dl>0?[1,Math.min(1,dl/150)]:[2,Math.min(1,-dl/150)];};          // minus the paper's own tint (#f1ebdd is 20 redder than blue): bare paper reads 0 ink                       // which ink, and how much of it (bilinear, so a run's edges count partly)
+  return G.V.map(v=>{const s=[];for(let k=0;k<N;k++){const a=k*2*Math.PI/N;s.push(ink(v.x+rad*Math.cos(a),v.y+rad*Math.sin(a)));}
+    const on=k=>s[k][1]>.15;let st=s.findIndex((c,k)=>!on(k));if(st<0)return{...v,kaw:99,mae:false,n:0};const runs=[];let cur=null;
+    for(let t=0;t<=N;t++){const k=(st+t)%N;if(on(k)){if(!cur)cur={c:s[k][0],sx:0,sy:0,w:0};const a=k*2*Math.PI/N,w=s[k][1];cur.sx+=w*Math.cos(a);cur.sy+=w*Math.sin(a);cur.w+=w;}else if(cur){runs.push(cur);cur=null;}}
+    const dirs=runs.map(r=>({c:r.c,ang:((Math.atan2(r.sy,r.sx)*180/Math.PI)+360)%360})).sort((p,q)=>p.ang-q.ang);                              // each crease: the ink-weighted mean angle of its run
+    if(dirs.length!==4)return{...v,kaw:99,mae:false,n:dirs.length};
+    const gaps=dirs.map((p,k)=>((dirs[(k+1)%4].ang-p.ang)+360)%360),kaw=Math.max(Math.abs(gaps[0]+gaps[2]-180),Math.abs(gaps[1]+gaps[3]-180));
+    const m=dirs.filter(p=>p.c===1).length;
+    // Big-Little-Big: the smallest gap's two creases must differ; when the two smallest gaps are equal (within 2°) and share a crease, that shared
+    // crease must be the odd one out (different from the other three)
+    const ord=[0,1,2,3].sort((a,b)=>gaps[a]-gaps[b]),g0=ord[0],g1=ord[1];let blb;
+    if(gaps[g1]-gaps[g0]<2&&((g0+1)%4===g1||(g1+1)%4===g0)){const sh=(g0+1)%4===g1?g1:g0,c=dirs[sh].c;blb=dirs.every((p,k)=>k===sh||p.c!==c);}
+    else blb=dirs[g0].c!==dirs[(g0+1)%4].c;
+    return{...v,kaw,mae:Math.abs(m-(4-m))===2,blb,n:4};});}
+const BAR=1.5;                                                                                                           // degrees
+function run(){document.getElementById('seedlbl').textContent='seed '+seed;document.getElementById('perma').href='?seed='+seed;draw();const r=readVertices();
+  const worst=Math.max(...r.map(v=>v.kaw)),mae=r.filter(v=>v.mae).length,blb=r.filter(v=>v.blb).length;window.origami={seed,n:r.length,worst,mae,blb,ok:worst<=BAR&&mae===r.length&&blb===r.length};
+  document.getElementById('chk').innerHTML=`<b>self-check, read from the finished pixels:</b> <b>${r.length}</b> interior crossings. Kawasaki: alternate angles sum to 180° within <b>${worst.toFixed(2)}°</b> at worst (bar ${BAR}°). Maekawa: mountains and valleys differ by 2 at <b>${mae}/${r.length}</b>. Big-Little-Big: the crease between the two small angles is the odd one out at <b>${blb}/${r.length}</b>. ${window.origami.ok?'Every crossing can lie flat.':'MISMATCH at a crossing.'}`;}
+const bad=(r,f)=>r.filter(f).map(v=>v.i+','+v.j);
+window.knownBadBend=()=>{const k=Math.max(1,Math.floor(G.rows/2)),j=Math.floor(G.cols/2);draw({bend:[k,j]});const r=readVertices();draw();
+  return{segment:[k,j],ends:[(k-1)+','+j,k+','+j],kawasaki:bad(r,v=>v.kaw>BAR),maekawa:bad(r,v=>!v.mae)};};                                              // the piece between rows k-1 and k, its lower end pushed 6°
+window.knownBadRows=()=>{draw({rowsUniform:true});const r=readVertices();draw();return{kawasakiOk:r.every(v=>v.kaw<=BAR),maekawaOk:r.every(v=>v.mae),blbFail:r.filter(v=>!v.blb).length,n:r.length};};   // my first assignment
+window.knownBadFlip=()=>{const i=Math.floor(G.rows/2),j=Math.max(1,Math.floor(G.cols/2));draw({flipSeg:[i,j]});const r=readVertices();draw();
+  return{segment:[i,j],ends:[i+','+(j-1),i+','+j],kawasaki:bad(r,v=>v.kaw>BAR),maekawa:bad(r,v=>!v.mae)};};                                               // row i's piece between columns j-1 and j, inked the other way
+document.getElementById('kbk').onclick=()=>{const k=window.knownBadBend();document.getElementById('chk').innerHTML+=`<br>known-bad (one zigzag piece bent 6°, read, then redrawn): Kawasaki fails at ${k.kawasaki.join(' and ')||'nowhere'}; Maekawa still holds everywhere: ${k.maekawa.length?'NO':'yes'}.`;};
+document.getElementById('kbm').onclick=()=>{const k=window.knownBadFlip();document.getElementById('chk').innerHTML+=`<br>known-bad (one fold inked the wrong way, read, then redrawn): Maekawa fails at ${k.maekawa.join(' and ')||'nowhere'}; Kawasaki still holds everywhere: ${k.kawasaki.length?'NO':'yes'}.`;};
+document.getElementById('kbr').onclick=()=>{const k=window.knownBadRows();document.getElementById('chk').innerHTML+=`<br>known-bad (every straight row inked one colour, my first draft: read, then redrawn): Kawasaki ${k.kawasakiOk?'passes':'fails'}, Maekawa ${k.maekawaOk?'passes':'fails'}, Big-Little-Big fails at ${k.blbFail}/${k.n}. Two rules are not enough.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

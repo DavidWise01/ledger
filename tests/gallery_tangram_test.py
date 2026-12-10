@@ -22,6 +22,14 @@ with sync_playwright() as p:
     chk('KNOWN-BAD: a new seed -> a different picture',pg.evaluate("document.getElementById('c').toDataURL()")!=a1)
     chk('ELI5 present',len(pg.inner_text('.eli5'))>1000)
     chk('story present',len(pg.inner_text('.story'))>800)
+    pg.goto(U(7));pg.wait_for_function('window.tangram2',timeout=90000);s2=pg.evaluate('window.tangram2');print('    v0+1',s2)
+    chk('v0+1 every piece the right SHAPE: moment ratio (3 triangles, 1 square, 6.85 parallelogram) within 6% on the finished pixels',s2['ok'])
+    oks=[];kbs=[]
+    for k in range(8,28):
+        pg.goto(U(k));pg.wait_for_function('window.tangram2',timeout=90000);oks.append(pg.evaluate('window.tangram2.ok'));r=pg.evaluate('knownBadRhombus()');kbs.append(r['wrong']==['square'] and r['sizeStillPasses'])
+    chk(f'v0+1 20 more squares, every shape right ({sum(oks)}/20)',all(oks))
+    chk(f'KNOWN-BAD: the square cut as a same-size rhombus passes the size check (blind spot shown) and is caught by shape, alone ({sum(kbs)}/20)',all(kbs))
+    chk('v0+1 ELI5 present',len(pg.inner_text('#eli5b'))>800)
     chk('no page errors',not errs);[print('   ',x) for x in errs]
     b.close()
 print(f"  {sum(res)} LIT / {len(res)-sum(res)} DEAD");sys.exit(0 if all(res) else 1)

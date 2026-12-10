@@ -27,6 +27,15 @@
   <div class="check" id="chk">checking…</div>
   <div class="orn">ornament · labelled as ornament: the cloth, the shadows, the lacquer colours, the wood grain, the box lid, the square's tilt and the width of the gaps. Each piece's share of all the pieces' coverage, measured pixel by pixel on the finished image and compared with ¼, ⅛ and 1/16, is the instrument.</div>
 </div>
+<!-- ═══ v0+1 · 2026-12-10 · appended: shape, not only size ═══ -->
+<div class="wrap" style="border-top:2px solid #e0a63b;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · the second thing the librarian measured</div>
+  <div class="check" id="chk2">checking the shapes…</div>
+  <div class="bar"><button id="kbs">known-bad: the square cut as a rhombus of the same size</button></div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> the first check made sure every piece is the right <b>size</b>. But two pieces can be exactly the same size and still be different <b>shapes</b>: the little square and the slanted parallelogram are both one-eighth of the puzzle. If someone cut the square a bit squashed, like a diamond, it would still be the right size, and the size check would say "fine". So now the page also checks each piece's shape. It does it by imagining spinning each piece: a square spins the same whichever way you hold it, but a squashed diamond is harder to spin one way than the other, and a long parallelogram much more so. The page measures that "how lopsided is it to spin" number from the finished picture, counting every coloured dot, and compares it with what each real tangram shape should give: 1 for the square, 3 for every triangle, and almost 7 for the parallelogram. A diamond where the square should be gives about 1.23. That's not 1, so it gets caught, even though its size is perfect.</div>
+  <div class="orn">ornament · labelled as ornament as above. Each piece's moment ratio (how much harder it is to turn about one axis than the other), measured on the finished pixels with edge coverage counted, against the true tangram shape, is the instrument.</div>
+</div>
+
 <script>
 'use strict';
 const q=new URLSearchParams(location.search);
@@ -73,6 +82,31 @@ window.knownBadGrow=()=>{draw({grow:2});const r=readShares();draw();return{wrong
 document.getElementById('kb').onclick=()=>{const k=window.knownBadGrow();document.getElementById('chk').innerHTML+=`<br>known-bad (medium triangle cut 5% too big on each side, counted, then recut): pieces off the bar: ${k.wrong.join(', ')||'none'}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+/* v0+1 · 2026-12-10 · each piece's shape: its two principal moments, from coverage-weighted pixels, against the true tangram shapes */
+(()=>{
+'use strict';
+const TRUE=[3,3,3,3,1,3,6.8541];                                                                                     // λmax/λmin: right-angled triangles 3, square 1, parallelogram 6.854 (from the polygons, checked in Python)
+const SQUARE0=PIECES[4][1];
+function readShapes(){const d=x.getImageData(0,0,W,H).data,bgs=[CLOTH,SHADOW],rad=.75*SQ[2],M=PIECES.map(()=>[0,0,0,0,0,0]);
+  const seg=(w,v)=>{const vv=v[0]*v[0]+v[1]*v[1]+v[2]*v[2],al=Math.max(0,Math.min(1,(w[0]*v[0]+w[1]*v[1]+w[2]*v[2])/vv));return(w[0]-al*v[0])**2+(w[1]-al*v[1])**2+(w[2]-al*v[2])**2;};
+  for(let i=0;i<d.length;i+=4){const X=(i/4)%W,Y=((i/4)/W)|0;if(Math.hypot(X-SQ[0],Y-SQ[1])>rad)continue;
+    const bgr=seg([d[i]-SHADOW[0],d[i+1]-SHADOW[1],d[i+2]-SHADOW[2]],[CLOTH[0]+14-SHADOW[0],CLOTH[1]+14-SHADOW[1],CLOTH[2]+14-SHADOW[2]]);let best=-1,br=bgr,ba=0;
+    for(let k=0;k<7;k++)for(const g of bgs){const v=[COLS[k][0]-g[0],COLS[k][1]-g[1],COLS[k][2]-g[2]],w=[d[i]-g[0],d[i+1]-g[1],d[i+2]-g[2]],vv=v[0]*v[0]+v[1]*v[1]+v[2]*v[2],al=(w[0]*v[0]+w[1]*v[1]+w[2]*v[2])/vv;
+      const r=(w[0]-al*v[0])**2+(w[1]-al*v[1])**2+(w[2]-al*v[2])**2;if(r<br){br=r;best=k;ba=al;}}
+    if(best>=0&&ba>.1){const a=Math.min(1,ba),m=M[best];m[0]+=a;m[1]+=a*X;m[2]+=a*Y;m[3]+=a*X*X;m[4]+=a*Y*Y;m[5]+=a*X*Y;}}                              // the same coverage as the size check, now with its moments
+  return M.map((m,i)=>{const cx=m[1]/m[0],cy=m[2]/m[0],sxx=m[3]/m[0]-cx*cx,syy=m[4]/m[0]-cy*cy,sxy=m[5]/m[0]-cx*cy,t=(sxx+syy)/2,r=Math.sqrt(((sxx-syy)/2)**2+sxy*sxy),ratio=(t+r)/(t-r);
+    return{nm:PIECES[i][0],ratio,want:TRUE[i],err:Math.abs(Math.log(ratio/TRUE[i]))};});}
+const BAR2=.06;                                                                                                       // |log| of the ratio: 6%
+function report(){const r=readShapes(),worst=Math.max(...r.map(p=>p.err));window.tangram2={seed,worst,ok:worst<=BAR2,ratios:r.map(p=>[p.nm,+p.ratio.toFixed(3)])};
+  document.getElementById('chk2').innerHTML=`<b>each piece's shape, from the finished pixels:</b> ${r.map(p=>`${p.nm} <b>${p.ratio.toFixed(2)}</b> (true ${p.want})`).join(' · ')}. Worst off by <b>${(worst*100).toFixed(1)}%</b> (bar ${BAR2*100}%). ${window.tangram2.ok?'Every piece is the shape it should be.':'MISMATCH: a piece is the wrong shape.'}`;}
+const run0=run;run=function(){run0();report();};report();
+window.knownBadRhombus=()=>{const p=.5/.95,q=.25/p;                                                                   // same area as the square (pq/2 = 1/8), inside its outline for every shrink the page uses (k ≤ .95)
+  PIECES[4][1]=[[.75-p/2,.5],[.75,.5-q/2],[.75+p/2,.5],[.75,.5+q/2]];draw();const sz=readShares(),sh=readShapes();PIECES[4][1]=SQUARE0;draw();
+  return{sizeStillPasses:sz[4].rel<=BAR,wrong:sh.filter(s=>s.err>BAR2).map(s=>s.nm),ratio:sh[4].ratio};};
+document.getElementById('kbs').onclick=()=>{const k=window.knownBadRhombus();document.getElementById('chk2').innerHTML+=`<br>known-bad (the square cut as a rhombus of exactly its size, measured, then recut): the size check ${k.sizeStillPasses?'still passes it':'flags it'}; its moment ratio reads ${k.ratio.toFixed(2)}; shape check flags: ${k.wrong.join(', ')||'nothing'}.`;};
+})();
 </script>
 </body>
 </html>

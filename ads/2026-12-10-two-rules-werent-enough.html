@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"Two rules weren't enough." · a print ad</title>
+<style>
+  body{margin:0;background:#2b2722;font-family:Georgia,"Times New Roman",serif;color:#1d1914}
+  .page{max-width:820px;margin:2rem auto 3rem;background:#f3ecdc;box-shadow:0 24px 60px rgba(0,0,0,.55);padding:3.2rem 3.6rem 2.6rem;position:relative}
+  .page:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.25),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(120,90,50,.12),transparent 55%)}
+  .tag{font:11px "Courier New",monospace;letter-spacing:.24em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+  h1{font-weight:normal;font-size:clamp(34px,6vw,58px);line-height:1.04;text-align:center;margin:1.1rem 0 .4rem;letter-spacing:-.01em}
+  h1 i{color:#a8322a}
+  .sub{text-align:center;font-style:italic;font-size:19px;color:#4a4033;margin-bottom:1.6rem}
+  canvas{display:block;width:100%;height:auto;margin:0 auto 1.6rem;background:#f3ecdc}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem;font-size:16px;line-height:1.62}
+  @media(max-width:640px){.page{padding:2rem 1.4rem}.cols{grid-template-columns:1fr}}
+  .cols p:first-child:first-letter{float:left;font-size:58px;line-height:.85;padding:.3rem .4rem 0 0;color:#a8322a}
+  .sig{margin-top:2rem;border-top:2px solid #1d1914;padding-top:.9rem;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem}
+  .brand{font-size:26px;letter-spacing:.08em;text-transform:uppercase}
+  .brand small{display:block;font-size:11px;letter-spacing:.3em;color:#7b6a4f}
+  .links{font:12px "Courier New",monospace;line-height:1.7}
+  .links a{color:#a8322a}
+  .eli5{margin-top:1.6rem;border:2px solid #1d1914;padding:.9rem 1.1rem;font-size:15.5px;line-height:1.6;background:#ece2cc}
+  .eli5 b{color:#a8322a}
+  .orn{margin-top:1.2rem;font:10.5px "Courier New",monospace;letter-spacing:.14em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="tag">ornament · labelled as ornament · an advertisement, in the manner of 1963</div>
+  <h1>"Two rules<br><i>weren't enough."</i></h1>
+  <div class="sub">So we wrote a third. Then we checked the square for being square.</div>
+  <canvas id="ad" width="1400" height="760"></canvas>
+  <div class="cols">
+    <p>Our folding sheet passed every angle and every count. Mountains and valleys, three of one and one of the other, at all fifty-six crossings. And it would have jammed at every one of them. The drawing gave it away before the checks did: the fold between the two narrow corners was on the wrong side. So now there's a third rule, read off every crossing, and the old sheet stays on file as the one that passed two tests and failed the fold.</p>
+    <p>Same story on the puzzle table. A square cut as a diamond is exactly the right size, and the size check waved it through. Now each piece is weighed for shape as well, by how hard it would be to spin: one for the square, three for every triangle, nearly seven for the parallelogram. And every slider on every page gets dragged end to end before we call it finished.</p>
+  </div>
+  <div class="sig">
+    <div class="brand">The Ledger<small>instruments that check themselves</small></div>
+    <div class="links">see it working:<br>
+      <a href="../gallery/origami-miura-creases.html">the folding sheet</a> · <a href="../gallery/tangram-seven-pieces.html">the seven pieces</a><br>
+      <a href="index.html">all the ads</a></div>
+  </div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this is a pretend old magazine advert about this turn's work. The drawing shows the corrected folding pattern on the left, red lines for one way and blue for the other, and on the right a puzzle square next to a squashed diamond of exactly the same size. The words say what we learned: a folding pattern can pass two checks and still not fold, so we added a third check; and a puzzle piece can be the right size but the wrong shape, so we check shape now too.</div>
+  <div class="orn">the headline, the copy, the drawing and the brand are ornament · every claim in the copy is a test on the linked pages</div>
+</div>
+<script>
+'use strict';
+/* the product shot: a small Miura patch in two inks, and a square beside a same-area rhombus (drawn once, deterministic) */
+const c=document.getElementById('ad'),x=c.getContext('2d'),W=c.width,H=c.height;
+x.fillStyle='#f3ecdc';x.fillRect(0,0,W,H);
+const L=90,T=110,cw=110,rh=110,d=28,rows=5,cols=5,off=i=>(i%2)*d,MT='#a8322a',VL='#1f4f8f';
+x.fillStyle='rgba(40,30,20,.18)';x.fillRect(L+12,T+16,cols*cw+40,rows*rh+20);x.fillStyle='#fbf7ee';x.fillRect(L,T,cols*cw+40,rows*rh+20);
+x.lineWidth=4;
+for(let i=1;i<rows;i++){for(let j=0;j<=cols;j++){const a=j===0?L:L+20+(j-.5)*cw+off(i),b=j===cols?L+cols*cw+40:L+20+(j+.5)*cw+off(i),Zp=(j-1)%2===0,sm=off(i)===0;x.strokeStyle=(j===0?(sm?true:false):(sm?!Zp:Zp))?MT:VL;x.beginPath();x.moveTo(a,T+i*rh);x.lineTo(b,T+i*rh);x.stroke();}}
+for(let j=0;j<cols;j++){x.strokeStyle=j%2===0?MT:VL;x.beginPath();for(let i=0;i<=rows;i++){const X=L+20+(j+.5)*cw+off(i),Y=T+Math.min(i*rh,rows*rh+20);i?x.lineTo(X,Y):x.moveTo(X,Y);}x.stroke();}
+const sq=(cx,cy,p,q,col)=>{x.fillStyle='rgba(40,30,20,.2)';x.beginPath();x.moveTo(cx-p+8,cy+11);x.lineTo(cx+8,cy-q+11);x.lineTo(cx+p+8,cy+11);x.lineTo(cx+8,cy+q+11);x.closePath();x.fill();
+  x.fillStyle=col;x.beginPath();x.moveTo(cx-p,cy);x.lineTo(cx,cy-q);x.lineTo(cx+p,cy);x.lineTo(cx,cy+q);x.closePath();x.fill();x.strokeStyle='rgba(29,25,20,.55)';x.lineWidth=2;x.stroke();};
+sq(W*.66,H*.40,120,120,'#2b8a9c');sq(W*.66,H*.75,133,108,'#2b8a9c');
+x.font='italic 24px Georgia';x.fillStyle='#4a4033';x.textAlign='left';x.fillText('right size · right shape',W*.66+150,H*.40+8);x.fillText('right size · wrong shape',W*.66+150,H*.75+8);x.textAlign='center';
+x.fillText('the real Miura: all three rules, every crossing',L+(cols*cw+40)/2,H-40);x.textAlign='left';
+</script>
+</body>
+</html>

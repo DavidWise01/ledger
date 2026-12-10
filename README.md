@@ -458,3 +458,27 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   background it lies nearest, counted as the fraction of the way along it; the background line itself competes), divides by the piece's true area
   (¼, ⅛, 1/16), and compares with the median of the seven: worst 0.49% on 61 of 61 squares. Known-bad: the medium triangle cut 5% too big each way is
   caught alone, 61 of 61, at 9.5% or more. Six readers and layouts died first (graveyard/017.md).
+
+---
+
+## v0+40 · 2026-12-10 · every slider dragged; the tangram checked for shape; thumbnails on the ads (appended)
+
+- `tests/pages_smoke_test.py`: every visible slider is now dragged to its minimum, its maximum and back, after the buttons and checkboxes.
+  A fifth known-bad first: a slider whose handler throws only near its far end. 47/47 pages run clean, 9 sliders dragged.
+- `gallery/tangram-seven-pieces.html` v0+1: each piece's SHAPE, as the ratio of its two principal moments (from the same coverage-weighted pixels):
+  3 for every right-angled triangle, 1 for the square, 6.854 for the parallelogram. Worst 0.74% on 31 squares (bar 6%).
+  Known-bad: the square cut as a rhombus of exactly its drawn size reads 1.22–1.23; the size check passes it (the blind spot), the shape check
+  catches it alone.
+- `ads/index.html`: a thumbnail for each ad.
+
+---
+
+## v0+41 · 2026-12-10 · the folding sheet, a Miura-ori crease pattern (appended)
+
+- `gallery/origami-miura-creases.html`: a sheet ruled in red mountain and blue valley folds, zigzag columns crossing straight rows.
+  At every interior crossing a ring on the finished **pixels** (bilinear, ink weighted, measured from the paper's own tint) finds the four creases,
+  their angles and their colours, and checks three local rules for folding flat: Kawasaki (alternate angles 180°, worst 0.67° on 61 sheets),
+  Maekawa (|M − V| = 2) and Big-Little-Big (the crease between the two small angles is the odd one out). Whether the whole sheet folds is not checked.
+  Known-bads: a zigzag piece bent 6° fails Kawasaki at exactly its two ends; a row piece inked the wrong way fails Maekawa at exactly its two ends;
+  my first draft (every row one colour) passes Kawasaki AND Maekawa everywhere and fails Big-Little-Big at every crossing (graveyard/018.md).
+- `ads/2026-12-10-two-rules-werent-enough.html`: this turn's print ad.
