@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"She handed her the chalk." · a print ad</title>
+<style>
+  body{margin:0;background:#2b2722;font-family:Georgia,"Times New Roman",serif;color:#1d1914}
+  .page{max-width:820px;margin:2rem auto 3rem;background:#f3ecdc;box-shadow:0 24px 60px rgba(0,0,0,.55);padding:3.2rem 3.6rem 2.6rem;position:relative}
+  .page:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.25),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(120,90,50,.12),transparent 55%)}
+  .tag{font:11px "Courier New",monospace;letter-spacing:.24em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+  h1{font-weight:normal;font-size:clamp(34px,6vw,58px);line-height:1.04;text-align:center;margin:1.1rem 0 .4rem;letter-spacing:-.01em}
+  h1 i{color:#a8322a}
+  .sub{text-align:center;font-style:italic;font-size:19px;color:#4a4033;margin-bottom:1.6rem}
+  canvas{display:block;width:100%;height:auto;margin:0 auto 1.6rem;background:#f3ecdc}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem;font-size:16px;line-height:1.62}
+  @media(max-width:640px){.page{padding:2rem 1.4rem}.cols{grid-template-columns:1fr}}
+  .cols p:first-child:first-letter{float:left;font-size:58px;line-height:.85;padding:.3rem .4rem 0 0;color:#a8322a}
+  .sig{margin-top:2rem;border-top:2px solid #1d1914;padding-top:.9rem;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem}
+  .brand{font-size:26px;letter-spacing:.08em;text-transform:uppercase}
+  .brand small{display:block;font-size:11px;letter-spacing:.3em;color:#7b6a4f}
+  .links{font:12px "Courier New",monospace;line-height:1.7}
+  .links a{color:#a8322a}
+  .eli5{margin-top:1.6rem;border:2px solid #1d1914;padding:.9rem 1.1rem;font-size:15.5px;line-height:1.6;background:#ece2cc}
+  .eli5 b{color:#a8322a}
+  .orn{margin-top:1.2rem;font:10.5px "Courier New",monospace;letter-spacing:.14em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="tag">ornament · labelled as ornament · an advertisement, in the manner of 1968</div>
+  <h1>"She handed her<br><i>the chalk."</i></h1>
+  <div class="sub">Two dippers, one tank, and grey lines where the water simply stops.</div>
+  <canvas id="ad" width="1400" height="660"></canvas>
+  <div class="cols">
+    <p>Where a crest from one dipper meets a trough from the other, the water holds still, and the still places line up into a fan. Our ripple tank walks a circle on its own ceiling and finds every one of them: a hundred and one tanks, every quiet line within seven pixels of where the waves must cancel. Spread the dippers a quarter further apart and the fan moves; the page notices every time. It took six tries, and the first wrong threshold was a guess we should have measured.</p>
+    <p>The snowflake learned to look in a mirror. A pinwheel flake, every branch leaning the same way, passes the turning test perfectly: six arms, it says. Fold it along an arm and the halves don't meet. Two checks now, each one blind to what the other sees, and together they catch both.</p>
+  </div>
+  <div class="sig">
+    <div class="brand">The Ledger<small>instruments that check themselves</small></div>
+    <div class="links">see it working:<br>
+      <a href="../gallery/ripple-tank-ceiling.html">the tank</a> · <a href="../gallery/snowflake-on-wool.html">the flake</a><br>
+      <a href="../graveyard/">the graveyard</a> · <a href="index.html">all the ads</a></div>
+  </div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this is a pretend old magazine advert about this turn's work. On the left are ripples spreading from two dots in green water, with grey lines fanning out where the ripples cancel and the water is still. On the right, a normal snowflake sits next to a "pinwheel" snowflake whose branches all lean one way, with a dotted fold line through each: the normal one matches when folded, the pinwheel one doesn't. The words say the tank finds every still line, and the snowflake now checks itself in a mirror as well as by turning.</div>
+  <div class="orn">the headline, the copy, the drawing and the brand are ornament · every claim in the copy is a test on the linked pages</div>
+</div>
+<script>
+'use strict';
+/* the product shot: a small two-source ripple pattern; a normal flake and a pinwheel flake with fold lines (drawn once, deterministic) */
+const c=document.getElementById('ad'),x=c.getContext('2d'),W=c.width,H=c.height;
+x.fillStyle='#f3ecdc';x.fillRect(0,0,W,H);
+const ox=40,oy=40,w=640,h=560,img=x.createImageData(w,h),D=img.data,s1=[ox+w/2-45,oy+h/2],s2=[ox+w/2+45,oy+h/2],k=2*Math.PI/26;
+for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=ox+i,Y=oy+j,r1=Math.hypot(X-s1[0],Y-s1[1])+4,r2=Math.hypot(X-s2[0],Y-s2[1])+4,v=.5+.5*Math.tanh(1.6*(Math.cos(k*r1)/Math.sqrt(r1/60)+Math.cos(k*r2)/Math.sqrt(r2/60))),q=(j*w+i)*4;D[q]=40+150*v;D[q+1]=90+150*v;D[q+2]=85+130*v;D[q+3]=255;}
+x.putImageData(img,ox,oy);[s1,s2].forEach(([u,v])=>{x.fillStyle='#f2fbf7';x.beginPath();x.arc(u,v,6,0,7);x.fill();});
+x.fillStyle='#14203a';x.fillRect(720,40,640,560);
+const flake=(cx,cy,skew)=>{x.save();x.translate(cx,cy);x.strokeStyle='rgba(230,240,255,.95)';x.lineCap='round';for(let a=0;a<6;a++){x.save();x.rotate(a*Math.PI/3);x.lineWidth=4;x.beginPath();x.moveTo(0,0);x.lineTo(120,0);x.stroke();
+  for(let t=25;t<110;t+=20){const l=(120-t)*.5;for(const sg of[-1,1]){const an=sg*Math.PI/3+skew;x.lineWidth=2.2;x.beginPath();x.moveTo(t,0);x.lineTo(t+Math.cos(an)*l,Math.sin(an)*l);x.stroke();}}x.restore();}
+  x.setLineDash([8,6]);x.strokeStyle='#f0c06a';x.lineWidth=2;x.beginPath();x.moveTo(-150,0);x.lineTo(150,0);x.stroke();x.setLineDash([]);x.restore();};
+flake(880,250,0);flake(1200,400,.25);x.font='22px Georgia';x.fillStyle='#f0c06a';x.textAlign='center';x.fillText('✓ folds onto itself',880,450);x.fillStyle='#e0533a';x.fillText('✗ a pinwheel: it turns, it will not fold',1110,580);
+x.font='italic 24px Georgia';x.fillStyle='#7b3a20';x.fillText('crest meets trough, the water stops · fold it, and the halves meet',W/2,H-22);
+</script>
+</body>
+</html>

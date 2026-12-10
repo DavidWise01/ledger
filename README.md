@@ -703,3 +703,22 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   0.952, the best five-fold −0.035. Known-bad: a five-armed flake, caught 61/61. The first reader read no symmetry at all because the caption pulled
   the centre (graveyard/029.md).
 - `ads/2026-12-10-completely-true.html`: this turn's print ad.
+
+---
+
+## v0+63 · 2026-12-10 · the mirror the spin test can't see (appended)
+
+- `gallery/snowflake-on-wool.html` v0+1: the picture folded across the best line through its found centre (quarter-degree steps over a sixth of a
+  turn) and matched with itself: 0.932 or better on 61 of 61 flakes (bar 0.9). Known-bad: a pinwheel flake whose branches all lean 12° the same way.
+  It keeps six-fold rotation, and the spin test says "6" on all 61; the mirror scores 0.657 at most and catches it 61/61. Each check sees what the
+  other can't.
+- Star trails' second pole estimate and fading trails: held this turn. CI split into parallel jobs: still the owner's call.
+
+## v0+64 · 2026-12-10 · she handed her the chalk, a ripple tank (appended)
+
+- `gallery/ripple-tank-ceiling.html`: two dippers in a ripple tank, thrown onto a classroom ceiling. Checked in Node first: a circle well outside
+  the dippers crosses 4·floor(d/λ + ½) quiet lines (78 of 78 cases). The self-check walks a circle on the finished picture, reads the local contrast,
+  and places every quiet place against the minima of the true amplitude as drawn (±20° about the dippers' own axis left out of both): 101 of 101
+  tanks, every one within 6.64 px (bar 8 px). Known-bad: dippers 1.25 × further apart than claimed, caught 101/101. Six readers died first
+  (graveyard/030.md).
+- `ads/2026-12-10-she-handed-her-the-chalk.html`: this turn's print ad.

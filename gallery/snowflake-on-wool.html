@@ -28,6 +28,15 @@
   <div class="orn">ornament · labelled as ornament: the wool, its fibres and fuzz, the shadow, the soft light, the colour of the ice, the caption (kept dimmer than the ice, so it can't pull the centre). The flake's brightness on the finished pixels, resampled round its own bright centre (found, not given: the centroid, sharpened to the point that best matches itself turned half a turn) and compared with itself turned by 1/n of a turn for n = 2 … 8, the largest n that still lands on itself (score over 0.75) taken as its order, is the instrument. Six arms is how ice grows (hexagonal ice, Ih): stated, not tested.</div>
 </div>
 
+<!-- ═══ v0+1 · 2026-12-10 · appended: every arm a mirror of itself, and a pinwheel flake the spin test can't see ═══ -->
+<div class="wrap" style="border-top:2px solid #a9c8ff;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · the mirror</div>
+  <div class="bar"><button id="kbpin">known-bad: a pinwheel flake (six-fold, but its branches all lean one way)</button></div>
+  <div class="check" id="chk2">looking in the mirror…</div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> a real snowflake has two kinds of sameness. The first one the page already checks: turn it a sixth of the way round and it looks the same. The second is a mirror: fold the flake along any arm, like folding a paper heart, and the two halves of the arm land exactly on each other, because the left side and the right side of each arm grew in the same air. A pretend flake could pass the first test and fail the second: if every branch leaned the same way, like the blades of a pinwheel, turning it a sixth would still match, but folding it wouldn't. So the page now finds the best fold line on its own picture and checks the two halves match. Its trap is exactly that pinwheel: the turning test says "six, fine", and the mirror test has to say "no".</div>
+  <div class="orn">ornament · labelled as ornament: nothing new is drawn. The picture reflected across a line through its found centre, at every angle in steps of a quarter degree over a sixth of a turn, and correlated with itself; the best fold's score, which must exceed 0.9, is the instrument.</div>
+</div>
+
 <script>
 'use strict';
 const qs=new URLSearchParams(location.search);
@@ -70,6 +79,25 @@ window.knownBadFive=()=>{draw(5);const r=read();draw();return{order:r.order,caug
 document.getElementById('kb').onclick=()=>{const k=window.knownBadFive();document.getElementById('chk').innerHTML+=`<br>known-bad (the flake grown with five arms): the spin test reads ${k.order}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+/* v0+1 · 2026-12-10 · mirror symmetry: the best fold line through the found centre */
+(()=>{
+'use strict';
+function mirror(){const r0=read(),d=x.getImageData(0,0,W,H).data,L0=(X,Y)=>{const k=(Y*W+X)*4;return(d[k]+d[k+1]+d[k+2])/3;},Lu=(X,Y)=>{const i=X|0,j=Y|0,fx=X-i,fy=Y-j;return L0(i,j)*(1-fx)*(1-fy)+L0(i+1,j)*fx*(1-fy)+L0(i,j+1)*(1-fx)*fy+L0(i+1,j+1)*fx*fy;};
+  const A=1440,rings=[];for(let r=14;r<PL.L*1.05;r+=3){const v=new Float64Array(A);let m=0;for(let k=0;k<A;k++){const a=2*Math.PI*k/A;v[k]=Lu(r0.cx+r*Math.cos(a),r0.cy+r*Math.sin(a));m+=v[k];}m/=A;for(let k=0;k<A;k++)v[k]-=m;rings.push(v);}
+  let best=-2,ba=0;for(let s=0;s<A/6;s++){let num=0,den=0;for(const v of rings)for(let k=0;k<A;k++){num+=v[k]*v[((2*s-k)%A+A)%A];den+=v[k]*v[k];}const c=num/den;if(c>best){best=c;ba=s*360/A;}}   /* fold across the line at angle s: θ → 2s − θ */
+  return{score:best,angle:ba,spin:r0.S[6]};}
+function report2(){const m=mirror(),ok=m.score>.9;window.flake2={seed,mirror:+m.score.toFixed(3),fold:+m.angle.toFixed(2),ok};
+  document.getElementById('chk2').innerHTML=`<b>folding the finished photograph:</b> the best fold line through the centre lies at ${m.angle.toFixed(2)}° and the two halves match with a score of ${m.score.toFixed(3)} (bar 0.9). ${ok?'Each arm is its own mirror image.':'MISMATCH: the halves do not match.'}`;}
+const run0=run;run=function(){run0();report2();};report2();
+/* known-bad: every side branch leans 12° the same way round, so the flake stays six-fold but has no mirror */
+window.knownBadPinwheel=()=>{const keep=armPath;armPath=function(z){const{L,stem,br,tip}=PL;z.lineCap='round';z.lineWidth=stem;z.beginPath();z.moveTo(0,0);z.lineTo(L,0);z.stroke();
+    for(const b of br)for(const s of[-1,1]){const a=s*Math.PI/3+12*Math.PI/180,ex=b.t+Math.cos(a)*b.len,ey=Math.sin(a)*b.len;z.lineWidth=b.w;z.beginPath();z.moveTo(b.t,0);z.lineTo(ex,ey);z.stroke();}
+    if(tip){z.beginPath();z.moveTo(L+10,0);z.lineTo(L-6,-9);z.lineTo(L-6,9);z.closePath();z.fill();}};
+  draw();const spin=read(),m=mirror();armPath=keep;draw();return{order:spin.order,mirror:m.score,caught:m.score<=.9,spinSilent:spin.order===6};};
+document.getElementById('kbpin').onclick=()=>{const k=knownBadPinwheel();document.getElementById('chk2').innerHTML+=`<br>known-bad (a pinwheel: six-fold, branches all leaning one way): the spin test reads ${k.order} arms (${k.spinSilent?'silent, as it must be':'it objects'}); the best fold scores ${k.mirror.toFixed(3)}: ${k.caught?'caught by the mirror':'NOT CAUGHT'}.`;};
+})();
 </script>
 </body>
 </html>

@@ -784,6 +784,16 @@
 "flake.s5": -0.093,
 "flake.s4": 0.258,
 "flake.off": 0.46,
-"flake.ok": true
+"flake.ok": true,
+"flake2.mirror": 0.957,
+"flake2.fold": 41,
+"flake2.ok": true
+},
+"ripple-tank-ceiling.html?seed=1801": {
+"ripple.want": 12,
+"ripple.got": 12,
+"ripple.off": 1.67,
+"ripple.dl": 3.218,
+"ripple.ok": true
 }
 }

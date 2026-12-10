@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ripple tank · two dippers on the ceiling · generative</title>
+<style>
+  body{margin:0;background:radial-gradient(ellipse at 50% 20%,#123238,#04090b 72%);color:#e0efee;font-family:"Optima","Candara",Georgia,serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 18px 50px rgba(0,0,0,.75)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#b2cac8}
+  button{font:inherit;background:#0f2226;color:#e0efee;border:1px solid #7fd6cc;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#9fe6dc}
+  .eli5{border:2px solid #7fd6cc;border-radius:12px;padding:1rem 1.3rem;background:#0c1b1e;font-size:16.5px;line-height:1.65;font-family:Georgia,serif}
+  .eli5 b{color:#c4f5ee} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#b2cac8;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#7a8f8d;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1000" height="760"></canvas>
+  <div class="bar"><button id="again">set the dippers again</button><button id="kb">known-bad: the dippers drawn a quarter further apart</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> drop two pebbles into a pond side by side and each one makes rings of waves. Where the rings meet, two things can happen. If a bump from one meets a bump from the other, they add up into a bigger bump. If a bump meets a dip, they cancel out and the water stays flat. The flat places line up into quiet lines that fan out from between the two pebbles, like the spokes of a fan. A ripple tank does this with two little dippers bobbing in a shallow tray of water, and a lamp shines through it onto the ceiling so the whole class can see the bright ripples and the grey quiet lines. How many quiet lines there are depends on how far apart the dippers are, measured in wavelengths, the distance from one bump to the next. The page draws a tank, then walks round a big circle on its own picture and counts the quiet places it crosses, and checks each one is where the dippers' spacing says it must be. If the dippers had been drawn further apart than claimed, the quiet lines would be in the wrong places, and the page would catch it.
+    <p class="story">The ripple tank lived on a high shelf in the prep room, a shallow glass tray in a wooden frame with legs that folded, and it came down once a year for the lesson on waves, because it took twenty minutes to level and fill and nobody wanted to do it more often than that. The teacher put it on the front bench under the strip light, turned the strip light off, and switched on the lamp underneath, so the whole tray was thrown up onto the ceiling tiles above the class, huge and green and quivering. First one dipper, a small white ball on a bent wire hanging from a bar driven by a motor, and from it rings went out across the ceiling, bright and dark, slow enough to follow with your eyes. Then he lowered the second dipper a little way along the same bar, and the class looked up and went quiet, because the ceiling had changed: fanning out from between the two dippers were grey lines where the water was simply still, and between them the ripples ran on brighter than before. He let them look for a long time. Then he slid the second dipper further along, and the grey lines crowded together and more of them appeared, and he slid it back, and they spread out and some of them vanished. One girl worked out before he told them that the lines were where one ripple's crest arrived with the other's trough. He didn't say well done. He handed her the chalk and let her draw it on the board.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the ceiling tiles, the light falloff, the tank's rim, the dipper bar and wires, the faint rings near the dippers. The pattern's local contrast walked round a circle about the midpoint of the dippers on the finished pixels, its quiet places counted and placed against the minima of the true amplitude (as drawn), ±20° about the dippers' own axis left out of both, is the instrument. Checked in Node first: a circle well outside the dippers crosses 4·floor(d/λ + ½) quiet lines (78 of 78 cases).</div>
+</div>
+
+<script>
+'use strict';
+const qs=new URLSearchParams(location.search);
+let seed=+(qs.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const cv=document.getElementById('c'),x=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height,CX=W/2,CY=H/2,RIM=360,RR=270;   // the tank and the read circle
+let PL;
+function sources(o){const h=o.d/2;return[[CX-Math.cos(o.tilt)*h,CY-Math.sin(o.tilt)*h],[CX+Math.cos(o.tilt)*h,CY+Math.sin(o.tilt)*h]];}
+/* quiet places on the read circle: local minima of the true amplitude |e^{ik r1}/√(r1/60) + e^{ik r2}/√(r2/60)| (r + 4, as drawn) that fall under half its
+   median, outside ±20° of the dippers' own axis (there the two waves keep almost the same path difference over a wide stretch, so the water is only
+   partly quiet: left out of the reading and the prediction alike) */
+const AX=20*Math.PI/180;
+const offAxis=(a,o)=>{const e=((a-o.tilt)%Math.PI+Math.PI)%Math.PI;return Math.min(e,Math.PI-e)>AX;};
+function quiet(o){const[s1,s2]=sources(o),k=2*Math.PI/o.lam,N=7200,amp=new Float64Array(N);for(let i=0;i<N;i++){const a=2*Math.PI*i/N,X=CX+RR*Math.cos(a),Y=CY+RR*Math.sin(a),r1=Math.hypot(X-s1[0],Y-s1[1])+4,r2=Math.hypot(X-s2[0],Y-s2[1])+4,
+    re=Math.cos(k*r1)/Math.sqrt(r1/60)+Math.cos(k*r2)/Math.sqrt(r2/60),im=Math.sin(k*r1)/Math.sqrt(r1/60)+Math.sin(k*r2)/Math.sqrt(r2/60);amp[i]=Math.hypot(re,im);}
+  const med=[...amp].sort((a,b)=>a-b)[N>>1],out=[];for(let i=0;i<N;i++){const a=2*Math.PI*i/N;if(amp[i]<med/2&&amp[i]<=amp[(i+1)%N]&&amp[i]<=amp[(i-1+N)%N]&&offAxis(a,o))out.push(a);}return out;}
+function plan(){const R=rng(seed);for(let t=0;t<300;t++){const lam=22+R()*10,d=lam*(2.2+R()*2.1),tilt=(R()-.5)*.6,o={lam,d,tilt,phase:R()*2*Math.PI};const fr=d/lam-Math.floor(d/lam);if(Math.abs(fr-.5)<.2)continue;const q=quiet(o);   /* a quiet line that only grazes the circle near the dippers' axis: refused */
+    if(q.some(a=>{const e=((a-o.tilt)%Math.PI+Math.PI)%Math.PI,f=Math.min(e,Math.PI-e);return f<AX+8*Math.PI/180;}))continue;   /* no quiet place within 8° of a left-out sector's edge, where its dip would run into the axis stretch */
+    let gap=1e9;for(let i=0;i<q.length;i++){let g=q[(i+1)%q.length]-q[i];if(g<0)g+=2*Math.PI;gap=Math.min(gap,g*RR);}if(gap<40)continue;   // quiet places at least 40 px apart along the circle
+    o.q=q;return o;}return null;}
+function draw(dScale){const R=rng(seed^0x7a7a),o=PL,d=o.d*(dScale||1),[s1,s2]=sources({d,tilt:o.tilt}),k=2*Math.PI/o.lam,img=x.createImageData(W,H),D=img.data;
+  for(let Y=0;Y<H;Y++)for(let X=0;X<W;X++){const i=(Y*W+X)*4,rc=Math.hypot(X-CX,Y-CY);let v;
+    if(rc<RIM){const r1=Math.hypot(X-s1[0],Y-s1[1])+4,r2=Math.hypot(X-s2[0],Y-s2[1])+4,w=Math.cos(k*r1-o.phase)/Math.sqrt(r1/60)+Math.cos(k*r2-o.phase)/Math.sqrt(r2/60);v=.5+.5*Math.tanh(1.6*w);
+      const fall=1-.35*(rc/RIM)**2;D[i]=(40+150*v)*fall;D[i+1]=(90+150*v)*fall;D[i+2]=(85+130*v)*fall;}
+    else{const t=18+((X*7+Y*13)%11);D[i]=t;D[i+1]=t+6;D[i+2]=t+7;}D[i+3]=255;}
+  x.putImageData(img,0,0);
+  x.strokeStyle='rgba(0,0,0,.55)';x.lineWidth=10;x.beginPath();x.arc(CX,CY,RIM,0,7);x.stroke();                                                             // the tank's rim (ornament)
+  x.strokeStyle='rgba(10,18,20,.85)';x.lineWidth=7;x.beginPath();x.moveTo(s1[0]-60,s1[1]-140);x.lineTo(s2[0]+60,s2[1]-140);x.stroke();                     // the dipper bar, inside the read circle (ornament)
+  x.lineWidth=2;[s1,s2].forEach(([u,v])=>{x.beginPath();x.moveTo(u,v-140);x.lineTo(u,v);x.stroke();x.fillStyle='rgba(235,245,240,.9)';x.beginPath();x.arc(u,v,6,0,7);x.fill();});
+  x.fillStyle='rgba(200,220,218,.85)';x.font='13px ui-monospace,Menlo,monospace';x.fillText(`λ ${o.lam.toFixed(1)} px · dippers ${(o.d/o.lam).toFixed(2)} λ apart`,24,H-22);}
+/* READER · round the read circle every 0.5 px of arc: local contrast = the spread (max − min) of brightness within 9 px; smoothed over 6 px;
+   quiet places = the dips, each the depth-weighted middle of a stretch under 0.8 of the circle's median contrast. Measured first: at the true
+   quiet places the contrast is 0.38–0.71 of the median (the shading never lets the water go fully flat), halfway between them 0.92 or more */
+function read(){const d=x.getImageData(0,0,W,H).data,L=(X,Y)=>{const k=((Y|0)*W+(X|0))*4;return(d[k]+d[k+1]+d[k+2])/3;},N=Math.round(2*Math.PI*RR/.5),c=new Float64Array(N);
+  for(let i=0;i<N;i++){const a=2*Math.PI*i/N,X=CX+RR*Math.cos(a),Y=CY+RR*Math.sin(a);let lo=1e9,hi=-1;for(let dy=-9;dy<=9;dy+=1.5)for(let dx=-9;dx<=9;dx+=1.5){if(dx*dx+dy*dy>81)continue;const v=L(X+dx,Y+dy);lo=Math.min(lo,v);hi=Math.max(hi,v);}c[i]=hi-lo;}
+  const sm=c.map((_,i)=>{let s=0;for(let j=-12;j<=12;j++)s+=c[(i+j+N)%N];return s/25;}),med=[...sm].sort((a,b)=>a-b)[N>>1],th=med*.8;let i0=0;while(i0<N&&sm[i0]<th)i0++;const out=[];
+  for(let m=0;m<N;m++){const i=(i0+m)%N;if(sm[i]<th){let j=0,sw=0,sa=0;while(j<N&&sm[(i+j)%N]<th){const w=th-sm[(i+j)%N];sw+=w;sa+=w*j;j++;}out.push(2*Math.PI*((i+sa/sw)%N)/N);m+=j;}}   /* each dip placed at its depth-weighted middle, not its single lowest sample */return out.filter(a=>offAxis(a,PL)).sort((a,b)=>a-b);}
+function judge(r){const q=PL.q;if(r.length!==q.length)return{ok:false,off:Infinity,n:r.length};let off=0;for(const a of q){let best=1e9;for(const b of r){let e=Math.abs(a-b);e=Math.min(e,2*Math.PI-e);best=Math.min(best,e);}off=Math.max(off,best*RR);}return{ok:off<=8,off,n:r.length};}
+function run(){document.getElementById('seedlbl').textContent='tank '+seed;document.getElementById('perma').href='?seed='+seed;PL=plan();draw();const j=judge(read());
+  window.ripple={seed,want:PL.q.length,got:j.n,off:+j.off.toFixed(2),dl:+(PL.d/PL.lam).toFixed(3),ok:j.ok};
+  document.getElementById('chk').innerHTML=`<b>walking the circle on the finished ceiling:</b> ${j.n} quiet places found; dippers ${(PL.d/PL.lam).toFixed(2)} wavelengths apart say ${PL.q.length} away from their own axis (4·floor(d/λ+½) = ${4*Math.floor(PL.d/PL.lam+.5)} round the whole circle); ${isFinite(j.off)?`every one within ${j.off.toFixed(1)} px of its place (bar 8 px)`:'the counts differ'}. ${j.ok?'The ripples cancel where the spacing says.':'MISMATCH.'}`;}
+window.knownBadSpread=()=>{draw(1.25);const j=judge(read());draw();return{caught:!j.ok,n:j.n,off:j.off};};
+document.getElementById('kb').onclick=()=>{const k=window.knownBadSpread();document.getElementById('chk').innerHTML+=`<br>known-bad (dippers drawn 1.25 × further apart than claimed): ${k.n} quiet places where ${PL.q.length} were expected${isFinite(k.off)?`, the worst ${k.off.toFixed(1)} px off`:''}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>
