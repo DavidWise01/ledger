@@ -28,6 +28,16 @@
   <div class="orn">ornament · labelled as ornament: the wood colour and its heartwood darkening, the grain, the oil sheen, the radial checks (kept 10° clear of every read line), the bark texture, the saw marks at the edge. The dark latewood bands, counted along eight radii from the pith on the finished pixels, the bark's edge (where the mean brightness over ±6 px falls under 100) closing the last ring, and the thinnest ring found by the spacing of the bands, against the planned age and drought year, are the instrument. The pith position is taken from the plan.</div>
 </div>
 
+<!-- ═══ v0+1 · 2026-12-10 · appended: cross-dating a core from a neighbouring tree against the stump ═══ -->
+<div class="wrap" style="border-top:2px solid #d6a866;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · the beam in the barn</div>
+  <canvas id="c2" width="1000" height="220"></canvas>
+  <div class="bar"><button id="kbdate">known-bad: the core's rings drawn a year out from its label</button></div>
+  <div class="check" id="chk2">cross-dating…</div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> trees that grow near each other live through the same weather, so they get the same pattern of wide and thin rings: a thin one in the dry year, wide ones in the wet years after. That pattern is like a barcode for those years. This page has a second piece of wood: a thin rod of wood drilled out of an old beam, from a tree that was cut down some years before the oak. Nobody wrote down when. But if you slide the beam's ring pattern along the oak's until the barcodes match, the place where they match tells you exactly which year each of the beam's rings grew, and so which year its tree was cut down. The page does that sliding on its own pictures. Its trap: if the beam's rings were drawn one year out from what its label says, the barcodes would match one year off, and the page would notice.</div>
+  <div class="orn">ornament · labelled as ornament: the core's rounded ends, its shading, the drill marks, the label. The oak's ring widths averaged over its eight radii (each radius divided by its own total), the core's ring widths along its middle line, both divided by their own seven-year running mean, slid against each other for the best correlation (at least 12 years overlapping, the drought year among them), on the finished pixels: the felling year that slide implies, against the core's label, is the instrument. The oak's last ring is taken as 2025 (felled in a January gale, 2026).</div>
+</div>
+
 <script>
 'use strict';
 const qs=new URLSearchParams(location.search);
@@ -81,6 +91,47 @@ document.getElementById('kb').onclick=()=>{const k=knownBadExtra();document.getE
 document.getElementById('kbd').onclick=()=>{const k=knownBadShift();document.getElementById('chk').innerHTML+=`<br>known-bad (the drought ring three years out): the thinnest ring reads year ${[...new Set(k.dr)].join(' / ')}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+/* v0+1 · 2026-12-10 · cross-dating: the core's ring pattern slid along the stump's */
+(()=>{
+'use strict';
+const c2=document.getElementById('c2'),z=c2.getContext('2d',{willReadFrequently:true}),W2=c2.width,H2=c2.height,LAST=2025,X0=40,YM=110;
+let P2;
+const climOf=i=>PL.ws[i]/(11+5*Math.exp(-i/14));                                            // the stump's own year-by-year climate, as drawn (shared by the whole wood)
+function plan2(){const R=rng(seed+53),firstS=LAST-PL.N+1,dY=firstS+PL.D;
+  for(let t=0;t<300;t++){const kMax=Math.max(1,Math.min(PL.N-PL.D-4,PL.N-14)),k=1+Math.floor(R()*kMax),lastC=LAST-k,M=Math.max(24,lastC-dY+4+Math.floor(R()*10)),firstC=lastC-M+1;   /* built so the drought falls inside the overlap, 3 years from its ends, and the overlap is at least 14 years */
+    let cl=1;const w=[];for(let j=0;j<M;j++){const y=firstC+j,i=y-firstS;cl=.7*cl+.3*(.85+R()*.3);const c=(i>=0&&i<PL.N)?climOf(i):cl;w.push((10+4*Math.exp(-j/12))*c*1.05);}
+    const total=w.reduce((s,v)=>s+v,0);if(total>880||Math.min(...w)<4)continue;return{M,k,lastC,firstC,w};}
+  return null;}
+function draw2(shift){const R=rng(seed^0x4d4d),{M,firstC}=P2;let w=P2.w.slice();
+  if(shift){const firstS=LAST-PL.N+1;let cl=1;w=[];for(let j=0;j<M;j++){const y=firstC+j+shift,i=y-firstS;cl=.7*cl+.3*(.9+R()*.2);const c=(i>=0&&i<PL.N)?climOf(i):cl;w.push((10+4*Math.exp(-j/12))*c*1.05);}}   /* the rings of the neighbouring years, under the same label */
+  z.fillStyle='#1b130c';z.fillRect(0,0,W2,H2);const cum=[0];w.forEach(v=>cum.push(cum[cum.length-1]+v));const len=cum[M];
+  const img=z.createImageData(W2,H2),D=img.data;for(let Y=0;Y<H2;Y++)for(let X=0;X<W2;X++){const q=(Y*W2+X)*4,u=X-X0,v=Y-YM;let col=[27,19,12];
+    if(Math.abs(v)<46&&u>=0&&u<len+18){if(u<len){let lo=0,hi=M;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<=u)lo=m;else hi=m;}const f=(u-cum[lo])/w[lo],lf=Math.max(.22,2.5/w[lo]),late=f<1-lf?0:f<1-lf+.06?(f-1+lf)/.06:1,sh=1-.35*(v/46)**2,n=((X*928371+Y*1237)%97)/97*8-4;
+        col=[(218-70*late+n)*sh,(176-78*late+n)*sh,(126-66*late+n)*sh];}else{const n=(X*31+Y*17)%23;col=[60+n,42+n*.6,28+n*.4];}}                              // bark at the right-hand end (ornament)
+    D[q]=col[0];D[q+1]=col[1];D[q+2]=col[2];D[q+3]=255;}
+  z.putImageData(img,0,0);z.fillStyle='rgba(239,228,212,.85)';z.font='13px ui-monospace,Menlo,monospace';z.fillText(`core from the barn beam · ${M} rings · label: felled ${P2.lastC+1}, last ring ${P2.lastC}`,X0,H2-12);}
+/* READER (both): brightness along a line, the bark found where the ±6 px mean falls under 100, dark = 35% down from the local light level; widths
+   between band centres, the bark edge closing the last ring; each series divided by its own seven-year running mean */
+function bandsAlong(get,len){const p=[];for(let r=0;r<len;r+=.5)p.push(get(r));let end=p.length;for(let i=0;i<p.length;i++){let s=0,c=0;for(let j=-12;j<=12;j++)if(p[i+j]!==undefined){s+=p[i+j];c++;}if(s/c<100){end=i;break;}}p.length=end;
+  const isDark=i=>{let lo=1e9,hi=-1;for(let k=-24;k<=24;k++){const v=p[i+k];if(v===undefined)continue;lo=Math.min(lo,v);hi=Math.max(hi,v);}return hi-lo>=12&&p[i]<hi-.35*(hi-lo);},b=[];
+  for(let i=0;i<p.length;i++){if(!isDark(i))continue;let j=i;while(j<p.length&&isDark(j))j++;b.push((i+j)/2*.5);i=j;}const edge=end*.5,B=b.filter(v=>v<edge-4);B.push(edge);return B.map((v,k)=>k?v-B[k-1]:v);}
+const detrend=a=>a.map((v,i)=>{let s=0,c=0;for(let j=-3;j<=3;j++)if(a[i+j]!==undefined){s+=a[i+j];c++;}return v/(s/c);});
+function stumpWidths(){const d=x.getImageData(0,0,W,H).data,L0=(X,Y)=>{const k=(Y*W+X)*4;return(d[k]+d[k+1]+d[k+2])/3;},Lu=(X,Y)=>{const i=X|0,j=Y|0,fx=X-i,fy=Y-j;return L0(i,j)*(1-fx)*(1-fy)+L0(i+1,j)*fx*(1-fy)+L0(i,j+1)*(1-fx)*fy+L0(i+1,j+1)*fx*fy;};
+  const per=PL.reads.map(a=>{let len=0;while(len<416){const X=PL.px+(len+3)*Math.cos(a),Y=PL.py+(len+3)*Math.sin(a);if(X<1||Y<1||X>W-2||Y>H-2)break;len+=.5;}const w=bandsAlong(r=>Lu(PL.px+(r+3)*Math.cos(a),PL.py+(r+3)*Math.sin(a)),len);const t=w.reduce((s,v)=>s+v,0);return w.map(v=>v/t);}),n=Math.min(...per.map(q=>q.length));
+  return Array.from({length:n},(_,i)=>per.reduce((s,q)=>s+q[i],0)/per.length);}
+function coreWidths(){const d=z.getImageData(0,0,W2,H2).data,L=(X)=>{const i=X|0,f=X-i,a=(YM*W2+i)*4,b=(YM*W2+i+1)*4;return((d[a]+d[a+1]+d[a+2])*(1-f)+(d[b]+d[b+1]+d[b+2])*f)/3;};return bandsAlong(r=>L(X0+r),W2-X0-4);}
+function crossDate(){const S=detrend(stumpWidths()),C=detrend(coreWidths());let best=-2,bs=0;
+  for(let s=-C.length+12;s<=S.length-12;s++){const xs=[],ys=[];for(let j=0;j<C.length;j++){const i=j+s;if(i>=0&&i<S.length){xs.push(C[j]);ys.push(S[i]);}}if(xs.length<12)continue;
+    const mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length;let sxy=0,sxx=0,syy=0;for(let k=0;k<xs.length;k++){sxy+=(xs[k]-mx)*(ys[k]-my);sxx+=(xs[k]-mx)**2;syy+=(ys[k]-my)**2;}const r=sxy/Math.sqrt(sxx*syy);if(r>best){best=r;bs=s;}}
+  const firstS=LAST-S.length+1,lastC=firstS+bs+C.length-1;return{r:best,lastC,nS:S.length,nC:C.length};}
+function report2(){P2=plan2();draw2();const c=crossDate(),ok=c.lastC===P2.lastC;window.rings2={seed,lastC:c.lastC,want:P2.lastC,r:+c.r.toFixed(3),ok};
+  document.getElementById('chk2').innerHTML=`<b>cross-dating on the finished pictures:</b> ${c.nC} core rings slid along ${c.nS} oak rings; the best match (correlation ${c.r.toFixed(2)}) puts the core's last ring in <b>${c.lastC}</b>, so its tree was felled in ${c.lastC+1}. The label says last ring ${P2.lastC}. ${ok?'The barcodes agree.':'MISMATCH.'}`;}
+const run0=run;run=function(){run0();report2();};report2();
+window.knownBadDate=()=>{draw2(1);const c=crossDate();draw2();return{lastC:c.lastC,caught:c.lastC!==P2.lastC};};
+document.getElementById('kbdate').onclick=()=>{const k=knownBadDate();document.getElementById('chk2').innerHTML+=`<br>known-bad (the core's rings drawn for the years one later than its label): cross-dating says last ring ${k.lastC}, the label ${P2.lastC}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+})();
 </script>
 </body>
 </html>

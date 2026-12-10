@@ -828,6 +828,19 @@
 "rings.droughts[5]": 14,
 "rings.droughts[6]": 14,
 "rings.droughts[7]": 14,
-"rings.ok": true
+"rings.ok": true,
+"rings2.lastC": 2021,
+"rings2.want": 2021,
+"rings2.r": 0.928,
+"rings2.ok": true
+},
+"charcoal-hanging-chain.html?seed=1691": {
+"chain.a": 179.3,
+"chain.aPlan": 179.18,
+"chain.errA": 0.07,
+"chain.cat": 2.45,
+"chain.par": 2.86,
+"chain.cols": 457,
+"chain.ok": true
 }
 }

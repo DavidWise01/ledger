@@ -739,3 +739,24 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   the last ring) and the thinnest ring is dated: age and drought year right on every radius of 101 of 101 stumps. Known-bads, 101/101 each: one ring
   too many; the drought ring three years out. Eight readers died first (graveyard/031.md).
 - `ads/2026-12-10-the-oak-had-felt-it-too.html`: this turn's print ad.
+
+---
+
+## v0+67 · 2026-12-10 · how much breakage a snowflake survives; cross-dating (appended)
+
+- Measured, on 21 flakes each, about where their arms meet: one arm snapped, six on all (weakest 0.883); two opposite, six on all (0.819); two adjacent,
+  six on all (0.812); three alternate, six on all but the weakest at 0.785, just above the 0.75 line. Three broken arms is where real-ice acceptance ends.
+  No page change: the known-good stays one broken arm.
+- `gallery/tree-rings-stump.html` v0+1: a core from a barn beam, from a neighbouring tree felled some years before the oak. Its ring pattern, read on
+  the finished pixels and slid along the oak's (both divided by their own seven-year running mean), dates its felling year: right on 61 of 61, every
+  best match at a correlation of 0.86 or better. Known-bad: the core drawn a year out from its label, caught 61/61. The first plan let the overlap miss
+  the drought and dated a core to 2040 (graveyard/032.md).
+
+## v0+68 · 2026-12-10 · the strongest arch, upside down, a hanging chain (appended)
+
+- `gallery/charcoal-hanging-chain.html`: a chain hung between two hooks, in charcoal on grey paper. Checked in Node first: with the sag about equal to
+  the half-span, a catenary and a parabola with the same ends and sag differ by about 15 px. The chain's centreline is read on the finished pixels and
+  fitted both ways: the catenary's a within 0.37% of the plan on 61 of 61 drawings (bar 3%). Known-bad: the chain drawn as a parabola, caught 61/61,
+  the parabola fitting better every time. Thin, stated: on a good drawing the catenary's scatter beats the parabola's by only about 0.4 px; the a
+  check carries the instrument.
+- `ads/2026-12-10-the-strongest-arch-upside-down.html`: this turn's print ad.

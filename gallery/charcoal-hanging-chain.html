@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>charcoal · a chain hung in the smithy · generative</title>
+<style>
+  body{margin:0;background:radial-gradient(ellipse at 50% 20%,#3a352e,#0e0d0b 72%);color:#ebe5da;font-family:"Bodoni 72","Didot",Georgia,serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c8c0b2}
+  button{font:inherit;background:#1d1b18;color:#ebe5da;border:1px solid #c9b08a;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#e8c99a}
+  .eli5{border:2px solid #c9b08a;border-radius:12px;padding:1rem 1.3rem;background:#181613;font-size:16.5px;line-height:1.65;font-family:Georgia,serif}
+  .eli5 b{color:#f2dcb6} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c8c0b2;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8a8273;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1000" height="720"></canvas>
+  <div class="bar"><button id="again">hang it again</button><button id="kb">known-bad: the chain drawn as a parabola</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> hold a necklace by its two ends and let it hang. It makes a smooth U shape, and it always makes the same kind of U, because every little link is pulled down by its weight and pulled sideways by its neighbours, and they settle where everything balances. That shape has a name, the catenary, from the Latin word for chain. It looks a lot like another famous U, the parabola, the path a thrown ball takes, but it isn't quite the same: a hanging chain's U is a little rounder at the bottom and steeper up its sides. The page draws a chain hanging between two hooks, then finds the chain in its own drawing and checks which U it matches. If the drawing had been made with a parabola instead, the page would see that the parabola fits better, which a real hanging chain never does, and it would say so.
+    <p class="story">The smith's daughter drew everything in the forge that winter, because her teacher had said that if she wanted to draw she should draw what was in front of her, and what was in front of her was the forge. She drew the anvil and the quenching tub and the tongs on their rack, in charcoal on grey sugar paper, and her father pretended not to notice and left things where she had been looking at them. One evening he came in from the yard with a length of old chain off a gate and hung it between two hooks on the back wall to straighten the links in the morning, and she sat down in front of it at once, because it was the most beautiful thing she had seen all week. It took her an hour. She drew every link, the flat ones and the ones turned edge-on, and smudged the wall behind with the side of her thumb, and it still looked wrong, the curve too pointed at the bottom, like a V that had been softened. She rubbed it out and tried again by measuring, holding the charcoal at arm's length the way her teacher had shown her, and the second one looked right. Her father looked at both for a long time over her shoulder. Then he said the first one was how people think a chain hangs and the second was how it does, and that a bridge-builder he had once shoed horses for had told him it was the same curve as the strongest arch, only upside down. She didn't believe him. She looked it up. He was right.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the paper tone and tooth, the thumb smudges (kept lighter than the chain), the hooks and the wall, the forge glow, the signature. The chain's centreline on the finished pixels (the middle of its dark pixels in every column, 40 px clear of the hooks), fitted by y = c + a·cosh((x − x₀)/a) and by a parabola, the catenary's a against the plan and the two fits' errors against each other, is the instrument. Checked in Node first: with the sag about equal to the half-span, a catenary and a parabola with the same ends and sag differ by about 15 px.</div>
+</div>
+
+<script>
+'use strict';
+const qs=new URLSearchParams(location.search);
+let seed=+(qs.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const cv=document.getElementById('c'),x=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height;
+let PL;
+function solveA(L,h){let lo=1,hi=1e6;for(let i=0;i<200;i++){const a=(lo+hi)/2;if(a*(Math.cosh(L/a)-1)>h)lo=a;else hi=a;}return(lo+hi)/2;}
+function plan(){const R=rng(seed),L=260+R()*70,h=L*(.9+R()*.15),cx=W/2+(R()-.5)*80,top=120+R()*40;return{L,h,a:solveA(L,h),cx,top,R};}
+/* the curve in canvas coordinates: hooks at (cx ± L, top), the lowest point at (cx, top + h) */
+const yCat=(o,X)=>o.top+o.h-o.a*(Math.cosh((X-o.cx)/o.a)-1);
+const yPar=(o,X)=>o.top+o.h-o.h*((X-o.cx)/o.L)**2;
+function draw(parab){const R=rng(seed^0x6c6c),o=PL,f=parab?yPar:yCat;
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#bdb5a6');g.addColorStop(1,'#a59c8c');x.fillStyle=g;x.fillRect(0,0,W,H);                         // grey sugar paper (ornament)
+  for(let i=0;i<9000;i++){const v=R();x.fillStyle=`rgba(${v<.5?60:240},${v<.5?55:235},${v<.5?50:225},${.05+R()*.06})`;x.fillRect(R()*W,R()*H,1+R()*2,1);}  // tooth of the paper
+  const fg=x.createRadialGradient(W*.85,H*.9,10,W*.85,H*.9,420);fg.addColorStop(0,'rgba(200,120,50,.28)');fg.addColorStop(1,'rgba(200,120,50,0)');x.fillStyle=fg;x.fillRect(0,0,W,H);   // forge glow (ornament)
+  for(let i=0;i<14;i++){const u=R()*W,v=R()*H;const sm=x.createRadialGradient(u,v,4,u,v,60+R()*90);sm.addColorStop(0,'rgba(90,85,78,.16)');sm.addColorStop(1,'rgba(90,85,78,0)');x.fillStyle=sm;x.fillRect(u-160,v-160,320,320);}   // thumb smudges, lighter than the chain (ornament)
+  x.strokeStyle='rgba(40,36,32,.85)';x.lineWidth=5;for(const s of[-1,1]){const hx=o.cx+s*o.L;x.beginPath();x.moveTo(hx-14,o.top-34);x.lineTo(hx+14,o.top-34);x.moveTo(hx,o.top-34);x.lineTo(hx,o.top-8);x.arc(hx,o.top,8,-Math.PI/2,Math.PI*1.1);x.stroke();}   // hooks (ornament)
+  /* the chain: links every 20 px of arc, alternating a flat oval and one turned edge-on, along the curve */
+  const pts=[];for(let X=o.cx-o.L;X<=o.cx+o.L;X+=.25)pts.push([X,f(o,X)]);let acc=0,k=0;
+  for(let i=1;i<pts.length;i++){acc+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(acc>=20){acc=0;const[X,Y]=pts[i],ang=Math.atan2(pts[i][1]-pts[i-1][1],pts[i][0]-pts[i-1][0]);x.save();x.translate(X,Y);x.rotate(ang);
+      x.strokeStyle=`rgba(${28+R()*14|0},${26+R()*12|0},${24+R()*10|0},.92)`;x.lineWidth=3.2+R();x.beginPath();if(k++%2===0)x.ellipse(0,0,13,7,0,0,7);else{x.moveTo(-13,0);x.lineTo(13,0);}x.stroke();
+      x.lineWidth=1;x.strokeStyle='rgba(30,28,26,.35)';x.beginPath();x.moveTo(-14+R()*3,-1+R()*2);x.lineTo(14-R()*3,1-R()*2);x.stroke();x.restore();}}   // a loose charcoal stroke through each link
+  x.fillStyle='rgba(50,45,40,.42)';x.font='italic 20px "Bodoni 72",Georgia,serif';x.fillText('the gate chain · charcoal',W-260,H-30);   /* signature kept lighter than the chain's 90 cutoff: it shares columns with the curve */}
+/* READER · dark pixels (under 90) in each column between the hooks, 40 px clear of each; the column's centre = the middle of its dark pixels;
+   catenary fit y = c + a·cosh((X − x₀)/a) (a, x₀ on a grid then refined, c by least squares); parabola fit by least squares */
+function read(){const d=x.getImageData(0,0,W,H).data,P=[];for(let X=Math.ceil(PL.cx-PL.L+40);X<=PL.cx+PL.L-40;X++){let s=0,n=0;for(let Y=0;Y<H;Y++){const k=(Y*W+X)*4;if((d[k]+d[k+1]+d[k+2])/3<90){s+=Y;n++;}}if(n>=3)P.push([X,s/n]);}
+  const catErr=(a,x0)=>{let c=0;for(const[X,Y]of P)c+=Y+a*Math.cosh((X-x0)/a);c/=P.length;let e=0;for(const[X,Y]of P){const r=Y-(c-a*Math.cosh((X-x0)/a));e+=r*r;}return Math.sqrt(e/P.length);};
+  let best=1e9,ba=0,bx=0;for(let a=60;a<=900;a*=1.03)for(let x0=PL.cx-120;x0<=PL.cx+120;x0+=6){const e=catErr(a,x0);if(e<best){best=e;ba=a;bx=x0;}}
+  for(let step=[ba*.03,6];step[0]>.01;step=[step[0]/2,step[1]/2])for(const da of[-step[0],0,step[0]])for(const dx of[-step[1],0,step[1]]){const e=catErr(ba+da,bx+dx);if(e<best){best=e;ba+=da;bx+=dx;}}
+  let S=[0,0,0,0,0],T=[0,0,0];for(const[X,Y]of P){const u=X-PL.cx;S[0]+=1;S[1]+=u;S[2]+=u*u;S[3]+=u*u*u;S[4]+=u*u*u*u;T[0]+=Y;T[1]+=u*Y;T[2]+=u*u*Y;}
+  const M=[[S[0],S[1],S[2]],[S[1],S[2],S[3]],[S[2],S[3],S[4]]],det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]),D=det(M);
+  const co=[0,1,2].map(k=>det(M.map((r,i)=>r.map((v,j)=>j===k?T[i]:v)))/D);let pe=0;for(const[X,Y]of P){const u=X-PL.cx,r=Y-(co[0]+co[1]*u+co[2]*u*u);pe+=r*r;}
+  return{a:ba,catRMS:best,parRMS:Math.sqrt(pe/P.length),n:P.length};}
+function run(){document.getElementById('seedlbl').textContent='chain '+seed;document.getElementById('perma').href='?seed='+seed;PL=plan();draw();const r=read(),ea=Math.abs(r.a/PL.a-1),ok=ea<=.03&&r.catRMS<r.parRMS;
+  window.chain={seed,a:+r.a.toFixed(2),aPlan:+PL.a.toFixed(2),errA:+(ea*100).toFixed(2),cat:+r.catRMS.toFixed(2),par:+r.parRMS.toFixed(2),cols:r.n,ok};
+  document.getElementById('chk').innerHTML=`<b>finding the chain in the finished drawing:</b> ${r.n} columns read. A catenary fits with ${r.catRMS.toFixed(2)} px of scatter and a = ${r.a.toFixed(1)} px (drawn ${PL.a.toFixed(1)}: ${(ea*100).toFixed(1)}% apart, bar 3%); the best parabola leaves ${r.parRMS.toFixed(2)} px. ${ok?'It hangs as a chain hangs.':'MISMATCH.'}`;}
+window.knownBadParabola=()=>{draw(true);const r=read();draw();const ea=Math.abs(r.a/PL.a-1);return{caught:!(ea<=.03&&r.catRMS<r.parRMS),cat:r.catRMS,par:r.parRMS,errA:ea};};
+document.getElementById('kb').onclick=()=>{const k=window.knownBadParabola();document.getElementById('chk').innerHTML+=`<br>known-bad (the chain drawn as a parabola with the same hooks and sag): catenary ${k.cat.toFixed(2)} px against parabola ${k.par.toFixed(2)} px${k.par<k.cat?', the parabola fits better':''}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"The strongest arch, upside down." · a print ad</title>
+<style>
+  body{margin:0;background:#2b2722;font-family:Georgia,"Times New Roman",serif;color:#1d1914}
+  .page{max-width:820px;margin:2rem auto 3rem;background:#f3ecdc;box-shadow:0 24px 60px rgba(0,0,0,.55);padding:3.2rem 3.6rem 2.6rem;position:relative}
+  .page:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.25),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(120,90,50,.12),transparent 55%)}
+  .tag{font:11px "Courier New",monospace;letter-spacing:.24em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+  h1{font-weight:normal;font-size:clamp(34px,6vw,58px);line-height:1.04;text-align:center;margin:1.1rem 0 .4rem;letter-spacing:-.01em}
+  h1 i{color:#a8322a}
+  .sub{text-align:center;font-style:italic;font-size:19px;color:#4a4033;margin-bottom:1.6rem}
+  canvas{display:block;width:100%;height:auto;margin:0 auto 1.6rem;background:#f3ecdc}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem;font-size:16px;line-height:1.62}
+  @media(max-width:640px){.page{padding:2rem 1.4rem}.cols{grid-template-columns:1fr}}
+  .cols p:first-child:first-letter{float:left;font-size:58px;line-height:.85;padding:.3rem .4rem 0 0;color:#a8322a}
+  .sig{margin-top:2rem;border-top:2px solid #1d1914;padding-top:.9rem;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem}
+  .brand{font-size:26px;letter-spacing:.08em;text-transform:uppercase}
+  .brand small{display:block;font-size:11px;letter-spacing:.3em;color:#7b6a4f}
+  .links{font:12px "Courier New",monospace;line-height:1.7}
+  .links a{color:#a8322a}
+  .eli5{margin-top:1.6rem;border:2px solid #1d1914;padding:.9rem 1.1rem;font-size:15.5px;line-height:1.6;background:#ece2cc}
+  .eli5 b{color:#a8322a}
+  .orn{margin-top:1.2rem;font:10.5px "Courier New",monospace;letter-spacing:.14em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="tag">ornament · labelled as ornament · an advertisement, in the manner of 1968</div>
+  <h1>"The strongest arch,<br><i>upside down."</i></h1>
+  <div class="sub">A chain hangs in one curve only. Our drawing knows which.</div>
+  <canvas id="ad" width="1400" height="660"></canvas>
+  <div class="cols">
+    <p>Let a chain hang and it settles into the catenary: rounder at the bottom and steeper at the sides than the parabola everyone draws instead. Our charcoal chain is found on its own paper, link by link, and fitted both ways. Sixty-one drawings, and the chain's own constant comes back within four-tenths of a per cent. Draw it as a parabola and the parabola fits better, which a real chain never allows; the page says so every time.</p>
+    <p>And the old oak met an old beam. A core drilled from a barn beam, from a tree cut down years before, carries the same dry summer in its rings. Slide one pattern along the other and they lock at one place only: the year the beam's tree came down. Sixty-one beams, every one dated. Draw a beam a year out from its label, and the rings give it away.</p>
+  </div>
+  <div class="sig">
+    <div class="brand">The Ledger<small>instruments that check themselves</small></div>
+    <div class="links">see it working:<br>
+      <a href="../gallery/charcoal-hanging-chain.html">the chain</a> · <a href="../gallery/tree-rings-stump.html">the oak and the beam</a><br>
+      <a href="../graveyard/">the graveyard</a> · <a href="index.html">all the ads</a></div>
+  </div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this is a pretend old magazine advert about this turn's work. On the left, a chain hangs between two hooks, and a dotted line shows the "wrong" curve people often draw, a little too pointy at the bottom. On the right, two strips of tree rings are lined up so their thin "dry year" rings sit exactly together. The words say the chain page can tell a real hanging chain from a fake curve, and the tree page can tell which year an old beam's tree was cut down by matching its rings to the oak's.</div>
+  <div class="orn">the headline, the copy, the drawing and the brand are ornament · every claim in the copy is a test on the linked pages</div>
+</div>
+<script>
+'use strict';
+/* the product shot: a catenary chain with a dashed parabola through the same hooks and sag; two ring strips aligned on their thin ring (drawn once) */
+const c=document.getElementById('ad'),x=c.getContext('2d'),W=c.width,H=c.height;
+x.fillStyle='#f3ecdc';x.fillRect(0,0,W,H);x.fillStyle='#b8b0a1';x.fillRect(40,40,640,560);
+const L=260,h=250,cx=360,tp=110;let lo=1,hi=1e6;for(let i=0;i<200;i++){const a=(lo+hi)/2;if(a*(Math.cosh(L/a)-1)>h)lo=a;else hi=a;}const a=(lo+hi)/2,yc=X=>tp+h-a*(Math.cosh((X-cx)/a)-1),yp=X=>tp+h-h*((X-cx)/L)**2;
+x.setLineDash([7,6]);x.strokeStyle='#e0533a';x.lineWidth=2;x.beginPath();for(let X=cx-L;X<=cx+L;X+=2)X===cx-L?x.moveTo(X,yp(X)):x.lineTo(X,yp(X));x.stroke();x.setLineDash([]);
+let acc=0,k=0,px=cx-L,py=yc(px);for(let X=cx-L;X<=cx+L;X+=.5){const Y=yc(X);acc+=Math.hypot(X-px,Y-py);if(acc>=20){acc=0;x.save();x.translate(X,Y);x.rotate(Math.atan2(Y-py,X-px));x.strokeStyle='#2a2622';x.lineWidth=3.5;x.beginPath();if(k++%2===0)x.ellipse(0,0,12,6,0,0,7);else{x.moveTo(-12,0);x.lineTo(12,0);}x.stroke();x.restore();}px=X;py=Y;}
+x.strokeStyle='#2a2622';x.lineWidth=5;for(const s of[-1,1]){x.beginPath();x.moveTo(cx+s*L,tp-30);x.lineTo(cx+s*L,tp);x.stroke();}
+x.font='italic 19px Georgia';x.fillStyle='#e0533a';x.textAlign='center';x.fillText('the parabola people draw',cx,tp+h+60);
+x.fillStyle='#1b130c';x.fillRect(720,40,640,560);const strip=(y0,off,n,thin)=>{let X=760+off;for(let i=0;i<n;i++){const w=i===thin?6:16+(i%3);x.fillStyle='#d8b07e';x.fillRect(X,y0,w,70);x.fillStyle='#8f5a33';x.fillRect(X+w-3,y0,3,70);X+=w;}};
+strip(160,0,30,14);strip(340,96,22,8);x.strokeStyle='#f0c06a';x.setLineDash([6,5]);x.lineWidth=2;x.beginPath();x.moveTo(760+14*16+12,130);x.lineTo(760+14*16+12,440);x.stroke();x.setLineDash([]);
+x.fillStyle='#efe4d4';x.font='16px ui-monospace,Menlo,monospace';x.textAlign='left';x.fillText('the oak',760,150);x.fillText('the barn beam',856,330);x.fillStyle='#f0c06a';x.fillText('the dry year',760+14*16+20,470);
+x.font='italic 24px Georgia';x.fillStyle='#7b3a20';x.textAlign='center';x.fillText('hang it and it finds the catenary · slide it and the dry year lines up',W/2,H-22);
+</script>
+</body>
+</html>
