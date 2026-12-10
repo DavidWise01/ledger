@@ -508,3 +508,25 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   (R − r + d) tooth-lengths, and petals = separate tip stretches touching that reach, which must equal ring/gcd(ring, wheel). 81 of 81 boards.
   Known-bad: the blue wheel one tooth bigger, caught on blue alone, 81/81. Nine readers and layouts died first (graveyard/020.md).
 - `ads/2026-12-10-count-the-tips.html`: this turn's print ad.
+
+---
+
+## v0+44 · 2026-12-10 · the outside wheel; a lint for swallowed one-liners; the graveyard's front gate; one more recommendation retracted (appended)
+
+- Retracted (DEAD): "use a coverage tool to find swallowed code". Code swallowed into a comment isn't code any more, so coverage can't see it.
+- `tools/check_scripts.js`: the swallow lint now also flags a compact assignment inside a trailing comment (`marked=true`; this code style never spaces `=`,
+  prose does). Measured first: 0 hits on the repo's real comments. Known-bads: the swallowed assignment is flagged; the prose "s = 0 on G2" is not.
+- `gallery/spirograph-kitchen-table.html` v0+1: a wheel rolled OUTSIDE a fixed gear (an epitrochoid): petals R/r, reach (R + r + d), checked in Python;
+  only wheels that go round exactly once, because several passes blur the rim into a circle nobody can count. 61/61; one tooth off caught 61/61.
+  Three readers died first (graveyard/021.md).
+- `graveyard/index.html`: the 21 tombstones grouped by the five lessons they repeat, with a check that every stone is filed exactly once.
+
+---
+
+## v0+45 · 2026-12-10 · the dry garden, raked gravel (appended)
+
+- `gallery/raked-gravel-garden.html`: grey gravel raked in straight grooves, with rings round three to five mossy rocks, in a timber edge.
+  The self-check measures the groove spacing on the finished **pixels**, down open columns that miss every rock's rings and outward from each rock
+  (the mean at each radius), as the period whose sinusoid best fits (0.01 px steps), against the rake's tine spacing: worst 0.12 px on 31 mornings
+  (bar 0.25 px). Known-bad: one rock raked with a rake 25% wider is caught at that rock only, with the open gravel still right, 31/31.
+- `ads/2026-12-10-one-rake-everywhere.html`: this turn's print ad.

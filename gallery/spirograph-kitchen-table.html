@@ -27,6 +27,16 @@
   <div class="check" id="chk">checking…</div>
   <div class="orn">ornament · labelled as ornament: the paper, the pen colours, the pins, the ring's shadow and the gear labels. For each pen colour, how far out the ink reaches and how many separate tips touch that reach, read from the finished pixels and checked against the tooth counts, are the instrument.</div>
 </div>
+<!-- ═══ v0+1 · 2026-12-10 · appended: the wheel rolled OUTSIDE a fixed gear: a different family of curves ═══ -->
+<div class="wrap" style="border-top:2px solid #a8322a;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · the other half of the box: a fixed gear in the middle, the wheel rolling round its outside</div>
+  <canvas id="c2" width="1000" height="1000"></canvas>
+  <div class="bar"><button id="kb2">known-bad: outside wheel one tooth too many</button></div>
+  <div class="check" id="chk2">checking…</div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> the set has a second trick. Instead of rolling the little wheel <b>inside</b> the big ring, you pin a gear down in the middle and roll the wheel round its <b>outside</b>. The pen still draws petals, but now they point outward like a sunflower's, and the whole flower sits around the middle gear instead of inside a ring. This page only uses wheels that go round the middle gear exactly once, because when the pen goes round several times the petals overlap until the edge looks like a plain circle, and nobody (not you, not the page) can count them. The petal rule is the same: divide the middle gear's teeth and the wheel's teeth by the biggest number that goes into both, and what's left of the middle gear's number is the number of petals. How far out the flower reaches is the middle gear plus the wheel plus how far out the pen hole is. The page checks this flower exactly like the others: it finds how far the red ink reaches, counts the tips that touch that reach, and compares both with the teeth.</div>
+  <div class="orn">ornament · labelled as ornament: the paper, the central gear and the pin. The red ink's reach and its tips, read from the finished pixels outside the central gear, against R + r + d and R / gcd(R, r), are the instrument.</div>
+</div>
+
 <script>
 'use strict';
 const q=new URLSearchParams(location.search);
@@ -84,6 +94,40 @@ window.knownBadTooth=()=>{draw({tooth:0});const r=readPens();draw();return{wrong
 document.getElementById('kb').onclick=()=>{const k=window.knownBadTooth();document.getElementById('chk').innerHTML+=`<br>known-bad (blue drawn with a wheel one tooth bigger, read, then redrawn): blue reads ${k.blue.lobes} petals where its teeth say ${k.blue.want}; pens flagged: ${k.wrong.join(', ')||'none'}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+/* v0+1 · 2026-12-10 · epitrochoid: wheel r rolling outside fixed gear R; lobes R/gcd(R,r), reach (R + r + d) tooth-lengths (both checked in Python) */
+(()=>{
+'use strict';
+const cv=document.getElementById('c2'),x2=cv.getContext('2d'),W2=cv.width,H2=cv.height,C2=500,INK=[190,44,40],PAPER=[251,248,240];
+let P2;
+function plan2(){const R2=rng(seed+11),ri2=(a,b)=>a+Math.floor(R2()*(b-a+1)),rr2=(a,b)=>a+(b-a)*R2();const G=[48,60,72,84][ri2(0,3)],cand=[];
+  for(let r=Math.round(G*.05);r<=Math.round(G*.9);r++){const n=G/gcd(G,r);if(n<5||n>40||gcd(G,r)!==r)continue;for(let f=.5;f<=.9;f+=.05)cand.push([r,r*f]);}   /* one trip round only (r divides G): with several passes the tips of successive passes blend the rim into a circle that can't be counted */
+  for(let i=cand.length-1;i>0;i--){const j=ri2(0,i);[cand[i],cand[j]]=[cand[j],cand[i]];}
+  const dip=(r,dd,tooth)=>{const g=gcd(G,r),turns=r/g,M=new Float64Array(720);for(let i=0;i<=turns*900;i++){const t=i/(turns*900)*2*Math.PI*turns,X=(G+r)*Math.cos(t)-dd*Math.cos((G+r)/r*t),Y=(G+r)*Math.sin(t)-dd*Math.sin((G+r)/r*t),b=Math.floor((Math.atan2(Y,X)+Math.PI)/(2*Math.PI)*720)%720,h=Math.hypot(X,Y);if(h>M[b])M[b]=h;}return tooth*(G+r+dd-Math.min(...M));};
+  for(const[r,dd]of cand){const tooth=420/(G+r+dd);if(dip(r,dd,tooth)>=6)return{G,r,d:dd,tooth,lobes:G/gcd(G,r),rot:rr2(0,2*Math.PI)};}
+  return null;}
+function draw2(opts){opts=opts||{};P2=plan2();const P=P2;x2.fillStyle=`rgb(${PAPER})`;x2.fillRect(0,0,W2,H2);if(!P)return;
+  x2.fillStyle='rgba(120,110,95,.22)';x2.beginPath();for(let k=0;k<P.G*2;k++){const a=k*Math.PI/P.G,rr=P.tooth*(k%2?P.G:P.G+1.2);k?x2.lineTo(C2+rr*Math.cos(a)+5,C2+rr*Math.sin(a)+6):x2.moveTo(C2+rr*Math.cos(a)+5,C2+rr*Math.sin(a)+6);}x2.closePath();x2.fill();   // the central gear's shadow and the gear (ornament)
+  x2.fillStyle='rgba(205,198,182,.9)';x2.beginPath();for(let k=0;k<P.G*2;k++){const a=k*Math.PI/P.G,rr=P.tooth*(k%2?P.G:P.G+1.2);k?x2.lineTo(C2+rr*Math.cos(a),C2+rr*Math.sin(a)):x2.moveTo(C2+rr*Math.cos(a),C2+rr*Math.sin(a));}x2.closePath();x2.fill();
+  x2.fillStyle='#d8c07a';x2.beginPath();x2.arc(C2,C2,9,0,7);x2.fill();
+  const r=P.r+(opts.tooth?1:0),dd=P.d,turns=r/gcd(P.G,r),N=Math.max(6000,Math.round(turns*1400));x2.globalCompositeOperation='multiply';x2.strokeStyle=`rgba(${INK},.85)`;x2.lineWidth=1.3;x2.beginPath();
+  for(let i=0;i<=N;i++){const t=i/N*2*Math.PI*turns,X=(P.G+r)*Math.cos(t)-dd*Math.cos((P.G+r)/r*t),Y=(P.G+r)*Math.sin(t)-dd*Math.sin((P.G+r)/r*t),a=P.rot;const px=C2+P.tooth*(X*Math.cos(a)-Y*Math.sin(a)),py=C2+P.tooth*(X*Math.sin(a)+Y*Math.cos(a));i?x2.lineTo(px,py):x2.moveTo(px,py);}
+  x2.stroke();x2.globalCompositeOperation='source-over';x2.fillStyle='#4f4a40';x2.font='italic 15px Georgia';x2.fillText(`centre gear ${P.G} · outside wheel ${P.r} · seed ${seed}`,60,H2-30);}
+/* the same reader as the inside flowers: ink along the paper-to-red line, outside the central gear; reach; tip stretches within 2.5 px of it */
+function read2(){const P=P2,d=x2.getImageData(0,0,W2,H2).data,v=[INK[0]-PAPER[0],INK[1]-PAPER[1],INK[2]-PAPER[2]],vv=v[0]*v[0]+v[1]*v[1]+v[2]*v[2],prof=new Float64Array(1440),inner=P.tooth*(P.G+1.2)+4;
+  for(let y=0;y<H2;y++)for(let X=0;X<W2;X++){const rad=Math.hypot(X-C2,y-C2);if(rad<inner||rad>470)continue;const i=(y*W2+X)*4,w=[d[i]-PAPER[0],d[i+1]-PAPER[1],d[i+2]-PAPER[2]],al=(w[0]*v[0]+w[1]*v[1]+w[2]*v[2])/vv,rs=(w[0]-al*v[0])**2+(w[1]-al*v[1])**2+(w[2]-al*v[2])**2;
+    if(al>.25&&rs<900){const b=Math.floor((Math.atan2(y-C2,X-C2)+Math.PI)/(2*Math.PI)*1440)%1440;if(rad>prof[b])prof[b]=rad;}}
+  const reach=Math.max(...prof),sm=new Float64Array(1440);for(let b=0;b<1440;b++){if(prof[b]>0){sm[b]=prof[b];continue;}let k=1;while(k<20&&!(prof[(b+k)%1440]>0||prof[(b-k+1440)%1440]>0))k++;sm[b]=Math.max(prof[(b+k)%1440],prof[(b-k+1440)%1440]);}   /* an empty bin is missing, not low: fill from the nearest inked neighbours; no smoothing, so narrow valleys keep their depth */
+  const on=b=>sm[(b+1440)%1440]>=reach-2.5,st=[];for(let b=0;b<1440;b++)if(on(b)&&!on(b-1))st.push(b);let runs=st.length;
+  for(let i=0;i<st.length;i++){let e=st[i];while(on(e+1))e++;const nx=st[(i+1)%st.length]+(i+1===st.length?1440:0);let lo=1e9;for(let b=e+1;b<nx;b++)lo=Math.min(lo,sm[b%1440]);if(st.length>1&&lo>=reach-4)runs--;}   /* merge only a shallow gap; a real valley dips 6 px or more (the plan refuses shallower) */
+  const want=P.tooth*(P.G+P.r+P.d);return{lobes:runs,want:P.lobes,reach,wantReach:want,rerr:Math.abs(reach-want)};}
+function report2(){draw2();if(!P2){window.spiro2={seed,ok:false,none:true};return;}const r=read2();window.spiro2={seed,ok:r.lobes===r.want&&r.rerr<=2.5,lobes:r.lobes,want:r.want,rerr:+r.rerr.toFixed(2)};
+  document.getElementById('chk2').innerHTML=`<b>the outside wheel, read from the finished pixels:</b> <b>${r.lobes}</b> petals (teeth say ${r.want}), reach ${r.reach.toFixed(1)} px (teeth say ${r.wantReach.toFixed(1)}). ${window.spiro2.ok?'This flower is what its gears say too.':'MISMATCH.'}`;}
+const run0=run;run=function(){run0();report2();};report2();
+window.knownBadTooth2=()=>{draw2({tooth:true});const r=read2();draw2();return{caught:r.lobes!==r.want||r.rerr>2.5,lobes:r.lobes,want:r.want};};
+document.getElementById('kb2').onclick=()=>{const k=window.knownBadTooth2();document.getElementById('chk2').innerHTML+=`<br>known-bad (outside wheel one tooth bigger, read, then redrawn): ${k.lobes} petals where the teeth say ${k.want}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+})();
 </script>
 </body>
 </html>

@@ -173,5 +173,10 @@
   "page": "spirograph-kitchen-table.html",
   "seed": 1965,
   "label": "kitchen table"
+ },
+ {
+  "page": "raked-gravel-garden.html",
+  "seed": 15,
+  "label": "dry garden"
  }
 ]

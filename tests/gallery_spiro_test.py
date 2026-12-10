@@ -22,6 +22,14 @@ with sync_playwright() as p:
     chk('KNOWN-BAD: a new seed -> a different picture',pg.evaluate("document.getElementById('c').toDataURL()")!=a1)
     chk('ELI5 present',len(pg.inner_text('.eli5'))>1200)
     chk('story present',len(pg.inner_text('.story'))>800)
+    pg.goto(U(1965));pg.wait_for_function('window.spiro2',timeout=120000);s2=pg.evaluate('window.spiro2');print('    v0+1',s2)
+    chk('v0+1 the outside wheel (one trip round a fixed gear): petals = R/r and reach within 2.5 px of (R + r + d)',s2['ok'])
+    ok2=[];kb2=[]
+    for k in range(1,21):
+        pg.goto(U(k));pg.wait_for_function('window.spiro2',timeout=120000);ok2.append(pg.evaluate('window.spiro2.ok'));kb2.append(pg.evaluate('knownBadTooth2().caught'))
+    chk(f'v0+1 20 more outside flowers ({sum(ok2)}/20)',all(ok2))
+    chk(f'KNOWN-BAD: the outside wheel one tooth bigger is caught ({sum(kb2)}/20)',all(kb2))
+    chk('v0+1 ELI5 present',len(pg.inner_text('#eli5b'))>800)
     chk('no page errors',not errs);[print('   ',x) for x in errs]
     b.close()
 print(f"  {sum(res)} LIT / {len(res)-sum(res)} DEAD");sys.exit(0 if all(res) else 1)

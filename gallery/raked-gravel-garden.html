@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>raked gravel · the dry garden · generative</title>
+<style>
+  body{margin:0;background:#1f211d;color:#e9e6dc;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 16px 44px rgba(0,0,0,.55)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c4c0b2}
+  button{font:inherit;background:#2c2f29;color:#e9e6dc;border:1px solid #8fa37a;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#b9cf9e}
+  .eli5{border:2px solid #8fa37a;border-radius:12px;padding:1rem 1.3rem;background:#272a24;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#cfe2b4} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c4c0b2;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8b897d;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1000" height="760"></canvas>
+  <div class="bar"><button id="again">rake another morning</button><button id="kb">known-bad: one rock raked with a wider rake</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this is a garden made of small grey stones instead of grass, with a few big rocks sitting in it. Every morning someone pulls a wooden <b>rake</b> through the gravel. The rake's teeth leave little grooves, all the same distance apart, because the teeth are all the same distance apart. Across the open gravel the grooves run in straight lines, like the lines on writing paper. Around each big rock the raker walks in circles, so the grooves make rings, like the ripples when you drop a pebble in a pond. The page checks that it was all done with the same rake. It looks at the finished picture, walks down a strip of open gravel and measures how far apart the grooves are, in dots on the screen. Then it walks outward from each rock and measures the rings the same way. Every distance should match the rake's teeth. If one rock had been raked with a wider rake, its rings would sit further apart, and the page would point at that rock.
+    <p class="story">The garden belonged to the temple on the hill, and the man who raked it had done so for thirty years with the same rake, a plain cedar bar with nine teeth that his teacher had cut. He raked before anyone was awake. The straight lines first, end to end, without stopping, because a stop leaves a knot in the line. Then the circles round each rock, walking backwards so his feet never touched what was finished. One spring the old rake split and a carpenter in the town made him a new one, and it looked the same, and the first morning he used it he stood at the edge of the garden for a long time and said nothing. A visiting student asked what was wrong. He said the rings around the big rock were the wrong size. The student couldn't see it. He fetched a piece of string, laid it across the old lines and then across the new rings, and showed him: the teeth were a thumbnail wider apart. The carpenter cut the rake again that afternoon, and the next morning the rings matched the lines, and the man said that was all a garden was: the same distance, everywhere, every day.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the gravel grain, the light, the rocks' shapes and moss, the timber edge and where the rocks sit. The groove spacing, measured on the finished pixels down open columns and outward from each rock, against the rake's tine spacing, is the instrument.</div>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height,E=40;               // E: the timber edge
+let PL;
+function plan(){R=rng(seed);const S=rr(11,16),rocks=[],n=ri(3,5);
+  for(let t=0;t<400&&rocks.length<n;t++){const rad=rr(34,62),rings=ri(4,7),zone=rad+rings*S+S/2,cx=rr(E+zone,W-E-zone),cy=rr(E+zone,H-E-zone);
+    if(rocks.every(o=>Math.hypot(o.cx-cx,o.cy-cy)>o.zone+zone+14))rocks.push({cx,cy,rad,zone,rings,S,pts:Array.from({length:11},(_,k)=>rad*rr(.84,1.0))});}
+  return{S,rocks,y0:rr(0,S)};}
+function draw(opts){opts=opts||{};PL=plan();const P=PL,img=x.createImageData(W,H),G=rng(seed^0x2b);
+  P.rocks.forEach((o,k)=>o.s=opts.wide===k?P.S*1.25:P.S);
+  for(let y=0;y<H;y++)for(let X=0;X<W;X++){let ph=(y-P.y0)/P.S,sl=0;
+    for(const o of P.rocks){const dd=Math.hypot(X-o.cx,y-o.cy);if(dd<=o.zone){ph=(dd-o.rad)/o.s;break;}}
+    const g=Math.cos(2*Math.PI*ph),n=(G()-.5)*16,v=168+26*g+n;const i=(y*W+X)*4;img.data[i]=v-4;img.data[i+1]=v-2;img.data[i+2]=v+2;img.data[i+3]=255;}       // grooves: one cosine per tine spacing; gravel grain (ornament)
+  x.putImageData(img,0,0);
+  P.rocks.forEach(o=>{x.fillStyle='rgba(0,0,0,.28)';x.beginPath();o.pts.forEach((r,k)=>{const a=k/o.pts.length*2*Math.PI;const px=o.cx+8+r*Math.cos(a),py=o.cy+10+r*Math.sin(a);k?x.lineTo(px,py):x.moveTo(px,py);});x.closePath();x.fill();
+    const g=x.createRadialGradient(o.cx-o.rad*.3,o.cy-o.rad*.35,4,o.cx,o.cy,o.rad);g.addColorStop(0,'#77786f');g.addColorStop(1,'#34362f');x.fillStyle=g;x.beginPath();
+    o.pts.forEach((r,k)=>{const a=k/o.pts.length*2*Math.PI;const px=o.cx+r*Math.cos(a),py=o.cy+r*Math.sin(a);k?x.lineTo(px,py):x.moveTo(px,py);});x.closePath();x.fill();
+    x.fillStyle='rgba(98,128,70,.55)';for(let m=0;m<6;m++){const a=rr(Math.PI,2*Math.PI),r2=o.rad*rr(.3,.7);x.beginPath();x.arc(o.cx+r2*Math.cos(a),o.cy+r2*Math.sin(a),rr(4,10),0,7);x.fill();}});   // rocks and moss (ornament)
+  x.fillStyle='#4a3a28';x.fillRect(0,0,W,E);x.fillRect(0,H-E,W,E);x.fillRect(0,0,E,H);x.fillRect(W-E,0,E,H);x.fillStyle='rgba(255,230,190,.08)';for(let k=0;k<40;k++)x.fillRect(0,k*19%E,W,1);   // timber edge (ornament)
+  x.fillStyle='#e9e6dc';x.font='italic 14px Georgia';x.fillText(`rake ${P.S.toFixed(2)} px · ${P.rocks.length} rocks · seed ${seed}`,E+6,H-14);}
+// READER · spacing = the period whose sinusoid best matches the intensity profile (searched 6-30 px in 0.01 px steps);
+// open gravel: columns that miss every rock's raked zone, read top to bottom; each rock: the mean intensity at each radius, from just outside the rock to
+// just inside its zone's edge, read outward. Both against the rake's tine spacing, in px.
+function period(p){let best=0,ba=0;const m=p.reduce((a,b)=>a+b,0)/p.length;for(let P=6;P<=30;P+=.01){let re=0,im=0;for(let k=0;k<p.length;k++){const a=2*Math.PI*k/P;re+=(p[k]-m)*Math.cos(a);im+=(p[k]-m)*Math.sin(a);}const A=re*re+im*im;if(A>ba){ba=A;best=P;}}return best;}
+function readRake(){const d=x.getImageData(0,0,W,H).data,lum=(X,Y)=>{const i=(Math.round(Y)*W+Math.round(X))*4;return(d[i]+d[i+1]+d[i+2])/3;},P=PL;
+  const cols=[];for(let X=E+20;X<W-E-20;X+=7){if(P.rocks.every(o=>Math.abs(X-o.cx)>o.zone+3))cols.push(X);}
+  const open=[];cols.slice(0,12).forEach(X=>{const p=[];for(let y=E+4;y<H-E-4;y++)p.push(lum(X,y));open.push(period(p));});
+  const openP=open.length?open.reduce((a,b)=>a+b,0)/open.length:null;
+  const rocks=P.rocks.map(o=>{const p=[];for(let r=o.rad+6;r<o.zone-3;r+=1){let s=0;for(let k=0;k<180;k++){const a=k*2*Math.PI/180;s+=lum(o.cx+r*Math.cos(a),o.cy+r*Math.sin(a));}p.push(s/180);}return period(p);});   /* radial samples every 1 px */
+  return{openP,nCols:open.length,rocks};}
+const BAR=.25;                                                                                                       // px
+function run(){document.getElementById('seedlbl').textContent='seed '+seed;document.getElementById('perma').href='?seed='+seed;draw();const r=readRake(),S=PL.S;
+  const errs=[r.openP===null?99:Math.abs(r.openP-S)].concat(r.rocks.map(p=>Math.abs(p-S)));const worst=Math.max(...errs);
+  window.garden={seed,S:+S.toFixed(3),open:r.openP===null?null:+r.openP.toFixed(3),rocks:r.rocks.map(v=>+v.toFixed(3)),worst,ok:worst<=BAR&&r.nCols>0};
+  document.getElementById('chk').innerHTML=`<b>self-check, read from the finished pixels:</b> the rake's teeth are <b>${S.toFixed(2)} px</b> apart. Open gravel (${r.nCols} clear columns): <b>${r.openP===null?'—':r.openP.toFixed(2)}</b> px. Rings round the ${r.rocks.length} rocks: ${r.rocks.map(v=>'<b>'+v.toFixed(2)+'</b>').join(', ')} px. Worst off by ${worst.toFixed(2)} px (bar ${BAR}). ${window.garden.ok?'One rake, everywhere.':'MISMATCH.'}`;}
+window.knownBadWide=()=>{const k=Math.floor(PL.rocks.length/2);draw({wide:k});const r=readRake();draw();return{wide:k,wrong:r.rocks.map((p,i)=>Math.abs(p-PL.S)>BAR?i:-1).filter(i=>i>=0),openOk:Math.abs(r.openP-PL.S)<=BAR};};
+document.getElementById('kb').onclick=()=>{const k=window.knownBadWide();document.getElementById('chk').innerHTML+=`<br>known-bad (rock ${k.wide+1} raked with a rake 25% wider, read, then re-raked): rocks off: ${k.wrong.map(i=>i+1).join(', ')||'none'}; open gravel still right: ${k.openOk?'yes':'NO'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

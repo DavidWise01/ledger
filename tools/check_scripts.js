@@ -18,10 +18,13 @@ console.log('  LIT  known-bad: a `//` comment swallowing the rest of a one-line 
 // SWALLOW LINT: a `//` comment whose text carries code (a `;` followed by a brace, a paren or a keyword) has probably eaten code that still parses.
 // Known-bad: the real line from 2026-12-10, where the ink loop vanished into a comment and the page silently found no pen.
 const swallowed = l => { const i = l.indexOf('//'); if (i < 0 || !l.slice(0, i).trim() ||   /* a comment on its own line can't swallow code to its left */ /https?:$/.test(l.slice(0, i)) || /['"`][^'"`]*$/.test(l.slice(0, i))) return false;
-  const c = l.slice(i + 2); return /;\s*(for|if|const|let|return|while)\b|;\s*[A-Za-z_$][\w$.]*\s*\(|\)\s*\{/.test(c); };
+  const c = l.slice(i + 2); return /;\s*(for|if|const|let|return|while)\b|;\s*[A-Za-z_$][\w$.]*\s*\(|\)\s*\{/.test(c) ||
+    /(?<![\w$.])[A-Za-z_$][\w$.\[\]]*(?:[-+*/]?=)(?!=)[^\s=]/.test(c); };   /* a compact assignment (x=5, seen=true): code style here never spaces '='; prose does ('s = 0') */
 const kbLine = "    for(let y=0;y<H;y++){const i=(y*W)*4;let best=0;                      // no pen can reach past the ringfor(let m=0;m<refs.length;m++){const c=refs[m];}";
 if (!swallowed(kbLine) || swallowed("  x.fill();   // ornament: the frame")) { console.log('  DEAD the swallow lint cannot tell the known-bad from a plain comment'); process.exit(1); }
 console.log('  LIT  known-bad: a `//` comment that swallowed code (which still parses) is flagged');
+if (!swallowed("    x.fill();   // the frame is donemarked=true") || swallowed("    const s=spell(L);   // s = 0 on G2, the bass staff's bottom line")) { console.log('  DEAD the assignment rule cannot tell a swallowed x=5 from prose'); process.exit(1); }
+console.log('  LIT  known-bad: a swallowed bare assignment (marked=true) is flagged; prose with spaced "s = 0" is not');
 const pages = []; (function walk(d) { for (const n of fs.readdirSync(d)) { if (n === '.git' || n === 'node_modules') continue; const p = path.join(d, n), s = fs.statSync(p);
   if (s.isDirectory()) walk(p); else if (n.endsWith('.html')) pages.push(p); } })(ROOT);
 let bad = 0, n = 0;

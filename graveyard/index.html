@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>the graveyard · twenty-one deaths, five lessons</title>
+<style>
+  body{margin:0;background:#141513;color:#e6e2d6;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:980px;margin:0 auto;padding:2rem 1.2rem 3rem}
+  .tag{font:11px ui-monospace,Menlo,monospace;letter-spacing:.22em;text-transform:uppercase;color:#9a9480}
+  h1{font-weight:normal;font-size:clamp(34px,6vw,56px);margin:.3rem 0 .2rem}
+  h1 i{color:#c9a45c}
+  .sub{font-style:italic;color:#bdb7a6;margin-bottom:1.4rem}
+  .eli5{border:2px solid #c9a45c;border-radius:12px;padding:1rem 1.3rem;background:#1e1f1b;font-size:16.5px;line-height:1.65;margin-bottom:1.6rem}
+  .eli5 b{color:#e8c77f}
+  canvas{width:100%;height:auto;display:block;margin:0 0 1.4rem}
+  .lesson{border-top:2px solid #3a3a33;padding-top:1rem;margin-top:1.6rem}
+  .lesson h2{font-weight:normal;font-size:26px;margin:.2rem 0}
+  .lesson h2 span{font:12px ui-monospace,Menlo,monospace;color:#9a9480;letter-spacing:.1em;margin-left:.6rem}
+  .lesson p.l{color:#cfc9b8;font-style:italic;margin:.2rem 0 .8rem}
+  .stone{display:grid;grid-template-columns:64px 1fr;gap:.8rem;padding:.55rem .2rem;border-bottom:1px dashed #33332d}
+  .stone b{font:14px ui-monospace,Menlo,monospace;color:#c9a45c}
+  .stone a{color:#e6e2d6;text-decoration:none} .stone a:hover{color:#e8c77f}
+  .stone small{display:block;color:#9a9480;font-size:13.5px;margin-top:.15rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#bdb7a6;margin-top:1.6rem}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#7d786b;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tag">index · appended 2026-12-10 · the tombstones stay where they are; this page only groups them</div>
+  <h1>The graveyard, <i>by what it taught</i></h1>
+  <div class="sub">Twenty-one things that died here, and the five lessons they keep repeating.</div>
+  <div class="eli5"><b>Explain it like I'm five:</b> every time something we built turned out to be wrong, we didn't hide it. We wrote it a little gravestone: what it was, what killed it, why it was wrong, what replaced it, and why we're keeping the stone. There are twenty-one stones now. Reading them together, the same few mistakes keep coming back, like a kid who keeps tripping on the same step. This page puts the stones into groups by the mistake, so the step is easy to see. The biggest group is about measuring: over and over, a check looked at the wrong thing in the picture, and the fix was always to ask "what is this dot really?"</div>
+  <canvas id="c" width="980" height="200"></canvas>
+  <div id="lessons"></div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the grouping and the one-line lessons are my reading of the stones, not a measurement. The check below only confirms every stone is filed exactly once.</div>
+</div>
+<script>
+'use strict';
+const BASE='https://github.com/DavidWise01/ledger/blob/main/graveyard/';
+const L=[
+ ['Ask what each pixel actually is','the right object, in the right unit',[
+   ['013','marbling self-check, its first two readers'],['014','two first readers that measured the wrong edge'],['015','the string-art reader that believed the middle was empty'],
+   ['017','six tangram readers, each measuring a different wrong thing'],['020','nine spirograph readers and layouts'],['021','three outside-wheel readers, and a family too blurred to count']]],
+ ['Check the output, not the intention','a check that reads the plan passes forever',[
+   ['001','the claim "It is hashed." (a hash asserted, never printed)'],['012','checks that read the program’s intentions, not its output'],
+   ['016','a known-bad that agreed with itself (it flipped the yardstick too)'],['019','a whole-sheet check that never touched the interior']]],
+ ['A rule set only sees the rules you wrote','passing every test you have is not passing',[
+   ['002','"the substrate self-limits": the clamp bounds the debt, not the rate'],['003','a closed form with /2 where /√2 belongs'],
+   ['004','a kernel named "the feedback law" that only reads out'],['018','a crease pattern that passed two rules and could never fold']]],
+ ['True only where it was measured','a fit, a path or a lock is good only where it was made',[
+   ['005','the 32-bit proof this machine could not build'],['006','a colour fit trusted past its range'],['010','a screenshot path that existed on one machine'],
+   ['011','a seed lock too coarse to tell two pictures apart']]],
+ ['A page that will not run looks like a slow page','the small mechanical slips',[
+   ['007','free-text search: a word match is not a topic match'],['008','an unescaped apostrophe'],['009','a test that assumed exactly one window']]]];
+document.getElementById('lessons').innerHTML=L.map(([t,l,s])=>`<div class="lesson"><h2>${t}<span>${s.length} stones</span></h2><p class="l">${l}</p>${s.map(([n,d])=>`<div class="stone"><b>${n}</b><a href="${BASE}${n}.md">${d}</a></div>`).join('')}</div>`).join('');
+/* the stones, drawn: one per entry, coloured by lesson, height by when it died (ornament) */
+const c=document.getElementById('c'),x=c.getContext('2d'),W=c.width,H=c.height,COL=['#c9a45c','#8fb3a0','#a68fc0','#7f9fc9','#c08f8f'];
+x.fillStyle='#141513';x.fillRect(0,0,W,H);x.fillStyle='#24251f';x.fillRect(0,H-30,W,30);
+L.forEach(([,,s],g)=>s.forEach(([n])=>{const k=+n-1,X=30+k*46,h=60+k*3.5;x.fillStyle=COL[g];x.beginPath();x.moveTo(X,H-30);x.lineTo(X,H-30-h+16);x.arc(X+16,H-30-h+16,16,Math.PI,0);x.lineTo(X+32,H-30);x.fill();
+  x.fillStyle='#141513';x.font='11px ui-monospace,Menlo,monospace';x.fillText(n,X+5,H-40);}));
+/* CHECK: every stone 001..020 filed exactly once (known-bad: a duplicated or missing number must make noise) */
+const filed=n=>{const all=L.flatMap(g=>g[2].map(s=>s[0]));return Array.from({length:n},(_,i)=>String(i+1).padStart(3,'0')).filter(k=>all.filter(a=>a===k).length!==1);};
+const bad=filed(21),kb=(()=>{const keep=L[4][2];L[4][2]=keep.concat([['009','dup']]);const r=filed(21);L[4][2]=keep;return r;})();
+window.graveyard={stones:L.reduce((a,g)=>a+g[2].length,0),misfiled:bad,kb};
+document.getElementById('chk').innerHTML=`<b>check:</b> ${window.graveyard.stones} stones, each of 001–020 filed exactly once: ${bad.length?'NO, '+bad.join(', '):'yes'}. Known-bad (009 filed twice) is caught: ${kb.includes('009')?'yes':'NO'}.`;
+</script>
+</body>
+</html>
