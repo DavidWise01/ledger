@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chronophotograph · the planned frame · generative</title>
+<style>
+  body{margin:0;background:#0d0c0b;color:#e6dfd2;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#a89f8e}
+  button{font:inherit;background:#1d1b18;color:#e6dfd2;border:1px solid #d9a441;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#e8b54f}
+  .eli5{border:2px solid #d9a441;border-radius:12px;padding:1rem 1.3rem;background:#1a1815;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#e8b54f} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#a89f8e;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#7d7566;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="900" height="1300"></canvas>
+  <div class="bar"><button id="again">expose another plate</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> a long time ago, before movies, a scientist wanted to see how fast things move, like a horse running or a person throwing a punch. So he opened his camera many times, very quickly, onto <b>one</b> photo. Each little opening caught the glove in a new place, so the photo shows a row of <b>ghost gloves</b>, faint ones for the past and bright ones for now. This picture is made that way. The very last glove, the <b>golden</b> one, hasn't happened yet: it's where the boxer <b>planned</b> her fist would be. After drawing, the computer <b>finds every glove in its own picture</b> and checks each one sits exactly where the plan said. If one exposure went missing, it would notice (it's tested). Press the button for a new plate: a new swing, a new number of exposures.</div>
+  <p class="story">The photographer had a theory he could not prove with his eyes: that a good boxer's fist arrives where it was going before the other man has finished deciding where to be. So he set up his camera in the gym with a slotted wheel in front of the lens, and every time the wheel turned, the plate drank one more instant of light. He asked the girl who trained there to throw one punch, slowly, and then the same punch at full speed. On the slow plate the gloves crowded together like people at a door. On the fast one they spread out across the dark, each a little brighter than the last. But the thing everyone stared at was the last glove, which he had painted in afterwards in gold leaf, by hand, from her own description. "That one," she said, "is where I decided it would be, a second before I threw it." He measured the plate with a ruler and a lamp. The real gloves led right up to the gold one, and stopped there, on the mark.</p>
+  <div class="check" id="check"></div>
+  <div class="orn">ornament: the timing grid, the plate border and the lettering are decoration; the measured part is every glove's position on the arc</div>
+</div>
+<script>
+const W=900,H=1300,c=document.getElementById('c'),g=c.getContext('2d');
+function mix(s){ s=(s^61)^(s>>>16); s=(s+(s<<3))>>>0; s^=s>>>4; s=Math.imul(s,0x27d4eb2d)>>>0; s^=s>>>15; return s>>>0; }
+function rng(seed){ let a=mix(seed)||1; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const R=22, BAND={y0:380,y1:860};   // the gloves live in this band; nothing else bright is drawn there
+function plan(seed){ const r=rng(seed), n=8+Math.floor(r()*4), lift=90+r()*150, base=700+r()*60, tilt=(r()-.5)*80, warm=Math.floor(r()*30), pts=[];
+  for(let k=0;k<n;k++){ const u=k/(n-1); pts.push([Math.round(90+u*720), Math.round(base-lift*Math.sin(Math.PI*u*0.92)+tilt*u)]); }
+  return {n,pts,warm}; }
+function glove(x,y,col,alpha){ g.save(); g.globalAlpha=alpha; g.fillStyle=col;
+  g.fillRect(x-R-18,y-9,20,18);                                   // the cuff, trailing behind
+  g.beginPath(); g.arc(x,y,R,0,7); g.fill();
+  g.beginPath(); g.arc(x+R*.55,y-R*.62,R*.42,0,7); g.fill();      // the thumb
+  g.restore(); }
+function draw(seed,skip){ const P=plan(seed);
+  g.fillStyle='#0b0a09'; g.fillRect(0,0,W,H);
+  const vg=g.createRadialGradient(W/2,H*.45,80,W/2,H*.45,700); vg.addColorStop(0,'rgba(60,52,40,.35)'); vg.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=vg; g.fillRect(0,0,W,H);
+  g.strokeStyle='#2c2924'; g.lineWidth=1; for(let x=60;x<=840;x+=30){ g.beginPath(); g.moveTo(x,BAND.y0-20); g.lineTo(x,BAND.y1+20); g.stroke(); }   // timing grid (ornament, dark)
+  g.strokeStyle='#3a362f'; g.lineWidth=3; g.strokeRect(30,30,W-60,H-60);
+  P.pts.forEach(([x,y],k)=>{ if(skip===k) return; const last=k===P.n-1, a=last?1:.32+.58*k/(P.n-2);
+    glove(x,y,last?`hsl(${38+P.warm*0},82%,58%)`:'#f2ece0',a); });
+  g.fillStyle='#8c8372'; g.font='italic 28px Georgia'; g.textAlign='center'; g.fillText('one punch, '+(P.n-1)+' exposures and the frame she planned for',W/2,1010);
+  g.font='15px ui-monospace,Menlo,monospace'; g.fillText('the gold glove: planned before it was thrown',W/2,1050);
+  return P; }
+function find(){ const d=g.getImageData(0,0,W,H).data, seen=new Uint8Array(W*H), blobs=[];
+  const lum=i=>{ const o=i*4; return .3*d[o]+.59*d[o+1]+.11*d[o+2]; };
+  for(let y=BAND.y0;y<BAND.y1;y++) for(let x=40;x<860;x++){ const i=y*W+x; if(seen[i]||lum(i)<55) continue;
+    let n=0,sx=0,sy=0; const st=[i]; seen[i]=1; while(st.length){ const j=st.pop(), jx=j%W, jy=(j/W)|0; n++; sx+=jx; sy+=jy;
+      for(const k of [j-1,j+1,j-W,j+W]){ const kx=k%W, ky=(k/W)|0; if(Math.abs(kx-jx)+Math.abs(ky-jy)!==1||ky<BAND.y0||ky>=BAND.y1||seen[k]||lum(k)<55) continue; seen[k]=1; st.push(k); } }
+    if(n>300) blobs.push([sx/n,sy/n,n]); }
+  return blobs.sort((a,b)=>a[0]-b[0]); }
+function check(P,blobs){ if(blobs.length!==P.n) return {ok:false,found:blobs.length,worst:null};
+  let worst=0; blobs.forEach(([bx,by],k)=>{ const [px,py]=P.pts[k]; const e=Math.hypot(bx-(px-4),by-(py-2)); worst=Math.max(worst,e); });   // a glove's ink centre sits a little behind and above its circle's centre (cuff, thumb)
+  return {ok:worst<6,found:blobs.length,worst}; }
+function show(seed){ const P=draw(seed,-1), r=check(P,find());
+  window.print_={seed,ok:r.ok,found:r.found,want:P.n,worst:r.worst==null?null:+r.worst.toFixed(2)};
+  document.getElementById('seedlbl').textContent='seed '+seed;
+  const u=new URL(location.href); u.searchParams.set('seed',seed); document.getElementById('perma').href=u.href;
+  document.getElementById('check').textContent=`found in the finished pixels: ${r.found} gloves (plan ${P.n}) · worst distance from the planned arc ${r.worst==null?'—':r.worst.toFixed(2)+' px'} (want < 6) · ${r.ok?'LIT':'DEAD'}`; }
+window.skipExposure=()=>{ const s=window.print_.seed, P=draw(s,3), r=check(P,find()); show(s); return {found:r.found,want:P.n,ok:r.ok}; };
+const q=new URLSearchParams(location.search), first=q.has('seed')?(+q.get('seed')|0):(Math.random()*1e6|0);
+show(first);
+document.getElementById('again').onclick=()=>{ let s; do{ s=Math.random()*1e6|0; }while(s===window.print_.seed); show(s); };
+</script>
+</body>
+</html>

@@ -223,5 +223,30 @@
   "page": "ripple-tank-ceiling.html",
   "seed": 1801,
   "label": "the tank"
+ },
+ {
+  "page": "chronophoto-the-planned-frame.html",
+  "seed": 1878,
+  "label": "1878"
+ },
+ {
+  "page": "quipu-the-archivist.html",
+  "seed": 1532,
+  "label": "1532"
+ },
+ {
+  "page": "sashiko-three-threads.html",
+  "seed": 1185,
+  "label": "three threads"
+ },
+ {
+  "page": "lichtenberg-burned-oak.html",
+  "seed": 1752,
+  "label": "the strike"
+ },
+ {
+  "page": "kintsugi-the-mended-bowl.html",
+  "seed": 1600,
+  "label": "the bowl"
  }
 ]

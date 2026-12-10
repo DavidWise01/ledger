@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kintsugi · the mended bowl · generative</title>
+<style>
+  body{margin:0;background:#15120f;color:#efe6d6;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c3b59c}
+  button{font:inherit;background:#26201a;color:#efe6d6;border:1px solid #d4a72c;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#e9c35a}
+  .eli5{border:2px solid #d4a72c;border-radius:12px;padding:1rem 1.3rem;background:#211c16;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#e9c35a} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c3b59c;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8c7f69;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="900" height="900"></canvas>
+  <div class="bar"><button id="again">break and mend another</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> when a bowl breaks, most people throw it away. In Japan there's a way of fixing it called <b>kintsugi</b>: you glue the pieces back together with lacquer mixed with <b>gold</b>, so the cracks shine. The bowl isn't pretending it never broke. It shows you where it broke, and that it was cared for anyway. This picture is a bowl, seen from above, mended like that. Before drawing, the computer decides how many <b>pieces</b> the bowl broke into. After drawing, it looks at its own picture and counts the separate pieces of clay between the gold lines, the way you'd count puzzle pieces. If the count matches the plan, the bowl is whole. If one gold seam were missing, two pieces would look like one, and it would notice (that's tested on purpose). Press the button to break and mend another.</div>
+  <p class="story">The archivist dropped her tea bowl on the night the arcade's first version froze. It was the bowl she drank from while she kept the record, and it broke on the stone floor into more pieces than she could count in the dark. She swept them into a cloth and kept them. When the freeze was finally fixed, weeks later, she took the pieces to an old man two streets over who still knew how to mend with gold. He laid them out in rows, fitted them edge to edge, and sealed every crack with lacquer and gold dust, slowly, one seam a day. When he gave it back he said: "Count the pieces before you thank me." She did. Every one was there. Now the bowl sits on her desk under the long cord with the knots, full of tea, and the gold lines catch the light from the screen. When people ask why she didn't just buy a new one, she says the new one wouldn't remember the freeze, and she would like something on the desk that does.</p>
+  <div class="check" id="check"></div>
+  <div class="orn">ornament: the glaze speckle, the rim shadow, the glint on the gold and the cloth underneath are decoration; the measured part is the number of separate pieces between the gold seams, counted back from the pixels</div>
+</div>
+<script>
+const W=900,H=900,CX=450,CY=450,R=330,c=document.getElementById('c'),g=c.getContext('2d');
+function mulberry(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function plan(seed){ const r=mulberry(seed), k=2+Math.floor(r()*5), dir=r()*Math.PI, offs=[], lo=-R+70, hi=R-70;
+  for(let i=0;i<k;i++) offs.push(lo+(hi-lo)*(i+.5)/k+(r()-.5)*((hi-lo)/k)*.4);   /* k cracks across the bowl, never crossing: k+1 pieces */
+  return {k,pieces:k+1,dir,offs,orn:Math.floor(r()*1e9)}; }
+function crack(ro,P,off){ const ux=Math.cos(P.dir),uy=Math.sin(P.dir), nx=-uy,ny=ux, pts=[];
+  for(let t=-R-30;t<=R+30;t+=18){ const w=(ro()-.5)*16; pts.push([CX+ux*t+nx*(off+w),CY+uy*t+ny*(off+w)]); } return pts; }
+function draw(seed){ const P=plan(seed), ro=mulberry(P.orn);
+  g.fillStyle='#2b241d'; g.fillRect(0,0,W,H);
+  for(let i=0;i<3000;i++){ g.fillStyle=ro()<.5?'rgba(255,255,255,0.03)':'rgba(0,0,0,0.12)'; g.fillRect(ro()*W,ro()*H,2,2); }   /* ornament: cloth */
+  g.fillStyle='rgba(0,0,0,0.45)'; g.beginPath(); g.arc(CX+14,CY+18,R+6,0,2*Math.PI); g.fill();   /* ornament: shadow */
+  const glaze=g.createRadialGradient(CX-80,CY-90,40,CX,CY,R); glaze.addColorStop(0,'#5f7d86'); glaze.addColorStop(1,'#33474f'); g.fillStyle=glaze; g.beginPath(); g.arc(CX,CY,R,0,2*Math.PI); g.fill();
+  g.save(); g.beginPath(); g.arc(CX,CY,R,0,2*Math.PI); g.clip();
+  for(let i=0;i<1800;i++){ const a=ro()*2*Math.PI, d=Math.sqrt(ro())*R; g.fillStyle=ro()<.5?'rgba(200,220,225,0.10)':'rgba(10,20,25,0.18)'; g.fillRect(CX+Math.cos(a)*d,CY+Math.sin(a)*d,2,2); }   /* ornament: glaze speckle */
+  g.strokeStyle='rgba(20,30,35,0.35)'; g.lineWidth=14; g.beginPath(); g.arc(CX,CY,R-7,0,2*Math.PI); g.stroke();   /* ornament: rim */
+  P.cracks=P.offs.map(o=>crack(ro,P,o));
+  for(const pts of P.cracks){ g.strokeStyle='#d9a62b'; g.lineWidth=7; g.lineJoin='round'; g.lineCap='round'; g.beginPath(); pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.stroke();
+    g.strokeStyle='rgba(255,240,180,0.55)'; g.lineWidth=2; g.beginPath(); pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.stroke(); }   /* glint: ornament, inside the seam */
+  g.restore();
+  g.fillStyle='rgba(239,230,214,0.6)'; g.font='italic 20px Georgia'; g.fillText('the mended bowl · seed '+seed,28,H-28);
+  return P; }
+function isGold(d,i){ return d[i]>170&&d[i+1]>120&&d[i+2]<150&&d[i]-d[i+2]>60; }
+function read(){ const S=3, w=Math.floor(W/S), h=Math.floor(H/S), d=g.getImageData(0,0,W,H).data, lab=new Int32Array(w*h).fill(-1), clay=new Uint8Array(w*h);
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const X=x*S+1,Y=y*S+1; if(Math.hypot(X-CX,Y-CY)>R-3) continue; if(!isGold(d,(Y*W+X)*4)) clay[y*w+x]=1; }
+  let n=0; const st=[]; for(let i=0;i<w*h;i++){ if(!clay[i]||lab[i]>=0) continue; let size=0; st.push(i); lab[i]=n;
+    while(st.length){ const j=st.pop(); size++; const x=j%w,y=(j/w)|0; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const xx=x+dx,yy=y+dy; if(xx<0||yy<0||xx>=w||yy>=h) continue; const k=yy*w+xx; if(clay[k]&&lab[k]<0){ lab[k]=n; st.push(k); } } }
+    if(size>150) n++; } return n; }
+const q=new URLSearchParams(location.search); let seed=+(q.get('seed')||Math.floor(Math.random()*1e5));
+function run(s){ seed=s; const P=draw(s), got=read(), ok=got===P.pieces;
+  document.getElementById('seedlbl').textContent='seed '+s; document.getElementById('perma').href='?seed='+s;
+  document.getElementById('check').innerHTML=`pieces counted between the gold seams, from the pixels: ${got}<br>pieces the bowl broke into: ${P.pieces}<br>${ok?'every piece is there':'a seam is missing'}`;
+  window.print_={seed:s,ok,got,want:P.pieces}; return P; }
+window.missingSeam=function(){ const P=draw(seed); g.save(); g.beginPath(); g.arc(CX,CY,R,0,2*Math.PI); g.clip();   /* KNOWN-BAD: one seam glazed over entirely, so two pieces read as one */
+  g.strokeStyle='#46606a'; g.lineWidth=13; g.lineJoin='round'; g.lineCap='round'; g.beginPath(); P.cracks[0].forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.stroke(); g.restore();
+  const got=read(); run(seed); return {got,want:P.pieces}; };
+document.getElementById('again').onclick=()=>run(Math.floor(Math.random()*1e5));
+run(seed);
+</script>
+</body>
+</html>

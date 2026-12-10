@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lichtenberg · lightning burned in oak · generative</title>
+<style>
+  body{margin:0;background:#1b120b;color:#f1e3cf;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c9b393}
+  button{font:inherit;background:#2c1d12;color:#f1e3cf;border:1px solid #ff9a1f;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#ffb35c}
+  .eli5{border:2px solid #ff9a1f;border-radius:12px;padding:1rem 1.3rem;background:#28190f;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#ffb35c} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c9b393;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8f7a5e;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="900" height="900"></canvas>
+  <div class="bar"><button id="again">strike another plank</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> when a lot of electricity jumps through something that doesn't like to carry it, like wood, it doesn't go in a straight line. It splits and splits again, like the branches of a tree, and it <b>burns its path</b> into the wood. That burned tree is called a <b>Lichtenberg figure</b>, after the man who first saw one. This picture is a plank of oak with one burned into it. Before drawing, the computer decides how many <b>big branches</b> leave the middle. After drawing, it puts an invisible <b>ring</b> around the middle and walks around it, counting every dark branch it crosses. If the count matches the plan, the picture is right. If somebody scraped one branch away, it would notice (that's tested on purpose). Press the button to strike a new plank.</div>
+  <p class="story">There is a carpenter on the edge of town who keeps one plank on her wall and will not sell it. It came from an oak that stood alone in the field behind the arcade, the one the kids used to say was taller than the lightning rod. One July night the storm chose the tree instead of the rod. In the morning the oak was split, and when the carpenter cut it into boards she found that the lightning had written itself inside the wood: a dark tree inside the tree, branching out from the place where it came in. She counted the big branches. She counted them again the next year, and the year after, because she half believed a plank like that might grow a new one in the dark. It never has. The count has stayed the same every time, which she says is the whole point of counting: you find out what doesn't change. The kids from the arcade come by sometimes to look at it. They say it looks like the lightning on the screen in there, the jagged kind that jumps between the three players. She tells them the screen's lightning is decoration. This one happened.</p>
+  <div class="check" id="check"></div>
+  <div class="orn">ornament: the oak grain, the scorched halo and the fine outer branching are decoration; the measured part is the number of trunks leaving the strike point, counted back from the pixels on a ring</div>
+</div>
+<script>
+const W=900,H=900,CX=450,CY=450,RING=58,c=document.getElementById('c'),g=c.getContext('2d');
+function mulberry(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function plan(seed){ const r=mulberry(seed), k=3+Math.floor(r()*5), a0=r()*Math.PI*2, trunks=[];
+  for(let i=0;i<k;i++) trunks.push(a0+i*2*Math.PI/k+(r()-.5)*(2*Math.PI/k)*.3); return {k,trunks,orn:Math.floor(r()*1e9)}; }
+const BURN='#1a0d05';
+function branch(ro,x,y,ang,len,w,depth){ if(depth>6||w<.6) return; let px=x,py=y; const steps=Math.max(3,Math.floor(len/9));
+  g.strokeStyle=BURN; g.lineCap='round';
+  for(let s=0;s<steps;s++){ ang+=(ro()-.5)*.5; const nx=px+Math.cos(ang)*len/steps, ny=py+Math.sin(ang)*len/steps; if(Math.hypot(nx-CX,ny-CY)<90) return;   /* a branch that turns back toward the strike stops: only trunks may cross the ring */ g.lineWidth=w*(1-s/steps*.5); g.beginPath(); g.moveTo(px,py); g.lineTo(nx,ny); g.stroke(); px=nx; py=ny;
+    if(ro()<.28) branch(ro,px,py,ang+(ro()<.5?-1:1)*(.4+ro()*.6),len*.55,w*.6,depth+1); }
+  branch(ro,px,py,ang+(ro()-.5)*.6,len*.7,w*.7,depth+1); }
+function draw(seed){ const P=plan(seed), ro=mulberry(P.orn);
+  g.fillStyle='#c89a63'; g.fillRect(0,0,W,H);
+  for(let i=0;i<140;i++){ const y=ro()*H, a=.04+ro()*.08; g.strokeStyle=ro()<.5?`rgba(120,74,36,${a})`:`rgba(240,200,150,${a})`; g.lineWidth=1+ro()*5; g.beginPath(); g.moveTo(0,y);   /* ornament: oak grain (stays light) */
+    for(let x=0;x<=W;x+=30) g.lineTo(x,y+Math.sin(x/120+i)*6+(ro()-.5)*3); g.stroke(); }
+  const halo=g.createRadialGradient(CX,CY,10,CX,CY,330); halo.addColorStop(0,'rgba(150,70,20,0.35)'); halo.addColorStop(1,'rgba(150,70,20,0)'); g.fillStyle=halo; g.fillRect(0,0,W,H);   /* ornament: scorch */
+  g.fillStyle=BURN; g.beginPath(); g.arc(CX,CY,16,0,2*Math.PI); g.fill();
+  for(const a of P.trunks){ g.strokeStyle=BURN; g.lineWidth=7; g.lineCap='round'; g.beginPath(); g.moveTo(CX,CY); const x1=CX+Math.cos(a)*100, y1=CY+Math.sin(a)*100; g.lineTo(x1,y1); g.stroke();   /* each trunk runs straight to r=100, so the ring at r=58 meets it once */
+    branch(ro,x1,y1,a,150+ro()*120,6,0); }
+  g.fillStyle='rgba(60,30,10,0.75)'; g.font='italic 20px Georgia'; g.fillText('lightning in oak · seed '+seed,28,H-28);
+  return P; }
+function read(){ const n=1440, d=[]; for(let i=0;i<n;i++){ const t=i/n*2*Math.PI, x=Math.round(CX+Math.cos(t)*RING), y=Math.round(CY+Math.sin(t)*RING); const p=g.getImageData(x,y,1,1).data; d.push(.3*p[0]+.59*p[1]+.11*p[2]<70); }
+  let runs=0; for(let i=0;i<n;i++) if(d[i]&&!d[(i+n-1)%n]) runs++; if(runs===0&&d.every(Boolean)) runs=1; return runs; }
+const q=new URLSearchParams(location.search); let seed=+(q.get('seed')||Math.floor(Math.random()*1e5));
+function run(s){ seed=s; const P=draw(s), got=read(), ok=got===P.k;
+  document.getElementById('seedlbl').textContent='seed '+s; document.getElementById('perma').href='?seed='+s;
+  document.getElementById('check').innerHTML=`trunks counted on the ring, from the pixels: ${got}<br>trunks planned: ${P.k}<br>${ok?'the strike reads true':'a trunk is missing'}`;
+  window.print_={seed:s,ok,got,want:P.k}; return P; }
+window.scrapeTrunk=function(){ const P=draw(seed), a=P.trunks[1]; g.strokeStyle='#c89a63'; g.lineWidth=16; g.lineCap='butt'; g.beginPath();   /* KNOWN-BAD: sand trunk 2 away where the ring crosses it */
+  g.moveTo(CX+Math.cos(a)*40,CY+Math.sin(a)*40); g.lineTo(CX+Math.cos(a)*76,CY+Math.sin(a)*76); g.stroke(); const got=read(); run(seed); return {got,want:P.k}; };
+document.getElementById('again').onclick=()=>run(Math.floor(Math.random()*1e5));
+run(seed);
+</script>
+</body>
+</html>
