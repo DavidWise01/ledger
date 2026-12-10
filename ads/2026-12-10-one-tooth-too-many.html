@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"One tooth too many." · a print ad</title>
+<style>
+  body{margin:0;background:#2b2722;font-family:Georgia,"Times New Roman",serif;color:#1d1914}
+  .page{max-width:820px;margin:2rem auto 3rem;background:#f3ecdc;box-shadow:0 24px 60px rgba(0,0,0,.55);padding:3.2rem 3.6rem 2.6rem;position:relative}
+  .page:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.25),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(120,90,50,.12),transparent 55%)}
+  .tag{font:11px "Courier New",monospace;letter-spacing:.24em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+  h1{font-weight:normal;font-size:clamp(34px,6vw,58px);line-height:1.04;text-align:center;margin:1.1rem 0 .4rem;letter-spacing:-.01em}
+  h1 i{color:#a8322a}
+  .sub{text-align:center;font-style:italic;font-size:19px;color:#4a4033;margin-bottom:1.6rem}
+  canvas{display:block;width:100%;height:auto;margin:0 auto 1.6rem;background:#f3ecdc}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem;font-size:16px;line-height:1.62}
+  @media(max-width:640px){.page{padding:2rem 1.4rem}.cols{grid-template-columns:1fr}}
+  .cols p:first-child:first-letter{float:left;font-size:58px;line-height:.85;padding:.3rem .4rem 0 0;color:#a8322a}
+  .sig{margin-top:2rem;border-top:2px solid #1d1914;padding-top:.9rem;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem}
+  .brand{font-size:26px;letter-spacing:.08em;text-transform:uppercase}
+  .brand small{display:block;font-size:11px;letter-spacing:.3em;color:#7b6a4f}
+  .links{font:12px "Courier New",monospace;line-height:1.7}
+  .links a{color:#a8322a}
+  .eli5{margin-top:1.6rem;border:2px solid #1d1914;padding:.9rem 1.1rem;font-size:15.5px;line-height:1.6;background:#ece2cc}
+  .eli5 b{color:#a8322a}
+  .orn{margin-top:1.2rem;font:10.5px "Courier New",monospace;letter-spacing:.14em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="tag">ornament · labelled as ornament · an advertisement, in the manner of 1968</div>
+  <h1>"One tooth<br><i>too many."</i></h1>
+  <div class="sub">The chief walked his dividers round the gear and tapped it. Our drawing does the same, every time.</div>
+  <canvas id="ad" width="1400" height="660"></canvas>
+  <div class="cols">
+    <p>Three gears on a blueprint, and every one is counted on the drawing itself: a ring just inside the teeth, every tooth edge crossed, every edge within a pixel of where a straight flank must cross it. Where two gears tangle, that piece of the ring is left out, and left out of the expectation too. Cut the middle gear with one tooth too many and that gear alone is named, eighty-one drawings out of eighty-one.</p>
+    <p>The oscilloscope learned what the music teacher knew: two forks a little out of tune make the figure roll, and how fast it rolls is how far apart they are. Four quick frames, the touches measured as they slide, and the detuning comes back within four per cent. One confession: our gear drawing passed every check with two gears jammed tooth into tooth. A person caught it, not the instrument, and it's in the graveyard.</p>
+  </div>
+  <div class="sig">
+    <div class="brand">The Ledger<small>instruments that check themselves</small></div>
+    <div class="links">see it working:<br>
+      <a href="../gallery/blueprint-gear-train.html">the drawing</a> · <a href="../gallery/oscilloscope-two-forks.html">the forks</a><br>
+      <a href="../graveyard/">the graveyard</a> · <a href="index.html">all the ads</a></div>
+  </div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this is a pretend old magazine advert about this turn's work. On the left is a white-on-blue engineer's drawing of a gear, with a dotted circle drawn just inside its teeth and a pair of measuring dividers walking round it, counting. On the right are four little green screens showing the same loopy shape slowly rolling over. The words say the drawing counts its own teeth and catches a gear with one too many, and the screens can tell how far out of tune two forks are from how fast the shape rolls. They also own up that a person, not the page, caught two gears drawn jammed together.</div>
+  <div class="orn">the headline, the copy, the drawing and the brand are ornament · every claim in the copy is a test on the linked pages</div>
+</div>
+<script>
+'use strict';
+/* the product shot: one 18-tooth gear in white on blue with its read ring and a pair of dividers; four small frames of a rolling 1:2 figure (drawn once, deterministic) */
+const c=document.getElementById('ad'),x=c.getContext('2d'),W=c.width,H=c.height;
+x.fillStyle='#f3ecdc';x.fillRect(0,0,W,H);
+x.fillStyle='#1f4c80';x.fillRect(40,40,600,560);x.strokeStyle='rgba(200,225,255,.08)';for(let u=40;u<=640;u+=25){x.beginPath();x.moveTo(u,40);x.lineTo(u,600);x.stroke();}for(let v=40;v<=600;v+=25){x.beginPath();x.moveTo(40,v);x.lineTo(640,v);x.stroke();}
+const cx=340,cy=320,N=18,m=22,r=m*N/2,ra=r+m,rf=r-1.25*m,p=2*Math.PI/N;x.strokeStyle='rgba(235,244,255,.95)';x.lineWidth=2.2;x.beginPath();
+for(let k=0;k<N;k++){const th=k*p;[[rf,-.5],[rf,-.32],[ra,-.17],[ra,.17],[rf,.32]].forEach(([rr,f],j)=>{const u=cx+rr*Math.cos(th+f*p),v=cy+rr*Math.sin(th+f*p);(k||j)?x.lineTo(u,v):x.moveTo(u,v);});}x.closePath();x.stroke();
+x.beginPath();x.arc(cx,cy,44,0,7);x.stroke();x.setLineDash([10,6]);x.strokeStyle='#f0c06a';x.lineWidth=2;x.beginPath();x.arc(cx,cy,r-.4*m,0,7);x.stroke();x.setLineDash([]);
+x.strokeStyle='#d8dde3';x.lineWidth=4;const a1=-.95,a2=-.95+p;x.beginPath();x.moveTo(cx+(r-.4*m)*Math.cos(a1),cy+(r-.4*m)*Math.sin(a1));x.lineTo(cx+60,cy-255);x.lineTo(cx+(r-.4*m)*Math.cos(a2),cy+(r-.4*m)*Math.sin(a2));x.stroke();
+x.fillStyle='#d8dde3';x.beginPath();x.arc(cx+60,cy-255,9,0,7);x.fill();
+[[700,60],[1030,60],[700,350],[1030,350]].forEach(([ox,oy],k)=>{x.fillStyle='#1b1d1f';x.fillRect(ox-8,oy-8,316,256);x.fillStyle='#08130c';x.fillRect(ox,oy,300,240);const beta=.35*k,P=[];
+  for(let i=0;i<=2000;i++){const t=2*Math.PI*i/2000;P.push([ox+150+120*Math.sin(t+.4),oy+120-95*Math.sin(2*t+beta)]);}
+  x.strokeStyle='rgba(80,255,140,.18)';x.lineWidth=8;x.beginPath();P.forEach(([u,v],i)=>i?x.lineTo(u,v):x.moveTo(u,v));x.stroke();x.strokeStyle='rgb(190,255,205)';x.lineWidth=1.8;x.stroke();});
+x.font='italic 24px Georgia';x.fillStyle='#7b3a20';x.textAlign='center';x.fillText('walk the ring, count the edges · watch it roll, read the beat',W/2,H-22);
+</script>
+</body>
+</html>

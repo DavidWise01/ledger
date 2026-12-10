@@ -203,5 +203,10 @@
   "page": "oscilloscope-two-forks.html",
   "seed": 1965,
   "label": "the forks"
+ },
+ {
+  "page": "blueprint-gear-train.html",
+  "seed": 1936,
+  "label": "the drawing"
  }
 ]

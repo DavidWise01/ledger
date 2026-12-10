@@ -637,3 +637,22 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   touches on the finished screen: 81 of 81 screens, 12 intervals, every touch within 2.73 px (bar 4 px). Known-bad: the sideways fork one step
   faster, caught 81/81. Three deaths this turn (graveyard/026.md).
 - `ads/2026-12-10-better-at-sitting-still.html`: this turn's print ad.
+
+---
+
+## v0+56 · 2026-12-10 · the figure that will not hold still (appended)
+
+- `gallery/oscilloscope-two-forks.html` v0+1: four frames, 0.05 s apart, of two forks a little out of tune (an octave or a fifth, so the touches stay
+  clear on a quarter-size screen). Every touch in every frame within 1.77 px of the rolling figure (bar 4 px); the detuning solved back from where
+  the touches slid, within 4% of what was drawn; 61 of 61. Known-bads, 61/61 each: frames rolled twice as fast (solved back as ×1.96); the main
+  figure drawn at a folded phase, caught loudly by its count.
+- The sundial's yearly curve was held this turn to pay for the two rows above. Bubble chamber at 18 px: still the owner's call.
+
+## v0+57 · 2026-12-10 · one tooth too many, a blueprint (appended)
+
+- `gallery/blueprint-gear-train.html`: three meshing spur gears, white on Prussian blue. Each gear's teeth counted on the finished drawing along a
+  ring just inside its pitch circle: tooth edges ÷ 2, every edge within 0.9 px of the straight flank's exact crossing (bar 2 px), the sectors where a
+  neighbour's teeth cross the ring left out of both reading and prediction; 81 of 81. Known-bad: the middle gear cut with one tooth too many,
+  caught 81/81 and only on that gear. Gear centres come from the plan, stated on the page. The checks passed while the third gear's teeth
+  overlapped the second's: the rolling phase's sign was flipped, and it was caught by eye (graveyard/027.md).
+- `ads/2026-12-10-one-tooth-too-many.html`: this turn's print ad.

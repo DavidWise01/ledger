@@ -28,6 +28,16 @@
   <div class="orn">ornament · labelled as ornament: the bezel, the knobs, the labels, the graticule, the glass vignette, the phosphor glow. The figure x = sin(a·t + δ), y = sin(b·t), and its touches on the top and right of its own box, counted and placed on the finished pixels against the ratio a : b, are the instrument. Checked in Node first: top touches = b and right touches = a for every closed figure; the 6 of 72 test cases where it failed are the folded phases, which the plan refuses.</div>
 </div>
 
+<!-- ═══ v0+1 · 2026-12-10 · appended: two forks a little out of tune, so the figure rolls; and a folded phase that must fail loudly ═══ -->
+<div class="wrap" style="border-top:2px solid #6fe08f;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · the figure that will not hold still</div>
+  <canvas id="c2" width="900" height="700"></canvas>
+  <div class="bar"><button id="kbroll">known-bad: frames drawn with the forks twice as far apart</button><button id="kbfold">known-bad: the figure drawn at a folded phase</button></div>
+  <div class="check" id="chk2">reading the four frames…</div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> if the two tuning forks are tuned almost, but not exactly, to their ratio, the glowing loop doesn't sit still: it slowly rolls over, like a ribbon being twisted. The closer the forks are to perfect, the slower it rolls. That's how the music teacher in the story tuned her violin: she turned the peg until the shape stopped moving. Here the page takes four quick photos of the rolling loop, a twentieth of a second apart. In each photo the bumps on the top and the side have slid a little way. The page measures how far they slid and works backwards to how far out of tune the forks are, in hertz (the number of wobbles per second). It also has two traps. In one, the photos are drawn as if the forks were twice as far out of tune. In the other, the loop is drawn at an awkward angle where it folds back on itself and two bumps squash into one. Both must make the page complain.</div>
+  <div class="orn">ornament · labelled as ornament: the bezels and the frame times. X = sin(2π·a·f₀·t + δ), Y = sin(2π·b·f₀·(1+ε)·t): the touches drift along the top at 2π·a·f₀·ε radians a second. The touches in each frame, read on the finished pixels, against the drifted figure; ε solved back from all four frames together, is the instrument.</div>
+</div>
+
 <script>
 'use strict';
 const qs=new URLSearchParams(location.search);
@@ -80,6 +90,43 @@ window.knownBadFork=()=>{draw(PL.a+1);const j=judge(read());draw();return{caught
 document.getElementById('kb').onclick=()=>{const k=window.knownBadFork();document.getElementById('chk').innerHTML+=`<br>known-bad (the sideways fork drawn at ${PL.a+1} instead of ${PL.a}): the count reads ${k.right} : ${k.top}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+/* v0+1 · 2026-12-10 · four frames of a detuned pair, dt apart; touches read per frame; the detuning solved back */
+(()=>{
+'use strict';
+const c2=document.getElementById('c2'),z=c2.getContext('2d',{willReadFrequently:true}),F0=220,DT=0.05;   // the sideways fork's base: a·F0 Hz; frames DT s apart
+const SCR=[[40,40],[470,40],[40,370],[470,370]],SW2=390,SH2=290;
+let P2;
+/* at frame time t the figure is x = sin(a θ + δ), y = sin(b θ + β(t)), β(t) = 2π·b·F0·ε·t: the shape parameter drifts */
+const tp=(a,b,d,beta,Ax,Ay,ox,oy,th)=>[ox+SW2/2+Ax*Math.sin(a*th+d),oy+SH2/2-Ay*Math.sin(b*th+beta)];
+function touches2(a,b,d,beta,Ax,Ay,ox,oy,N=40000){const top=[],right=[],cy=oy+SH2/2,cx=ox+SW2/2;for(let i=0;i<N;i++){const[u,v]=tp(a,b,d,beta,Ax,Ay,ox,oy,2*Math.PI*i/N);if(v<cy-Ay+3)top.push(u);if(u>cx+Ax-3)right.push(v);}
+  const cl=A=>{A.sort((p,q)=>p-q);const o=[];let s=[];for(const u of A){if(s.length&&u-s[s.length-1]>8){o.push(s);s=[];}s.push(u);}if(s.length)o.push(s);return o.map(c=>({c:(c[0]+c[c.length-1])/2,lo:c[0],hi:c[c.length-1]}));};return{top:cl(top),right:cl(right)};}
+const clear=cs=>cs.every((c,i)=>!i||c.lo-cs[i-1].hi>=14);
+function plan2(){const R=rng(seed+77),SMALL=[[1,2],[2,1],[2,3],[3,2]],i0=Math.floor(R()*4),Ax=150,Ay=110;for(let t=0;t<1200;t++){const[a,b]=SMALL[(i0+Math.floor(t/300))%4];   /* if 300 layouts of the seeded pair can't keep all four frames clear, try the next pair */   /* quarter-size screens: only octaves and fifths leave their touches clear of each other */const d=R()*2*Math.PI,eps=(0.18+R()*0.2)/(2*Math.PI*a*F0*DT)*(R()<.5?-1:1);   /* the touches slide 0.18 to 0.38 rad between frames */
+    const fr=SCR.map(([ox,oy],k)=>touches2(a,b,d,2*Math.PI*b*F0*eps*k*DT,Ax,Ay,ox,oy,10000));if(fr.every(T=>T.top.length===b&&T.right.length===a&&clear(T.top)&&clear(T.right)))return{a,b,d,eps,Ax,Ay,fr};}return null;}
+function draw2(epsDraw){z.fillStyle='#1b1d1f';z.fillRect(0,0,c2.width,c2.height);const{a,b,d,Ax,Ay}=P2,e=epsDraw??P2.eps;
+  SCR.forEach(([ox,oy],k)=>{z.fillStyle='#070a08';z.beginPath();z.roundRect(ox-10,oy-10,SW2+20,SH2+20,18);z.fill();z.fillStyle='#08130c';z.fillRect(ox,oy,SW2,SH2);
+    const beta=2*Math.PI*b*F0*e*k*DT,P=[];for(let i=0;i<=3000;i++)P.push(tp(a,b,d,beta,Ax,Ay,ox,oy,2*Math.PI*i/3000));
+    z.save();z.beginPath();z.rect(ox,oy,SW2,SH2);z.clip();z.strokeStyle='rgba(80,255,140,.14)';z.lineWidth=9;z.beginPath();P.forEach(([u,v],i)=>i?z.lineTo(u,v):z.moveTo(u,v));z.stroke();z.strokeStyle='rgb(190,255,205)';z.lineWidth=1.8;z.stroke();z.restore();
+    z.fillStyle='#b9c6b5';z.font='12px ui-monospace,Menlo,monospace';z.fillText(`t = ${(k*DT).toFixed(2)} s`,ox+6,oy+SH2+24);});}
+function read2(){const d=z.getImageData(0,0,c2.width,c2.height).data,Wc=c2.width;return SCR.map(([ox,oy])=>{const P=[];for(let y=oy;y<oy+SH2;y++)for(let X=ox;X<ox+SW2;X++){const k=(y*Wc+X)*4;if(d[k+1]>200&&d[k]<230&&d[k+1]-d[k+2]>20)P.push([X,y]);}
+    let ty=1e9,rx=-1;P.forEach(([u,v])=>{ty=Math.min(ty,v);rx=Math.max(rx,u);});const cl=A=>{A.sort((p,q)=>p-q);const o=[];let s=[];for(const u of A){if(s.length&&u-s[s.length-1]>8){o.push(s);s=[];}s.push(u);}if(s.length)o.push(s);return o.map(c=>(c[0]+c[c.length-1])/2);};
+    return{top:cl(P.filter(p=>p[1]<=ty+3).map(p=>p[0])),right:cl(P.filter(p=>p[0]>=rx-3).map(p=>p[1]))};});}
+const offFor=(rd,eps)=>{let worst=0;for(let k=0;k<4;k++){const[ox,oy]=SCR[k],T=touches2(P2.a,P2.b,P2.d,2*Math.PI*P2.b*F0*eps*k*DT,P2.Ax,P2.Ay,ox,oy,10000);if(T.top.length!==rd[k].top.length||T.right.length!==rd[k].right.length)return Infinity;
+    T.top.forEach((c,i)=>worst=Math.max(worst,Math.abs(c.c-rd[k].top[i])));T.right.forEach((c,i)=>worst=Math.max(worst,Math.abs(c.c-rd[k].right[i])));}return worst;};
+function solve(rd){let best=Infinity,be=NaN;const s=Math.abs(P2.eps),scan=(lo,hi,st)=>{for(let e=lo;e<=hi+1e-12;e+=st){const o=offFor(rd,e);if(o<best){best=o;be=e;}}};scan(-3*s,3*s,s/10);if(isFinite(be))scan(be-s/10,be+s/10,s/200);return{eps:be,off:best};}   /* coarse, then fine: a 600-step scan cost 100 million samples */
+function report2(){P2=plan2();draw2();const rd=read2(),off=offFor(rd,P2.eps),sv=solve(rd),df=P2.b*F0*P2.eps,dfe=P2.b*F0*sv.eps;
+  window.scope2={seed,off:+off.toFixed(2),ok:off<=4&&Math.abs(sv.eps-P2.eps)<=0.1*Math.abs(P2.eps),df:+df.toFixed(4),dfEst:+dfe.toFixed(4)};
+  document.getElementById('chk2').innerHTML=`<b>four frames, ${DT} s apart:</b> every touch within ${off.toFixed(2)} px of the rolling figure (bar 4 px). Solved back from where the touches slid, the up-and-down fork sits ${dfe.toFixed(3)} Hz off its ratio; it was drawn ${df.toFixed(3)} Hz off. ${window.scope2.ok?'The roll is the detuning it claims.':'MISMATCH.'}`;}
+const run0=run;run=function(){run0();report2();};report2();
+window.knownBadRoll=()=>{draw2(2*P2.eps);const rd=read2(),off=offFor(rd,P2.eps),sv=solve(rd);draw2();return{caught:!(off<=4),off,solvedRatio:sv.eps/P2.eps};};
+/* a folded phase: search δ for the planned pair where two touches merge, draw the main figure there, judge it against the plan */
+window.knownBadFold=()=>{let df=null;for(let k=0;k<2000&&df===null;k++){const dd=k/2000*Math.PI,T=touches(PL.a,PL.b,dd,PL.Ax,PL.Ay);if(T.top.length!==PL.b||T.right.length!==PL.a)df=dd;}
+  if(df===null)return{caught:null};const d0=PL.d;PL.d=df;draw();PL.d=d0;const j=judge(read());draw();return{caught:!j.ok,top:j.nTop,right:j.nRight,phase:df};};
+document.getElementById('kbroll').onclick=()=>{const k=knownBadRoll();document.getElementById('chk2').innerHTML+=`<br>known-bad (frames rolled twice as fast): touches ${isFinite(k.off)?k.off.toFixed(1)+' px':'counted wrong'} off the planned roll; solved back, the detuning reads ×${k.solvedRatio.toFixed(2)}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('kbfold').onclick=()=>{const k=knownBadFold();document.getElementById('chk2').innerHTML+=k.caught===null?'<br>known-bad (folded phase): no folded phase found for this pair.':`<br>known-bad (the figure at a folded phase, ${k.phase.toFixed(3)} rad): the count reads ${k.right} : ${k.top}: ${k.caught?'caught, loudly':'NOT CAUGHT'}.`;};
+})();
 </script>
 </body>
 </html>

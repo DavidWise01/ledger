@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>blueprint · a gear train · generative</title>
+<style>
+  body{margin:0;background:radial-gradient(ellipse at 50% 20%,#1d3550,#08111c 72%);color:#e3ecf5;font-family:"DIN Alternate","Bahnschrift","Arial Narrow",sans-serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#b7c8d9}
+  button{font:inherit;background:#12243a;color:#e3ecf5;border:1px solid #9cc4ec;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#a8d0ff}
+  .eli5{border:2px solid #9cc4ec;border-radius:12px;padding:1rem 1.3rem;background:#0f1d2e;font-size:16.5px;line-height:1.65;font-family:Georgia,serif}
+  .eli5 b{color:#cfe4ff} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#b7c8d9;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#7d90a6;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1000" height="720"></canvas>
+  <div class="bar"><button id="again">another drawing</button><button id="kb">known-bad: the middle gear cut with one tooth too many</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> a blueprint is a drawing engineers make before they build something, in white lines on blue paper. This one shows three gears, the toothed wheels inside clocks and bikes, pushing each other round. For gears to work together, their teeth have to be the same size, so a bigger gear simply has more teeth. If you count the teeth, you know how fast each one turns: a gear with twice as many teeth turns half as fast. The page draws three gears with a number of teeth it chose, then counts the teeth on its own drawing, by walking round each gear in a circle just inside the tips and counting every time it crosses the edge of a tooth. Each tooth has two edges, so it divides by two. Where two gears touch, their teeth tangle together, so the page skips that little piece of the circle and counts only what it can see clearly. If one gear were drawn with one tooth too many, the count would be wrong, and the page would catch it.
+    <p class="story">The drawing office was on the top floor, because the light was better there, and the boards stood in rows under the north windows, each one tilted like a lectern, each with its own lamp on a springy arm. The junior draughtsman was given the gearbox for the new mixer because nobody else wanted it: three gears, a motor at one end and a paddle at the other, and the paddle had to turn at exactly a third of the motor's speed. He worked it out on scrap paper first, tooth counts that multiplied out right and gears that would actually fit in the casing, then laid it out in pencil with compasses so fine they left only a pin-prick at each centre. The chief came round in the afternoon, as he always did, with his hands behind his back, and stood for a long time without saying anything. Then he took a pair of dividers out of his top pocket, walked them round the middle gear, counted under his breath, and tapped one tooth. One too many. The pencil had slipped somewhere on the far side, a tooth slightly thinner than the rest, and with it the gear was a hair too big to turn in the other two. The junior rubbed it out and redrew it, and the drawing went down to the print room that night, where it was laid against sensitised paper under the arc lamps and washed until the lines came up white on blue. He kept a print of it for forty years. It hung in his own office when he was the chief, and the first thing he showed every new junior was the faint ghost, still visible if you knew where to look, of the tooth that wasn't there anymore.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the paper grain, the grid, the title block, the hubs and keyways, the pitch circles, the centre lines, the lettering. The teeth of each gear, counted on the finished pixels along a ring just inside the pitch circle (flank crossings ÷ 2, each within 2 px of a predicted flank, the sectors where a neighbour's teeth cross that ring left out and predicted the same way), against the planned counts, is the instrument. Gear centres are taken from the plan, not found.</div>
+</div>
+
+<script>
+'use strict';
+const qs=new URLSearchParams(location.search);
+let seed=+(qs.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const cv=document.getElementById('c'),x=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height,M=7;   // module: 7 px of pitch radius per 2 teeth
+let PL;
+const geo=N=>({r:M*N/2,ra:M*N/2+M,rf:M*N/2-1.25*M,rr:M*N/2-0.4*M});
+function plan(){const R=rng(seed);for(let t=0;t<500;t++){const N=[14+Math.floor(R()*26),14+Math.floor(R()*26),14+Math.floor(R()*26)];const g=N.map(geo);
+    const c1=[130+g[0].ra+R()*40,H/2+(R()-.5)*120],a1=(R()-.5)*1.2,d12=g[0].r+g[1].r,c2=[c1[0]+Math.cos(a1)*d12,c1[1]+Math.sin(a1)*d12],a2=(R()-.5)*1.4,d23=g[1].r+g[2].r,c3=[c2[0]+Math.cos(a2)*d23,c2[1]+Math.sin(a2)*d23];
+    const C=[c1,c2,c3];if(C.some((c,i)=>c[0]-g[i].ra<30||c[0]+g[i].ra>W-30||c[1]-g[i].ra<30||c[1]+g[i].ra>H-110))continue;
+    if(Math.hypot(c3[0]-c1[0],c3[1]-c1[1])<g[0].ra+g[2].ra+14)continue;                                    // gears 1 and 3 must not touch
+    const ph=[a1,a1+Math.PI+Math.PI/N[1],0];                                                              // a tooth of A points at B; a gap of B faces A
+    {const p2=2*Math.PI/N[1],u=(((a2-ph[1])%p2)+p2)%p2;ph[2]=a2+Math.PI-u*N[1]/N[2]-Math.PI/N[2];}               // C rolls with whatever of B faces it (equal arc on the pitch circles)
+    return{N,g,C,ph,R};}return null;}
+function outline(cx,cy,N,ph,g,extra){const p=2*Math.PI/N,P=[];for(let k=0;k<N;k++){const th=ph+k*p;[[g.rf,-.5],[g.rf,-.32],[g.ra,-.17],[g.ra,.17],[g.rf,.32]].forEach(([r,f])=>P.push([cx+r*Math.cos(th+f*p),cy+r*Math.sin(th+f*p)]));}return P;}
+function draw(o){o=o||{};const R=rng(seed^0x3c3c);
+  const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#1f4c80');bg.addColorStop(1,'#163a63');x.fillStyle=bg;x.fillRect(0,0,W,H);
+  for(let i=0;i<14000;i++){x.fillStyle=`rgba(255,255,255,${R()*.035})`;x.fillRect(R()*W,R()*H,1.5,1.5);}                                   // paper grain (ornament)
+  x.strokeStyle='rgba(200,225,255,.07)';x.lineWidth=1;for(let u=0;u<=W;u+=25){x.beginPath();x.moveTo(u,0);x.lineTo(u,H);x.stroke();}for(let v=0;v<=H;v+=25){x.beginPath();x.moveTo(0,v);x.lineTo(W,v);x.stroke();}   // grid (ornament, faint)
+  x.strokeStyle='rgba(235,244,255,.95)';x.lineWidth=1.6;x.lineJoin='round';
+  PL.C.forEach(([cx,cy],i)=>{const N=(o.bump===i)?PL.N[i]+1:PL.N[i],g=PL.g[i];
+    const P=outline(cx,cy,N,PL.ph[i],g);x.beginPath();P.forEach(([u,v],j)=>j?x.lineTo(u,v):x.moveTo(u,v));x.closePath();x.stroke();
+    x.save();x.setLineDash([14,4,2,4]);x.lineWidth=.8;x.strokeStyle='rgba(235,244,255,.55)';x.beginPath();x.arc(cx,cy,g.r,0,7);x.stroke();x.restore();   // pitch circle (ornament, dash-dot)
+    x.beginPath();x.arc(cx,cy,g.rf-1.6*M,0,7);x.stroke();x.beginPath();x.arc(cx,cy,Math.max(10,g.r*.22),0,7);x.stroke();                     // web and bore (ornament)
+    const kb=Math.max(10,g.r*.22);x.strokeRect(cx-4,cy-kb-5,8,7);                                                                        // keyway (ornament)
+    x.save();x.setLineDash([16,4,2,4]);x.lineWidth=.8;x.strokeStyle='rgba(235,244,255,.6)';x.beginPath();x.moveTo(cx-12,cy);x.lineTo(cx+12,cy);x.moveTo(cx,cy-12);x.lineTo(cx,cy+12);x.stroke();x.restore();
+    x.fillStyle='rgba(235,244,255,.92)';x.font='13px ui-monospace,Menlo,monospace';x.textAlign='center';x.fillText(`${'ABC'[i]} · z ${PL.N[i]}`,cx,cy+kb+22);});
+  x.save();x.setLineDash([16,4,2,4]);x.lineWidth=.8;x.strokeStyle='rgba(235,244,255,.6)';x.beginPath();PL.C.forEach(([u,v],i)=>i?x.lineTo(u,v):x.moveTo(u,v));x.stroke();x.restore();   // centre line (ornament; crosses the read rings only inside the mesh sectors)
+  x.strokeStyle='rgba(235,244,255,.9)';x.lineWidth=1.4;x.strokeRect(W-330,H-96,310,78);x.beginPath();x.moveTo(W-330,H-70);x.lineTo(W-20,H-70);x.moveTo(W-180,H-96);x.lineTo(W-180,H-70);x.stroke();   // title block (ornament)
+  x.fillStyle='rgba(235,244,255,.92)';x.textAlign='left';x.font='12px ui-monospace,Menlo,monospace';x.fillText('MIXER · GEAR TRAIN',W-322,H-79);x.fillText(`DWG ${seed%100000}`,W-172,H-79);
+  x.fillText(`module ${M} px · ratio A:C = ${PL.N[0]}:${PL.N[2]}`,W-322,H-52);x.fillText('scale 1:1 · do not scale drawing',W-322,H-32);}
+/* READER · along each gear's read ring (0.4 module inside its pitch circle), brightness sampled at 8192 angles; flank crossings are runs over halfway
+   between the paper and the brightest line; the sectors where a neighbour's tooth tips cross the ring are left out, and the same sectors are left out
+   of the prediction; teeth = crossings counted ÷ 2 over the whole ring with the sectors' predicted crossings added back */
+function sectors(i){const out=[];PL.C.forEach((c,j)=>{if(j===i||Math.abs(i-j)!==1)return;const D=Math.hypot(c[0]-PL.C[i][0],c[1]-PL.C[i][1]),rr=PL.g[i].rr,ra=PL.g[j].ra;const cosf=(rr*rr+D*D-ra*ra)/(2*rr*D);
+    if(cosf>=1)return;const cA=Math.atan2(c[1]-PL.C[i][1],c[0]-PL.C[i][0]);let f=Math.acos(Math.max(-1,cosf))+4*Math.PI/180;
+    const fl=flanks(i,PL.N[i]),near=(ang)=>fl.some(a=>Math.abs((((a-ang)%(2*Math.PI))+3*Math.PI)%(2*Math.PI)-Math.PI)<1.2*Math.PI/180);
+    while(near(cA+f)||near(cA-f))f+=.25*Math.PI/180;out.push([cA,f]);});return out;}   /* no tooth edge within 1.2° of a sector boundary */
+function flanks(i,N){const p=2*Math.PI/N,{rf,ra,rr}=PL.g[i],out=[];   /* each flank is a straight segment from the root to the tip: intersect it with the read ring exactly */
+  const ax=rf*Math.cos(.32*p),ay=rf*Math.sin(.32*p),bx=ra*Math.cos(.17*p),by=ra*Math.sin(.17*p),dx=bx-ax,dy=by-ay,A=dx*dx+dy*dy,B=2*(ax*dx+ay*dy),C=ax*ax+ay*ay-rr*rr,t=(-B+Math.sqrt(B*B-4*A*C))/(2*A),off=Math.atan2(ay+t*dy,ax+t*dx);
+  for(let k=0;k<N;k++)for(const s of[-1,1])out.push(PL.ph[i]+k*p+s*off);return out;}
+const inSec=(a,S)=>S.some(([c,f])=>{let d=((a-c)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;return Math.abs(d)<f;});
+function predicted(i,N){const S=sectors(i);return flanks(i,N).filter(a=>!inSec(a,S)).length;}
+function read(){const d=x.getImageData(0,0,W,H).data,res=[];
+  PL.C.forEach(([cx,cy],i)=>{const rr=PL.g[i].rr,S=sectors(i),K=8192,pr=new Float64Array(K);
+    for(let k=0;k<K;k++){const a=2*Math.PI*k/K,X=cx+rr*Math.cos(a),Y=cy+rr*Math.sin(a),i0=X|0,j0=Y|0,fx=X-i0,fy=Y-j0,px=(u,v)=>{const q=(v*W+u)*4;return(d[q]+d[q+1]+d[q+2])/3;};
+      pr[k]=px(i0,j0)*(1-fx)*(1-fy)+px(i0+1,j0)*fx*(1-fy)+px(i0,j0+1)*(1-fx)*fy+px(i0+1,j0+1)*fx*fy;}
+    const srt=[...pr].sort((a,b)=>a-b),bg=srt[K>>1],mx=srt[K-20],th=(bg+mx)/2;let k0=0;while(k0<K&&pr[k0]>th)k0++;   /* start in a gap, so no run wraps */
+    let runs=0,far=0;const fl=flanks(i,PL.N[i]);for(let n=0;n<K;n++){const k=(k0+n)%K;if(pr[k]>th){let m=0;while(m<K&&pr[(k+m)%K]>th)m++;const mid=2*Math.PI*((k+m/2)%K)/K;if(!inSec(mid,S)){runs++;const dd=Math.min(...fl.map(a=>Math.abs((((a-mid)%(2*Math.PI))+3*Math.PI)%(2*Math.PI)-Math.PI)));far=Math.max(far,dd);}n+=m;}}   /* and every edge must sit on a predicted edge */   /* a run counts where its centre is */
+    res.push({runs,want:predicted(i,PL.N[i]),far:far*rr});});return res;}   /* the miss in pixels along the ring: an angle bar is unfair across gear sizes */
+function judge(r){return r.map((q,i)=>({ok:q.runs===q.want&&q.far<=2,far:q.far,teeth:PL.N[i]+(q.runs-q.want)/2,runs:q.runs,want:q.want}));}
+function run(){document.getElementById('seedlbl').textContent='drawing '+seed;document.getElementById('perma').href='?seed='+seed;PL=plan();draw();const j=judge(read()),ok=j.every(q=>q.ok);
+  window.gears={seed,N:PL.N,runs:j.map(q=>q.runs),want:j.map(q=>q.want),far:+Math.max(...j.map(q=>q.far)).toFixed(3),ok};
+  document.getElementById('chk').innerHTML=`<b>counting the finished drawing:</b> ${j.map((q,i)=>`gear ${'ABC'[i]}: ${q.runs} tooth edges seen where ${q.want} are expected outside the meshing zones, so ${q.teeth} teeth`).join(' · ')}. every edge within ${window.gears.far} px of a predicted edge (bar 2 px). ${ok?`Every gear has the teeth it is labelled with; A turns C at ${PL.N[0]}:${PL.N[2]}.`:'MISMATCH.'}`;}
+window.knownBadTooth=()=>{draw({bump:1});const j=judge(read());draw();return{caught:!j[1].ok,others:j[0].ok&&j[2].ok,runs:j[1].runs,want:j[1].want};};
+document.getElementById('kb').onclick=()=>{const k=window.knownBadTooth();document.getElementById('chk').innerHTML+=`<br>known-bad (gear B cut with ${PL.N[1]+1} teeth on the same circle): ${k.runs} edges where ${k.want} were expected: ${k.caught?'caught':'NOT CAUGHT'}${k.others?', and only gear B':''}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>
