@@ -482,3 +482,29 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   Known-bads: a zigzag piece bent 6° fails Kawasaki at exactly its two ends; a row piece inked the wrong way fails Maekawa at exactly its two ends;
   my first draft (every row one colour) passes Kawasaki AND Maekawa everywhere and fails Big-Little-Big at every crossing (graveyard/018.md).
 - `ads/2026-12-10-two-rules-werent-enough.html`: this turn's print ad.
+
+---
+
+## v0+42 · 2026-12-10 · the whole sheet folded in 3D; a lint for swallowed code; one recommendation retracted (appended)
+
+- `gallery/origami-miura-creases.html` v0+1: every crease fitted along its whole length; every panel's folded position derived two ways (along its row,
+  and down from the panel above) so every crease takes part; worst disagreement 1.25 px on 31 sheets; the folded stack drawn in 3D.
+  Known-bad: one interior zigzag bent 6° breaks the folded sheet (23 px or more, 31/31). Two dead first cuts, a border-only walk and a tilt known-bad
+  that wasn't a fault: if every crossing passes Kawasaki the whole sheet is consistent, so this adds precision, not a rule (graveyard/019.md).
+- `tools/check_scripts.js`: a SWALLOW LINT. A trailing `//` comment whose text carries code is flagged, since `node --check` can't see code that was
+  swallowed and still parses. Known-bad: the real line that silently hid the spirograph's ink loop. 60/60 clean.
+- Retracted (DEAD): checking the crossings on the paper's edge. A crease that runs off the paper puts no rule on folding flat there, and a miscoloured
+  edge crease already fails Maekawa at its inside end.
+- Standing practice from here: when a picture's first draft is wrong AS A DRAWING (the origami's one-colour rows), that draft becomes a known-bad the
+  checks must fail. This turn's spirograph errors were all in the readers and the layout, not the drawing, so it has none.
+
+---
+
+## v0+43 · 2026-12-10 · the kitchen table, a spirograph (appended)
+
+- `gallery/spirograph-kitchen-table.html`: up to three ballpoint flowers in a pinned 96-150 tooth ring, each nested in its own band (outside in, tips
+  inside the last one's inner edge, pens at least 25 px off-centre, rims dipping at least 6 px between tips).
+  The self-check reads each pen colour on the finished **pixels** (along the paper-to-ink line, inside the ring only): reach within 2.5 px of
+  (R − r + d) tooth-lengths, and petals = separate tip stretches touching that reach, which must equal ring/gcd(ring, wheel). 81 of 81 boards.
+  Known-bad: the blue wheel one tooth bigger, caught on blue alone, 81/81. Nine readers and layouts died first (graveyard/020.md).
+- `ads/2026-12-10-count-the-tips.html`: this turn's print ad.

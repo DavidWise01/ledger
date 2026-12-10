@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>spirograph · the kitchen table · generative</title>
+<style>
+  body{margin:0;background:#e9e4d8;color:#26231f;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 14px 36px rgba(60,50,30,.35);border-radius:2px}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#4f4a40}
+  button{font:inherit;background:#fffdf7;color:#26231f;border:1px solid #2a4fa8;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#2a4fa8}
+  .eli5{border:2px solid #2a4fa8;border-radius:12px;padding:1rem 1.3rem;background:#fffdf7;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#2a4fa8} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#4f4a40;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#7c7466;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1000" height="1000"></canvas>
+  <div class="bar"><button id="again">another rainy afternoon</button><button id="kb">known-bad: blue wheel one tooth too many</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> a spirograph is a toy with a big plastic ring that has teeth on the inside, and little toothed wheels with holes in them. You pin the ring down, put a wheel inside it, stick a pen through one of the holes, and roll the wheel round and round. The pen draws loops, and the loops come back to where they started and make a flower. The number of petals isn't luck. It comes from counting <b>teeth</b>: divide the ring's teeth and the wheel's teeth by the biggest number that goes into both, and what's left of the ring's count is the number of petals. A 96-tooth ring with a 36-tooth wheel: both divide by 12, so 96 becomes <b>8</b> petals. And how far out the flower reaches depends on the ring, the wheel and how far from the wheel's middle you put the pen. The page draws up to three flowers in three pen colours, each in its own ring so no petal tip hides under another pen's ink, then looks at the finished picture. For each colour it measures how far out the ink reaches, and counts the petals by counting the tips that reach all the way out, then checks both against the tooth counts. If the blue wheel had one tooth too many, the petal count would come out completely different, and the page would catch it.
+    <p class="story">The set lived in a biscuit tin under the stairs, and it only came out on the kind of Saturday when the rain didn't stop and the television was broken. Their father would clear the kitchen table, lay down a sheet of the good paper from his office, and pin the big ring flat with four drawing pins so it couldn't creep. He had one rule, which he said was the whole secret: never lift the pen until the line meets itself. The younger one always wanted to stop halfway because the flower already looked finished, and he'd say no, it isn't, it's only half the petals, keep going round. She counted once, out of spite, and was amazed. It came out exactly how many he'd said before she started, every time, and he'd only looked at the numbers printed on the gears. When one of the wheels lost a tooth to the dog, the flowers it made came out wrong and wouldn't close, and he threw it away rather than let it spoil the paper. He kept the drawings in a folder, dated, with the tooth numbers written in the corner in his small square hand, and that's how she knew, years later, which afternoon each one was.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the paper, the pen colours, the pins, the ring's shadow and the gear labels. For each pen colour, how far out the ink reaches and how many separate tips touch that reach, read from the finished pixels and checked against the tooth counts, are the instrument.</div>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height,CX=500,CY=500,RPX=420;
+const gcd=(a,b)=>b?gcd(b,a%b):a,PENS=[['blue',[42,79,168]],['red',[190,44,40]],['green',[34,120,72]]];
+let PLAN;
+function plan(){R=rng(seed);const RING=[96,105,120,144,150][ri(0,4)],tooth=RPX/RING,used=new Set(),curves=[];
+  const band=(r,dd)=>[tooth*Math.abs(RING-r-dd),tooth*(RING-r+dd)],apart=(a,b)=>a[1]<b[0]-8||b[1]<a[0]-8,cand=[];
+  for(let r=Math.round(RING*.12);r<=Math.round(RING*.85);r++){const n=RING/gcd(RING,r);if(n<5||n>40)continue;for(let f=.2;f<=.9;f+=.05)if(r*f*tooth>=25)cand.push([r,r*f]);}   /* pen at least 25 px out from the wheel's centre: petals deep enough to read */   /* every legal wheel and pen hole */
+  let ceil=RPX-6;                                                                                                       /* placed from the outside in: each flower's tips just inside the last one's inner edge */
+  for(let k=0;k<3;k++){const ok=(c,strict)=>{const bd=band(c[0],c[1]);return!used.has(c[0])&&bd[1]<ceil-8&&bd[1]>ceil-110&&(!strict||k===2||bd[0]>.5*ceil);};
+    let pool=cand.filter(c=>ok(c,true));if(!pool.length)pool=cand.filter(c=>ok(c,false));if(!pool.length)break;
+    for(let i=pool.length-1;i>0;i--){const j=ri(0,i);[pool[i],pool[j]]=[pool[j],pool[i]];}
+    const dip=(r,dd)=>{const Rr=RING-r,turns=r/gcd(RING,r),M=new Float64Array(720);for(let i=0;i<=turns*900;i++){const t=i/(turns*900)*2*Math.PI*turns,X=Rr*Math.cos(t)+dd*Math.cos(Rr/r*t),Y=Rr*Math.sin(t)-dd*Math.sin(Rr/r*t),b=Math.floor((Math.atan2(Y,X)+Math.PI)/(2*Math.PI)*720)%720,h=Math.hypot(X,Y);if(h>M[b])M[b]=h;}
+      return tooth*(Rr+dd-Math.min(...M));};                                                                                                /* how far the rim dips between petal tips, in px */
+    const pick=pool.find(c=>dip(c[0],c[1])>=6);if(!pick)break;const[r,dd]=pick;used.add(r);curves.push({pen:PENS[k],r,d:dd,lobes:RING/gcd(RING,r)});ceil=band(r,dd)[0];}   /* petals that don't separate at the rim can't be counted from it */
+  return{RING,tooth,curves,rot:rr(0,2*Math.PI)};}
+function draw(opts){opts=opts||{};PLAN=plan();const P=PLAN;
+  x.fillStyle='#fbf8f0';x.fillRect(0,0,W,H);R=rng(seed^0x77);for(let i=0;i<3000;i++){x.fillStyle=`rgba(120,100,70,${.015+.03*R()})`;x.fillRect(R()*W,R()*H,1,1);}          // paper (ornament)
+  x.strokeStyle='rgba(120,110,95,.18)';x.lineWidth=18;x.beginPath();x.arc(CX+6,CY+8,RPX+16,0,7);x.stroke();                                                       // the ring's shadow (ornament, kept outside every curve)
+  [[90,90],[910,90],[90,910],[910,910]].forEach(([u,v])=>{x.fillStyle='#b9b2a3';x.beginPath();x.arc(u+2,v+3,9,0,7);x.fill();x.fillStyle='#d8c07a';x.beginPath();x.arc(u,v,8,0,7);x.fill();});   // drawing pins (ornament)
+  x.globalCompositeOperation='multiply';
+  P.curves.forEach((cu,k)=>{const r=cu.r+(opts.tooth===k?1:0),d=cu.d,Rr=P.RING-r,turns=r/gcd(P.RING,r),N=Math.max(6000,Math.round(turns*1400));
+    x.strokeStyle=`rgba(${cu.pen[1]},.85)`;x.lineWidth=1.3;x.lineJoin='round';x.beginPath();
+    for(let i=0;i<=N;i++){const t=i/N*2*Math.PI*turns,X=Rr*Math.cos(t)+d*Math.cos(Rr/r*t),Y=Rr*Math.sin(t)-d*Math.sin(Rr/r*t),a=P.rot+k*.4;
+      const px=CX+P.tooth*(X*Math.cos(a)-Y*Math.sin(a)),py=CY+P.tooth*(X*Math.sin(a)+Y*Math.cos(a));i?x.lineTo(px,py):x.moveTo(px,py);}x.stroke();});
+  x.globalCompositeOperation='source-over';
+  x.fillStyle='#4f4a40';x.font='italic 15px Georgia';x.fillText(`ring ${P.RING} · wheels ${P.curves.map(c=>c.r).join(', ')} · seed ${seed}`,60,H-30);}
+// READER · for each pen colour: every pixel nearer that ink than the paper or the other inks; round the circle in 1440 bins, the farthest such pixel;
+// (only inside the ring, and only colours lying on a paper-to-ink line: the first reader took the grey caption for green and blue pen, 250 px out;
+// the next cut's own '//' comment swallowed the ink loop and found no pen at all: the third time that slip has happened; see graveyard/020.md)
+// reach = the largest radius; petals = the separate stretches of rim within 2 px of that reach, one per petal tip. The plan keeps only flowers whose rim
+// dips at least 6 px between tips. (Four earlier petal readers died: rim ripple lost to the pixel grid's 4- and 8-fold ripple; a ring inside the reach heard
+// each tip twice; a turn-and-correlate test let 37 pass for 36. graveyard/020.md)
+// (petals were first read from the outer edge's ripple: shallow for densely looped flowers, where the square pixel grid's own 4- and 8-fold ripple won)
+// reach checked against (R - r + d) tooth-lengths, in px
+function readPens(){const d=x.getImageData(0,0,W,H).data,P=PLAN,refs=[[251,248,240]].concat(PENS.map(p=>p[1]));
+  return P.curves.map((cu,k)=>{const prof=new Float64Array(1440);
+    for(let y=0;y<H;y++)for(let X=0;X<W;X++){if(Math.hypot(X-CX,y-CY)>RPX+4)continue;/* no pen can reach past the ring */const i=(y*W+X)*4,pp=refs[0],w=[d[i]-pp[0],d[i+1]-pp[1],d[i+2]-pp[2]];let best=-1,br=1e9,ba=0;
+      for(let m=1;m<refs.length;m++){const v=[refs[m][0]-pp[0],refs[m][1]-pp[1],refs[m][2]-pp[2]],vv=v[0]*v[0]+v[1]*v[1]+v[2]*v[2],al=(w[0]*v[0]+w[1]*v[1]+w[2]*v[2])/vv,rs=(w[0]-al*v[0])**2+(w[1]-al*v[1])**2+(w[2]-al*v[2])**2;if(rs<br){br=rs;best=m;ba=al;}}  /* how far along each paper-to-ink line, and how near it */
+      if(best===k+1&&ba>.25&&br<30*30){const dx=X-CX,dy=y-CY,rad=Math.hypot(dx,dy),b=Math.floor((Math.atan2(dy,dx)+Math.PI)/(2*Math.PI)*1440)%1440;if(rad>prof[b])prof[b]=rad;}}
+    const reach0=Math.max(...prof),sm=new Float64Array(1440);for(let b=0;b<1440;b++){let m=0;for(let k2=-2;k2<=2;k2++)m=Math.max(m,prof[(b+k2+1440)%1440]);sm[b]=m;}   /* close the gaps a thin pen line leaves between quarter-degree bins */
+    const on=b=>sm[(b+1440)%1440]>=reach0-2.5,st=[];for(let b=0;b<1440;b++)if(on(b)&&!on(b-1))st.push(b);
+    let runs=st.length;for(let i=0;i<st.length;i++){let e=st[i];while(on(e+1))e++;const nx=st[(i+1)%st.length]+(i+1===st.length?1440:0);if(st.length>1&&nx-e<10)runs--;}   /* stretches under 2.5 deg apart are one tip (40 petals sit 9 deg apart) */
+    let bestK=runs;                                                                                                                           /* petals = separate stretches of rim within 2 px of the full reach: one per tip */
+    const reach=Math.max(...prof),want=P.tooth*(P.RING-cu.r+cu.d);return{pen:cu.pen[0],lobes:bestK,want:cu.lobes,reach,wantReach:want,rerr:Math.abs(reach-want)};});}
+const RBAR=2.5;
+function run(){document.getElementById('seedlbl').textContent='seed '+seed;document.getElementById('perma').href='?seed='+seed;draw();const r=readPens();
+  const ok=r.every(p=>p.lobes===p.want&&p.rerr<=RBAR);window.spiro={seed,ok,pens:r.map(p=>[p.pen,p.lobes,p.want,+p.rerr.toFixed(2)]),worstReach:Math.max(...r.map(p=>p.rerr))};
+  document.getElementById('chk').innerHTML=`<b>self-check, read from the finished pixels:</b> ${r.map(p=>`${p.pen}: <b>${p.lobes}</b> petals (teeth say ${p.want}), reach ${p.reach.toFixed(1)} px (teeth say ${p.wantReach.toFixed(1)})`).join(' · ')}. ${ok?'Every flower is what its gears say.':'MISMATCH.'}`;}
+window.knownBadTooth=()=>{draw({tooth:0});const r=readPens();draw();return{wrong:r.filter(p=>p.lobes!==p.want||p.rerr>RBAR).map(p=>p.pen),blue:r[0]};};
+document.getElementById('kb').onclick=()=>{const k=window.knownBadTooth();document.getElementById('chk').innerHTML+=`<br>known-bad (blue drawn with a wheel one tooth bigger, read, then redrawn): blue reads ${k.blue.lobes} petals where its teeth say ${k.blue.want}; pens flagged: ${k.wrong.join(', ')||'none'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

@@ -27,6 +27,14 @@ with sync_playwright() as p:
     chk('KNOWN-BAD: a new seed -> a different picture',pg.evaluate("document.getElementById('c').toDataURL()")!=a1)
     chk('ELI5 present',len(pg.inner_text('.eli5'))>1200)
     chk('story present',len(pg.inner_text('.story'))>800)
+    pg.goto(U(1970));pg.wait_for_function('window.origami2',timeout=60000);o2=pg.evaluate('window.origami2');print('    v0+1',o2)
+    chk('v0+1 the whole sheet folded by reflections across fitted crease lines: every panel derived two ways agrees within 3 px',o2['ok'])
+    okf=[];kbf=[]
+    for k in range(1,21):
+        pg.goto(U(k));pg.wait_for_function('window.origami2',timeout=60000);okf.append(pg.evaluate('window.origami2.ok'));kbf.append(pg.evaluate('knownBadBendFold().caught'))
+    chk(f'v0+1 20 more sheets fold flat as one piece ({sum(okf)}/20)',all(okf))
+    chk(f'KNOWN-BAD: one interior zigzag bent 6 deg breaks the folded sheet ({sum(kbf)}/20)',all(kbf))
+    chk('v0+1 ELI5 present',len(pg.inner_text('#eli5b'))>1000)
     chk('no page errors',not errs);[print('   ',x) for x in errs]
     b.close()
 print(f"  {sum(res)} LIT / {len(res)-sum(res)} DEAD");sys.exit(0 if all(res) else 1)

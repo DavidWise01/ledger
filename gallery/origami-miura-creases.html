@@ -29,6 +29,16 @@
   <div class="check" id="chk">checking…</div>
   <div class="orn">ornament · labelled as ornament: the paper and its fibres, the desk, the ruler, the pencil marks and the ink colours chosen. At every interior crossing, the angles between creases and their colours, read from a small ring on the finished pixels, checked against Kawasaki (alternate angles 180°), Maekawa (mountains minus valleys ±2) and Big-Little-Big (the crease between the two small angles is the odd one out), are the instrument. These are the local rules for folding flat; whether the whole sheet folds flat is not checked here.</div>
 </div>
+<!-- ═══ v0+1 · 2026-12-10 · appended: the whole sheet, folded on paper by reflections, two routes to the far corner ═══ -->
+<div class="wrap" style="border-top:2px solid #3f63c0;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · from every crossing to the whole sheet</div>
+  <canvas id="fold3d" width="1000" height="620"></canvas>
+  <div class="check" id="chk2">folding the sheet…</div>
+  <div class="bar"><button id="kbt" class="v">known-bad: one zigzag bent 6°</button></div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> the first check looked at each meeting spot on its own, like checking every hinge on a long folding table one at a time. But tiny wobbles that are each too small to notice can add up along the table until the far end won't line up. So now the page folds the <b>whole</b> sheet, on paper, in its head. Folding flat means each little panel of paper gets flipped over a fold line like a page in a book. The page works out where every panel lands two different ways: once by flipping along its row from the left edge, and once by flipping down from the panel above it. If the sheet really folds flat, both ways land every panel in exactly the same place. The page measures the biggest disagreement, in dots on the screen. The 3D picture shows the folded stack, and you can drag it round. To prove the check works, one zigzag line gets bent a little, and the two landings end up far apart. One thing surprised us: we expected this whole-sheet check to catch tiny wobbles that each meeting spot lets through, but it can't. If every meeting spot passes rule one exactly, the whole sheet always lines up; that's just how flipping works. So this check doesn't add a new rule. It measures the old one more precisely, along whole lines instead of tiny circles, and it answers the question you actually care about: does the whole sheet fold flat in one piece?</div>
+  <div class="orn">ornament · labelled as ornament: the 3D view's tilt, the layer spacing and the colours. Every panel's two folded landings, built from crease lines fitted on the finished pixels, and their worst distance apart, are the instrument. Which layer lies on top of which is not checked.</div>
+</div>
+
 <script>
 'use strict';
 const q=new URLSearchParams(location.search);
@@ -93,6 +103,56 @@ document.getElementById('kbm').onclick=()=>{const k=window.knownBadFlip();docume
 document.getElementById('kbr').onclick=()=>{const k=window.knownBadRows();document.getElementById('chk').innerHTML+=`<br>known-bad (every straight row inked one colour, my first draft: read, then redrawn): Kawasaki ${k.kawasakiOk?'passes':'fails'}, Maekawa ${k.maekawaOk?'passes':'fails'}, Big-Little-Big fails at ${k.blbFail}/${k.n}. Two rules are not enough.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+/* v0+1 · 2026-12-10 · flat-fold map: each face reflected across measured crease lines; two routes to the far face must agree.
+   Reflecting round one crossing turns by twice its Kawasaki error, and every loop on a sheet without holes is built from crossing loops: so the routes agree
+   exactly when every crossing passes Kawasaki. This adds precision (whole fitted lines, not 34 px rings), not a new rule. A first cut walked only the
+   border panels, so no interior crease ever entered the sum: an interior bend read 0.0 px. Now every panel is derived along its row AND from above. A planned
+   'sub-threshold tilt' known-bad left the sheet consistent in 12 patterns and was dropped (graveyard/019.md). */
+(()=>{
+'use strict';
+// each crease piece fitted along its whole length: 25 cross-sections, the ink-weighted centre of each, then the best straight line through them
+// (a first cut took each crease's direction from a 34 px ring at one end; half a degree of ring error, compounded over the walk, put a perfect sheet 29 px out)
+function fitLine(a,b,d){const px=(X,Y,c)=>{const x0=Math.floor(X),y0=Math.floor(Y),fx=X-x0,fy=Y-y0,g=(p,q)=>d[(q*W+p)*4+c];return g(x0,y0)*(1-fx)*(1-fy)+g(x0+1,y0)*fx*(1-fy)+g(x0,y0+1)*(1-fx)*fy+g(x0+1,y0+1)*fx*fy;};
+  const L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L,nx=-uy,ny=ux,pts=[];
+  for(let k=0;k<25;k++){const t=.15+.7*k/24,cx=a[0]+(b[0]-a[0])*t,cy=a[1]+(b[1]-a[1])*t;let sw=0,so=0;
+    for(let o=-7;o<=7;o+=.5){const X=cx+nx*o,Y=cy+ny*o,w=Math.min(1,Math.abs(px(X,Y,0)-px(X,Y,2)-20)/150);if(w>.15){sw+=w;so+=w*o;}}
+    if(sw>0)pts.push([cx+nx*so/sw,cy+ny*so/sw]);}
+  const mx=pts.reduce((s,p)=>s+p[0],0)/pts.length,my=pts.reduce((s,p)=>s+p[1],0)/pts.length;let sxx=0,syy=0,sxy=0;pts.forEach(p=>{sxx+=(p[0]-mx)**2;syy+=(p[1]-my)**2;sxy+=(p[0]-mx)*(p[1]-my);});
+  return{P:[mx,my],phi:.5*Math.atan2(2*sxy,sxx-syy)};}
+function fold(){const d=x.getImageData(0,0,W,H).data,off=i=>(((i%2)+2)%2)*G.d,R=G.rows,C=G.cols,ys=[G.T].concat(G.ys,[G.T+G.Hd]),ox=k=>off(k===0?-1:k===R+1?R:k-1);
+  const rowPiece=(r,c)=>fitLine([c===0?G.L:G.xs[c-1]+off(r),G.ys[r]],[c===C?G.L+G.Wd:G.xs[c]+off(r),G.ys[r]],d);                                 // row r, between columns c-1 and c
+  const colPiece=(r,c)=>fitLine([G.xs[c]+ox(r),ys[r]],[G.xs[c]+ox(r+1),ys[r+1]],d);                                                              // column c, between row r-1 and row r
+  const refl=l=>{const c=Math.cos(2*l.phi),s=Math.sin(2*l.phi),P=l.P;return[c,s,s,-c,P[0]-c*P[0]-s*P[1],P[1]-s*P[0]+c*P[1]];};
+  const comp=(A,B)=>[A[0]*B[0]+A[1]*B[2],A[0]*B[1]+A[1]*B[3],A[2]*B[0]+A[3]*B[2],A[2]*B[1]+A[3]*B[3],A[0]*B[4]+A[1]*B[5]+A[4],A[2]*B[4]+A[3]*B[5]+A[5]];
+  const ap=(M,p)=>[M[0]*p[0]+M[1]*p[1]+M[4],M[2]*p[0]+M[3]*p[1]+M[5]];
+  const corner=(r,c)=>{const xL=i=>c===0?G.L:G.xs[c-1]+off(i),xR=i=>c===C?G.L+G.Wd:G.xs[c]+off(i),k0=r===0?-1:r-1,k1=r===R?R:r;return[[xL(k0),ys[r]],[xR(k0),ys[r]],[xR(k1),ys[r+1]],[xL(k1),ys[r+1]]];};
+  // every panel's map along its row from the left edge, each row's first panel from the one above: a tree that crosses every row-edge piece of column 0
+  // and every column piece. Then each panel is ALSO derived from the panel above it (crossing its row piece): the two must agree.
+  const M=[];for(let r=0;r<=R;r++){M.push([]);for(let c=0;c<=C;c++){M[r][c]=c>0?comp(M[r][c-1],refl(colPiece(r,c-1))):(r>0?comp(M[r-1][0],refl(rowPiece(r-1,0))):[1,0,0,1,0,0]);}}
+  let mis=0,where=null;const faces=[];
+  for(let r=0;r<=R;r++)for(let c=0;c<=C;c++){faces.push({r,c,M:M[r][c],flip:(r+c)%2,pts:corner(r,c).map(p=>ap(M[r][c],p))});if(r>0&&c>0){const alt=comp(M[r-1][c],refl(rowPiece(r-1,c)));
+    for(const p of corner(r,c)){const u=ap(M[r][c],p),v=ap(alt,p),e=Math.hypot(u[0]-v[0],u[1]-v[1]);if(e>mis){mis=e;where=[r,c];}}}}
+  const local=Math.max(...readVertices().map(v=>v.kaw));
+  return{mis,where,local,faces};}
+const BAR3=3;                                                                                                                                      // px between the two landings of the far panel
+let yaw=.5,pit=.9,dg=null,F=null;
+function draw3d(){const c=document.getElementById('fold3d'),g=c.getContext('2d'),Wc=c.width,Hc=c.height;g.fillStyle='#1b1f24';g.fillRect(0,0,Wc,Hc);if(!F)return;
+  const all=F.faces.flatMap(f=>f.pts),mnx=Math.min(...all.map(p=>p[0])),mxx=Math.max(...all.map(p=>p[0])),mny=Math.min(...all.map(p=>p[1])),mxy=Math.max(...all.map(p=>p[1]));
+  const cx=(mnx+mxx)/2,cy=(mny+mxy)/2,sc=.62*Math.min(Wc/(mxx-mnx+1),Hc/(mxy-mny+1)),n=F.faces.length;
+  const pr=(X,Y,Z)=>{X=(X-cx)*sc;Y=(Y-cy)*sc;const a=Math.cos(yaw),b=Math.sin(yaw);let x1=X*a-Y*b,y1=X*b+Y*a;const cp=Math.cos(pit),sp=Math.sin(pit);let y2=y1*cp-Z*sp,z2=y1*sp+Z*cp;const f=900/(900+z2);return[Wc/2+x1*f,Hc/2+y2*f,z2];};
+  F.faces.map((f,k)=>({f,z:(k-n/2)*2.2})).map(o=>({...o,q:o.f.pts.map(p=>pr(p[0],p[1],o.z))})).sort((a,b)=>b.q[0][2]-a.q[0][2]).forEach(o=>{                // layer spacing is ornament: which panel lies on top is not checked
+    g.beginPath();o.q.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=o.f.flip?'rgba(241,235,221,.5)':'rgba(205,196,176,.5)';g.fill();g.strokeStyle=o.f.flip?'rgba(196,48,40,.55)':'rgba(40,86,190,.55)';g.lineWidth=1;g.stroke();});
+  g.fillStyle='#ecebe4';g.font='italic 15px Georgia';g.fillText(`the sheet folded flat: all ${n} panels where the reflections put them, fanned apart in height so you can see them (drag to turn)`,20,Hc-18);}
+function report(){F=fold();window.origami2={seed,mis:F.mis,local:F.local,ok:F.mis<=BAR3};draw3d();
+  document.getElementById('chk2').innerHTML=`<b>the whole sheet, folded by reflections across the creases measured on the finished pixels:</b> every panel derived two ways (along its row, and down from the panel above, so every crease takes part): the worst disagreement is <b>${F.mis.toFixed(2)} px</b> (bar ${BAR3} px). ${window.origami2.ok?'The sheet folds flat as one piece.':'MISMATCH at panel ${F.where}.'}`;}
+const c3=document.getElementById('fold3d');c3.addEventListener('pointerdown',e=>{dg=[e.clientX,e.clientY];c3.setPointerCapture(e.pointerId);});
+c3.addEventListener('pointermove',e=>{if(!dg)return;yaw+=(e.clientX-dg[0])*.01;pit=Math.max(0,Math.min(1.4,pit+(e.clientY-dg[1])*.01));dg=[e.clientX,e.clientY];draw3d();});c3.addEventListener('pointerup',()=>dg=null);
+const run0=run;run=function(){run0();report();};report();
+window.knownBadBendFold=()=>{const k=Math.max(1,Math.floor(G.rows/2)),j=Math.floor(G.cols/2);draw({bend:[k,j]});const f=fold();draw();F=fold();draw3d();return{mis:f.mis,caught:f.mis>BAR3};};
+document.getElementById('kbt').onclick=()=>{const k=window.knownBadBendFold();document.getElementById('chk2').innerHTML+=`<br>known-bad (one zigzag piece bent 6°, folded, then redrawn): the worst panel disagrees by ${k.mis.toFixed(1)} px: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+})();
 </script>
 </body>
 </html>

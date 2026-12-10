@@ -168,5 +168,10 @@
   "page": "origami-miura-creases.html",
   "seed": 1970,
   "label": "folding sheet"
+ },
+ {
+  "page": "spirograph-kitchen-table.html",
+  "seed": 1965,
+  "label": "kitchen table"
  }
 ]
