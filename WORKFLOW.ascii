@@ -104,3 +104,5 @@ TRACK 8 · THE GALLERY
   ~~> KNOWN-BAD (pixels): the triangle inked blue -> miss 5.69 points, caught · seed lock, neighbour gap 13.5%                                  [LIT]
   ~~> v0+39 cloisonné pins, three observers: electrons counted back from the pixels as separate enamel blobs: 1 / 8 / 7 on 25/25 seeds  [LIT]
   ~~> KNOWN-BAD (pixels): one electron knocked off oxygen -> 7, caught · ornament gloss had hidden electrons at 0.28; lowered to 0.12 · neighbour gap 1.3%  [LIT]
+  ~~> v0+50 chronophotograph, the planned frame: every glove found in the pixels, count = plan, each within 6 px of its arc point, 25/25 seeds  [LIT]
+  ~~> KNOWN-BAD (pixels): one exposure missing -> found n-1, caught · neighbour gap 3.6%  [LIT]
