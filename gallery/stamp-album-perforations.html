@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stamp album · perforated 12 × 11½ · generative</title>
+<style>
+  body{margin:0;background:#191714;color:#ece6d8;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 16px 44px rgba(0,0,0,.6)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c7bfae}
+  button{font:inherit;background:#2a2620;color:#ece6d8;border:1px solid #b8863a;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#e6b86a}
+  .eli5{border:2px solid #b8863a;border-radius:12px;padding:1rem 1.3rem;background:#24211c;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#f0cd8a} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c7bfae;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8f877a;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1000" height="760"></canvas>
+  <div class="bar"><button id="again">turn the page</button><button id="kb">known-bad: one edge punched at the wrong gauge</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> stamps used to come in big sheets, and to tear them apart neatly a machine punched rows of little holes between them. That's why stamps have those wavy, toothy edges. Collectors care a lot about the holes, because the same picture was sometimes printed with holes closer together or further apart, and the rarer kind can be worth far more. They describe it with one number, the <b>gauge</b>: how many holes fit along 2 centimetres. Gauge 12 means 12 holes in 2 cm. Sometimes the holes along the top and bottom were punched by a different machine from the sides, so a stamp can be "12 by 11 and a half": that's called <b>compound</b> perforation. The page checks each edge of each stamp in the album. It looks at the finished picture, finds every hole along the edge, measures how far apart they are, and turns that into a gauge. Every edge has to match the catalogue number printed under its stamp. If one edge had been punched by the wrong machine, its gauge would come out different, and the page would say which edge.
+    <p class="story">Her grandfather's album had a pair of tweezers tied to the spine with a ribbon and a strip of card tucked in the back, printed with rows of black dots, closer and closer together, with numbers down the side. He called it the gauge and never let anyone touch a stamp with their fingers. On winter evenings he would slide a stamp along the card until the dots sat exactly in its holes, read the number, and write it in pencil under the hinge. Most of the time it was the number the catalogue said. Once, at a church sale, he bought a whole shoebox of the same blue stamp for a few coins and sat at the kitchen table measuring every one, and near the bottom of the box he stopped, measured again, and laughed out loud. The top and bottom were twelve, as they should be, but the sides were eleven and a half. A different machine on a different day, a few thousand printed before someone noticed. He never sold it. He mounted it on a page of its own with the gauge written underneath twice, top and sides, so nobody would ever think it was the common one.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the album page, the stock strip, the stamp designs, colours and denominations (an invented country, no real issue), and the hinges. Each edge's gauge, measured from its holes on the finished pixels (8 px to the millimetre), against the catalogue line under its stamp, is the instrument.</div>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height,PXMM=8,ALBUM=[28,26,24];
+const GAUGES=[10,10.5,11,11.5,12,12.5,13,13.5,14];
+let PL;
+function plan(){R=rng(seed);const n=ri(2,3),stamps=[],gap=40,inks=['#7a2a2a','#1f4a7a','#2f6a3a','#6a3a7a','#8a5a1a'];let X=70;
+  for(let k=0;k<n;k++){const w=ri(30,40)*PXMM,h=ri(36,46)*PXMM,gh=GAUGES[ri(0,8)],gv=R()<.6?gh:GAUGES[ri(0,8)];stamps.push({x:X,y:(H-h)/2-10+ri(-20,20),w,h,gh,gv,ink:inks[ri(0,4)],den:[3,5,8,12,15,20,25][ri(0,6)],motif:ri(0,2)});X+=w+gap;}
+  while(stamps.length>1&&stamps.reduce((a,s)=>a+s.w,0)+gap*(stamps.length-1)>W-120)stamps.pop();                                                     /* the row must fit the page with margin: an edge off the canvas can't be read */
+  const total=stamps.reduce((a,s)=>a+s.w,0)+gap*(stamps.length-1);let X2=(W-total)/2;stamps.forEach(s=>{s.x=X2;X2+=s.w+gap;});return{stamps};}
+// an edge's holes: centres spaced 20 mm / gauge, as many as fit, centred along the edge; the stamp's teeth are the paper between
+function holes(len,g){const pitch=20*PXMM/g,n=Math.floor(len/pitch)+1,start=(len-(n-1)*pitch)/2;return{pitch,cs:Array.from({length:n},(_,i)=>start+i*pitch)};}
+function draw(opts){opts=opts||{};PL=plan();const P=PL;
+  x.fillStyle=`rgb(${ALBUM})`;x.fillRect(0,0,W,H);x.strokeStyle='rgba(200,180,140,.12)';for(let y=40;y<H;y+=24){x.beginPath();x.moveTo(30,y);x.lineTo(W-30,y);x.stroke();}   // album page ruling (ornament)
+  x.fillStyle='rgba(10,10,10,.55)';x.fillRect(40,H/2+190,W-80,46);                                                                                 // stock strip (ornament, clear of the stamps)
+  P.stamps.forEach((s,k)=>{const gh=s.gh,gv=(opts.wrong&&opts.wrong[0]===k)?s.gv+.5:s.gv;                                                        // KNOWN-BAD: the right edge punched half a gauge finer
+    x.fillStyle='rgba(0,0,0,.45)';x.fillRect(s.x+5,s.y+7,s.w,s.h);x.fillStyle='#f4efe2';x.fillRect(s.x,s.y,s.w,s.h);                                   // the stamp paper
+    const r=k=>.36*20*PXMM/k;x.fillStyle=`rgb(${ALBUM})`;
+    const ht=holes(s.w,gh),hv=holes(s.h,gv),hvL=holes(s.h,s.gv);
+    ht.cs.forEach(c=>{x.beginPath();x.arc(s.x+c,s.y,r(gh),0,7);x.fill();x.beginPath();x.arc(s.x+c,s.y+s.h,r(gh),0,7);x.fill();});                  // top and bottom edges
+    hvL.cs.forEach(c=>{x.beginPath();x.arc(s.x,s.y+c,r(s.gv),0,7);x.fill();});hv.cs.forEach(c=>{x.beginPath();x.arc(s.x+s.w,s.y+c,r(gv),0,7);x.fill();});   // left, right
+    const m=4*PXMM,ix=s.x+m,iy=s.y+m,iw=s.w-2*m,ih=s.h-2*m;x.fillStyle=s.ink;x.fillRect(ix,iy,iw,ih);x.fillStyle='#f4efe2';x.fillRect(ix+6,iy+6,iw-12,ih-12);   // frame (ornament)
+    x.save();x.beginPath();x.rect(ix+10,iy+10,iw-20,ih-60);x.clip();x.strokeStyle=s.ink;x.lineWidth=1;
+    for(let y=iy+10;y<iy+ih-50;y+=3.2){x.beginPath();x.moveTo(ix+10,y);x.lineTo(ix+iw-10,y);x.stroke();}                                              // engraved sky (ornament)
+    x.fillStyle='#f4efe2';x.beginPath();if(s.motif===0){x.arc(ix+iw*.68,iy+ih*.3,iw*.12,0,7);}else if(s.motif===1){x.moveTo(ix+10,iy+ih-60);x.lineTo(ix+iw*.35,iy+ih*.32);x.lineTo(ix+iw*.6,iy+ih*.5);x.lineTo(ix+iw*.8,iy+ih*.25);x.lineTo(ix+iw-10,iy+ih-60);}else{x.ellipse(ix+iw/2,iy+ih*.45,iw*.28,ih*.18,0,0,7);}x.fill();
+    x.fillStyle=s.ink;if(s.motif===1){x.beginPath();x.moveTo(ix+10,iy+ih-60);x.lineTo(ix+iw*.35,iy+ih*.38);x.lineTo(ix+iw*.6,iy+ih*.56);x.lineTo(ix+iw*.8,iy+ih*.32);x.lineTo(ix+iw-10,iy+ih-60);x.fill();}
+    x.restore();x.fillStyle=s.ink;x.font='bold 30px Georgia';x.textAlign='left';x.fillText(String(s.den),ix+12,iy+ih-16);x.font='11px Georgia';x.textAlign='right';x.fillText('POSTAGE · INVENTED STATE',ix+iw-10,iy+ih-18);x.textAlign='left';
+    x.fillStyle='rgba(236,230,216,.85)';x.font='italic 15px Georgia';x.textAlign='center';x.fillText(`perf. ${fmt(s.gh)}${s.gv!==s.gh?' × '+fmt(s.gv):''}`,s.x+s.w/2,s.y+s.h+34);x.textAlign='left';});   // the catalogue line: horizontal edges × vertical edges
+  x.fillStyle='rgba(236,230,216,.6)';x.font='italic 13px Georgia';x.fillText(`8 px to the mm · seed ${seed}`,40,H-20);}
+const fmt=g=>Number.isInteger(g)?String(g):Math.floor(g)+'½';
+// READER · along each edge's line (where to look), the album colour shows through the holes; each run of album colour is a hole; its centre is the
+// midpoint; the pitch is the least-squares slope of centre against index; gauge = 20 mm × 8 px/mm / pitch; held against the catalogue gauge
+function readEdges(){const d=x.getImageData(0,0,W,H).data,hole=(X,Y)=>{const i=(Math.round(Y)*W+Math.round(X))*4;return Math.abs(d[i]-ALBUM[0])+Math.abs(d[i+1]-ALBUM[1])+Math.abs(d[i+2]-ALBUM[2])<60;};
+  const out=[];PL.stamps.forEach((s,k)=>{[['top',s.x,s.y,1,0,s.w,s.gh],['bottom',s.x,s.y+s.h-1.5,1,0,s.w,s.gh],['left',s.x+1.5,s.y,0,1,s.h,s.gv],['right',s.x+s.w-1.5,s.y,0,1,s.h,s.gv]].forEach(([nm,x0,y0,ux,uy,len,g])=>{
+    const cs=[];let inRun=false,a=0;for(let t=2;t<=len-2;t+=.25){const h=hole(x0+ux*t,y0+uy*t);if(h&&!inRun){inRun=true;a=t;}if(!h&&inRun){inRun=false;cs.push((a+t)/2);}}
+    const n=cs.length,mi=(n-1)/2,mc=cs.reduce((p,c)=>p+c,0)/n;let num=0,den=0;cs.forEach((c,i)=>{num+=(i-mi)*(c-mc);den+=(i-mi)**2;});const pitch=num/den;
+    out.push({stamp:k,edge:nm,holes:n,gauge:20*PXMM/pitch,want:g,err:Math.abs(20*PXMM/pitch-g)});});});
+  return out;}
+const BAR=.15;                                                                                                       // gauge units: catalogues step in halves
+function run(){document.getElementById('seedlbl').textContent='seed '+seed;document.getElementById('perma').href='?seed='+seed;draw();const r=readEdges(),worst=Math.max(...r.map(e=>e.err));
+  window.stamps={seed,edges:r.length,worst,ok:worst<=BAR,read:r.map(e=>[e.stamp,e.edge,+e.gauge.toFixed(2),e.want])};
+  document.getElementById('chk').innerHTML=`<b>self-check, read from the finished pixels:</b> ${PL.stamps.map((s,k)=>`stamp ${k+1}: `+r.filter(e=>e.stamp===k).map(e=>`${e.edge} <b>${e.gauge.toFixed(2)}</b>`).join(', ')+` (catalogue ${fmt(s.gh)}${s.gv!==s.gh?' × '+fmt(s.gv):''})`).join(' · ')}. Worst ${worst.toFixed(3)} off (bar ${BAR}). ${window.stamps.ok?'Every edge matches its catalogue line.':'MISMATCH.'}`;}
+window.knownBadEdge=()=>{const k=Math.floor(PL.stamps.length/2);draw({wrong:[k]});const r=readEdges();draw();return{stamp:k,wrong:r.filter(e=>e.err>BAR).map(e=>e.stamp+':'+e.edge)};};
+document.getElementById('kb').onclick=()=>{const k=window.knownBadEdge();document.getElementById('chk').innerHTML+=`<br>known-bad (stamp ${k.stamp+1}'s right edge punched half a gauge finer, read, then re-punched): edges off: ${k.wrong.join(', ')||'none'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

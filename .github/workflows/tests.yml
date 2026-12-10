@@ -65,6 +65,8 @@ jobs:
       - run: python tests/gallery_origami_test.py "$PWD/gallery"
       - run: python tests/gallery_spiro_test.py "$PWD/gallery"
       - run: python tests/gallery_garden_test.py "$PWD/gallery"
+      - run: python tests/gallery_stamps_test.py "$PWD/gallery"
+      - run: python tests/graveyard_test.py
       - run: python tests/pages_smoke_test.py
       - run: python tests/gallery_cloisonne_test.py "$PWD/gallery"
       - run: python tests/seedlock_test.py

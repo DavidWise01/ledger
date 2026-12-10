@@ -27,6 +27,15 @@
   <div class="check" id="chk">checking…</div>
   <div class="orn">ornament · labelled as ornament: the gravel grain, the light, the rocks' shapes and moss, the timber edge and where the rocks sit. The groove spacing, measured on the finished pixels down open columns and outward from each rock, against the rake's tine spacing, is the instrument.</div>
 </div>
+<!-- ═══ v0+1 · 2026-12-10 · appended: is each rock where its rings say it is? ═══ -->
+<div class="wrap" style="border-top:2px solid #8fa37a;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · the rings remember where the rock was</div>
+  <div class="check" id="chk2">checking the rocks…</div>
+  <div class="bar"><button id="kbn">known-bad: one rock nudged after raking</button></div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> when the raker walks round a rock, the rings in the gravel are drawn around wherever the rock is sitting. So the rings are like a note saying "the rock was here". If somebody bumped the rock after the raking was done, the rock would sit a little to one side of its rings, like a cup that's slid off the middle of its saucer. The page now checks that too. It finds the middle of each rock in the finished picture by its colour, finds the middle of its rings by trying centres until the rings line up best, and measures the distance between the two in dots on the screen. One honest limit: the rocks are lumpy, not round, so even an untouched rock's middle sits a dot or two from its rings' middle. The page can only catch a bump bigger than that, about five dots or more. It says so out loud, because a check that pretends to see smaller bumps than it really can is worse than no check at all: you'd trust it exactly where it's blind.</div>
+  <div class="orn">ornament · labelled as ornament as above. Each rock's colour centroid and its rings' best-fit centre, both from the finished pixels, and the distance between them, are the instrument. Measured on 31 gardens' untouched rocks: up to 3.2 px apart, so the bar is 4 px and a nudge under about 5 px is not claimed; the margin is thin and says so.</div>
+</div>
+
 <script>
 'use strict';
 const q=new URLSearchParams(location.search);
@@ -70,6 +79,29 @@ window.knownBadWide=()=>{const k=Math.floor(PL.rocks.length/2);draw({wide:k});co
 document.getElementById('kb').onclick=()=>{const k=window.knownBadWide();document.getElementById('chk').innerHTML+=`<br>known-bad (rock ${k.wide+1} raked with a rake 25% wider, read, then re-raked): rocks off: ${k.wrong.map(i=>i+1).join(', ')||'none'}; open gravel still right: ${k.openOk?'yes':'NO'}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+/* v0+1 · 2026-12-10 · each rock's colour centroid against its rings' best-fit centre; known-bad shifts one rock's outline, not its rings */
+(()=>{
+'use strict';
+let nudge=null;const mv=x.moveTo.bind(x),ln=x.lineTo.bind(x),ar=x.arc.bind(x);
+const sh=(X,Y)=>{if(nudge){const o=nudge.o;if(Math.hypot(X-o.cx,Y-o.cy)<o.rad*1.4+12)return[X+nudge.dx,Y+nudge.dy];}return[X,Y];};
+x.moveTo=(X,Y)=>{[X,Y]=sh(X,Y);mv(X,Y);};x.lineTo=(X,Y)=>{[X,Y]=sh(X,Y);ln(X,Y);};x.arc=(X,Y,r,a0,a1,cc)=>{[X,Y]=sh(X,Y);ar(X,Y,r,a0,a1,cc);};
+function centres(){const P=PL,data=x.getImageData(0,0,W,H).data,lum=(X,Y)=>{const i=(Math.round(Y)*W+Math.round(X))*4;return(data[i]+data[i+1]+data[i+2])/3;};
+  return P.rocks.map(o=>{let sx=0,sy=0,n=0;const R=o.rad+14;
+    for(let y=Math.floor(o.cy-R);y<=o.cy+R;y++)for(let X=Math.floor(o.cx-R);X<=o.cx+R;X++){const i=(y*W+X)*4;if(data[i+2]-data[i]<1){sx+=X;sy+=y;n++;}}     /* rock and moss run warm (blue below red); gravel and its shadow run cool */
+    const rc=[sx/n,sy/n];let best=null,ba=-1;
+    for(let dx=-10;dx<=10;dx+=.5)for(let dy=-10;dy<=10;dy+=.5){const c=[o.cx+dx,o.cy+dy];let re=0,im=0;
+      for(let r=o.rad+16;r<o.zone-4;r+=1){let s=0;for(let k=0;k<90;k++){const a=k*Math.PI/45;s+=lum(c[0]+r*Math.cos(a),c[1]+r*Math.sin(a));}const ph=2*Math.PI*r/window.garden.open;re+=s*Math.cos(ph);im+=s*Math.sin(ph);}   /* the rings line up best about their true centre */
+      const A=re*re+im*im;if(A>ba){ba=A;best=c;}}
+    return Math.hypot(rc[0]-best[0],rc[1]-best[1]);});}
+const BAR2=4;
+function report(){const c=centres(),worst=Math.max(...c);window.garden2={seed,off:c.map(v=>+v.toFixed(2)),worst,ok:worst<=BAR2};
+  document.getElementById('chk2').innerHTML=`<b>each rock against its rings, from the finished pixels:</b> ${c.map((v,i)=>`rock ${i+1} <b>${v.toFixed(1)} px</b>`).join(' · ')} off its rings' centre (bar ${BAR2} px; untouched lumpy rocks measured up to 3.2 px). ${window.garden2.ok?'Every rock sits in its rings.':'MISMATCH: a rock has moved.'}`;}
+const run0=run;run=function(){run0();report();};report();
+window.knownBadNudge=()=>{const k=Math.floor(PL.rocks.length/2);draw();nudge={o:PL.rocks[k],dx:5,dy:-5};draw();nudge.o=PL.rocks[k];draw();const c=centres();nudge=null;draw();return{nudged:k,wrong:c.map((v,i)=>v>BAR2?i:-1).filter(i=>i>=0),off:c[k]};};
+document.getElementById('kbn').onclick=()=>{const k=window.knownBadNudge();document.getElementById('chk2').innerHTML+=`<br>known-bad (rock ${k.nudged+1} nudged 7 px after raking, read, then put back): it sits ${k.off.toFixed(1)} px off its rings; rocks flagged: ${k.wrong.map(i=>i+1).join(', ')||'none'}.`;};
+})();
 </script>
 </body>
 </html>

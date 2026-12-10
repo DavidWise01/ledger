@@ -178,5 +178,10 @@
   "page": "raked-gravel-garden.html",
   "seed": 15,
   "label": "dry garden"
+ },
+ {
+  "page": "stamp-album-perforations.html",
+  "seed": 1840,
+  "label": "stamp album"
  }
 ]

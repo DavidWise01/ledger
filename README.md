@@ -530,3 +530,25 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   (the mean at each radius), as the period whose sinusoid best fits (0.01 px steps), against the rake's tine spacing: worst 0.12 px on 31 mornings
   (bar 0.25 px). Known-bad: one rock raked with a rake 25% wider is caught at that rock only, with the open gravel still right, 31/31.
 - `ads/2026-12-10-one-rake-everywhere.html`: this turn's print ad.
+
+---
+
+## v0+46 · 2026-12-10 · rocks in their rings; the graveyard files itself; a habit: can it see the fault? (appended)
+
+- Habit, from here: before building a fix, one line on whether it can even see the fault it is meant to catch. Applied this turn to both rows below.
+- `gallery/raked-gravel-garden.html` v0+1: each rock's colour centroid (rock and moss run warm, gravel and its shadow cool) against its rings' best-fit
+  centre. Measured FIRST: untouched lumpy rocks sit up to 3.2 px off their rings, so the bar is 4 px and a nudge under about 5 px is not claimed (the
+  page says so). Known-bad: one rock nudged 7 px after raking (its outline moved, its rings not) is caught alone, 31/31 (smallest catch 5.15 px).
+- `graveyard/*.md`: every tombstone now carries a `LESSON` tag; `tests/graveyard_test.py` holds `graveyard/index.html`'s grouping to those tags and
+  checks every stone is filed exactly once. Known-bad: a stone moved to the wrong lesson in a copy of the grouping is caught.
+
+---
+
+## v0+47 · 2026-12-10 · the stamp album, perforation gauges (appended)
+
+- `gallery/stamp-album-perforations.html`: two or three engraved stamps of an invented state on an album page, each with a catalogue line
+  ("perf. 12 × 11½": horizontal edges × vertical edges, compound perforation allowed). The self-check walks each edge on the finished **pixels**,
+  finds every hole (album colour showing through), fits the pitch through the hole centres and turns it into a gauge (holes per 20 mm at 8 px/mm):
+  worst 0.06 off on 61 album pages (bar 0.15). Known-bad: one right edge punched half a gauge finer is caught at exactly that edge, 61/61.
+  A first layout let a wide row of stamps run off the canvas; the plan now drops stamps until the row fits.
+- `ads/2026-12-10-twelve-by-eleven-and-a-half.html`: this turn's print ad.

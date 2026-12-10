@@ -67,5 +67,9 @@ const bad=filed(21),kb=(()=>{const keep=L[4][2];L[4][2]=keep.concat([['009','dup
 window.graveyard={stones:L.reduce((a,g)=>a+g[2].length,0),misfiled:bad,kb};
 document.getElementById('chk').innerHTML=`<b>check:</b> ${window.graveyard.stones} stones, each of 001–020 filed exactly once: ${bad.length?'NO, '+bad.join(', '):'yes'}. Known-bad (009 filed twice) is caught: ${kb.includes('009')?'yes':'NO'}.`;
 </script>
+<script>
+/* v0+1 · 2026-12-10 · the grouping as data: each lesson's stones, for tests/graveyard_test.py to hold against each stone's own LESSON tag */
+window.graveyardGroups=L.map(g=>({lesson:g[0],stones:g[2].map(s=>s[0])}));
+</script>
 </body>
 </html>
