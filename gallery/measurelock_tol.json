@@ -1,0 +1,8 @@
+{
+ "snowflake-on-wool.html?seed=1885": {
+  "flake3.off": {
+   "abs": 0.5,
+   "why": "distance from the found centre to the true centre, about 0.5 px: a sub-pixel reading that moved between this machine and CI's on 2026-12-10; its own page bar is 1.5 px"
+  }
+ }
+}

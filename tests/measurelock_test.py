@@ -21,16 +21,20 @@ def flat(o, p=''):
         for i, v in enumerate(o): out.update(flat(v, f'{p}[{i}]'))
     else: out[p] = o
     return out
-def same(a, b):
+# Per-reading allowances (gallery/measurelock_tol.json, added 2026-12-10): a reading that lives below a pixel moves between machines' antialiasing.
+# Each entry names the page, the reading, an absolute allowance and why. Everything else keeps the default.
+TOLF = os.path.join(ROOT, 'measurelock_tol.json'); TOL = json.load(open(TOLF)) if os.path.exists(TOLF) else {}
+def same(a, b, tol=None):
     if isinstance(a, bool) or isinstance(b, bool) or not isinstance(a, (int, float)) or not isinstance(b, (int, float)): return a == b
-    return abs(a - b) <= 0.05 + 0.02 * max(abs(a), abs(b))
+    return abs(a - b) <= (tol if tol is not None else 0.05 + 0.02 * max(abs(a), abs(b)))
 def readings(pg, path, seed):
     src = open(path).read(); sig = signals(src); pg.goto(f'file://{path}?seed={seed}')
     pg.wait_for_function('n=>n.every(k=>window[k]!==undefined)', arg=sig, timeout=60000)
     return flat(pg.evaluate(GRAB, sig))
-def compare(now, ref):
-    bad = [k for k in sorted(set(ref) | set(now)) if k not in now or k not in ref or not same(now[k], ref[k])]
-    return bad
+def compare(now, ref, key=''):
+    t = TOL.get(key, {})
+    bad = [k for k in sorted(set(ref) | set(now)) if k not in now or k not in ref or not same(now[k], ref[k], t.get(k, {}).get('abs'))]
+    return [f'{k} ({ref.get(k)} -> {now.get(k)})' for k in bad]
 shelf = json.load(open(os.path.join(ROOT, 'shelf.json')))
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1400, 'height': 1000})
@@ -41,7 +45,7 @@ with sync_playwright() as p:
     for e in shelf:
         key = f"{e['page']}?seed={e['seed']}"
         if key not in lock: print(f'  DEAD {key}: no readings stored'); continue
-        bad = compare(readings(pg, os.path.join(ROOT, e['page']), e['seed']), lock[key]); n += len(lock[key]); ok += not bad
+        bad = compare(readings(pg, os.path.join(ROOT, e['page']), e['seed']), lock[key], key); n += len(lock[key]); ok += not bad
         print(f"  {'LIT ' if not bad else 'DEAD'} {key:48s} {len(lock[key]):3d} readings" + (f"   moved: {', '.join(bad[:6])}" if bad else ''))
     # known-bad: the blueprint with gear C rolled the wrong way, served from a scratch copy beside the real gallery files
     tmp = tempfile.mkdtemp(); src = open(os.path.join(ROOT, 'blueprint-gear-train.html')).read()
