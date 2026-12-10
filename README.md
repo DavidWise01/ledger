@@ -434,3 +434,27 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   can be) and takes the worst of its eight 45° wedges, in grey levels. A first cut averaged the whole disc, which diluted a chipped point across eight
   wedges (good 4.1, chipped 7.1). Per wedge: good stars at most 5.8, a chipped point at least 17.7 on 31 floors; the bar sits at 10 in that gap, and held
   on 30 fresh floors (good at most 5.9, chipped at least 17.9). Known-bad: one star cut with a point short, caught, and only that star.
+
+---
+
+## v0+37 · 2026-12-10 · every switch ticked; every star's heading; digits per run; a print ad of its own each turn (appended)
+
+- `tests/pages_smoke_test.py`: every visible checkbox is now ticked and unticked too (the slip switches, the short loop), after the buttons.
+  A fourth known-bad first: a checkbox whose handler throws. 46/46 pages run clean (the two ad pages included).
+- `engine/index.html` v0+6: the chain run to n = 40, counting the digits of the widest number any column held: past 40 digits at n = 30, past 50 at n = 36;
+  bar heights read back 40/40. Known-bad: watching only the answers, 20 wheels seem enough until n = 20; every column says n = 18.
+  Wheel sizes of 40 or 50 digits are cited from others (AMBER); digits are counted as if each fraction were two integer columns (AMBER). 40 checks.
+- `gallery/zellige-courtyard-stars.html` v0+1: each star's heading read from the eight-fold phase round a ring through its points, against the floor's
+  consensus, in px at a point's tip: worst 0.01 px on 31 floors. Known-bads: a star set down turned 22.5° (≥ 23 px) or only 4° (≥ 3.9 px) is caught
+  alone, while the eighth-turn check still passes it: the blind spot, shown.
+- `ads/`: one standalone 1960s print ad per turn from now on, with an index. Earlier ads live inside the Engine Hymns page.
+
+---
+
+## v0+38 · 2026-12-10 · seven pieces of one square, a tangram (appended)
+
+- `gallery/tangram-seven-pieces.html`: seven lacquered pieces laid back in their square on a dark cloth, each shrunk by the same factor so a dark gap
+  shows round every piece. The self-check measures each piece's COVERAGE on the finished **pixels** (each pixel matched to the lacquer whose line to the
+  background it lies nearest, counted as the fraction of the way along it; the background line itself competes), divides by the piece's true area
+  (¼, ⅛, 1/16), and compares with the median of the seven: worst 0.49% on 61 of 61 squares. Known-bad: the medium triangle cut 5% too big each way is
+  caught alone, 61 of 61, at 9.5% or more. Six readers and layouts died first (graveyard/017.md).

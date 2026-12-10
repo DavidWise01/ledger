@@ -420,6 +420,45 @@
   <h3>"She stopped at four.<br>The table didn't."</h3><p>Eight Bernoulli numbers from one table of operations, every one checked against today's formula.</p></div>
 </section>
 
+<!-- ═══ v0+6 · 2026-12-09 · appended: how many digits each run needs, and where fixed wheels would run out ═══ -->
+<section style="border-top:2px solid var(--brass);margin-top:2.5rem;padding-top:1.5rem">
+<header>
+  <div class="eyebrow">v0+6 · appended · the cost the big integers were hiding</div>
+  <h1 style="font-size:clamp(28px,5vw,56px)">How wide <span>the wheels must be</span></h1>
+  <div class="sub">This page does its arithmetic with unlimited integers. The Engine's columns had a fixed number of decimal wheels. Here the chain runs to n = 40, and for each run the page counts the digits of the widest number any column held, numerator or denominator.</div>
+</header>
+<section class="eli5" id="eli5g">
+  <div class="k">// explain it like I'm five</div>
+  <h2>A shelf of jars that are only so tall</h2>
+  <ol>
+    <li><b>Each of Ada's jars could only hold so many digits.</b> On the real Engine, a number was stored on a stack of wheels, one wheel per digit. If a number needed more digits than there were wheels, it wouldn't fit.</li>
+    <li><b>The numbers in her recipe keep getting longer.</b> The first answers are tiny fractions like 1/6. By the 20th run they're over 20 digits long, and by the 40th, over 60.</li>
+    <li><b>The middle of the sum is wider than the answer.</b> While a run is working, the jars in the middle hold numbers that can be wider than the answer it ends with. So to know whether the machine would cope, you have to watch every jar, not just the answer.</li>
+    <li><b>Pick a wheel size and the page tells you where it breaks.</b> With 40 wheels per jar, run 30 is the first that won't fit. With 50 wheels, run 36. Slide the size and watch the red line move.</li>
+    <li><b>And the check can catch a lazy count.</b> If you only watched the answers, with 20 wheels you'd think the machine was fine until run 20. Watching every jar shows it breaks at run 18. Two runs of difference, caught.</li>
+    <li><b>Why the page never noticed before.</b> A computer today can make a number as long as it likes, so the arithmetic on this page never runs out of room. That's handy, but it hides the problem the Engine would have had. Counting the digits puts the hidden cost back on the table: exact answers need wide jars, and the jars have to grow with every run.</li>
+  </ol>
+</section>
+<div class="penta">
+  <div class="w w1"><div class="wt">W1 · source · earth</div><h3>Digits per run</h3>
+    <div style="max-height:330px;overflow:auto"><table id="tab6" style="font:11px 'JetBrains Mono',monospace;width:100%;border-collapse:collapse"></table></div>
+    <div class="board"><div class="wt" style="font-size:9.5px">feedback board · v0+6</div><div id="board7"></div></div></div>
+  <div class="w w2"><div class="wt">W2 · contributions · wood</div><h3>Who brought what</h3>
+    <div class="card"><b>Babbage's design</b><br>Columns of decimal wheels, a fixed number per column. Figures of 40 or 50 digits are often given for the Analytical Engine <span class="stamp AMBER">AMBER</span>: cited from others, not checked here.</div>
+    <div class="card"><b>This block</b><br>Counts digits as if each fraction were kept as two integer columns, numerator and denominator <span class="stamp AMBER">AMBER</span>. Her own note may have meant decimal fractions with a fixed point, which would overflow differently.</div></div>
+  <div class="w w3"><div class="wt">W3 · 1D · metal</div><h3>Widest number, each run</h3><canvas id="dig6" width="420" height="220"></canvas><div class="ro" id="dig6ro">…</div></div>
+  <div class="w w4"><div class="wt">W4 · 2D + interactive · fire</div><h3>Choose the wheels</h3>
+    <label class="ro">digits per column <b id="capv">40</b><input type="range" id="cap6" min="10" max="65" value="40" style="width:100%"></label>
+    <div id="cap6ro" style="font:12px 'JetBrains Mono',monospace;line-height:1.8;margin-top:.5rem"></div></div>
+  <div class="w w5"><div class="wt">W5 · 3D · water · drag to turn</div><h3>Numerator and denominator</h3><canvas id="rib6" width="440" height="320"></canvas><div class="ro">blue: numerator digits · gold: denominator digits · n = 1…40, left to right</div>
+    <p style="font-size:13px"><b>What W1–W4 left out:</b> a real Engine could have kept fewer digits and rounded, trading exactness for fit. This page never rounds, so it shows the cost of exactness. <b>Dissent, recorded:</b> the overflow points depend on how a fraction is stored; with a fixed decimal point they would come at different runs.</p></div>
+</div>
+<section class="after"><p><b>Verified before building</b> (Python, exact fractions, n = 1…40): the widest working value first needs more than 40 digits at n = 30 and more than 50 at n = 36; at 20 digits, n = 18 by every column but n = 20 by the answers alone (the known-bad) <span class="stamp LIT">LIT</span>.</p>
+<p><b>Ledger (v0+6):</b> 1 verification run · 5 windows appended · 0 edits above.</p></section>
+<div class="ad"><div class="tag">ornament · labelled as ornament · a print ad, 1843</div>
+  <h3>"Exact costs digits.<br>Here's the bill."</h3><p>Forty runs, every column counted, and the run where your wheels run out.</p></div>
+</section>
+
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -724,6 +763,41 @@ $('grow5').addEventListener('pointermove',e=>{if(!dg)return;yaw+=(e.clientX-dg[0
 $('grow5').addEventListener('pointerup',()=>dg=null);
 const tr=turns();$('turns5ro').innerHTML=`turns read back from the bars: <b>${tr.join(', ')}</b> · gold: Note G's four · green: past it`;cmp();grow();b6(`W1: 8/8 agree with the modern formula`);b6(`W3 → W1: turns ${tr.join(', ')}`);
 window.engine6={her:()=>her.map(h=>str(h.r)),modern:()=>mod.map(str),turns:()=>tr,early:()=>bad.map((h,i)=>str(h.r)===str(mod[i])?0:h.n).filter(Boolean)};
+})();
+</script>
+<script>
+/* v0+6 · 2026-12-09 · digits per run, n = 1..40: widest working value and the answer */
+(()=>{
+const $=id=>document.getElementById(id);
+const gcd=(a,b)=>{a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b];}return a;};
+const fr=(n,d=1n)=>{n=BigInt(n);d=BigInt(d);if(d<0n){n=-n;d=-d;}const g=gcd(n,d)||1n;return[n/g,d/g];};
+const add=(a,b)=>fr(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),sub=(a,b)=>fr(a[0]*b[1]-b[0]*a[1],a[1]*b[1]),mul=(a,b)=>fr(a[0]*b[0],a[1]*b[1]),dvd=(a,b)=>fr(a[0]*b[1],a[1]*b[0]);
+const nd=f=>[(f[0]<0n?-f[0]:f[0]).toString().length,f[1].toString().length],dg=f=>Math.max(...nd(f));
+const N=40,rows=[];{const V={};for(let i=1;i<=80;i++)V[i]=fr(0);V[1]=fr(1);V[2]=fr(2);V[3]=fr(1);const gt0=v=>v[0]>0n;
+  for(let n=1;n<=N;n++){for(let k=4;k<=13;k++)V[k]=fr(0);let mx=0;const S=(k,v)=>{V[k]=v;mx=Math.max(mx,dg(v));};
+    S(4,mul(V[2],V[3]));S(5,V[4]);S(6,V[4]);S(4,sub(V[4],V[1]));S(5,add(V[5],V[1]));S(11,dvd(V[4],V[5]));S(11,dvd(V[11],V[2]));S(13,sub(V[13],V[11]));S(10,sub(V[3],V[1]));
+    if(gt0(V[10])){S(7,add(V[2],V[7]));S(11,dvd(V[6],V[7]));S(12,mul(V[21],V[11]));S(13,add(V[12],V[13]));S(10,sub(V[10],V[1]));let b=22;
+      while(gt0(V[10])){S(6,sub(V[6],V[1]));S(7,add(V[1],V[7]));S(8,dvd(V[6],V[7]));S(11,mul(V[8],V[11]));S(6,sub(V[6],V[1]));S(7,add(V[1],V[7]));S(9,dvd(V[6],V[7]));S(11,mul(V[9],V[11]));S(12,mul(V[b],V[11]));S(13,add(V[12],V[13]));S(10,sub(V[10],V[1]));b++;}}
+    S(20+n,sub(fr(0),V[13]));V[3]=add(V[1],V[3]);rows.push({n,res:dg(V[20+n]),nd:nd(V[20+n]),widest:mx});}}
+const first=(cap,key)=>{const r=rows.find(r=>r[key]>cap);return r?r.n:null;};
+const b7=m=>{const d=document.createElement('div');d.textContent='· '+m;$('board7').appendChild(d);while($('board7').children.length>6)$('board7').firstChild.remove();};
+$('tab6').innerHTML='<tr><th>n</th><th>answer</th><th>widest</th></tr>'+rows.map(r=>`<tr${r.widest>r.res?' style="color:#ffd77a"':''}><td>${r.n}</td><td>${r.res}</td><td>${r.widest}</td></tr>`).join('');
+function bars(){const c=$('dig6'),x=c.getContext('2d'),W=c.width,H=c.height,bw=W/N;x.fillStyle='#17130e';x.fillRect(0,0,W,H);
+  rows.forEach((r,i)=>{x.fillStyle='#c9ced6';x.fillRect(i*bw+1,H-6-r.widest*3,bw-2,r.widest*3);});
+  const d=x.getImageData(0,0,W,H).data;return rows.map((r,i)=>{const X=Math.round(i*bw+bw/2);let top=H-6;for(let y=0;y<H-6;y++){const p=(y*W+X)*4;if(d[p]>150){top=y;break;}}return Math.round((H-6-top)/3);});}
+function cap(){const c=+$('cap6').value;$('capv').textContent=c;const a=first(c,'widest'),r=first(c,'res');
+  $('cap6ro').innerHTML=`every column watched: first overflow at <b>n = ${a??'none ≤ 40'}</b><br>answers only (the known-bad): n = ${r??'none ≤ 40'}${a!==r?` <span class="stamp DEAD">misses ${a}</span>`:''}`;rib(c);}
+$('cap6').oninput=()=>{cap();b7(`W4 → W1: ${$('cap6').value} digits → overflow at n = ${first(+$('cap6').value,'widest')}`);};
+let yaw=-.55,pit=.4,dg2=null;
+function rib(capv){const c=$('rib6'),x=c.getContext('2d'),W=c.width,H=c.height;x.fillStyle='#0b1020';x.fillRect(0,0,W,H);
+  const pr=(X,Y,Z)=>{const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);let x1=X*cy-Z*sy,z1=X*sy+Z*cy;let y1=Y*cp-z1*sp,z2=Y*sp+z1*cp;const f=520/(520+z2);return[W/2+x1*f,H*.66-y1*f,z2];};
+  [[0,-14,'#6f9fd8'],[1,14,'#c9a45c']].forEach(([k,Z,col])=>{x.strokeStyle=col;x.lineWidth=2;x.beginPath();rows.forEach((r,i)=>{const q=pr((i-19.5)*8,r.nd[k]*3,Z);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);});x.stroke();});
+  x.strokeStyle='#ff8a7a';x.setLineDash([4,4]);x.beginPath();const a=pr(-170,capv*3,0),b=pr(170,capv*3,0);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.setLineDash([]);}
+$('rib6').addEventListener('pointerdown',e=>{dg2=[e.clientX,e.clientY];$('rib6').setPointerCapture(e.pointerId);});
+$('rib6').addEventListener('pointermove',e=>{if(!dg2)return;yaw+=(e.clientX-dg2[0])*.01;pit=Math.max(-1.2,Math.min(1.2,pit+(e.clientY-dg2[1])*.01));dg2=[e.clientX,e.clientY];rib(+$('cap6').value);});
+$('rib6').addEventListener('pointerup',()=>dg2=null);
+const rb=bars();$('dig6ro').innerHTML=`bar heights read back off the paint: ${rb.every((v,i)=>v===rows[i].widest)?'<b>40/40</b> match':'MISMATCH'} · widest at n = 40: ${rows[39].widest} digits`;cap();b7('W1: 40 runs counted');b7(`W3 → W1: bars ${rb.filter((v,i)=>v===rows[i].widest).length}/40`);
+window.engine7={widest:()=>rows.map(r=>r.widest),res:()=>rows.map(r=>r.res),first:(c,k)=>first(c,k),bars:()=>bars().filter((v,i)=>v===rows[i].widest).length};
 })();
 </script>
 </body>

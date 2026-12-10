@@ -22,6 +22,17 @@ with sync_playwright() as p:
     chk('KNOWN-BAD: a new seed -> a different picture',pg.evaluate("document.getElementById('c').toDataURL()")!=a1)
     chk('ELI5 present',len(pg.inner_text('.eli5'))>1000)
     chk('story present',len(pg.inner_text('.story'))>800)
+    pg.goto(U(1354));pg.wait_for_function('window.zellige2',timeout=60000);z=pg.evaluate('window.zellige2');print('    v0+1',z)
+    chk('v0+1 every star points the floor\'s way: furthest tip within 1.5 px of the shared heading',z['ok'])
+    okz=[];kb22=[];kb4=[]
+    for k in range(1,21):
+        pg.goto(U(k));pg.wait_for_function('window.zellige2',timeout=60000);okz.append(pg.evaluate('window.zellige2.ok'))
+        a=pg.evaluate('knownBadTurn(22.5)');c=pg.evaluate('knownBadTurn(4)')
+        kb22.append(a['wrong']==[a['turned']] and a['selfSymmetricStill']);kb4.append(c['wrong']==[c['turned']] and c['selfSymmetricStill'])
+    chk(f'v0+1 20 more floors, every heading shared ({sum(okz)}/20)',all(okz))
+    chk(f'KNOWN-BAD: a star turned 22.5 deg passes the eighth-turn check (blind spot shown) and is caught by heading, only that star ({sum(kb22)}/20)',all(kb22))
+    chk(f'KNOWN-BAD: a star turned only 4 deg, same ({sum(kb4)}/20)',all(kb4))
+    chk('v0+1 ELI5 present',len(pg.inner_text('#eli5b'))>800)
     chk('no page errors',not errs);[print('   ',x) for x in errs]
     b.close()
 print(f"  {sum(res)} LIT / {len(res)-sum(res)} DEAD");sys.exit(0 if all(res) else 1)

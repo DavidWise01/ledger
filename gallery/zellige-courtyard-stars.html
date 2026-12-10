@@ -27,6 +27,14 @@
   <div class="check" id="chk">checking…</div>
   <div class="orn">ornament · labelled as ornament: the colours, the cross tiles between the stars, the border, the grout and the glaze speckle are decoration. Each star's difference from itself turned 45°, measured on the finished pixels in grey levels, is the instrument.</div>
 </div>
+<!-- ═══ v0+1 · 2026-12-09 · appended: every star must point the same way as the floor ═══ -->
+<div class="wrap" style="border-top:2px solid #d7b45a;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · the second test the cutter's thumb was doing</div>
+  <div class="check" id="chk2">checking the stars' heading…</div>
+  <div class="bar"><button id="kbr">known-bad: one star set down turned 22.5°</button><button id="kbr4">known-bad: one star turned 4°</button></div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> the first check spins each star an eighth of a turn and makes sure it matches itself. But there's a sneaky mistake that check can't see: a star that's perfect, just <b>set down turned a little</b>. It still matches itself when you spin it, because it's still a perfect star. It just points a different way from all its neighbours, and on a floor of stars your eye catches it at once. So now the page also works out which way each star is pointing, by walking round a circle through its points and finding where the points are. Then it compares every star with what the rest of the floor agrees on, and measures how far the tip of a point would have to move to line up, in pixels. A star turned half a step (22.5°) is way off. Even a star turned just 4° moves its tips a few pixels, and that gets caught too.</div>
+</div>
+
 <script>
 'use strict';
 const q=new URLSearchParams(location.search);
@@ -70,6 +78,29 @@ window.knownBadChip=()=>{const r0=readStars(),k=r0[Math.floor(r0.length/2)].k;dr
 document.getElementById('kb').onclick=()=>{const k=window.knownBadChip();document.getElementById('chk').innerHTML+=`<br>known-bad (star ${k.chipped} cut with one point short, read, then recut): it scores ${k.err.toFixed(1)}; stars over the bar: ${k.wrong.join(', ')||'none'}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+/* v0+1 · 2026-12-09 · orientation: each star's eight-fold phase read off a ring through its points, against the floor's consensus */
+(()=>{
+'use strict';
+window.__rotAt=null;window.__rotBy=0;                                                                                 // known-bad switch: turn the star drawn at this centre
+const star0=star,poly0=poly,hit=(cx,cy)=>window.__rotAt&&Math.abs(cx-window.__rotAt[0])<.5&&Math.abs(cy-window.__rotAt[1])<.5;
+star=function(cx,cy,rs,th,chip){return star0(cx,cy,rs,th+(hit(cx,cy)?window.__rotBy:0),chip);};
+poly=function(cx,cy,r,n,th){return poly0(cx,cy,r,n,th+(hit(cx,cy)?window.__rotBy:0));};
+const BAR2=1.5;                                                                                                        // px a point's tip may sit from the floor's heading
+function heading(){const d=x.getImageData(0,0,W,H).data,lum=(X,Y)=>{const p=(Math.round(Y)*W+Math.round(X))*4;return .3*d[p]+.59*d[p+1]+.11*d[p+2];};
+  const ks=readStars().map(s=>s.k),ph=ks.map(k=>{const[cx,cy]=STARS[k];let re=0,im=0;for(let i=0;i<720;i++){const a=i*Math.PI/360,f=lum(cx+RS*.88*Math.cos(a),cy+RS*.88*Math.sin(a));re+=f*Math.cos(8*a);im+=f*Math.sin(8*a);}return Math.atan2(im,re);});
+  let cr=0,ci=0;ph.forEach(p=>{cr+=Math.cos(p);ci+=Math.sin(p);});const c=Math.atan2(ci,cr);
+  return ks.map((k,i)=>{let dd=ph[i]-c;dd=Math.atan2(Math.sin(dd),Math.cos(dd));return{k,px:Math.abs(dd/8)*RS};});}
+function report(){const h=heading(),worst=Math.max(...h.map(s=>s.px));window.zellige2={seed,n:h.length,worst,ok:h.length>=4&&worst<=BAR2};
+  document.getElementById('chk2').innerHTML=`<b>every star's heading, read from the finished pixels:</b> ${h.length} whole stars; the furthest a point's tip sits from the floor's shared heading is <b>${worst.toFixed(2)} px</b> (bar ${BAR2}). ${window.zellige2.ok?'Every star points the same way.':'MISMATCH: a star is turned.'}`;}
+const run0=run;run=function(){run0();report();};report();
+window.knownBadTurn=deg=>{const k=readStars()[Math.floor(readStars().length/2)].k;window.__rotAt=STARS[k];window.__rotBy=deg*Math.PI/180;draw();
+  const sym=readStars().find(s=>s.k===k).err,h=heading();window.__rotAt=null;window.__rotBy=0;draw();
+  return{turned:k,selfSymmetricStill:sym<=10,wrong:h.filter(s=>s.px>BAR2).map(s=>s.k),px:h.find(s=>s.k===k).px};};
+const show=deg=>{const r=window.knownBadTurn(deg);document.getElementById('chk2').innerHTML+=`<br>known-bad (star ${r.turned} set down turned ${deg}°, read, then reset): the eighth-turn check ${r.selfSymmetricStill?'still passes it (it IS a perfect star)':'flags it'}; heading check: tip off by ${r.px.toFixed(1)} px, stars flagged: ${r.wrong.join(', ')||'none'}.`;};
+document.getElementById('kbr').onclick=()=>show(22.5);document.getElementById('kbr4').onclick=()=>show(4);
+})();
 </script>
 </body>
 </html>

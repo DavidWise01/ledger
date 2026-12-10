@@ -153,5 +153,10 @@
   "page": "zellige-courtyard-stars.html",
   "seed": 1354,
   "label": "courtyard stars"
+ },
+ {
+  "page": "tangram-seven-pieces.html",
+  "seed": 7,
+  "label": "seven pieces"
  }
 ]

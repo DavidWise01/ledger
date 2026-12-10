@@ -1,4 +1,4 @@
-# The Engine Hymns (engine/index.html): the 42 temple hymns as poetical science. v0 cards, Mill, cloth, chain · v0+1 base-60 program, reading loom · v0+2 Bernoulli numbers, the chain as sound · v0+3 her own table of operations, slip switch · v0+4 the table chained n=1..4 · v0+5 carried on to n=8.
+# The Engine Hymns (engine/index.html): the 42 temple hymns as poetical science. v0 cards, Mill, cloth, chain · v0+1 base-60 program, reading loom · v0+2 Bernoulli numbers, the chain as sound · v0+3 her own table of operations, slip switch · v0+4 the table chained n=1..4 · v0+5 carried on to n=8 · v0+6 digits per run.
 # usage: python tests/engine_hymns_test.py "$PWD/engine/index.html"
 import sys
 from playwright.sync_api import sync_playwright
@@ -48,6 +48,11 @@ with sync_playwright() as p:
     chk('v0+5 turns per run read back off the bars: 9, 14, 25, 36, 47, 58, 69, 80',e6['t']==[9,14,25,36,47,58,69,80])
     chk('KNOWN-BAD: the loop one pass short is wrong from n=3 on, and the comparison names each one',e6['e']==[3,4,5,6,7,8])
     chk('v0+5 ELI5 substantial',len(pg.inner_text('#eli5f'))>1200)
+    e7=pg.evaluate("({w:engine7.widest(),r:engine7.res(),f40:engine7.first(40,'widest'),f50:engine7.first(50,'widest'),f20w:engine7.first(20,'widest'),f20r:engine7.first(20,'res'),bars:engine7.bars()})");print('    v0+6',{k:v for k,v in e7.items() if k not in('w','r')})
+    chk('v0+6 digits counted over 40 runs: widest value first passes 40 digits at n=30, 50 digits at n=36',e7['f40']==30 and e7['f50']==36 and e7['w'][39]==63)
+    chk('v0+6 bar heights read back off the paint: 40/40',e7['bars']==40)
+    chk('KNOWN-BAD: watching only the answers, 20 wheels seem fine until n=20; every column says n=18',e7['f20r']==20 and e7['f20w']==18)
+    chk('v0+6 ELI5 substantial',len(pg.inner_text('#eli5g'))>1200)
     pass
     pg.set_viewport_size({'width':390,'height':844});pg.wait_for_timeout(300)
     chk('phone width: no overflow',pg.evaluate("document.documentElement.scrollWidth<=392"))

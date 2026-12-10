@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tangram · seven pieces of one square · generative</title>
+<style>
+  body{margin:0;background:#15161a;color:#eeeae2;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 16px 44px rgba(0,0,0,.6);border-radius:3px}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#cbc6bb}
+  button{font:inherit;background:#26272d;color:#eeeae2;border:1px solid #e0a63b;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#f2c26a}
+  .eli5{border:2px solid #e0a63b;border-radius:12px;padding:1rem 1.3rem;background:#1f2025;font-size:16.5px;line-height:1.65;box-shadow:0 0 30px rgba(224,166,59,.12)}
+  .eli5 b{color:#f6cf86} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#cbc6bb;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8f8a80;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1000" height="1000"></canvas>
+  <div class="bar"><button id="again">lay out another square</button><button id="kb">known-bad: medium triangle cut 5% too big</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> a tangram is a puzzle made by cutting <b>one square</b> into <b>seven pieces</b>: two big triangles, one middle triangle, two little triangles, a small square and a slanted shape called a <b>parallelogram</b>. Put them back together and you get the square again. Because they all came from the same square, the pieces have exact sizes compared with each other. Each big triangle is a <b>quarter</b> of the square. The middle triangle, the small square and the parallelogram are each an <b>eighth</b>. Each little triangle is a <b>sixteenth</b>, so two little ones make one middle one. In this picture the pieces have been put back into their square, each with a little dark gap round it, so you can see every edge. The page checks them by counting coloured dots: it looks at the finished picture, counts the dots of each piece's colour, and works out what share of all the pieces each one covers. Every share has to come out at its quarter, eighth or sixteenth. If one piece had been cut even a little too big, its share would grow, the others would shrink, and the page would say which piece was wrong.
+    <p class="story">The box lived on the top shelf of the reading room, lacquered black with a sliding lid, and the librarian only took it down on wet afternoons. Inside were seven pieces of painted wood and a little booklet of silhouettes: a cat, a running man, a boat, a bird with its wings up. The rule was that every picture used all seven pieces, no more, no fewer, and no piece could lie on top of another. The children always wanted to make the square first and always failed. It looked like the easiest shape in the book and it was the hardest. One winter a boy lost the middle triangle down a radiator grate, and the librarian, who had been a carpenter's daughter, cut a new one from a piece of pine. It was painted the right colour and it looked right, but the pictures never quite closed again: the boat's sail stood a hair proud of the hull and the cat's ear sat crooked. She measured it against the two little triangles, which together should cover it exactly, and found the new one was a fraction too generous on every side. She sanded it down at her desk over an afternoon, testing it against the two small pieces every few strokes, until they matched. That evening, for the first time all winter, somebody made the square, and it lay on the cloth with a thread of dark showing evenly round every piece.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the cloth, the shadows, the lacquer colours, the wood grain, the box lid, the square's tilt and the width of the gaps. Each piece's share of all the pieces' coverage, measured pixel by pixel on the finished image and compared with ¼, ⅛ and 1/16, is the instrument.</div>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height;
+const PIECES=[['large A',[[0,0],[1,0],[.5,.5]],1/4],['large B',[[0,0],[.5,.5],[0,1]],1/4],['medium',[[1,1],[.5,1],[1,.5]],1/8],['small A',[[1,0],[1,.5],[.75,.25]],1/16],
+  ['square',[[.5,.5],[.75,.25],[1,.5],[.75,.75]],1/8],['small B',[[.5,.5],[.75,.75],[.25,.75]],1/16],['parallelogram',[[0,1],[.25,.75],[.75,.75],[.5,1]],1/8]];
+const LAQ=[[201,52,42],[232,142,40],[232,204,62],[62,152,84],[40,142,164],[52,82,184],[136,62,154]],CLOTH=[30,32,38],SHADOW=[12,12,15];
+let COLS,SQ;
+function draw(opts){opts=opts||{};R=rng(seed);const cols=LAQ.slice();for(let i=cols.length-1;i>0;i--){const j=ri(0,i);[cols[i],cols[j]]=[cols[j],cols[i]];}COLS=cols;
+  const S=ri(520,560),rot=rr(0,2*Math.PI),cx=W/2+ri(-30,30),cy=H/2+ri(-20,40);
+  x.fillStyle=`rgb(${CLOTH})`;x.fillRect(0,0,W,H);for(let i=0;i<1400;i++){x.strokeStyle=`rgba(255,255,255,${rr(.008,.02)})`;x.lineWidth=1;const y=rr(0,H);x.beginPath();x.moveTo(0,y);x.lineTo(W,y+rr(-4,4));x.stroke();}   // cloth weave (ornament, kept near the cloth colour)
+  x.save();x.translate(22,22);x.rotate(-.03);x.fillStyle='#0c0c0e';x.fillRect(0,0,190,120);x.strokeStyle='#c99a3a';x.lineWidth=2;x.strokeRect(8,8,174,104);x.fillStyle='#c99a3a';x.font='italic 17px Georgia';x.fillText('seven pieces',36,58);x.font='12px Georgia';x.fillText(`seed ${seed}`,60,84);x.restore();   // box lid (ornament)
+  SQ=[cx,cy,S];const k=rr(.91,.95);                                                                                                                         // each piece shrunk about its own centre by the same factor: dark gaps all round, shares unchanged (k² for all)
+  const placed=PIECES.map(([nm,pts],i)=>{const c0=pts.reduce((a,p)=>[a[0]+p[0]/pts.length,a[1]+p[1]/pts.length],[0,0]),sc=k*(opts.grow===i?Math.sqrt(1.1):1);
+    return pts.map(p=>{let X=c0[0]-.5+(p[0]-c0[0])*sc,Y=c0[1]-.5+(p[1]-c0[1])*sc;[X,Y]=[X*Math.cos(rot)-Y*Math.sin(rot),X*Math.sin(rot)+Y*Math.cos(rot)];return[cx+X*S,cy+Y*S];});});
+  /* (the coverage reader's first cut counted plain cloth as lacquer, measured from the shadow, and the lid's gold as the orange piece; then the weave's bright threads leaked ~6% each into purple. All three now excluded)
+     (a first layout pushed pieces out from the centre; pieces heading the same way overlapped, then flew off the canvas. graveyard/017.md) */
+  const path=pts=>{x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();};
+  placed.forEach(pts=>{path(pts.map(p=>[p[0]+9,p[1]+12]));x.fillStyle=`rgb(${SHADOW})`;x.fill();});                                                          // shadows (ornament)
+  placed.forEach((pts,i)=>{path(pts);x.fillStyle=`rgb(${cols[i]})`;x.fill();x.save();x.clip();const ang=rr(0,Math.PI);
+    for(let k=-60;k<60;k++){x.strokeStyle=`rgba(${R()<.5?'255,255,255':'0,0,0'},.05)`;x.lineWidth=rr(1,3);const o=k*9;x.beginPath();x.moveTo(pts[0][0]+o*Math.cos(ang)-800*Math.sin(ang),pts[0][1]+o*Math.sin(ang)+800*Math.cos(ang));x.lineTo(pts[0][0]+o*Math.cos(ang)+800*Math.sin(ang),pts[0][1]+o*Math.sin(ang)-800*Math.cos(ang));x.stroke();}   // wood grain under the lacquer (ornament)
+    x.restore();});}
+// READER · coverage, not class: each pixel is matched to the lacquer whose line to the background (cloth or shadow) it lies nearest, and counts as
+// the fraction α of the way along that line (0…1), so an edge pixel half covered by a piece adds ½ to that piece and nothing to its neighbour;
+// each piece's coverage over its true area is compared with the median of the seven (one piece cut wrong can't move the median), as relative error.
+// (a first reader gave each pixel to its nearest colour; an edge pixel half lacquer, half dark gap, was sometimes nearer ANOTHER lacquer: up to 5.8% off)
+function readShares(){const d=x.getImageData(0,0,W,H).data,cov=new Array(7).fill(0),bgs=[CLOTH,SHADOW];
+  const rad=.75*SQ[2],seg=(w,v)=>{const vv=v[0]*v[0]+v[1]*v[1]+v[2]*v[2],al=Math.max(0,Math.min(1,(w[0]*v[0]+w[1]*v[1]+w[2]*v[2])/vv));return(w[0]-al*v[0])**2+(w[1]-al*v[1])**2+(w[2]-al*v[2])**2;};
+  for(let i=0;i<d.length;i+=4){const X=(i/4)%W,Y=((i/4)/W)|0;if(Math.hypot(X-SQ[0],Y-SQ[1])>rad)continue;                                       // only the disc round the square: the lid lies outside it
+    const bgr=seg([d[i]-SHADOW[0],d[i+1]-SHADOW[1],d[i+2]-SHADOW[2]],[CLOTH[0]+14-SHADOW[0],CLOTH[1]+14-SHADOW[1],CLOTH[2]+14-SHADOW[2]]);let best=-1,br=bgr,ba=0;   // the background line runs from shadow to the brightest the weave makes the cloth (+14): a pixel nearest it is background
+    for(let k=0;k<7;k++)for(const g of bgs){const v=[COLS[k][0]-g[0],COLS[k][1]-g[1],COLS[k][2]-g[2]],w=[d[i]-g[0],d[i+1]-g[1],d[i+2]-g[2]],vv=v[0]*v[0]+v[1]*v[1]+v[2]*v[2],al=(w[0]*v[0]+w[1]*v[1]+w[2]*v[2])/vv;
+      const r=(w[0]-al*v[0])**2+(w[1]-al*v[1])**2+(w[2]-al*v[2])**2;if(r<br){br=r;best=k;ba=al;}}
+    if(best>=0&&ba>.1)cov[best]+=Math.min(1,ba);}
+  const tot=cov.reduce((a,b)=>a+b,0),unit=cov.map((c,i)=>c/PIECES[i][2]).sort((a,b)=>a-b)[3];                                                 // the median of coverage ÷ true area: what the set agrees one square is
+  return PIECES.map(([nm,,area],i)=>({nm,share:cov[i]/tot,want:area,rel:Math.abs(cov[i]/(area*unit)-1)}));}                                        // shares alone are linked (one big piece shrinks every other share); against the median, only the odd one out moves
+const BAR=.015;
+function run(){document.getElementById('seedlbl').textContent='seed '+seed;document.getElementById('perma').href='?seed='+seed;draw();const r=readShares(),worst=Math.max(...r.map(p=>p.rel));
+  window.tangram={seed,worst,ok:worst<=BAR,shares:r.map(p=>[p.nm,+p.share.toFixed(4)])};
+  document.getElementById('chk').innerHTML=`<b>self-check, counted on the finished pixels:</b> ${r.map(p=>`${p.nm} <b>${(p.share*100).toFixed(2)}%</b> (meant ${(p.want*100).toFixed(2)}%)`).join(' · ')}. Worst piece off by <b>${(worst*100).toFixed(2)}%</b> of its own size (bar ${BAR*100}%). ${window.tangram.ok?'All seven came from one square.':'MISMATCH: a piece is the wrong size.'}`;}
+window.knownBadGrow=()=>{draw({grow:2});const r=readShares();draw();return{wrong:r.filter(p=>p.rel>BAR).map(p=>p.nm),worst:Math.max(...r.map(p=>p.rel))};};
+document.getElementById('kb').onclick=()=>{const k=window.knownBadGrow();document.getElementById('chk').innerHTML+=`<br>known-bad (medium triangle cut 5% too big on each side, counted, then recut): pieces off the bar: ${k.wrong.join(', ')||'none'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>
