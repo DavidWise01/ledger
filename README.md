@@ -722,3 +722,20 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   tanks, every one within 6.64 px (bar 8 px). Known-bad: dippers 1.25 × further apart than claimed, caught 101/101. Six readers died first
   (graveyard/030.md).
 - `ads/2026-12-10-she-handed-her-the-chalk.html`: this turn's print ad.
+
+---
+
+## v0+65 · 2026-12-10 · a broken flake is still ice; the ripples timed (appended)
+
+- Measured first: with one arm snapped to 45%, every one of 41 snowflakes read as having NO symmetry, because the brightness balance point slid
+  6–18 px. `gallery/snowflake-on-wool.html` v0+2 finds the centre where the arm stems meet, sharpened to the strongest symmetry of any order (six is
+  not assumed): whole flakes 61/61 within 1.06 px; a broken flake is now a KNOWN-GOOD, read as six 61/61 (weakest 0.856); five arms still caught.
+- `gallery/ripple-tank-ceiling.html` v0+1: four frames along the dippers' axis; λ from the strip's repeat, the slide between frames, f = v/λ:
+  within 0.33% of the motor on 61 of 61 tanks, λ within 0.69%. Known-bad: frames at twice the frequency, read ×1.99, caught 61/61.
+
+## v0+66 · 2026-12-10 · the oak had felt it too, tree rings (appended)
+
+- `gallery/tree-rings-stump.html`: a sanded oak stump. Along eight radii from the pith, the dark latewood bands are counted (the bark's edge closing
+  the last ring) and the thinnest ring is dated: age and drought year right on every radius of 101 of 101 stumps. Known-bads, 101/101 each: one ring
+  too many; the drought ring three years out. Eight readers died first (graveyard/031.md).
+- `ads/2026-12-10-the-oak-had-felt-it-too.html`: this turn's print ad.

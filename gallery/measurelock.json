@@ -787,13 +787,47 @@
 "flake.ok": true,
 "flake2.mirror": 0.957,
 "flake2.fold": 41,
-"flake2.ok": true
+"flake2.ok": true,
+"flake3.off": 0.54,
+"flake3.order": 6,
+"flake3.s6": 0.967,
+"flake3.ok": true
 },
 "ripple-tank-ceiling.html?seed=1801": {
 "ripple.want": 12,
 "ripple.got": 12,
 "ripple.off": 1.67,
 "ripple.dl": 3.218,
-"ripple.ok": true
+"ripple.ok": true,
+"ripple2.lam": 27.67,
+"ripple2.lamPlan": 27.7,
+"ripple2.f": 12.311,
+"ripple2.fPlan": 12.321,
+"ripple2.errF": 0.08,
+"ripple2.errL": 0.14,
+"ripple2.ok": true
+},
+"tree-rings-stump.html?seed=1976": {
+"rings.N": 27,
+"rings.D": 14,
+"rings.counts#len": 8,
+"rings.counts[0]": 27,
+"rings.counts[1]": 27,
+"rings.counts[2]": 27,
+"rings.counts[3]": 27,
+"rings.counts[4]": 27,
+"rings.counts[5]": 27,
+"rings.counts[6]": 27,
+"rings.counts[7]": 27,
+"rings.droughts#len": 8,
+"rings.droughts[0]": 14,
+"rings.droughts[1]": 14,
+"rings.droughts[2]": 14,
+"rings.droughts[3]": 14,
+"rings.droughts[4]": 14,
+"rings.droughts[5]": 14,
+"rings.droughts[6]": 14,
+"rings.droughts[7]": 14,
+"rings.ok": true
 }
 }

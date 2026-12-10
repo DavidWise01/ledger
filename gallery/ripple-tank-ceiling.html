@@ -28,6 +28,16 @@
   <div class="orn">ornament · labelled as ornament: the ceiling tiles, the light falloff, the tank's rim, the dipper bar and wires, the faint rings near the dippers. The pattern's local contrast walked round a circle about the midpoint of the dippers on the finished pixels, its quiet places counted and placed against the minima of the true amplitude (as drawn), ±20° about the dippers' own axis left out of both, is the instrument. Checked in Node first: a circle well outside the dippers crosses 4·floor(d/λ + ½) quiet lines (78 of 78 cases).</div>
 </div>
 
+<!-- ═══ v0+1 · 2026-12-10 · appended: four frames in time along the dippers' axis: how fast the ripples run ═══ -->
+<div class="wrap" style="border-top:2px solid #7fd6cc;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · the strobe</div>
+  <canvas id="c2" width="1000" height="360"></canvas>
+  <div class="bar"><button id="kbfast">known-bad: frames drawn with the dippers bobbing twice as fast as claimed</button></div>
+  <div class="check" id="chk2">timing the ripples…</div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> a photo of ripples can tell you how far apart the bumps are, but not how fast they're moving: for that you need more than one photo. So the page takes four quick photos of the same strip of water, a few hundredths of a second apart, like a strobe light. Between photos, every bump slides a little further out from the dippers. Measure how far it slid and divide by the time between photos, and you have the speed of the ripples. Then there's a neat rule: the speed of a wave equals how far apart its bumps are times how many bumps go past each second. So from the speed and the spacing the page works out how many times a second the dippers are bobbing, and checks that against the number on the motor. If the photos had been drawn with the dippers bobbing twice as fast, the bumps would slide twice as far, and the page would catch it.</div>
+  <div class="orn">ornament · labelled as ornament: the frame borders and time labels. A strip along the line through the dippers (the waves there run straight out, both the same way) drawn at four instants Δt apart; on the finished pixels, the wavelength from the strip's own repeat and the slide between frames from where the strips best line up; v = slide / Δt, f = v / λ (one wave passes per period), against the motor's printed frequency, is the instrument.</div>
+</div>
+
 <script>
 'use strict';
 const qs=new URLSearchParams(location.search);
@@ -73,6 +83,36 @@ window.knownBadSpread=()=>{draw(1.25);const j=judge(read());draw();return{caught
 document.getElementById('kb').onclick=()=>{const k=window.knownBadSpread();document.getElementById('chk').innerHTML+=`<br>known-bad (dippers drawn 1.25 × further apart than claimed): ${k.n} quiet places where ${PL.q.length} were expected${isFinite(k.off)?`, the worst ${k.off.toFixed(1)} px off`:''}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+/* v0+1 · 2026-12-10 · four frames along the dippers' axis; λ from the strip's repeat, the slide from frame to frame, f = v/λ */
+(()=>{
+'use strict';
+const c2=document.getElementById('c2'),z=c2.getContext('2d',{willReadFrequently:true}),W2=c2.width,BH=70,TOP=[18,104,190,276],U0=-470;
+let P2;
+function plan2(){const R=rng(seed+91),f=8+R()*6,step=.16+R()*.08;return{f,dt:step/f};}   /* the pattern slides 0.16–0.24 of a wavelength between frames: under a quarter, so never mistaken */
+function draw2(fScale){const o=PL,f=P2.f*(fScale||1),[s1,s2]=sources(o),k=2*Math.PI/o.lam,ca=Math.cos(o.tilt),sa=Math.sin(o.tilt);z.fillStyle='#0a1416';z.fillRect(0,0,W2,c2.height);
+  TOP.forEach((ty,fi)=>{const img=z.createImageData(940,BH),D=img.data,ph=o.phase+2*Math.PI*f*fi*P2.dt;
+    for(let j=0;j<BH;j++)for(let i=0;i<940;i++){const u=U0+i,v=j-BH/2,X=CX+u*ca-v*sa,Y=CY+u*sa+v*ca,r1=Math.hypot(X-s1[0],Y-s1[1])+4,r2=Math.hypot(X-s2[0],Y-s2[1])+4,w=Math.cos(k*r1-ph)/Math.sqrt(r1/60)+Math.cos(k*r2-ph)/Math.sqrt(r2/60),q=(j*940+i)*4,val=.5+.5*Math.tanh(1.6*w);
+      D[q]=40+150*val;D[q+1]=90+150*val;D[q+2]=85+130*val;D[q+3]=255;}
+    z.putImageData(img,30,ty);z.fillStyle='rgba(200,220,218,.85)';z.font='12px ui-monospace,Menlo,monospace';z.fillText(`t = ${(fi*P2.dt*1000).toFixed(1)} ms`,34,ty+BH+12);});
+  z.fillText(`motor ${P2.f.toFixed(2)} Hz · frames ${(P2.dt*1000).toFixed(1)} ms apart`,W2-330,c2.height-4);}
+/* READER · each frame's middle row, on the stretch beyond the outer dipper (u from d/2 + 40 to 450); λ = the first repeat of frame 0's own
+   autocorrelation (parabola-refined); slide = the shift that best lines frame k+1 up with frame k, searched within ±λ/2 */
+function read2(){const d=z.getImageData(0,0,W2,c2.height).data,u1=Math.ceil(PL.d/2+40),u2=450,rows=TOP.map(ty=>{const y=ty+BH/2,a=[];for(let u=u1;u<=u2;u++){const k=(y*W2+(u-U0+30))*4;a.push((d[k]+d[k+1]+d[k+2])/3);}const m=a.reduce((s,v)=>s+v,0)/a.length;return a.map(v=>v-m);});
+  const corr=(A,B,s)=>{let n=0,t=0;for(let i=0;i<A.length;i++){const j=i+s;if(j<0||j>=B.length)continue;t+=A[i]*B[j];n++;}return t/n;};
+  const refine=(f,s)=>{const a=f(s-1),b=f(s),c=f(s+1),den=a-2*b+c;return s+(den?.5*(a-c)/den:0);};
+  const ac=[];for(let s=0;s<=80;s++)ac.push(corr(rows[0],rows[0],s));let s0=1;while(s0<80&&ac[s0]<=ac[s0-1])s0++;let bl=s0;while(bl<80&&ac[bl+1]>=ac[bl])bl++;   /* down to the first dip (half a wave), then up to the first true peak (one wave) */
+  const lam=refine(s=>corr(rows[0],rows[0],s),bl),slides=[];
+  for(let fi=0;fi<3;fi++){let bs=0,bc=-1e9;for(let s=-Math.floor(lam/2);s<=Math.floor(lam/2);s++){const v=corr(rows[fi],rows[fi+1],s);if(v>bc){bc=v;bs=s;}}slides.push(refine(s=>corr(rows[fi],rows[fi+1],s),bs));}   /* the waves run toward +u here, so frame k+1 lines up with frame k at a positive shift */
+  const slide=slides.reduce((s,v)=>s+v,0)/3,v=slide/P2.dt;return{lam,slide,v,f:v/lam};}
+function report2(){P2=plan2();draw2();const r=read2(),e=Math.abs(r.f/P2.f-1),el=Math.abs(r.lam/PL.lam-1);
+  window.ripple2={seed,lam:+r.lam.toFixed(2),lamPlan:+PL.lam.toFixed(2),f:+r.f.toFixed(3),fPlan:+P2.f.toFixed(3),errF:+(e*100).toFixed(2),errL:+(el*100).toFixed(2),ok:e<=.03&&el<=.03};
+  document.getElementById('chk2').innerHTML=`<b>timing the finished frames:</b> the strip repeats every ${r.lam.toFixed(2)} px (drawn ${PL.lam.toFixed(2)}); the ripples slide ${r.slide.toFixed(2)} px per frame, ${(r.v).toFixed(0)} px/s; so the dippers bob ${r.f.toFixed(2)} times a second, against the motor's ${P2.f.toFixed(2)} Hz (${(e*100).toFixed(1)}% apart, bar 3%). ${window.ripple2.ok?'Speed = spacing × frequency.':'MISMATCH.'}`;}
+const run0=run;run=function(){run0();report2();};report2();
+window.knownBadFast=()=>{draw2(2);const r=read2(),e=Math.abs(r.f/P2.f-1);draw2();return{ratio:r.f/P2.f,caught:e>.03};};
+document.getElementById('kbfast').onclick=()=>{const k=knownBadFast();document.getElementById('chk2').innerHTML+=`<br>known-bad (frames drawn with the dippers at twice the motor's frequency): the frames read ×${k.ratio.toFixed(2)}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+})();
 </script>
 </body>
 </html>

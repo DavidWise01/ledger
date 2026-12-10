@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"The oak had felt it too." · a print ad</title>
+<style>
+  body{margin:0;background:#2b2722;font-family:Georgia,"Times New Roman",serif;color:#1d1914}
+  .page{max-width:820px;margin:2rem auto 3rem;background:#f3ecdc;box-shadow:0 24px 60px rgba(0,0,0,.55);padding:3.2rem 3.6rem 2.6rem;position:relative}
+  .page:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.25),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(120,90,50,.12),transparent 55%)}
+  .tag{font:11px "Courier New",monospace;letter-spacing:.24em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+  h1{font-weight:normal;font-size:clamp(34px,6vw,58px);line-height:1.04;text-align:center;margin:1.1rem 0 .4rem;letter-spacing:-.01em}
+  h1 i{color:#a8322a}
+  .sub{text-align:center;font-style:italic;font-size:19px;color:#4a4033;margin-bottom:1.6rem}
+  canvas{display:block;width:100%;height:auto;margin:0 auto 1.6rem;background:#f3ecdc}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem;font-size:16px;line-height:1.62}
+  @media(max-width:640px){.page{padding:2rem 1.4rem}.cols{grid-template-columns:1fr}}
+  .cols p:first-child:first-letter{float:left;font-size:58px;line-height:.85;padding:.3rem .4rem 0 0;color:#a8322a}
+  .sig{margin-top:2rem;border-top:2px solid #1d1914;padding-top:.9rem;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem}
+  .brand{font-size:26px;letter-spacing:.08em;text-transform:uppercase}
+  .brand small{display:block;font-size:11px;letter-spacing:.3em;color:#7b6a4f}
+  .links{font:12px "Courier New",monospace;line-height:1.7}
+  .links a{color:#a8322a}
+  .eli5{margin-top:1.6rem;border:2px solid #1d1914;padding:.9rem 1.1rem;font-size:15.5px;line-height:1.6;background:#ece2cc}
+  .eli5 b{color:#a8322a}
+  .orn{margin-top:1.2rem;font:10.5px "Courier New",monospace;letter-spacing:.14em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="tag">ornament · labelled as ornament · an advertisement, in the manner of 1968</div>
+  <h1>"The oak had<br><i>felt it too."</i></h1>
+  <div class="sub">Count the dark rings and you know its age. Find the thin one and you know its worst summer.</div>
+  <canvas id="ad" width="1400" height="660"></canvas>
+  <div class="cols">
+    <p>A tree writes one ring a year, pale in spring and dark in late summer, and a dry year writes a thin one. Our stump is read along eight lines from the heart to the bark, every dark band counted and every gap measured, and all eight lines must agree on the tree's age and on the year of the drought. A hundred and one trees, all eight lines right every time. Slip in an extra ring, or move the drought three years, and the lines say so.</p>
+    <p>Also this week: a broken snowflake is still a snowflake. Our flake used to find its centre by its balance, and a snapped arm tipped the balance and fooled it. Now it finds the centre where the arms point, and a broken flake reads six, as real ice does. And the ripple tank learned to time itself: four frames, the waves sliding between them, and the dippers' rate comes back within a third of a per cent.</p>
+  </div>
+  <div class="sig">
+    <div class="brand">The Ledger<small>instruments that check themselves</small></div>
+    <div class="links">see it working:<br>
+      <a href="../gallery/tree-rings-stump.html">the stump</a> · <a href="../gallery/snowflake-on-wool.html">the flake</a> · <a href="../gallery/ripple-tank-ceiling.html">the tank</a><br>
+      <a href="../graveyard/">the graveyard</a> · <a href="index.html">all the ads</a></div>
+  </div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this is a pretend old magazine advert about this turn's work. On the left is a slice of tree trunk with its rings, a pin counting them from the middle, and one very thin ring marked "the dry year". On the right is a snowflake with one short, broken arm and lines along each arm meeting at the middle. The words say the tree page can tell how old the tree was and which year was dry, the snowflake page knows a broken snowflake is still a real snowflake, and the ripple page can time how fast the waves go.</div>
+  <div class="orn">the headline, the copy, the drawing and the brand are ornament · every claim in the copy is a test on the linked pages</div>
+</div>
+<script>
+'use strict';
+/* the product shot: a ring slice with a pin and the thin year marked; a broken flake with its arm axes meeting (drawn once, deterministic) */
+const c=document.getElementById('ad'),x=c.getContext('2d'),W=c.width,H=c.height;
+x.fillStyle='#f3ecdc';x.fillRect(0,0,W,H);
+const cx=340,cy=320,ws=[];for(let i=0;i<20;i++)ws.push(i===12?4:13-i*.15);let r=0;const rs=[];ws.forEach(w=>{r+=w;rs.push(r);});
+x.fillStyle='#4a3020';x.beginPath();x.arc(cx,cy,r+16,0,7);x.fill();
+for(let i=rs.length-1;i>=0;i--){x.fillStyle='#d8b07e';x.beginPath();x.arc(cx,cy,rs[i],0,7);x.fill();x.strokeStyle='#8f5a33';x.lineWidth=Math.max(2,ws[i]*.22);x.beginPath();x.arc(cx,cy,rs[i]-x.lineWidth/2,0,7);x.stroke();}
+x.strokeStyle='#e0533a';x.lineWidth=2;x.setLineDash([5,4]);x.beginPath();x.arc(cx,cy,rs[12]-2,0,7);x.stroke();x.setLineDash([]);
+x.fillStyle='#e0533a';x.font='italic 20px Georgia';x.textAlign='left';x.fillText('the dry year',cx+rs[12]+30,cy-150);x.strokeStyle='#e0533a';x.beginPath();x.moveTo(cx+rs[12]+26,cy-155);x.lineTo(cx+rs[12]*0.72,cy-rs[12]*0.7);x.stroke();
+x.strokeStyle='#555';x.lineWidth=2;x.beginPath();x.moveTo(cx+rs[6],cy);x.lineTo(cx+rs[6]+70,cy+90);x.stroke();x.fillStyle='#c0392b';x.beginPath();x.arc(cx+rs[6]+70,cy+90,8,0,7);x.fill();
+x.fillStyle='#14203a';x.fillRect(740,40,620,560);const fx=1050,fy=320;x.strokeStyle='rgba(230,240,255,.95)';x.lineCap='round';
+for(let a=0;a<6;a++){const L=a===2?75:190;x.save();x.translate(fx,fy);x.rotate(a*Math.PI/3+.2);x.lineWidth=5;x.beginPath();x.moveTo(0,0);x.lineTo(L,0);x.stroke();for(let t=30;t<L-10;t+=26){const l=(L-t)*.45;for(const s of[-1,1]){x.lineWidth=2.5;x.beginPath();x.moveTo(t,0);x.lineTo(t+Math.cos(s*Math.PI/3)*l,Math.sin(s*Math.PI/3)*l);x.stroke();}}x.restore();}
+x.strokeStyle='rgba(240,192,106,.85)';x.lineWidth=1.5;x.setLineDash([6,5]);for(let a=0;a<3;a++){const an=a*Math.PI/3+.2;x.beginPath();x.moveTo(fx-Math.cos(an)*260,fy-Math.sin(an)*260);x.lineTo(fx+Math.cos(an)*260,fy+Math.sin(an)*260);x.stroke();}x.setLineDash([]);
+x.font='italic 24px Georgia';x.fillStyle='#7b3a20';x.textAlign='center';x.fillText('one ring a year, one thin one for the drought · a short arm still points home',W/2,H-22);
+</script>
+</body>
+</html>

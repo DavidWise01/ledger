@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tree rings · a sanded stump · generative</title>
+<style>
+  body{margin:0;background:radial-gradient(ellipse at 50% 20%,#3a2a1a,#0f0a06 72%);color:#efe4d4;font-family:"Hoefler Text","Baskerville",Georgia,serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 18px 50px rgba(0,0,0,.75)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#cdbca4}
+  button{font:inherit;background:#22180f;color:#efe4d4;border:1px solid #d6a866;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#f0c385}
+  .eli5{border:2px solid #d6a866;border-radius:12px;padding:1rem 1.3rem;background:#1c140c;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#f6d29a} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#cdbca4;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8f816c;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="900" height="900"></canvas>
+  <div class="bar"><button id="again">cut another tree</button><button id="kb">known-bad: one ring too many</button><button id="kbd">known-bad: the drought ring three years out</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> a tree grows a new layer of wood all the way round itself every year, just under the bark. In spring it grows fast and the wood is pale; in late summer it grows slowly and the wood is dark. So every year leaves one pale ring and one dark ring, and if you cut the tree down and count the dark rings from the middle out to the bark, you know how old it was. The rings also keep a diary: in a good wet year the tree grows a wide ring, and in a dry year it hardly grows at all and leaves a thin one. The page draws a stump of a tree with a known age and one very dry year, then counts the rings on its own picture along eight lines from the middle, and finds the thinnest ring. If the picture had one ring too many, or the dry year in the wrong place, the count would come out wrong and the page would say so.
+    <p class="story">The big oak at the corner of the field came down in a gale in the first week of the year, across the lane and into the ditch, and by the time the council had cut it up and cleared the road the farmer had decided he wanted the last round of the trunk, the one nearest the root, for himself. It took two men and the tractor to stand it up in the barn. He spent the evenings of a whole fortnight on it with a plane and then with sandpaper, coarse and then finer, until the face was smooth as a table and the rings came up through the grain, and then he oiled it and they came up darker. His granddaughter counted them with a pin, out from the middle, pressing the point into each dark line so she wouldn't lose her place, and got to ninety-one and then stopped and started again, because she had promised to do it twice. Ninety-one both times. Then she found the thin one. Three-quarters of the way out there was a ring so narrow she nearly counted it together with the next, and she called her grandfather over and asked what had happened to the tree that year. He counted back from the bark himself, slowly, with her pin, and sat down on the edge of the stump. That was the summer, he said, when the river dropped so low you could walk across it, and his father lost half the hay, and the well behind the house went dry for the first time anyone could remember. He hadn't known the oak had felt it too.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the wood colour and its heartwood darkening, the grain, the oil sheen, the radial checks (kept 10° clear of every read line), the bark texture, the saw marks at the edge. The dark latewood bands, counted along eight radii from the pith on the finished pixels, the bark's edge (where the mean brightness over ±6 px falls under 100) closing the last ring, and the thinnest ring found by the spacing of the bands, against the planned age and drought year, are the instrument. The pith position is taken from the plan.</div>
+</div>
+
+<script>
+'use strict';
+const qs=new URLSearchParams(location.search);
+let seed=+(qs.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const cv=document.getElementById('c'),x=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height;
+let PL;
+function plan(){const R=rng(seed);for(let t=0;t<400;t++){const N=22+Math.floor(R()*11),D=Math.floor(N*(.35+R()*.4)),w=[];let clim=1;
+    for(let i=0;i<N;i++){clim=.75*clim+.25*(.85+R()*.3);w.push((11+5*Math.exp(-i/14))*clim);}
+    const others=w.filter((_,i)=>i!==D),mn=Math.min(...others);w[D]=mn*.45;let total=w.reduce((s,v)=>s+v,0),sc=Math.min(1,350/total);const ws=w.map(v=>v*sc);
+    if(Math.min(...ws.filter((_,i)=>i!==D))<11||ws[D]<5)continue;                                                /* every ordinary ring at least 11 px, the drought at least 5 px and under half the narrowest other */
+    const cum=[0];ws.forEach(v=>cum.push(cum[cum.length-1]+v));const cracks=[0,1,2].map(()=>R()*2*Math.PI),reads=[];
+    for(let k=0;k<8;k++){let a=k*Math.PI/4+R()*.3;for(let q=0;q<40&&cracks.some(c=>Math.abs((((a-c)%(2*Math.PI))+3*Math.PI)%(2*Math.PI)-Math.PI)<10*Math.PI/180);q++)a+=.05;reads.push(a);}
+    const o={N,D,ws,cum,px:W/2+(R()-.5)*40,py:H/2+(R()-.5)*40,ecc:.04+R()*.08,ephi:R()*2*Math.PI,wob:[R()*.02,R()*6.28,R()*.015,R()*6.28],cracks,reads,R};
+    const far=cum[N]*(1+o.ecc+o.wob[0]+o.wob[2])+25;if(far>Math.min(o.px,o.py,W-o.px,H-o.py))continue;   /* the bark must sit inside the frame on every side, or a read line runs off the edge first */
+    return o;}return null;}
+const shape=(o,a)=>1+o.ecc*Math.cos(a-o.ephi)+o.wob[0]*Math.sin(3*a+o.wob[1])+o.wob[2]*Math.sin(5*a+o.wob[3]);
+function draw(o){o=o||{};const R=rng(seed^0x2b2b);let ws=PL.ws.slice(),N=PL.N;
+  if(o.extra){ws.splice(Math.floor(N*.6),0,ws[Math.floor(N*.6)]);N++;}
+  if(o.shift){const D=PL.D,t=ws[D];ws[D]=ws[D+3];ws[D+3]=t;}
+  const cum=[0];ws.forEach(v=>cum.push(cum[cum.length-1]+v));const sc=1,RB=cum[N],   /* drawn at the planned widths: no second scaling (a second scaling once squeezed the outer rings to 2 px) */img=x.createImageData(W,H),Dd=img.data;
+  for(let Y=0;Y<H;Y++)for(let X=0;X<W;X++){const q=(Y*W+X)*4,dx=X-PL.px,dy=Y-PL.py,rho=Math.hypot(dx,dy),a=Math.atan2(dy,dx),rn=rho/shape(PL,a)/sc;let col;
+    if(rn*sc<RB){let lo=0,hi=N;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<=rn)lo=m;else hi=m;}const f=(rn-cum[lo])/ws[lo],lf=Math.max(.22,2.5/ws[lo]),late=f<1-lf?0:f<1-lf+.06?(f-1+lf)/.06:1,   /* the dark band is at least 2.5 px, so a drought ring's survives smoothing */heart=Math.min(1,Math.max(0,1-rn/(cum[N]*.6)))*.18;
+      const n=((X*928371+Y*1237)%97)/97*10-5;col=[218-70*late-40*heart+n,176-78*late-38*heart+n,126-66*late-30*heart+n];}
+    else if(rn*sc<RB+20){const n=((X*31+Y*17)%23);col=[60+n,42+n*.6,28+n*.4];}                                                     // bark (ornament)
+    else{const v=(Math.hypot(X-W/2,Y-H/2)/W);col=[48-30*v,34-22*v,22-15*v];}
+    Dd[q]=col[0];Dd[q+1]=col[1];Dd[q+2]=col[2];Dd[q+3]=255;}
+  x.putImageData(img,0,0);
+  x.strokeStyle='rgba(60,35,18,.75)';x.lineWidth=1.6;PL.cracks.forEach(c=>{x.beginPath();x.moveTo(PL.px+Math.cos(c)*20,PL.py+Math.sin(c)*20);x.lineTo(PL.px+Math.cos(c)*(140+R()*60),PL.py+Math.sin(c)*(140+R()*60));x.stroke();});   // radial checks (ornament)
+  const sh=x.createRadialGradient(PL.px-120,PL.py-140,20,PL.px,PL.py,360);sh.addColorStop(0,'rgba(255,240,210,.10)');sh.addColorStop(1,'rgba(255,240,210,0)');x.fillStyle=sh;x.fillRect(0,0,W,H);  // oil sheen (ornament)
+  x.fillStyle='rgba(239,228,212,.8)';x.font='13px ui-monospace,Menlo,monospace';x.fillText(`oak · felled in a January gale · ${PL.N} years`,24,H-22);}
+/* READER · along each read radius from the pith, brightness every 0.5 px (bilinear), cut where the bark starts, not smoothed (smoothing washed out 2.5 px bands); dark = more than 35% of the way down from the
+   brightest to the darkest within ±12 px (measured from the light side, so a deeper band nearby can't drag the line under a shallow one). Rings = dark runs; ring widths = gaps between
+   their centres; the drought = the narrowest */
+function read(){const d=x.getImageData(0,0,W,H).data,L0=(X,Y)=>{const k=(Y*W+X)*4;return(d[k]+d[k+1]+d[k+2])/3;},Lu=(X,Y)=>{const i=X|0,j=Y|0,fx=X-i,fy=Y-j;return L0(i,j)*(1-fx)*(1-fy)+L0(i+1,j)*fx*(1-fy)+L0(i,j+1)*(1-fx)*fy+L0(i+1,j+1)*fx*fy;};
+  return PL.reads.map(a=>{const p=[];for(let r=3;r<420;r+=.5){const X=PL.px+r*Math.cos(a),Y=PL.py+r*Math.sin(a);if(X<1||Y<1||X>W-2||Y>H-2)break;p.push(Lu(X,Y));}
+    let end=p.length;for(let i=0;i<p.length;i++){let s=0,c=0;for(let j=-12;j<=12;j++)if(p[i+j]!==undefined){s+=p[i+j];c++;}if(s/c<100){end=i;break;}}p.length=end;   /* the bark: where the mean over ±6 px falls under 100 (wood averages about 150): stop there */
+    const sm=p.map((_,i)=>{let s=0,c=0;for(let j=0;j<=0;j++)if(p[i+j]!==undefined){s+=p[i+j];c++;}return s/c;}),bands=[];
+    for(let i=0;i<sm.length;i++){let lo=1e9,hi=-1;for(let j=-24;j<=24;j++){const v=sm[i+j];if(v===undefined)continue;lo=Math.min(lo,v);hi=Math.max(hi,v);}if(hi-lo<12||sm[i]>=hi-.35*(hi-lo))continue;
+      let j=i;while(j<sm.length&&(()=>{let lo2=1e9,hi2=-1;for(let k=-24;k<=24;k++){const v=sm[j+k];if(v===undefined)continue;lo2=Math.min(lo2,v);hi2=Math.max(hi2,v);}return hi2-lo2>=12&&sm[j]<hi2-.35*(hi2-lo2);})())j++;
+      bands.push(3+(i+j)/2*.5);i=j;}
+    const edge=3+end*.5,B=bands.filter(v=>v<edge-4);B.push(edge);   /* the last ring ends at the bark: its own dark band merges into the bark's edge, so the edge closes it */
+    const widths=B.map((v,k)=>k?v-B[k-1]:v);let mi=0;widths.forEach((w,k)=>{if(w<widths[mi])mi=k;});return{n:B.length,drought:mi};});}   /* rings counted from 0 at the pith */
+function judge(r){const counts=r.map(q=>q.n),dr=r.map(q=>q.drought),ok=counts.every(c=>c===PL.N)&&dr.every(v=>v===PL.D);return{counts,dr,ok};}
+function run(){document.getElementById('seedlbl').textContent='stump '+seed;document.getElementById('perma').href='?seed='+seed;PL=plan();draw();const j=judge(read());
+  window.rings={seed,N:PL.N,D:PL.D,counts:j.counts,droughts:j.dr,ok:j.ok};
+  document.getElementById('chk').innerHTML=`<b>counting the finished stump along eight lines from the pith:</b> ${j.counts.join(', ')} rings; the tree is ${PL.N} years old. The thinnest ring is year ${[...new Set(j.dr)].join(' / ')} counted from the middle; the drought was year ${PL.D}. ${j.ok?'Every line agrees with the tree.':'MISMATCH.'}`;}
+window.knownBadExtra=()=>{draw({extra:true});const j=judge(read());draw();return{caught:!j.ok,counts:j.counts};};
+window.knownBadShift=()=>{draw({shift:true});const j=judge(read());draw();return{caught:!j.ok,dr:j.dr};};
+document.getElementById('kb').onclick=()=>{const k=knownBadExtra();document.getElementById('chk').innerHTML+=`<br>known-bad (one ring too many): the lines count ${k.counts.join(', ')}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('kbd').onclick=()=>{const k=knownBadShift();document.getElementById('chk').innerHTML+=`<br>known-bad (the drought ring three years out): the thinnest ring reads year ${[...new Set(k.dr)].join(' / ')}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

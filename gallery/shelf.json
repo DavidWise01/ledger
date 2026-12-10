@@ -223,5 +223,10 @@
   "page": "ripple-tank-ceiling.html",
   "seed": 1801,
   "label": "the tank"
+ },
+ {
+  "page": "tree-rings-stump.html",
+  "seed": 1976,
+  "label": "the stump"
  }
 ]

@@ -37,6 +37,15 @@
   <div class="orn">ornament · labelled as ornament: nothing new is drawn. The picture reflected across a line through its found centre, at every angle in steps of a quarter degree over a sixth of a turn, and correlated with itself; the best fold's score, which must exceed 0.9, is the instrument.</div>
 </div>
 
+<!-- ═══ v0+2 · 2026-12-10 · appended: a broken flake is still ice: the centre found where the arms meet, not from the weight of the picture ═══ -->
+<div class="wrap" style="border-top:2px solid #a9c8ff;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+2 · appended · a broken arm</div>
+  <div class="bar"><button id="kgbroken">known-good: the same flake with one arm snapped short</button></div>
+  <div class="check" id="chk3">finding where the arms meet…</div>
+  <div class="eli5" id="eli5c"><b>Explain it like I'm five:</b> real snowflakes often lose a bit of an arm on the way down, or when they land. A flake with one short arm is still a perfectly good piece of ice, and it still grew six-sided. But the page's first way of finding the middle of the flake was to find where all its brightness balanced, like balancing a plate on one finger. A missing piece of arm makes the flake lighter on one side, the balance point slides away from the true middle, and spinning the picture round the wrong point made the page say "this has no symmetry at all", which was wrong. So now the page finds the middle the way you would by eye: it follows each straight arm inward to where they all meet. A broken arm still points at the middle. The test here is a <b>known-good</b>: a flake with a snapped arm must still be read as six-sided.</div>
+  <div class="orn">ornament · labelled as ornament: nothing new is drawn. The centre as the point nearest every straight edge on the finished pixels (Sobel gradients of the ice; each edge a line through its point along the edge, weighted least squares with branches weighted out), sharpened within 2 px to the point whose best symmetry of any order 2–8 is strongest (six is not assumed), and the same spin test about it, are the instrument. Measured first: with one arm snapped to 45%, the brightness balance point lands 6–18 px off and every one of 41 flakes read as having no symmetry.</div>
+</div>
+
 <script>
 'use strict';
 const qs=new URLSearchParams(location.search);
@@ -97,6 +106,35 @@ window.knownBadPinwheel=()=>{const keep=armPath;armPath=function(z){const{L,stem
     if(tip){z.beginPath();z.moveTo(L+10,0);z.lineTo(L-6,-9);z.lineTo(L-6,9);z.closePath();z.fill();}};
   draw();const spin=read(),m=mirror();armPath=keep;draw();return{order:spin.order,mirror:m.score,caught:m.score<=.9,spinSilent:spin.order===6};};
 document.getElementById('kbpin').onclick=()=>{const k=knownBadPinwheel();document.getElementById('chk2').innerHTML+=`<br>known-bad (a pinwheel: six-fold, branches all leaning one way): the spin test reads ${k.order} arms (${k.spinSilent?'silent, as it must be':'it objects'}); the best fold scores ${k.mirror.toFixed(3)}: ${k.caught?'caught by the mirror':'NOT CAUGHT'}.`;};
+})();
+</script>
+<script>
+/* v0+2 · 2026-12-10 · the centre where the arm stems meet */
+(()=>{
+'use strict';
+function stemCentre(){const d=x.getImageData(0,0,W,H).data,L=(X,Y)=>{const k=(Y*W+X)*4;return(d[k]+d[k+1]+d[k+2])/3;},lines=[];let sx=0,sy=0,n=0;
+  for(let Y=2;Y<H-2;Y++)for(let X=2;X<W-2;X++){if(L(X,Y)>170){sx+=X;sy+=Y;n++;}const gx=(L(X+1,Y-1)+2*L(X+1,Y)+L(X+1,Y+1))-(L(X-1,Y-1)+2*L(X-1,Y)+L(X-1,Y+1)),gy=(L(X-1,Y+1)+2*L(X,Y+1)+L(X+1,Y+1))-(L(X-1,Y-1)+2*L(X,Y-1)+L(X+1,Y-1)),m=Math.hypot(gx,gy);
+    if(m>260)lines.push([X,Y,gx/m,gy/m]);}                                                        /* an edge through (X,Y) runs across the gradient: distance from c is |g·(c − p)| */
+  let c=[sx/n,sy/n];for(let it=0;it<30;it++){let a=0,b=0,e=0,u=0,v=0;const sc=it<5?12:3;for(const[X,Y,gx,gy]of lines){const dd=gx*(c[0]-X)+gy*(c[1]-Y),w=1/(1+(dd/sc)**2);a+=w*gx*gx;b+=w*gx*gy;e+=w*gy*gy;const s=w*(gx*X+gy*Y);u+=s*gx;v+=s*gy;}
+    const det=a*e-b*b;c=[(e*u-b*v)/det,(a*v-b*u)/det];}return c;}
+function spinAbout(cx,cy){const d=x.getImageData(0,0,W,H).data,L0=(X,Y)=>{const k=(Y*W+X)*4;return(d[k]+d[k+1]+d[k+2])/3;},Lu=(X,Y)=>{const i=X|0,j=Y|0,fx=X-i,fy=Y-j;return L0(i,j)*(1-fx)*(1-fy)+L0(i+1,j)*fx*(1-fy)+L0(i,j+1)*(1-fx)*fy+L0(i+1,j+1)*fx*fy;};
+  let rs=[];for(let Y=0;Y<H;Y+=2)for(let X=0;X<W;X+=2)if(L0(X,Y)>170)rs.push(Math.hypot(X-cx,Y-cy));rs.sort((a,b)=>a-b);const rMax=rs[Math.floor(rs.length*.97)];
+  const A=720,rings=[];for(let r=12;r<rMax;r+=2){const v=new Float64Array(A);let m=0;for(let k=0;k<A;k++){const a=2*Math.PI*k/A;v[k]=Lu(cx+r*Math.cos(a),cy+r*Math.sin(a));m+=v[k];}m/=A;for(let k=0;k<A;k++)v[k]-=m;rings.push(v);}
+  const C=sh=>{let num=0,den=0;for(const v of rings)for(let k=0;k<A;k++){num+=v[k]*v[(k+sh)%A];den+=v[k]*v[k];}return num/den;},S={};
+  for(let nn=2;nn<=8;nn++){let s=0;for(let k=1;k<nn;k++)s+=C(Math.round(k*A/nn)%A);S[nn]=s/(nn-1);}let order=1;for(let nn=2;nn<=8;nn++)if(S[nn]>.75)order=nn;return{order,S};}
+function bestAnyOrder(cx,cy,step){const d=x.getImageData(0,0,W,H).data,L0=(X,Y)=>{const k=(Y*W+X)*4;return(d[k]+d[k+1]+d[k+2])/3;},Lu=(X,Y)=>{const i=X|0,j=Y|0,fx=X-i,fy=Y-j;return L0(i,j)*(1-fx)*(1-fy)+L0(i+1,j)*fx*(1-fy)+L0(i,j+1)*(1-fx)*fy+L0(i+1,j+1)*fx*fy;};
+  const A=360,rings=[];for(let r=14;r<PL.L*1.1;r+=step){const v=new Float64Array(A);let m=0;for(let k=0;k<A;k++){const a=2*Math.PI*k/A;v[k]=Lu(cx+r*Math.cos(a),cy+r*Math.sin(a));m+=v[k];}m/=A;for(let k=0;k<A;k++)v[k]-=m;rings.push(v);}
+  const C=sh=>{let num=0,den=0;for(const v of rings)for(let k=0;k<A;k++){num+=v[k]*v[(k+sh)%A];den+=v[k]*v[k];}return num/den;};let best=-1;for(let nn=2;nn<=8;nn++){let s=0;for(let k=1;k<nn;k++)s+=C(Math.round(k*A/nn)%A);best=Math.max(best,s/(nn-1));}return best;}
+/* sharpen: within 2 px of where the stems meet, the point whose best symmetry of ANY order is strongest (it does not assume six) */
+function sharpened(){const c0=stemCentre();let best=-2,c=c0;for(let dy=-2;dy<=2;dy+=.5)for(let dx=-2;dx<=2;dx+=.5){const v=bestAnyOrder(c0[0]+dx,c0[1]+dy,6);if(v>best){best=v;c=[c0[0]+dx,c0[1]+dy];}}return c;}
+function judge3(){const c=sharpened(),sp=spinAbout(c[0],c[1]);return{c,off:Math.hypot(c[0]-PL.cx,c[1]-PL.cy),order:sp.order,s6:sp.S[6],s5:sp.S[5]};}
+function report3(){const j=judge3();window.flake3={seed,off:+j.off.toFixed(2),order:j.order,s6:+j.s6.toFixed(3),ok:j.order===6};
+  document.getElementById('chk3').innerHTML=`<b>where the arms meet:</b> ${j.off.toFixed(2)} px from the flake's true centre; spun about it, sixths score ${j.s6.toFixed(3)}: <b>${j.order} arms</b>. ${j.order===6?'Six, as ice grows.':'MISMATCH.'}`;}
+const run0=run;run=function(){run0();report3();};report3();
+function broken(fn){const keep=armPath;let n=0;armPath=function(z){const L0=PL.L,br0=PL.br;if(n++%6===0){PL.L=L0*.45;PL.br=br0.filter(b=>b.t<PL.L-10);}keep(z);PL.L=L0;PL.br=br0;};draw();const r=fn();armPath=keep;draw();return r;}
+window.knownGoodBroken=()=>broken(()=>{const j=judge3(),old=read();return{order:j.order,s6:j.s6,off:j.off,oldOrder:old.order,passes:j.order===6};});
+window.knownBadFive3=()=>{draw(5);const j=judge3();draw();return{order:j.order,caught:j.order!==6};};
+document.getElementById('kgbroken').onclick=()=>{const k=knownGoodBroken();document.getElementById('chk3').innerHTML+=`<br>known-good (one arm snapped at 45%): the first centre read it as ${k.oldOrder} arm${k.oldOrder===1?'':'s'}; where the arms meet is ${k.off.toFixed(1)} px from the true centre, and the spin reads <b>${k.order}</b> (sixths ${k.s6.toFixed(3)}): ${k.passes?'still ice, still six':'WRONG: a real flake rejected'}.`;};
 })();
 </script>
 </body>
