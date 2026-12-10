@@ -158,5 +158,10 @@
   "page": "tangram-seven-pieces.html",
   "seed": 7,
   "label": "seven pieces"
+ },
+ {
+  "page": "cloisonne-three-observers.html",
+  "seed": 1010,
+  "label": "1010"
  }
 ]
