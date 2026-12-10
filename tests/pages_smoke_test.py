@@ -14,7 +14,9 @@ KB = {'late throw': """<script>setTimeout(()=>{throw new Error('late: the audio 
       'button throws': """<button id=b>play</button><script>document.getElementById('b').onclick=()=>{undefinedTune.map(x=>x)};window.ready=1;</script>""",
       'checkbox throws': """<label><input type=checkbox id=s> slip</label><script>document.getElementById('s').onchange=()=>{slipTable.run()};window.ready=1;</script>""",
       'slider throws': """<input type=range id=r min=1 max=42 value=8><script>document.getElementById('r').oninput=e=>{if(+e.target.value>40)storeColumn.draw()};window.ready=1;</script>""",
-      'name clash': """<script>const C=[[1,0]];(()=>{const C=(n,k)=>1;window.cards=C.map(r=>r.join(''));})();</script>"""}
+      'name clash': """<script>const C=[[1,0]];(()=>{const C=(n,k)=>1;window.cards=C.map(r=>r.join(''));})();</script>""",
+      # added 2026-12-10: a top-level script declaring a name the browser already owns (window.top) dies at load, and the syntax gate can't see it
+      'built-in name': """<script>const top=110,L=260;window.drawn=top+L;</script>"""}
 def signals(src): return sorted(set(n for n in re.findall(r'window\.([A-Za-z_$][\w$]*)\s*=(?!=)', src) if n not in ('location', 'onload', 'onerror')))
 def run(pg, url, src):
     ticked[0] = ticked[0]; errs = []; h = lambda e: errs.append(str(e).split('\n')[0]); pg.on('pageerror', h); sig = signals(src); pressed = 0; waited = True

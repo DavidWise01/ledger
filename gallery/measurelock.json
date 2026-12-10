@@ -842,5 +842,17 @@
 "chain.par": 2.86,
 "chain.cols": 457,
 "chain.ok": true
+},
+"gouache-double-rainbow.html?seed=1637": {
+"rainbow.red#len": 2,
+"rainbow.red[0]": 349,
+"rainbow.red[1]": 479,
+"rainbow.violet#len": 2,
+"rainbow.violet[0]": 330,
+"rainbow.violet[1]": 505.5,
+"rainbow.order": true,
+"rainbow.errR": 0.41,
+"rainbow.errV": 0.46,
+"rainbow.ok": true
 }
 }

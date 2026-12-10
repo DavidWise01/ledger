@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gouache · a double rainbow after the rain · generative</title>
+<style>
+  body{margin:0;background:radial-gradient(ellipse at 50% 20%,#2c3440,#0b0d10 72%);color:#ece8e0;font-family:"Futura","Trebuchet MS",sans-serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c6c0b4}
+  button{font:inherit;background:#1a1e24;color:#ece8e0;border:1px solid #e3b66b;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#f0cd8e}
+  .eli5{border:2px solid #e3b66b;border-radius:12px;padding:1rem 1.3rem;background:#161a1f;font-size:16.5px;line-height:1.65;font-family:Georgia,serif}
+  .eli5 b{color:#f6dca8} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c6c0b4;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8a857a;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1000" height="800"></canvas>
+  <div class="bar"><button id="again">another shower</button><button id="kb">known-bad: the outer bow painted without reversing its colours</button><button id="kb2">known-bad: the outer bow painted too close</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> a rainbow happens when the sun is behind you and rain is in front of you. Sunlight goes into each raindrop, bounces off the back of it, and comes out again split into colours, and every drop sends its colours out at the same angle, about 42 degrees from the point straight opposite the sun. That's why a rainbow is a perfect circle, with red on the outside and violet on the inside. Sometimes light bounces twice inside the drops, and then you get a second, fainter rainbow, further out, at about 51 degrees, and because of the extra bounce its colours are the other way round: red on the inside. The sky between the two bows even looks a little darker. The page paints a double rainbow from those angles, then measures its own painting: it finds the red and violet edges of both bows, checks the inner bow has red outside and the outer bow has red inside, and checks the two bows are the right distance apart. If the outer bow were painted with its colours the wrong way round, or too close in, the page would catch it.
+    <p class="story">It had rained all afternoon on the hayfield and the whole family had given up on it and gone in, and then at about six the cloud broke in the west behind the house and the low sun came across the field, and somebody shouted from the yard. They all came out, still in their socks, and stood on the step: one rainbow, so bright it looked painted on, standing on the far hedge at one end and the wood at the other, and outside it, fainter, a second one. The youngest asked why the second one was upside down, and nobody understood what she meant until she pointed: the colours went the other way, red on the inside. Their mother, who taught art at the high school, went back in for her gouache and a board and sat on the step and painted it as fast as she could, wet into wet, because she knew it would not last. She got the field and the hedge and both bows, and the strange dark band of sky between them, darker than the sky anywhere else, which she said nobody ever believed when you painted it. It faded from the bottom up in about a quarter of an hour. The painting hung in the kitchen for years afterwards, and visitors always said the dark band between the bows was a mistake, and the youngest always told them it wasn't, and could explain why, by the time she was nine.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the brush texture, the field, the hedge and the wood, the rain curtain, the light, the signature. The bows painted from the Descartes angles (violet 40.65°, red 42.37° for the primary; red 50.37°, violet 53.48° for the secondary, water at n = 1.331 to 1.343: checked in Node first) through a lens (radius = f·tan θ), and on the finished pixels the four colour edges found by the redness of every ring round the antisolar point, their order and the ratios of tan of where the painted bands' redness and blueness peak (computed from the same angles; the pure-edge ratios 1.3236 and 1.5729 sit about 3% off those peaks, because orange overlaps red), are the instrument. The antisolar point is taken from the plan.</div>
+</div>
+
+<script>
+'use strict';
+const qs=new URLSearchParams(location.search);
+let seed=+(qs.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const cv=document.getElementById('c'),x=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height,DEG=Math.PI/180;
+const P1=[40.65,42.37],P2=[53.48,50.37],RATIO_R=1.3236,RATIO_V=1.5729;   // [violet, red] for each bow, degrees
+let PL;
+function plan(){const R=rng(seed),yh=500+R()*40,e=8+R()*10,f=360+R()*40,ax=W/2+(R()-.5)*160;return{yh,e,f,ax,ay:yh+f*Math.tan(e*DEG),R};}
+/* a wavelength's colour, roughly: 400 nm violet → 700 nm red */
+function wl(l){let r=0,g=0,b=0;if(l<440){r=-(l-440)/40;b=1;}else if(l<490){g=(l-440)/50;b=1;}else if(l<510){g=1;b=-(l-510)/20;}else if(l<580){r=(l-510)/70;g=1;}else if(l<645){r=1;g=-(l-645)/65;}else r=1;return[r,g,b];}
+function draw(o){o=o||{};const R=rng(seed^0x2e2e),{yh,f,ax,ay}=PL,img=x.createImageData(W,H),D=img.data;
+  const sec=o.unreversed?[P2[1],P2[0]]:o.close?[P2[0]-6,P2[1]-6]:P2;
+  for(let Y=0;Y<H;Y++)for(let X=0;X<W;X++){const q=(Y*W+X)*4;let col;
+    if(Y<yh){const t=Y/yh;col=[150+40*t,165+35*t,190+20*t];const th=Math.atan(Math.hypot(X-ax,Y-ay)/f)/DEG;
+      if(th<40.6)col=col.map(v=>v+16*(1-Math.min(1,(40.6-th)/12)));                                   // brighter sky inside the primary
+      if(th>42.6&&th<50.2)col=col.map(v=>v-14);                                                          // Alexander's dark band
+      let add=[0,0,0];for(let l=400;l<=700;l+=10){const c=wl(l),u=(l-400)/300,t1=P1[0]+(P1[1]-P1[0])*u,t2=sec[0]+(sec[1]-sec[0])*u,g1=Math.exp(-(((th-t1)/.45)**2)),g2=.5*Math.exp(-(((th-t2)/.55)**2));
+        for(let k=0;k<3;k++)add[k]+=(g1+g2)*c[k]*13;}
+      col=col.map((v,k)=>v+add[k]);}
+    else{const t=(Y-yh)/(H-yh);col=[70+30*t,95+20*t,50+10*t];}
+    const n=((X*7919+Y*104729)%31)-15;D[q]=col[0]+n*.4;D[q+1]=col[1]+n*.4;D[q+2]=col[2]+n*.4;D[q+3]=255;}
+  x.putImageData(img,0,0);
+  for(let i=0;i<500;i++){const u=R()*W,v=yh+R()*(H-yh);x.strokeStyle=`rgba(${40+R()*50|0},${70+R()*40|0},${30+R()*20|0},.25)`;x.lineWidth=2+R()*4;x.beginPath();x.moveTo(u,v);x.lineTo(u+20+R()*40,v+(R()-.5)*6);x.stroke();}   // gouache field strokes (ornament, below the horizon)
+  x.fillStyle='#2a3a22';x.beginPath();x.moveTo(0,yh+2);for(let u=0;u<=W;u+=8)x.lineTo(u,yh+2-((u*37)%11)-(u<300?12+((u*13)%7):0));x.lineTo(W,yh+20);x.lineTo(0,yh+20);x.fill();   // hedge and wood on the horizon (ornament, kept below it)
+  x.fillStyle='rgba(40,40,40,.6)';x.font='italic 16px Georgia';x.fillText('after the rain · gouache',W-210,H-20);}
+/* READER · rings round the antisolar point every 0.5 px; on each ring, the mean redness (R − B) over its sky part (above the horizon, 6 px clear);
+   minus its running mean over ±25 px; the two strongest redness peaks are the bows' red edges, the two strongest blueness peaks their violet edges */
+function read(){const d=x.getImageData(0,0,W,H).data,{ax,ay,yh}=PL,rs=[],red=[];
+  for(let r=150;r<=760;r+=.5){let s=0,n=0;for(let a=Math.PI;a<=2*Math.PI;a+=0.6/r){const X=ax+r*Math.cos(a),Y=ay+r*Math.sin(a);if(X<1||X>W-2||Y<1||Y>yh-6)continue;const k=((Y|0)*W+(X|0))*4;s+=d[k]-d[k+2];n++;}if(n<40)continue;rs.push(r);red.push(s/n);}
+  const det=red.map((v,i)=>{let s=0,c=0;for(let j=-50;j<=50;j++)if(red[i+j]!==undefined){s+=red[i+j];c++;}return v-s/c;});
+  const peaks=(sig)=>{const p=[];for(let i=2;i<sig.length-2;i++)if(sig[i]>sig[i-1]&&sig[i]>=sig[i+1]&&sig[i]>sig[i-2]&&sig[i]>=sig[i+2])p.push([sig[i],rs[i]]);p.sort((a,b)=>b[0]-a[0]);const out=[];for(const q of p){if(out.every(o=>Math.abs(o[1]-q[1])>40))out.push(q);if(out.length===2)break;}return out.map(q=>q[1]).sort((a,b)=>a-b);};
+  const R2=peaks(det),V2=peaks(det.map(v=>-v));return{red:R2,violet:V2};}
+/* where the PAINTED colours peak: the redness and blueness of the drawn bands themselves (the same spectrum sum as draw), as angles; a red edge's redness
+   peaks a little inside the pure red angle, where orange overlaps it. The ratios compared are tan of these peak angles: still independent of the lens */
+const PEAK=(()=>{const prof=(tA,tB,amp,wid)=>{const out=[];for(let th=35;th<=60;th+=.005){let add=[0,0,0];for(let l=400;l<=700;l+=10){const c=wl(l),u=(l-400)/300,t=tA+(tB-tA)*u,g=amp*Math.exp(-(((th-t)/wid)**2));for(let k=0;k<3;k++)add[k]+=g*c[k];}out.push([th,add[0]-add[2]]);}return out;};
+  const pk=(pr,sign,lo,hi)=>{let b=-1e9,bt=0;for(const[th,v]of pr)if(th>=lo&&th<=hi&&sign*v>b){b=sign*v;bt=th;}return bt;},a=prof(P1[0],P1[1],1,.45),c=prof(P2[0],P2[1],.5,.55);
+  return{r1:pk(a,1,38,46),v1:pk(a,-1,38,46),r2:pk(c,1,47,58),v2:pk(c,-1,47,58)};})();
+const RR=Math.tan(PEAK.r2*DEG)/Math.tan(PEAK.r1*DEG),RV=Math.tan(PEAK.v2*DEG)/Math.tan(PEAK.v1*DEG);
+function judge(m){if(m.red.length<2||m.violet.length<2)return{ok:false,order:false,er:Infinity,ev:Infinity};const[r1,r2]=m.red,[v1,v2]=m.violet,order=r1>v1&&r2<v2,er=Math.abs(r2/r1/RR-1),ev=Math.abs(v2/v1/RV-1);return{ok:order&&er<=.02&&ev<=.02,order,er,ev,r1,r2,v1,v2};}
+function run(){document.getElementById('seedlbl').textContent='shower '+seed;document.getElementById('perma').href='?seed='+seed;PL=plan();draw();const m=read(),j=judge(m);
+  window.rainbow={seed,red:m.red.map(v=>+v.toFixed(1)),violet:m.violet.map(v=>+v.toFixed(1)),order:j.order,errR:+(j.er*100).toFixed(2),errV:+(j.ev*100).toFixed(2),ok:j.ok};
+  document.getElementById('chk').innerHTML=j.r1?`<b>measuring the finished painting:</b> inner bow violet edge ${j.v1.toFixed(1)} px, red edge ${j.r1.toFixed(1)} px (red ${j.r1>j.v1?'outside ✓':'INSIDE'}); outer bow red edge ${j.r2.toFixed(1)} px, violet ${j.v2.toFixed(1)} px (red ${j.r2<j.v2?'inside ✓':'OUTSIDE'}). Red edges ${(j.r2/j.r1).toFixed(4)} apart in ratio (the painted peaks say ${RR.toFixed(4)}; the pure edges 1.3236), violet ${(j.v2/j.v1).toFixed(4)} (painted ${RV.toFixed(4)}; pure 1.5729): ${(j.er*100).toFixed(1)}% and ${(j.ev*100).toFixed(1)}% off (bar 2%). ${j.ok?'Two bows, as raindrops make them.':'MISMATCH.'}`:'<b>MISMATCH:</b> two bows not found.';}
+window.knownBadUnreversed=()=>{draw({unreversed:true});const j=judge(read());draw();return{caught:!j.ok,order:j.order};};
+window.knownBadClose=()=>{draw({close:true});const j=judge(read());draw();return{caught:!j.ok,er:j.er};};
+document.getElementById('kb').onclick=()=>{const k=knownBadUnreversed();document.getElementById('chk').innerHTML+=`<br>known-bad (outer bow with red outside, like the inner one): ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('kb2').onclick=()=>{const k=knownBadClose();document.getElementById('chk').innerHTML+=`<br>known-bad (outer bow painted 6° too close): ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

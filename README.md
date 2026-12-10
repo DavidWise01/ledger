@@ -760,3 +760,20 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   the parabola fitting better every time. Thin, stated: on a good drawing the catenary's scatter beats the parabola's by only about 0.4 px; the a
   check carries the instrument.
 - `ads/2026-12-10-the-strongest-arch-upside-down.html`: this turn's print ad.
+
+---
+
+## v0+69 · 2026-12-10 · a planted name clash; a chain that couldn't be weighed (appended)
+
+- `tests/pages_smoke_test.py`: a sixth known-bad, a page whose script declares a name the browser already owns (`top`). It dies at load, the syntax
+  gate cannot see it, and the smoke test must name it DEAD: it does.
+- The weighted chain was measured in Node before drawing and NOT built: each half fitted alone gives its shape constant only to ±4.6% with a drawing's
+  wobble, and the halves differ by up to 8%. Recommended instead: one fit with a shared constant against two separate fits (graveyard/033.md).
+
+## v0+70 · 2026-12-10 · red on the inside, a double rainbow (appended)
+
+- `gallery/gouache-double-rainbow.html`: a double rainbow over a field, in gouache. Checked in Node first, from Descartes' minimum deviation in a drop
+  (n = 1.331 to 1.343): primary violet 40.65°, red 42.37°; secondary red 50.37°, violet 53.48°, its colours reversed. The painting is read in rings
+  round the antisolar point: both bows' red and violet edges, red outside the inner bow and inside the outer on 61 of 61, and the two tan ratios
+  within 0.74% (bar 2%) of where the painted colours peak. Known-bads, 61/61 each: the outer bow painted without reversing; the outer bow 6° too close.
+- `ads/2026-12-10-red-on-the-inside.html`: this turn's print ad.
