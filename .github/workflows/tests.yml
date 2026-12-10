@@ -81,4 +81,5 @@ jobs:
         with: { name: smoke-report, path: tests/out/smoke_report.txt, if-no-files-found: ignore }
       - run: python tests/gallery_cloisonne_test.py "$PWD/gallery"
       - run: python tests/gallery_quipu_test.py "$PWD/gallery"
+      - run: python tests/gallery_sashiko_test.py "$PWD/gallery"
       - run: python tests/seedlock_test.py

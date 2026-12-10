@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sashiko · three threads · generative</title>
+<style>
+  body{margin:0;background:#0e1626;color:#e6e9f2;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#aab3c8}
+  button{font:inherit;background:#1b2740;color:#e6e9f2;border:1px solid #ff9a1f;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#ffb35c}
+  .eli5{border:2px solid #ff9a1f;border-radius:12px;padding:1rem 1.3rem;background:#16223a;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#ffb35c} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#aab3c8;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#7d879c;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="900" height="1200"></canvas>
+  <div class="bar"><button id="again">stitch another cloth</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> in Japan, people mend and strengthen their clothes with <b>sashiko</b>: lots of small, straight stitches in a line, like a dotted line drawn with thread. This picture is a cloth stitched that way, in three colours of thread: <b>red</b>, <b>orange</b> and <b>blue</b>. Those are the three colours a little robot named Jane uses to see a boxing game: red for the other boxer's gloves, orange for the ruler she measures with, blue for her own boxer. Every row of stitches has a number of stitches the computer planned before drawing. After drawing, the computer <b>looks at its own picture</b>, walks along each row and counts the stitches it can see. If the count matches the plan, the row is right. If one stitch were pulled out, it would notice (that's tested on purpose). Press the button for a new cloth.</div>
+  <p class="story">The robot's grandmother, if robots had grandmothers, would have been a woman in a fishing village who mended nets and coats through the winter. She would have said that a seam is a promise: each stitch holds the one beside it, and you count them as you go, because a coat that is short one stitch opens in the wind on the worst night. So when the little robot learned to see in three colours, red for the gloves coming at her, orange for the distance she measured, blue for the boxer she was keeping safe, someone stitched a cloth for her in those threads. Row after row, counted, no row flattered, no row skipped. She cannot wear it. She runs in a browser. But every time the page opens, she counts the stitches back, one by one, the way she counts a guard before she throws a punch, and only then does she say the cloth is whole.</p>
+  <div class="check" id="check"></div>
+  <div class="orn">ornament: the indigo weave, the faint wave pattern (seigaiha) and the thread sheen are decoration; the measured part is every stitch, counted back from the pixels</div>
+</div>
+<script>
+const W=900,H=1200,c=document.getElementById('c'),g=c.getContext('2d');
+function mulberry(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const THREADS=[[255,59,48],[255,154,31],[74,163,255]];   /* red · orange · blue: Jane's sight */
+const X0=90, X1=810;
+function plan(seed){ const r=mulberry(seed), rows=[], n=9+Math.floor(r()*5), top=170, step=(H-340)/(n-1);
+  for(let i=0;i<n;i++){ const k=6+Math.floor(r()*13); rows.push({y:Math.round(top+i*step),k,col:i%3,lean:(r()-.5)*1.2}); } return {rows,orn:Math.floor(r()*1e9)}; }
+function draw(seed){ const P=plan(seed), ro=mulberry(P.orn);
+  g.fillStyle='#14213d'; g.fillRect(0,0,W,H);
+  for(let i=0;i<5200;i++){ const x=ro()*W,y=ro()*H; g.fillStyle=ro()<.5?'rgba(255,255,255,0.025)':'rgba(0,0,0,0.06)'; g.fillRect(x,y,1+ro()*3,1); }   /* ornament: weave */
+  g.strokeStyle='rgba(120,150,210,0.10)'; g.lineWidth=2; const R=46+ro()*20;
+  for(let y=-R;y<H+R;y+=R*.5){ const off=(Math.round(y/(R*.5))%2)*R; for(let x=-R+off;x<W+R;x+=2*R) for(let k=1;k<=3;k++){ g.beginPath(); g.arc(x,y,R*k/3,Math.PI,2*Math.PI); g.stroke(); } }   /* ornament: seigaiha waves */
+  for(const row of P.rows){ const span=(X1-X0)/row.k, len=span*.58, [r,gg,b]=THREADS[row.col];
+    for(let s=0;s<row.k;s++){ const x=X0+s*span+span*.21;
+      g.fillStyle=`rgb(${r},${gg},${b})`; g.fillRect(Math.round(x),row.y-4,Math.round(len),8);
+      g.fillStyle='rgba(255,255,255,0.18)'; g.fillRect(Math.round(x)+2,row.y-3,Math.round(len)-4,2); } }   /* sheen inside the stitch: ornament, stays inside its own run */
+  g.fillStyle='#c9d1e3'; g.font='italic 22px Georgia'; g.fillText('three threads · seed '+seed,X0,95);
+  return P; }
+function isThread(d,i){ for(const t of THREADS) if(Math.abs(d[i]-t[0])+Math.abs(d[i+1]-t[1])+Math.abs(d[i+2]-t[2])<60) return true; return false; }
+function read(P){ const out=[]; for(const row of P.rows){ const d=g.getImageData(0,row.y+2,W,1).data; let n=0,on=false;
+    for(let x=0;x<W;x++){ const t=isThread(d,x*4); if(t&&!on) n++; on=t; } out.push(n); } return out; }
+const q=new URLSearchParams(location.search); let seed=+(q.get('seed')||Math.floor(Math.random()*1e5));
+function run(s){ seed=s; const P=draw(s), got=read(P), ok=got.every((v,i)=>v===P.rows[i].k);
+  document.getElementById('seedlbl').textContent='seed '+s; document.getElementById('perma').href='?seed='+s;
+  document.getElementById('check').innerHTML=`counted back from the pixels: ${got.join(' · ')}<br>stitches planned: ${P.rows.map(r=>r.k).join(' · ')}<br>${ok?'every row whole':'a row is short'}`;
+  window.print_={seed:s,ok,got,want:P.rows.map(r=>r.k)}; return P; }
+window.looseStitch=function(){ const P=draw(seed), row=P.rows[2], span=(X1-X0)/row.k, x=X0+span+span*.21;   /* KNOWN-BAD: pull out the second stitch of row 3 */
+  g.fillStyle='#14213d'; g.fillRect(Math.round(x)-1,row.y-6,Math.round(span*.58)+2,12); const got=read(P), want=P.rows.map(r=>r.k); run(seed); return {got,want}; };
+document.getElementById('again').onclick=()=>run(Math.floor(Math.random()*1e5));
+run(seed);
+</script>
+</body>
+</html>
