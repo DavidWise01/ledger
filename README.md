@@ -777,3 +777,21 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   round the antisolar point: both bows' red and violet edges, red outside the inner bow and inside the outer on 61 of 61, and the two tan ratios
   within 0.74% (bar 2%) of where the painted colours peak. Known-bads, 61/61 each: the outer bow painted without reversing; the outer bow 6° too close.
 - `ads/2026-12-10-red-on-the-inside.html`: this turn's print ad.
+
+---
+
+## v0+71 · 2026-12-10 · one pull, two halves: the weighted chain (appended)
+
+- Measured in Node first (after fixing a sign in my own test, graveyard/034.md): fitting both halves of a weighted chain with one shared constant
+  separates a real chain (0.98–1.10 × the scatter of two separate fits) from halves pulling 1.4× apart (11–65 ×).
+- `gallery/charcoal-hanging-chain.html` v0+1: an iron weight hung at the middle. On the finished pixels, one shared fit against two separate fits:
+  at most 1.03 × on 41 of 41 drawings (bar 1.3); a within 3.4% (bar 5%); the weight from the corner, W = 2·w·a·sinh(x₀/a), within 11.2% (bar 15%).
+  Known-bad: the right half drawn pulling 1.4× harder, caught 41/41 (at least 6.3 × the scatter).
+
+## v0+72 · 2026-12-10 · where on Earth he was standing, a Foucault pendulum (appended)
+
+- `gallery/foucault-pendulum-pegs.html`: the pit at dawn, from above, in ink and wash: 180 pegs, two opposite arcs knocked over. Checked in Node first:
+  the swing turns 15.0411° an hour × sin(latitude), and over 8–12 hours 180 pegs give the latitude to 0.87°. On the finished pixels each peg place
+  is judged standing or fallen and the fallen ones' direction read: the latitude within 1.84° on 61 of 61 nights (bar 2°), always clockwise.
+  Known-bads, 61/61 each: pegs knocked for a city 20° further north; the swing turning the southern way.
+- `ads/2026-12-10-where-on-earth.html`: this turn's print ad.

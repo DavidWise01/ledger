@@ -841,7 +841,15 @@
 "chain.cat": 2.45,
 "chain.par": 2.86,
 "chain.cols": 457,
-"chain.ok": true
+"chain.ok": true,
+"chain2.ratio": 1.013,
+"chain2.a": 255.7,
+"chain2.aPlan": 259.3,
+"chain2.errA": 1.37,
+"chain2.wt": 207.8,
+"chain2.wtPlan": 215.2,
+"chain2.errW": 3.44,
+"chain2.ok": true
 },
 "gouache-double-rainbow.html?seed=1637": {
 "rainbow.red#len": 2,
@@ -854,5 +862,12 @@
 "rainbow.errR": 0.41,
 "rainbow.errV": 0.46,
 "rainbow.ok": true
+},
+"foucault-pendulum-pegs.html?seed=1851": {
+"foucault.n": 80,
+"foucault.lat": 37.43,
+"foucault.latPlan": 36.75,
+"foucault.dir": 1,
+"foucault.ok": true
 }
 }

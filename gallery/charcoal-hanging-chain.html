@@ -28,6 +28,16 @@
   <div class="orn">ornament · labelled as ornament: the paper tone and tooth, the thumb smudges (kept lighter than the chain), the hooks and the wall, the forge glow, the signature. The chain's centreline on the finished pixels (the middle of its dark pixels in every column, 40 px clear of the hooks), fitted by y = c + a·cosh((x − x₀)/a) and by a parabola, the catenary's a against the plan and the two fits' errors against each other, is the instrument. Checked in Node first: with the sag about equal to the half-span, a catenary and a parabola with the same ends and sag differ by about 15 px.</div>
 </div>
 
+<!-- ═══ v0+1 · 2026-12-10 · appended: a weight hung at the middle: two curves, one pull ═══ -->
+<div class="wrap" style="border-top:2px solid #c9b08a;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · the weight</div>
+  <canvas id="c2" width="1000" height="620"></canvas>
+  <div class="bar"><button id="kbpull">known-bad: the right half drawn pulling harder than the left</button></div>
+  <div class="check" id="chk2">weighing the chain…</div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> hang a heavy weight from the middle of the chain and the smooth U turns into a V with curved sides: two pieces of chain meeting at a point under the weight. Each piece is still a hanging-chain curve, but here's the secret: the whole chain is pulled sideways by exactly the same amount everywhere along it, like a tug-of-war rope, so both pieces must be the same kind of curve, just mirror images. And how sharp the point is tells you how heavy the weight is. The page finds the chain in its own drawing and fits both halves with one shared curve. If that one curve fits as well as two separate ones, the chain is real. If the drawing had one half pulling harder than the other, which a real chain can't do, the shared curve would fit badly and the page would say so. It also works out the weight from how sharp the point is.</div>
+  <div class="orn">ornament · labelled as ornament: the iron weight, the hooks, the paper. Each half y = c + a·cosh((u − x₀)/a), u the distance in from its hook side, the lowest points mirrored beyond the middle; on the finished pixels (40 px clear of the hooks and 30 px of the weight), one fit with a shared a against two separate fits (scatter ratio at most 1.3), a against the plan (5%), and the weight W = 2·w·a·sinh(x₀/a) in chain-lengths against the plan (15%), are the instrument. Measured in Node first: real chains give a ratio of 0.98–1.10, halves pulling 1.4× apart give 11–65.</div>
+</div>
+
 <script>
 'use strict';
 const qs=new URLSearchParams(location.search);
@@ -69,6 +79,40 @@ window.knownBadParabola=()=>{draw(true);const r=read();draw();const ea=Math.abs(
 document.getElementById('kb').onclick=()=>{const k=window.knownBadParabola();document.getElementById('chk').innerHTML+=`<br>known-bad (the chain drawn as a parabola with the same hooks and sag): catenary ${k.cat.toFixed(2)} px against parabola ${k.par.toFixed(2)} px${k.par<k.cat?', the parabola fits better':''}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+/* v0+1 · 2026-12-10 · the weighted chain: one pull, two mirrored catenary halves */
+(()=>{
+'use strict';
+const c2=document.getElementById('c2'),z=c2.getContext('2d',{willReadFrequently:true}),W2=c2.width,H2=c2.height;
+let Q;
+function plan2(){const R=rng(seed+71);for(let t=0;t<200;t++){const L=260+R()*60,a=150+R()*140,x0=40+R()*120,cx=W2/2,top=90;
+    const y=X=>{const u=-Math.abs(X-cx);return top+a*(Math.cosh((-L-x0)/a)-Math.cosh((u-x0)/a));};   /* hooks at u = −L (height top); deeper toward the middle */
+    const depth=y(cx)-top;if(depth<200||depth>440)continue;return{L,a,x0,cx,top,y,depth,Wt:2*a*Math.sinh(x0/a)};}return null;}
+function draw2(bad){const R=rng(seed^0x5c5c),{L,a,x0,cx,top}=Q;const aR=bad?a*1.4:a;
+  const yL=X=>{const u=-Math.abs(X-cx);return top+a*(Math.cosh((-L-x0)/a)-Math.cosh((u-x0)/a));},yR0=X=>{const u=-Math.abs(X-cx);return aR*(Math.cosh((-L-x0)/aR)-Math.cosh((u-x0)/aR));},shift=yL(cx)-(top+yR0(cx)),yR=X=>top+yR0(X)+shift;
+  const f=X=>X<=cx?yL(X):yR(X);
+  const g=z.createLinearGradient(0,0,0,H2);g.addColorStop(0,'#bdb5a6');g.addColorStop(1,'#a59c8c');z.fillStyle=g;z.fillRect(0,0,W2,H2);
+  for(let i=0;i<6000;i++){const v=R();z.fillStyle=`rgba(${v<.5?60:240},${v<.5?55:235},${v<.5?50:225},${.05+R()*.06})`;z.fillRect(R()*W2,R()*H2,1+R()*2,1);}
+  z.strokeStyle='rgba(40,36,32,.85)';z.lineWidth=5;for(const[hx,hy]of[[cx-L,f(cx-L)],[cx+L,f(cx+L)]]){z.beginPath();z.moveTo(hx-14,hy-34);z.lineTo(hx+14,hy-34);z.moveTo(hx,hy-34);z.lineTo(hx,hy-8);z.arc(hx,hy,8,-Math.PI/2,Math.PI*1.1);z.stroke();}   // hooks (ornament)
+  const pts=[];for(let X=cx-L;X<=cx+L;X+=.25)pts.push([X,f(X)]);let acc=0,k=0;
+  for(let i=1;i<pts.length;i++){acc+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(acc>=20){acc=0;const[X,Y]=pts[i],ang=Math.atan2(pts[i][1]-pts[i-1][1],pts[i][0]-pts[i-1][0]);z.save();z.translate(X,Y);z.rotate(ang);
+      z.strokeStyle=`rgba(${28+R()*14|0},${26+R()*12|0},${24+R()*10|0},.92)`;z.lineWidth=3.2+R();z.beginPath();if(k++%2===0)z.ellipse(0,0,13,7,0,0,7);else{z.moveTo(-13,0);z.lineTo(13,0);}z.stroke();z.restore();}}
+  const wy=f(cx);z.fillStyle='rgba(35,32,30,.95)';z.beginPath();z.moveTo(cx-22,wy+14);z.lineTo(cx+22,wy+14);z.lineTo(cx+28,wy+62);z.lineTo(cx-28,wy+62);z.closePath();z.fill();z.strokeStyle='rgba(35,32,30,.95)';z.lineWidth=4;z.beginPath();z.arc(cx,wy+8,7,0,7);z.stroke();   // the iron weight (ornament)
+  z.fillStyle='rgba(50,45,40,.42)';z.font='italic 18px "Bodoni 72",Georgia,serif';z.fillText('the same chain, with the gate weight',W2-330,H2-22);}
+function read2(){const d=z.getImageData(0,0,W2,H2).data,{L,cx}=Q,P=[];for(let X=Math.ceil(cx-L+40);X<=cx+L-40;X++){if(Math.abs(X-cx)<30)continue;let s=0,n=0;for(let Y=0;Y<H2-60;Y++){const k=(Y*W2+X)*4;if((d[k]+d[k+1]+d[k+2])/3<90){s+=Y;n++;}}if(n>=3)P.push([X,s/n]);}
+  /* canvas y grows downward: each half is y = c − a·cosh((u − x0)/a), u = −|X − cx| */
+  const fit=(pts)=>{const err=(a,x0)=>{let c=0;for(const[X,Y]of pts)c+=Y+a*Math.cosh((-Math.abs(X-cx)-x0)/a);c/=pts.length;let e=0;for(const[X,Y]of pts){const r=Y-(c-a*Math.cosh((-Math.abs(X-cx)-x0)/a));e+=r*r;}return Math.sqrt(e/pts.length);};
+    let best=1e9,ba=0,bx=0;for(let a=60;a<=1200;a*=1.02)for(let x0=0;x0<=400;x0+=4){const e=err(a,x0);if(e<best){best=e;ba=a;bx=x0;}}
+    for(let st=[ba*.02,4];st[0]>.005;st=[st[0]/2,st[1]/2])for(const da of[-st[0],0,st[0]])for(const dx of[-st[1],0,st[1]]){const e=err(ba+da,bx+dx);if(e<best){best=e;ba+=da;bx+=dx;}}return{a:ba,x0:bx,rms:best};};
+  const J=fit(P),l=P.filter(p=>p[0]<cx),r=P.filter(p=>p[0]>cx),fl=fit(l),fr=fit(r),sep=Math.sqrt((fl.rms**2*l.length+fr.rms**2*r.length)/P.length);return{J,ratio:J.rms/sep,Wt:2*J.a*Math.sinh(J.x0/J.a)};}
+function report2(){Q=plan2();draw2();const m=read2(),ea=Math.abs(m.J.a/Q.a-1),ew=Math.abs(m.Wt/Q.Wt-1),ok=m.ratio<=1.3&&ea<=.05&&ew<=.15;
+  window.chain2={seed,ratio:+m.ratio.toFixed(3),a:+m.J.a.toFixed(1),aPlan:+Q.a.toFixed(1),errA:+(ea*100).toFixed(2),wt:+m.Wt.toFixed(1),wtPlan:+Q.Wt.toFixed(1),errW:+(ew*100).toFixed(2),ok};
+  document.getElementById('chk2').innerHTML=`<b>weighing the finished drawing:</b> one shared curve fits both halves with ${m.ratio.toFixed(3)} × the scatter of two separate curves (bar 1.3); a = ${m.J.a.toFixed(1)} px (drawn ${Q.a.toFixed(1)}, ${(ea*100).toFixed(1)}% off, bar 5%); the corner says the weight is ${m.Wt.toFixed(0)} px of chain (drawn ${Q.Wt.toFixed(0)}, ${(ew*100).toFixed(1)}% off, bar 15%). ${ok?'One pull, two halves.':'MISMATCH.'}`;}
+const run0=run;run=function(){run0();report2();};report2();
+window.knownBadPull=()=>{draw2(true);const m=read2();draw2();return{ratio:m.ratio,caught:m.ratio>1.3};};
+document.getElementById('kbpull').onclick=()=>{const k=knownBadPull();document.getElementById('chk2').innerHTML+=`<br>known-bad (the right half drawn as if pulled 1.4 × harder): one shared curve leaves ${k.ratio.toFixed(1)} × the scatter: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+})();
 </script>
 </body>
 </html>

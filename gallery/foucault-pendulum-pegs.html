@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>foucault pendulum · the pegs at dawn · generative</title>
+<style>
+  body{margin:0;background:radial-gradient(ellipse at 50% 20%,#2e2a24,#0c0b09 72%);color:#ece6da;font-family:"Garamond","EB Garamond",Georgia,serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c7bfb0}
+  button{font:inherit;background:#1d1a16;color:#ece6da;border:1px solid #b9a27c;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#e2c99c}
+  .eli5{border:2px solid #b9a27c;border-radius:12px;padding:1rem 1.3rem;background:#181612;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#f0dcb8} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c7bfb0;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8a8273;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="900" height="900"></canvas>
+  <div class="bar"><button id="again">another night</button><button id="kb">known-bad: pegs knocked for a city 20° further north</button><button id="kb2">known-bad: the swing turning the wrong way</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> a Foucault pendulum is a very heavy ball on a very long wire, swinging back and forth over a round pit in a museum. The pendulum always keeps swinging in the same direction, but the Earth, and the museum with it, slowly turns underneath. So to the people watching, the line it swings along seems to turn round like the hand of a very slow clock. Round the edge of the pit stand little wooden pegs, and as the swing turns, the ball knocks them over one by one. How fast it turns depends on how far you are from the equator: at the North Pole it would go all the way round in one day, at the equator it wouldn't turn at all, and in between it's somewhere in the middle. So if you count the fallen pegs in the morning and know how long the pendulum swung, you can work out how far north you are. The page draws the pit after one night, then counts its own fallen pegs and works out the latitude. If the pegs had been knocked as if the museum were somewhere else, or the swing turned the wrong way round, the page would catch it.
+    <p class="story">The night guard at the science museum had a ritual nobody had asked him to keep. At closing time he walked down to the pendulum pit, which was in the middle of the great hall under the dome, and set the pegs up again, all hundred and eighty of them, each one in its little brass ring round the edge, while the bob went on swinging above them on its sixty-seven metres of wire. Then he chalked a line across the floor of the pit along the line of the swing and wrote the time beside it. Then he did his rounds. It was a quiet job and he liked it that way. Every hour or so, on his way past, he would hear one of the pegs go over, a small wooden click that carried in the empty hall, and then another a few minutes later on the far side, because the bob knocked them on both ends of its swing. In the morning, before the doors opened, he counted the fallen ones and wrote the number in a notebook beside the date, and the number of hours, and once a month he worked it through with a pocket calculator: how many degrees the swing had turned, divided by the hours, divided by fifteen. The answer was always nearly the same, and it was always the city's latitude, give or take a degree. He showed it to the curator once, who said he knew, that was the point of the thing. The guard said he knew the curator knew. He just liked that the floor of the hall could tell him where on Earth he was standing.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the marble, the pit's rim and its brass rail, the chalk line and time, the bob and its shadow, the fallen pegs' bodies, the wash. Each peg place on the finished pixels judged standing or fallen by the darkness at its base; the fallen pegs counted and their direction from the chalk line read; the swing's turn (2° a peg) over the printed hours, against 15.0411° an hour × sin(latitude), is the instrument. Checked in Node first: over 8–12 hours with 180 pegs the count gives the latitude to 0.87°. Peg places come from the plan.</div>
+</div>
+
+<script>
+'use strict';
+const qs=new URLSearchParams(location.search);
+let seed=+(qs.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const cv=document.getElementById('c'),x=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height,CX=W/2,CY=H/2,RP=310,NP=180,DEG=Math.PI/180,RATE=360/86164.0905*3600;
+let PL;
+function plan(){const R=rng(seed),lat=30+R()*30,T=8+R()*4,start=R()*Math.PI;return{lat,T,start,R};}
+const swept=(lat,T)=>RATE*Math.sin(lat*DEG)*T;   // degrees the swing has turned
+function fallen(o){const th=swept(o.lat,o.T)*DEG,sg=o.dir||1,out=[];for(let k=0;k<NP;k++){const a=k*2*Math.PI/NP;let rel=((sg*(a-PL.start))%Math.PI+Math.PI)%Math.PI;out.push(rel>0.0001&&rel<=th);}return out;}   /* both ends of the swing: angles taken modulo half a turn */
+function draw(o){o=o||{};const R=rng(seed^0x6262),f=fallen({lat:o.lat??PL.lat,T:PL.T,dir:o.dir});
+  const g=x.createRadialGradient(CX,CY,60,CX,CY,640);g.addColorStop(0,'#e9e2d4');g.addColorStop(1,'#bdb3a1');x.fillStyle=g;x.fillRect(0,0,W,H);                       // marble (ornament)
+  x.globalAlpha=.08;for(let i=0;i<60;i++){x.strokeStyle=R()<.5?'#6e6658':'#fff';x.lineWidth=.6+R()*2;x.beginPath();let u=R()*W,v=R()*H;x.moveTo(u,v);for(let k=0;k<8;k++){u+=(R()-.5)*120;v+=(R()-.5)*120;x.lineTo(u,v);}x.stroke();}x.globalAlpha=1;   // veins
+  x.fillStyle='#d7cfbf';x.beginPath();x.arc(CX,CY,RP-26,0,7);x.fill();x.strokeStyle='#8d7d5e';x.lineWidth=3;x.beginPath();x.arc(CX,CY,RP+26,0,7);x.stroke();               // the pit and its brass rail (ornament)
+  x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=3;x.setLineDash([12,8]);x.beginPath();x.moveTo(CX+Math.cos(PL.start)*(RP-40),CY+Math.sin(PL.start)*(RP-40));x.lineTo(CX-Math.cos(PL.start)*(RP-40),CY-Math.sin(PL.start)*(RP-40));x.stroke();x.setLineDash([]);   // chalk line (ornament, inside the ring)
+  for(let k=0;k<NP;k++){const a=k*2*Math.PI/NP,px=CX+RP*Math.cos(a),py=CY+RP*Math.sin(a);x.fillStyle='#9c8a66';x.beginPath();x.arc(px,py,6.2,0,7);x.fill();             // brass ring (ornament)
+    if(!f[k]){x.fillStyle='#3b2a1a';x.beginPath();x.arc(px,py,4.2,0,7);x.fill();x.fillStyle='rgba(255,240,210,.5)';x.beginPath();x.arc(px-1.2,py-1.2,1.4,0,7);x.fill();}          // standing peg: seen from above, its dark round top
+    else{const ox=px+Math.cos(a)*16,oy=py+Math.sin(a)*16;x.save();x.translate(ox,oy);x.rotate(a+(R()-.5)*.8);x.fillStyle='#a5793f';x.fillRect(-11,-2.5,22,5);x.restore();}}   // fallen peg: knocked outward, lying on its side, lighter
+  const bx=CX+Math.cos(PL.start+swept(PL.lat,PL.T)*DEG)*(80+R()*60),by=CY+Math.sin(PL.start+swept(PL.lat,PL.T)*DEG)*(80+R()*60);
+  x.fillStyle='rgba(60,50,40,.25)';x.beginPath();x.ellipse(bx+14,by+18,30,22,0,0,7);x.fill();const bg=x.createRadialGradient(bx-8,by-8,3,bx,by,30);bg.addColorStop(0,'#f6e3b0');bg.addColorStop(1,'#7d6130');x.fillStyle=bg;x.beginPath();x.arc(bx,by,28,0,7);x.fill();   // the bob, inside the ring (ornament)
+  x.fillStyle='rgba(40,34,26,.75)';x.font='italic 17px Garamond,Georgia,serif';const hh=Math.floor(PL.T),mm=Math.round((PL.T-hh)*60);x.fillText(`the pit at dawn · set ${hh} h ${String(mm).padStart(2,'0')} min ago`,24,H-24);}
+/* READER · at each peg place, the mean brightness within 3 px: a standing peg's dark top reads dark, an empty brass ring reads light; the fallen count,
+   and which way they run from the chalk line: whether the place just past the line, going round with increasing angle, is empty */
+function read(){const d=x.getImageData(0,0,W,H).data,st=[];for(let k=0;k<NP;k++){const a=k*2*Math.PI/NP,px=CX+RP*Math.cos(a),py=CY+RP*Math.sin(a);let s=0,n=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){if(dx*dx+dy*dy>9)continue;const q=((Math.round(py)+dy)*W+Math.round(px)+dx)*4;s+=(d[q]+d[q+1]+d[q+2])/3;n++;}st.push(s/n<110);}
+  const n=st.filter(v=>!v).length,k0=Math.round(((PL.start%(2*Math.PI))+2*Math.PI)%(2*Math.PI)/(2*Math.PI)*NP)%NP,ahead=!st[(k0+1)%NP]||!st[(k0+2)%NP],behind=!st[(k0-1+NP)%NP]||!st[(k0-2+NP)%NP];
+  return{n,dir:ahead&&!behind?1:behind&&!ahead?-1:0};}
+function judge(r){const th=(r.n/2)*2+1,s=th/(RATE*PL.T),lat=s<=1?Math.asin(s)/DEG:NaN;return{lat,ok:r.dir===1&&Math.abs(lat-PL.lat)<=2,n:r.n,dir:r.dir};}
+function run(){document.getElementById('seedlbl').textContent='night '+seed;document.getElementById('perma').href='?seed='+seed;PL=plan();draw();const j=judge(read());
+  window.foucault={seed,n:j.n,lat:+(j.lat||0).toFixed(2),latPlan:+PL.lat.toFixed(2),dir:j.dir,ok:j.ok};
+  document.getElementById('chk').innerHTML=`<b>counting the finished floor:</b> ${j.n} pegs down, turning ${j.dir===1?'clockwise from above, as in the north':j.dir===-1?'ANTICLOCKWISE':'no clear way'} from the chalk line: the swing turned about ${((j.n/2)*2+1).toFixed(0)}° in ${PL.T.toFixed(2)} h, which puts the museum at ${(j.lat||0).toFixed(1)}° north (drawn at ${PL.lat.toFixed(1)}°, bar 2°). ${j.ok?'The floor knows where it is.':'MISMATCH.'}`;}
+window.knownBadNorth=()=>{draw({lat:Math.min(89,PL.lat+20)});const j=judge(read());draw();return{lat:j.lat,caught:!j.ok};};
+window.knownBadWay=()=>{draw({dir:-1});const j=judge(read());draw();return{dir:j.dir,caught:!j.ok};};
+document.getElementById('kb').onclick=()=>{const k=knownBadNorth();document.getElementById('chk').innerHTML+=`<br>known-bad (pegs knocked as if 20° further north): the floor reads ${(k.lat||0).toFixed(1)}°: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('kb2').onclick=()=>{const k=knownBadWay();document.getElementById('chk').innerHTML+=`<br>known-bad (the swing turned anticlockwise, as it would south of the equator): ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>
