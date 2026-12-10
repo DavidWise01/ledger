@@ -203,5 +203,10 @@
   "page": "oscilloscope-two-forks.html",
   "seed": 1965,
   "label": "the forks"
+ },
+ {
+  "page": "quipu-the-archivist.html",
+  "seed": 1532,
+  "label": "1532"
  }
 ]

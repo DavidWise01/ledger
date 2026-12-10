@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>quipu · the archivist's cords · generative</title>
+<style>
+  body{margin:0;background:#2a2219;color:#efe4cf;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c8b89a}
+  button{font:inherit;background:#3a2f23;color:#efe4cf;border:1px solid #c9893f;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#e8a75a}
+  .eli5{border:2px solid #c9893f;border-radius:12px;padding:1rem 1.3rem;background:#352a1f;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#e8a75a} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c8b89a;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#9a8a6e;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="900" height="1300"></canvas>
+  <div class="bar"><button id="again">tie another record</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> long ago, in the mountains of South America, people kept their records without writing. They tied <b>knots in strings</b>. One long string across the top, lots of strings hanging down, and on each hanging string a few groups of knots. The group <b>nearest the top</b> counts hundreds, the <b>middle</b> group counts tens, and the group <b>at the bottom</b> counts ones. So a string with 1 knot up top, 4 in the middle and 7 at the bottom means <b>147</b>. This picture is a record like that: each hanging string is one fight, and its knots say how much damage was done. After drawing, the computer <b>counts the knots in its own picture</b>, works out the numbers, and checks that they match what it meant to tie. If one knot came undone, it would notice (it's tested). Press the button to tie a new record.</div>
+  <p class="story">The archivist did not trust paper. Paper burns, paper fades, paper can be rewritten by anyone with a pen. So when the arcade asked her to keep the record of every bout the planner fought, she went to the market and bought wool in the colours of the three of them: orange, green and blue. Each evening she tied one cord for each bout and hung it from the long cord over her desk: so many knots high for the hundreds, so many in the middle for the tens, so many low for the ones. The tactician laughed at her, until the night the machines lost their memory in a storm and the only record of the season was hanging over her desk, swaying a little in the draft. She read it back to them with her fingers, cord by cord, in the dark. Nobody laughed after that. They also noticed that her cords did not flatter anybody. The bad nights were tied just as tightly as the good ones.</p>
+  <div class="check" id="check"></div>
+  <div class="orn">ornament: the wool's twist, the pendant tassels, the parchment and the lettering are decoration; the measured part is every knot, read back as numbers</div>
+</div>
+<script>
+const W=900,H=1300,c=document.getElementById('c'),g=c.getContext('2d');
+function mix(s){ s=(s^61)^(s>>>16); s=(s+(s<<3))>>>0; s^=s>>>4; s=Math.imul(s,0x27d4eb2d)>>>0; s^=s>>>15; return s>>>0; }
+function rng(seed){ let a=mix(seed)||1; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const ZONES=[[250,370],[430,650],[720,940]], KN=7, STEP=22, WOOL=[[214,120,60],[70,160,110],[80,140,200],[200,170,110],[170,110,140]];
+function plan(seed){ const r=rng(seed), n=8+Math.floor(r()*5), vals=[], cords=[], gap=760/(n-1);
+  for(let k=0;k<n;k++){ vals.push(5+Math.floor(r()*195)); cords.push({x:Math.round(70+k*gap),col:WOOL[Math.floor(r()*WOOL.length)],ph:r()*6.28,amp:2+r()*3}); }
+  return {n,vals,cords}; }
+const xAt=(cd,y)=>cd.x+Math.sin(y/37+cd.ph)*cd.amp;
+function draw(seed,loose){ const P=plan(seed), orn=rng(seed^0x5bd1e995);   /* ornament is seeded too: same seed, same picture */
+  const bg=g.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#efe2c6'); bg.addColorStop(1,'#d9c49c'); g.fillStyle=bg; g.fillRect(0,0,W,H);
+  for(let i=0;i<1400;i++){ g.fillStyle=`rgba(120,90,50,${orn()*.05})`; g.fillRect(orn()*W,orn()*H,1+orn()*2,1); }   /* parchment grain (ornament, too faint to read as a knot) */
+  g.lineCap='round'; g.strokeStyle='#8a6a42'; g.lineWidth=12; g.beginPath(); g.moveTo(30,150); g.bezierCurveTo(300,128,600,172,870,148); g.stroke();
+  P.cords.forEach((cd,k)=>{ const col=`rgb(${cd.col})`; g.strokeStyle=col; g.lineWidth=6; g.beginPath(); for(let y=150;y<=1010;y+=4){ const x=xAt(cd,y); y===150?g.moveTo(x,y):g.lineTo(x,y); } g.stroke();
+    g.strokeStyle='rgba(255,255,255,.18)'; g.lineWidth=1; for(let y=160;y<1000;y+=9){ const x=xAt(cd,y); g.beginPath(); g.moveTo(x-3,y); g.lineTo(x+3,y+5); g.stroke(); }   /* the twist (ornament) */
+    for(let t=0;t<5;t++){ g.strokeStyle=col; g.lineWidth=2; g.beginPath(); g.moveTo(xAt(cd,1010),1010); g.lineTo(xAt(cd,1010)+(t-2)*4,1040+orn()*12); g.stroke(); }   /* tassel (ornament) */
+    const v=P.vals[k], digits=[Math.floor(v/100),Math.floor(v/10)%10,v%10]; const lz=digits[2]?2:digits[1]?1:0;   /* the known-bad unties a knot that exists */
+    digits.forEach((d,z)=>{ for(let i=0;i<d;i++){ if(loose&&k===2&&z===lz&&i===0) continue; const y=ZONES[z][0]+10+i*STEP, x=xAt(cd,y);
+      g.fillStyle='#2a1a0e'; g.beginPath(); g.ellipse(x,y,KN+1.5,KN,0,0,7); g.fill(); g.fillStyle='rgba(255,230,190,.25)'; g.beginPath(); g.ellipse(x-2,y-2,3,2,0,0,7); g.fill(); } }); });
+  g.fillStyle='#5a4128'; g.font='italic 30px Georgia'; g.textAlign='center'; g.fillText('the record of '+P.n+' bouts, in knots',W/2,1120);
+  g.font='14px ui-monospace,Menlo,monospace'; g.fillText('top: hundreds   ·   middle: tens   ·   bottom: ones',W/2,1160);
+  return P; }
+function read(P){ const d=g.getImageData(0,0,W,H).data, dark=(x,y)=>{ const o=(y*W+x)*4; return .3*d[o]+.59*d[o+1]+.11*d[o+2]<70; };
+  return P.cords.map(cd=>{ let v=0; ZONES.forEach(([y0,y1],z)=>{ let runs=0,inRun=false; for(let y=y0;y<y1;y++){ let hit=false; for(let x=cd.x-14;x<=cd.x+14;x++) if(dark(x,y)){ hit=true; break; } if(hit&&!inRun) runs++; inRun=hit; } v+=runs*[100,10,1][z]; }); return v; }); }
+function show(seed){ const P=draw(seed,false), got=read(P), ok=got.every((v,i)=>v===P.vals[i]);
+  window.print_={seed,ok,got,want:P.vals};
+  document.getElementById('seedlbl').textContent='seed '+seed;
+  const u=new URL(location.href); u.searchParams.set('seed',seed); document.getElementById('perma').href=u.href;
+  document.getElementById('check').textContent=`knots read back from the finished pixels: ${got.join(' · ')}  (tied: ${P.vals.join(' · ')}) · ${ok?'LIT':'DEAD'}`; }
+window.looseKnot=()=>{ const s=window.print_.seed, P=draw(s,true), got=read(P); show(s); return {got,want:P.vals}; };
+const q=new URLSearchParams(location.search), first=q.has('seed')?(+q.get('seed')|0):(Math.random()*1e6|0);
+show(first);
+document.getElementById('again').onclick=()=>{ let s; do{ s=Math.random()*1e6|0; }while(s===window.print_.seed); show(s); };
+</script>
+</body>
+</html>
