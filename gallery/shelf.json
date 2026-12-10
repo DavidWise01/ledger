@@ -213,5 +213,10 @@
   "page": "sashiko-three-threads.html",
   "seed": 1185,
   "label": "three threads"
+ },
+ {
+  "page": "lichtenberg-burned-oak.html",
+  "seed": 1752,
+  "label": "the strike"
  }
 ]
