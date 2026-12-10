@@ -28,6 +28,15 @@
   <div class="orn">ornament · labelled as ornament: the brass grain, the centre post, the stray grains, the bow and its rosin dust, the shading. The sand drawn from f(x,y) = cos(mπx)cos(nπy) − cos(nπx)cos(mπy), and its heaps counted along chosen scan lines on the finished pixels against the zero crossings that formula predicts, is the instrument. The formula is the textbook free-edge approximation, not an exact plate solution: AMBER as physics, LIT as a check of the drawing against the formula.</div>
 </div>
 
+<!-- ═══ v0+1 · 2026-12-10 · appended: the plate read down its columns too, and a known-bad that walks decoration onto the plate ═══ -->
+<div class="wrap" style="border-top:2px solid #c9a25a;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · read the other way</div>
+  <div class="bar"><button id="kbbow">known-bad: the bow drawn across the plate</button></div>
+  <div class="check" id="chk2">reading the columns…</div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> the sand pattern on this plate has a hidden mirror. Fold the square along the line from one corner to the other, and every sand line lands exactly on another sand line. So if the page slides its ruler <b>down</b> the plate instead of across, at the same distance from the edge, it must meet the heaps at exactly the same distances. That gives the page a second check for free, from the same picture. There's also a new trap: the page draws the violin bow lying right across the plate. The bow is only decoration, but its white hair looks like sand to the ruler. The page has to notice that something is in the way and complain, because decoration sitting where the measuring happens is exactly the mistake this page made on its first day.</div>
+  <div class="orn">ornament · labelled as ornament: nothing new is drawn on the plate. The columns, read on the finished pixels at the same distances as the rows and held to the same crossings (81 of 81, worst 3.01 px) (the pattern changes sign across the diagonal, so its still lines mirror), are the instrument. Measured first, on 2,746 heaps over 81 plates: the weighted centre is worst at 3.25 px, the raw centroid 3.18, a parabola on the peak 5.04. The spread is where the grains happen to land, not the method, so the method stays.</div>
+</div>
+
 <script>
 'use strict';
 const qs=new URLSearchParams(location.search);
@@ -79,6 +88,29 @@ window.knownBadMode=()=>{draw(PL.m+1,PL.n);const r=read();draw();return{caught:!
 document.getElementById('kb').onclick=()=>{const k=window.knownBadMode();document.getElementById('chk').innerHTML+=`<br>known-bad (sand drawn for mode (${PL.m+1}, ${PL.n}), read against (${PL.m}, ${PL.n})): ${k.lines} of ${PL.lines.length} lines disagree: ${k.caught?'caught':'NOT CAUGHT'}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+/* v0+1 · 2026-12-10 · columns: f(y,x) = -f(x,y), so the column at x = v meets the still lines at the same distances the row at y = v does */
+(()=>{
+'use strict';
+function readCols(){const d=x.getImageData(0,0,W,H).data,res=[];
+  for(const L of PL.lines){const x0=Math.round(P0+L.v*PS),col=new Float64Array(PS);
+    for(let i=0;i<PS;i++){const Y=P0+i;let c=0;for(let X=x0-2;X<=x0+2;X++){const k=(Y*W+X)*4;if((d[k]+d[k+1]+d[k+2])/3>165&&d[k]-d[k+2]<60)c++;}col[i]=c;}
+    const sm=new Float64Array(PS);for(let i=0;i<PS;i++){let s=0,c=0;for(let j=-3;j<=3;j++)if(i+j>=0&&i+j<PS){s+=col[i+j];c++;}sm[i]=s/c;}
+    const lo=Math.round(.025*PS),hi=Math.round(.975*PS);let mx=0;for(let i=lo;i<hi;i++)mx=Math.max(mx,sm[i]);const fl=Math.max(.6,mx/3),heaps=[];
+    for(let i=lo;i<hi;i++){if(sm[i]>fl){let s=0,w=0;while(i<hi&&sm[i]>fl){s+=sm[i]*i;w+=sm[i];i++;}heaps.push(s/w/PS);}}
+    for(let k=heaps.length-1;k>0;k--)if((heaps[k]-heaps[k-1])*PS<15){heaps[k-1]=(heaps[k-1]+heaps[k])/2;heaps.splice(k,1);}
+    const want=L.cs.map(c=>c.u),match=heaps.length===want.length&&want.every((u,k)=>Math.abs(heaps[k]-u)*PS<=4);
+    res.push({v:+L.v.toFixed(3),want:want.length,got:heaps.length,match,off:heaps.length===want.length?Math.max(...want.map((u,k)=>Math.abs(heaps[k]-u)*PS)):Infinity});}
+  return res;}
+function report2(){const r=readCols(),ok=r.every(l=>l.match);window.chladni2={seed,ok,lines:r.length,worst:+Math.max(...r.map(l=>l.off)).toFixed(2)};
+  document.getElementById('chk2').innerHTML=`<b>the same plate read down its columns:</b> heaps ${r.map(l=>l.got+'/'+l.want).join(' · ')}; worst ${window.chladni2.worst} px (bar 4 px). ${ok?'The mirror holds.':'MISMATCH.'}`;}
+const run0=run;run=function(){run0();report2();};report2();
+/* known-bad: the bow lies across the plate's right side, top to bottom; both readings must object */
+window.knownBadBow=()=>{draw();x.save();x.fillStyle='#3b2412';x.fillRect(P0+PS-70,P0,9,PS);x.fillStyle='#e8e0cc';x.fillRect(P0+PS-75,P0,3,PS);x.restore();
+  const rows=read(),cols=readCols();draw();return{rowsCaught:!rows.every(l=>l.match),colsCaught:!cols.every(l=>l.match),caught:!rows.every(l=>l.match)};};
+document.getElementById('kbbow').onclick=()=>{const k=window.knownBadBow();document.getElementById('chk2').innerHTML+=`<br>known-bad (the bow drawn across the plate): rows ${k.rowsCaught?'object':'stay SILENT'}, columns ${k.colsCaught?'object':'stay silent'}; ${k.caught?'caught':'NOT CAUGHT'}. (A bow running down the plate lies along the columns, between them, so the columns mostly can't see it: measured, 16 of 81. The rows cross it, so the rows carry this check: 81 of 81.)`;};
+})();
 </script>
 </body>
 </html>

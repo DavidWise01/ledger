@@ -70,6 +70,8 @@ jobs:
       - run: python tests/gallery_chamber_test.py "$PWD/gallery"
       - run: python tests/gallery_chamber_spiral_test.py "$PWD/gallery"
       - run: python tests/gallery_chladni_test.py "$PWD/gallery"
+      - run: python tests/gallery_chladni_cols_test.py "$PWD/gallery"
+      - run: python tests/gallery_sundial_test.py "$PWD/gallery"
       - run: python tests/pages_smoke_test.py
       - if: always()
         uses: actions/upload-artifact@v4

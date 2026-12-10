@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>garden sundial · verdigris in raking light · generative</title>
+<style>
+  body{margin:0;background:radial-gradient(ellipse at 40% 20%,#2c3a2c,#0e130f 72%);color:#e6eadf;font-family:"Palatino Linotype",Palatino,Georgia,serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c3cbb8}
+  button{font:inherit;background:#18221a;color:#e6eadf;border:1px solid #8fb39a;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#b8dcae}
+  .eli5{border:2px solid #8fb39a;border-radius:12px;padding:1rem 1.3rem;background:#141c16;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#cfe8b9} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c3cbb8;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#7f8b7a;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="900" height="900"></canvas>
+  <div class="bar"><button id="again">another afternoon</button><button id="kbl">known-bad: dial cut for the wrong latitude</button><button id="kbt">known-bad: shadow cast an hour late</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> a sundial is a clock that uses a shadow. A flat metal plate lies in the garden, and a thin fin of metal stands up on it, pointing north and tilted up at just the right slope. As the sun crosses the sky, the fin's shadow swings around the plate like a clock hand, and lines carved in the plate tell you the hour. The tricky part is that the lines are <b>not</b> evenly spaced: they bunch up near noon and spread out toward morning and evening, and how much they bunch depends on how far north you live. So a sundial made for one town tells the wrong time in a town far away. This page makes a sundial for a pretend town, then checks it two ways by looking at the picture. First it measures the angle of every carved line and compares it to the rule for that town. Then it finds the edge of the shadow and checks that it lies on the line for the time the page says it is. If the dial were cut for the wrong town, or the shadow fell an hour late, the page would notice and say so.
+    <p class="story">The dial had been on its stone pillar at the end of the vegetable garden for so long that nobody in the family remembered it arriving. It was bronze, gone green and powdery the way old bronze does when it lives outdoors, except along the fin, where generations of children had run their fingers and worn it back to a dull gold. Around the rim, in letters you had to lean in to read, ran a line of Latin that the grandmother translated differently depending on her mood. In summer the beans grew up the pillar's side and had to be cut back so the dial could see the sky. Her grandson, who was nine that year and had been given a watch for his birthday, spent a whole afternoon comparing the two and came in furious: the sundial was wrong, it was twenty minutes slow, and then later it was eleven minutes fast. She sat him down at the kitchen table and drew him the sun's path on the back of an envelope. She showed him that the dial kept the sun's own time, which runs fast and slow through the year, while his watch kept a tidy average that the whole country had agreed on, and that the dial had never once been wrong about the sun. He didn't believe her. So she took him out at noon, the dial's noon, when the fin's shadow sank to nothing and lay straight along the line marked XII, and had him hold his hand flat over the plate. His hand cast no shadow ahead of it or behind, only straight down toward the north, and he went quiet. Then he went inside and set his watch by the dial, which was wrong in the other direction, and the grandmother decided that was a lesson for another day.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the stone, the leaves, the verdigris bloom, the worn gold on the fin, the numerals, the motto, the lichen (kept to the rim, outside the bands the reader reads). Each engraved hour line's angle on the finished pixels against atan(sin φ · tan 15°h), and the shadow's far edge against the hour line for the printed solar time, are the instrument. The geometry was checked in Node first: on 1,400 latitude, season and hour cases the gnomon's shadow edge lies on the hour-line formula to 1e-14°.</div>
+</div>
+
+<script>
+'use strict';
+const qs=new URLSearchParams(location.search);
+let seed=+(qs.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const cv=document.getElementById('c'),x=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height,DEG=Math.PI/180;
+const RX=450,RY=560,RIM=300,CX=450,CY=470,GD=150;   // line root, dial centre and radius, gnomon length along the noon line (px)
+const BAND=[175,225];                                // hour lines read in this ring round the root; nothing else is drawn in it but lines and shadow
+const hourAng=(phi,h)=>Math.atan(Math.sin(phi*DEG)*Math.tan(15*(h-12)*DEG))/DEG;   // from the noon line, + toward east (right)
+let PL;
+function sunVec(phi,dec,Hdeg){const p=phi*DEG,d=dec*DEG,h=Hdeg*DEG;return[-Math.cos(d)*Math.sin(h),Math.sin(d)*Math.cos(p)-Math.cos(d)*Math.cos(h)*Math.sin(p),Math.sin(d)*Math.sin(p)+Math.cos(d)*Math.cos(h)*Math.cos(p)];}
+function shadowTip(phi,dec,Hdeg){const s=sunVec(phi,dec,Hdeg),z=GD*Math.tan(phi*DEG);return{E:-s[0]*z/s[2],N:GD-s[1]*z/s[2],alt:Math.asin(s[2])/DEG};}
+function plan(){const R=rng(seed);for(let t=0;t<500;t++){const phi=30+R()*28,dec=-20+R()*40,sgn=R()<.5?-1:1,Hd=sgn*(22+R()*45);
+    const T=shadowTip(phi,dec,Hd);if(T.alt<18)continue;const th=hourAng(phi,12+Hd/15),L=Math.hypot(T.E,T.N);if(L>380||L<90)continue;
+    const per=Math.abs(GD*T.E)/Math.hypot(T.E,T.N-GD);if(per<95)continue;                                   // the shadow triangle must reach past the inner band
+    if([...Array(13)].some((_,k)=>Math.abs(hourAng(phi,6+k)-th)<4&&k!==6))continue;                          // the shadow edge stays 4° clear of every engraved line, so no line sits on the 3° margin
+    return{phi,dec,Hd,th,T,per,R};}return null;}
+const toXY=(E,N)=>[RX+E,RY-N];
+function draw(o){o=o||{};const R=rng(seed^0x2a2a),phi=o.phi??PL.phi,Hd=o.Hd??PL.Hd,T=shadowTip(PL.phi,PL.dec,Hd);
+  const bg=x.createRadialGradient(W*.4,H*.25,40,W/2,H/2,W*.8);bg.addColorStop(0,'#5d5a4c');bg.addColorStop(1,'#26261f');x.fillStyle=bg;x.fillRect(0,0,W,H);   // stone pillar top (ornament)
+  for(let i=0;i<40;i++){const a=R()*7,rr=RIM+20+R()*120,u=CX+Math.cos(a)*rr,v=CY+Math.sin(a)*rr;x.fillStyle=`rgba(${60+R()*40|0},${100+R()*60|0},${50+R()*30|0},.55)`;x.beginPath();x.ellipse(u,v,14+R()*22,6+R()*9,R()*3,0,7);x.fill();}   // bean leaves (ornament)
+  x.save();x.beginPath();x.arc(CX,CY,RIM,0,7);x.clip();
+  const g=x.createRadialGradient(CX-80,CY-90,30,CX,CY,RIM);g.addColorStop(0,'#78a58c');g.addColorStop(.6,'#5d8f77');g.addColorStop(1,'#46705c');x.fillStyle=g;x.fillRect(CX-RIM,CY-RIM,2*RIM,2*RIM);
+  for(let i=0;i<5000;i++){const a=R()*7,rr=Math.sqrt(R())*RIM;x.fillStyle=`rgba(${140+R()*60|0},${190+R()*40|0},${160+R()*40|0},.10)`;x.fillRect(CX+Math.cos(a)*rr,CY+Math.sin(a)*rr,2,2);}   // verdigris bloom (ornament, faint)
+  /* engraved hour lines 6..18 from the root to the rim */
+  x.strokeStyle='#22301f';x.lineWidth=2.2;x.lineCap='round';
+  for(let h=6;h<=18;h++){const a=hourAng(phi,h)*DEG,[u,v]=toXY(Math.sin(a)*600,Math.cos(a)*600);x.beginPath();x.moveTo(RX,RY);x.lineTo(u,v);x.stroke();}
+  /* the shadow: triangle root, gnomon foot, shadow of the tip */
+  const [fx,fy]=toXY(0,GD),[tx,ty]=toXY(T.E,T.N);x.fillStyle='rgba(12,22,16,.55)';x.beginPath();x.moveTo(RX,RY);x.lineTo(fx,fy);x.lineTo(tx,ty);x.closePath();x.fill();
+  /* numerals and motto near the rim (ornament, outside the read band) */
+  x.fillStyle='#e9dcae';x.font='bold 22px "Palatino Linotype",Georgia,serif';x.textAlign='center';x.textBaseline='middle';
+  const RN=['VI','VII','VIII','IX','X','XI','XII','I','II','III','IV','V','VI'];
+  for(let h=6;h<=18;h++){const a=hourAng(phi,h)*DEG,dir=[Math.sin(a),Math.cos(a)];let lo=0,hi=700;for(let k=0;k<30;k++){const m=(lo+hi)/2,[u,v]=toXY(dir[0]*m,dir[1]*m);if(Math.hypot(u-CX,v-CY)<RIM-32)lo=m;else hi=m;}const [u,v]=toXY(dir[0]*lo,dir[1]*lo);x.fillText(RN[h-6],u,v);}
+  x.font='italic 13px "Palatino Linotype",Georgia,serif';x.fillStyle='rgba(233,220,174,.8)';x.fillText('HORAS NON NUMERO NISI SERENAS',CX,CY+RIM-46);
+  for(let i=0;i<70;i++){const a=R()*7,rr=RIM-6-R()*14;x.fillStyle=`rgba(${200+R()*40|0},${200+R()*30|0},${110+R()*40|0},.6)`;x.beginPath();x.arc(CX+Math.cos(a)*rr,CY+Math.sin(a)*rr,1.5+R()*3,0,7);x.fill();}   // lichen, rim only (ornament)
+  x.restore();
+  x.strokeStyle='#33503f';x.lineWidth=10;x.beginPath();x.arc(CX,CY,RIM,0,7);x.stroke();
+  /* the gnomon seen from above: a thin worn-gold strip on the noon line */
+  x.fillStyle='#b99a52';x.fillRect(RX-3,fy,6,RY-fy);x.fillStyle='#e8cf8a';x.fillRect(RX-1,fy,2,RY-fy);
+  x.fillStyle='rgba(230,234,223,.9)';x.font='14px ui-monospace,Menlo,monospace';x.textAlign='left';
+  const hh=12+PL.Hd/15,mm=Math.round((hh%1)*60);x.fillText(`latitude ${phi.toFixed(1)}° · solar time ${Math.floor(hh)}:${String(mm).padStart(2,'0')} · sun altitude ${shadowTip(PL.phi,PL.dec,PL.Hd).alt.toFixed(0)}°`,24,H-20);}
+/* READER · polar resample round the line root (bilinear), darkness by angle; hour lines: dark spikes in BAND, merged within 2°;
+   shadow: brightness by angle in an inner band, from the gnomon outward until it rises through halfway between shadow and lit plate */
+function polar(d,r0,r1){const prof=new Float64Array(1801);for(let k=0;k<=1800;k++){const a=(-90+k*0.1)*DEG;let s=0,c=0;for(let r=r0;r<=r1;r+=1){const X=RX+Math.sin(a)*r,Y=RY-Math.cos(a)*r,i0=X|0,j0=Y|0,fx=X-i0,fy=Y-j0;
+      const px=(i,j)=>{const q=(j*W+i)*4;return(d[q]+d[q+1]+d[q+2])/3;};s+=px(i0,j0)*(1-fx)*(1-fy)+px(i0+1,j0)*fx*(1-fy)+px(i0,j0+1)*(1-fx)*fy+px(i0+1,j0+1)*fx*fy;c++;}prof[k]=s/c;}return prof;}
+function read(){const d=x.getImageData(0,0,W,H).data;
+  const p=polar(d,BAND[0],BAND[1]),srt=[...p].sort((a,b)=>a-b),lit=srt[900],lines=[];
+  for(let k=2;k<=1798;k++){if(p[k]<lit-25&&p[k]<=p[k-1]&&p[k]<=p[k+1]&&p[k]<=p[k-2]&&p[k]<=p[k+2]){let a=0,w=0;for(let j=-8;j<=8;j++){const q=k+j;if(q<0||q>1800)continue;const dk=Math.max(0,lit-p[q]);a+=dk*(q*0.1-90);w+=dk;}const ang=a/w;if(!lines.length||ang-lines[lines.length-1]>2)lines.push(ang);}}
+  const r1=Math.min(130,PL.per*0.8),q=polar(d,60,r1),sm0=q.map((_,k)=>{let s=0,c=0;for(let j=-5;j<=5;j++)if(k+j>=0&&k+j<=1800){s+=q[k+j];c++;}return s/c;});
+  const win=(A,f)=>A.map((_,k)=>{let v=A[k];for(let j=-25;j<=25;j++)if(k+j>=0&&k+j<=1800)v=f(v,A[k+j]);return v;}),sm=win(win(sm0,Math.max),Math.min);   /* closing over ±2.5°: fills the thin engraved lines, keeps the wide shadow and its edges */
+  const ord=[...sm].sort((a,b)=>a-b),mid=(ord[900]+ord[20])/2,sg=PL.th>0?1:-1;let k=900+sg*50;while(k>0&&k<1800&&sm[k]<mid)k+=sg;
+  const edge=(k-sg*(sm[k]-mid)/(sm[k]-sm[k-sg]))*0.1-90;
+  return{lines,edge};}
+const BAR_L=0.6,BAR_S=1.5;
+function judge(r,phi){const want=[];for(let h=6;h<=18;h++){const a=hourAng(phi,h);if(a>Math.min(PL.th,0)-3&&a<Math.max(PL.th,0)+3)continue;want.push(a);}   // lines inside the shadow wedge (or under the gnomon) are hidden: not asked for
+  const got=r.lines.filter(a=>!(a>Math.min(PL.th,0)-3&&a<Math.max(PL.th,0)+3)&&a>-89.5&&a<89.5),wantIn=want.filter(a=>a>-89.5&&a<89.5);
+  const lineErr=got.length===wantIn.length?Math.max(0,...wantIn.map((a,i)=>Math.abs(got[i]-a))):Infinity,shErr=Math.abs(r.edge-PL.th);
+  return{lineOk:lineErr<=BAR_L,lineErr,shOk:shErr<=BAR_S,shErr,n:wantIn.length,got:got.length};}
+function run(){document.getElementById('seedlbl').textContent='afternoon '+seed;document.getElementById('perma').href='?seed='+seed;PL=plan();draw();const r=read(),j=judge(r,PL.phi);
+  window.sundial={seed,phi:+PL.phi.toFixed(2),Hd:+PL.Hd.toFixed(2),th:+PL.th.toFixed(2),edge:+r.edge.toFixed(2),lines:j.got,want:j.n,lineErr:+j.lineErr.toFixed(3),shErr:+j.shErr.toFixed(3),ok:j.lineOk&&j.shOk};
+  document.getElementById('chk').innerHTML=`<b>reading the finished dial:</b> ${j.got} engraved lines found where the rule for ${PL.phi.toFixed(1)}° expects ${j.n} (the ±90° lines and those under the shadow are not asked for); worst line ${j.lineErr.toFixed(2)}° off (bar ${BAR_L}°). Shadow edge at ${r.edge.toFixed(2)}°, the ${(12+PL.Hd/15).toFixed(2)} h line is at ${PL.th.toFixed(2)}°: ${j.shErr.toFixed(2)}° apart (bar ${BAR_S}°). ${window.sundial.ok?'The dial is cut for its town and the shadow tells its time.':'MISMATCH.'}`;}
+window.knownBadLat=()=>{draw({phi:PL.phi+12});const j=judge(read(),PL.phi);draw();return{caught:!j.lineOk,err:j.lineErr};};
+window.knownBadHour=()=>{draw({Hd:PL.Hd+15});const j=judge(read(),PL.phi);draw();return{caught:!j.shOk,err:j.shErr};};
+document.getElementById('kbl').onclick=()=>{const k=knownBadLat();document.getElementById('chk').innerHTML+=`<br>known-bad (lines cut for ${(PL.phi+12).toFixed(1)}°, read against ${PL.phi.toFixed(1)}°): worst line ${isFinite(k.err)?k.err.toFixed(2)+'°':'count differs'}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('kbt').onclick=()=>{const k=knownBadHour();document.getElementById('chk').innerHTML+=`<br>known-bad (shadow cast an hour later than the label): edge ${k.err.toFixed(2)}° off: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

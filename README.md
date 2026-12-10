@@ -597,3 +597,24 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
 - `ads/2026-12-10-where-the-plate-holds-still.html`: this turn's print ad.
 - A pass/fail history page was NOT built: Pages can't read CI artifacts, and letting CI commit history back needs write permission, a setting only the
   owner can change.
+
+---
+
+## v0+52 · 2026-12-10 · the Chladni plate read the other way (appended)
+
+- Measured first, on 2,746 heaps over 81 plates: weighted centre worst 3.25 px, raw centroid 3.18, a parabola on the peak 5.04. The spread comes from
+  where the grains land, not the method, so the method stays and the 0.75 px margin stays stated. (Recommended fix retracted: DEAD.)
+- `gallery/chladni-plate-sand.html` v0+1: the same plate read down its columns. The pattern changes sign across the diagonal, so its still lines mirror,
+  and the column at x = v must meet them where the row at y = v does: 81 of 81, worst 3.01 px. Known-bad: the bow drawn across the plate, caught by the
+  rows 81/81. The columns catch it only 16/81, because a bow running down the plate lies between them; stated on the page.
+- The bubble chamber at 18 px spacing (v0+2) was NOT built this turn: v0's plan, reader and canvas are tangled together, and appending a second
+  version without touching the frozen one costs an estimated 6 to 8 calls for a change nobody has asked to see yet.
+
+## v0+53 · 2026-12-10 · never once wrong about the sun, a garden sundial (appended)
+
+- `gallery/sundial-verdigris-garden.html`: a horizontal bronze sundial for a seeded latitude, with the gnomon's shadow at a seeded solar time.
+  Geometry checked in Node first: on 1,400 cases the shadow of the gnomon's sloping edge lies on the hour line atan(sin φ · tan 15°h) to 1e-14°.
+  The self-check reads the finished pixels by angle round the line root: every visible hour line within 0.22° (bar 0.6°), the shadow's far edge within
+  0.54° of its hour (bar 1.5°), on 61 of 61 afternoons. Known-bads, each 61/61: the dial cut for a latitude 12° further north; the shadow an hour late.
+  Three readers died first (graveyard/025.md).
+- `ads/2026-12-10-never-once-wrong-about-the-sun.html`: this turn's print ad.

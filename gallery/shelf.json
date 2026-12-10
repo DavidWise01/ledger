@@ -193,5 +193,10 @@
   "page": "chladni-plate-sand.html",
   "seed": 1921,
   "label": "the plate"
+ },
+ {
+  "page": "sundial-verdigris-garden.html",
+  "seed": 1652,
+  "label": "the dial"
  }
 ]
