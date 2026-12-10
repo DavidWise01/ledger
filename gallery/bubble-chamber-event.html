@@ -27,6 +27,16 @@
   <div class="check" id="chk">checking…</div>
   <div class="orn">ornament · labelled as ornament: the film grain, the fiducial crosses, the chamber window, the passing beam tracks, the bubble jitter. Each outgoing track's radius and curl, fitted to its bubbles on the finished pixels, against r = p / (qB) and the sign of its charge, is the instrument. Measured on 61 frames: radii within 2.2% (bar 3%): a thin margin, stated. Most frames carry three tracks, because the plan keeps every track (and both known-bad versions of one) 24 px clear of the others.</div>
 </div>
+<!-- ═══ v0+1 · 2026-12-10 · appended: an electron that loses energy and spirals in, beside a pion that doesn't ═══ -->
+<div class="wrap" style="border-top:2px solid #d9a441;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · the track that tightens</div>
+  <canvas id="c2" width="1000" height="700"></canvas>
+  <div class="bar"><button id="kbe">known-bad: the electron drawn without losing energy</button><button id="kbpi">known-bad: the pion drawn spiralling</button></div>
+  <div class="check" id="chk2">checking the spiral…</div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> a light particle called an <b>electron</b> loses its energy quickly as it pushes through the liquid. With less energy its circle gets smaller and smaller, so its trail winds inward like a snail shell. A heavier particle, like a <b>pion</b>, hardly slows down over the same distance, so its trail stays one smooth circle. That's how the scanners told them apart at a glance. The page checks it the same way: it measures how big a circle the start of each trail makes, then how big a circle the end makes. The electron's end circle must be much smaller than its start; the pion's must be about the same. If the picture showed an electron that didn't wind in, or a pion that did, the page would catch it.</div>
+  <div class="orn">ornament · labelled as ornament: the grain and the window. Each track's radius over the first half of its length and over the second half (a circle through three smoothed points in each half, the trail split into two separate strings of bubbles and measured along the film, on the finished pixels), and their ratio, are the instrument. Measured on 61 frames: electron within 0.013 of the model's 0.66, pion within 0.05 of 1 (bar 0.15); both known-bads caught 61/61. Spacing measured for v0 (20 frames each): 24 px gives 3.15 tracks a frame, worst 1.4%; 18 px gives 3.95, worst 1.5%; 14 px gives 4.55, worst 2.5% (too close to the 3% bar). v0 stays frozen at 24. The energy-loss model (momentum falling in proportion to path length) is a simplification, stamped AMBER.</div>
+</div>
+
 <script>
 'use strict';
 const q=new URLSearchParams(location.search);
@@ -91,6 +101,52 @@ document.getElementById('kbq').onclick=()=>{const k=window.knownBadFlip();docume
 document.getElementById('kbp').onclick=()=>{const k=window.knownBadDouble();document.getElementById('chk').innerHTML+=`<br>known-bad (track ${k.name}'s momentum doubled, read, then redrawn): tracks flagged: ${k.wrong.join(', ')||'none'}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+/* v0+1 · 2026-12-10 · an electron (momentum falling along its path) and a pion (steady); end radius / start radius read from the film */
+(()=>{
+'use strict';
+const cv=document.getElementById('c2'),z=cv.getContext('2d'),W2=cv.width,H2=cv.height,V2=[W2/2,H2/2];
+let T2;
+function plan2(){const Rr=rng(seed+31),rr2=(a,b)=>a+(b-a)*Rr(),q=Rr()<.5?1:-1;return{q,e:{th:q*rr2(.08,.3),q,p0:rr2(.35,.5),L:520,S:900},pi:{th:Math.PI+q*rr2(.08,.3),q,p0:rr2(.35,.5),L:330,S:1e9}};}   /* each leaves already tilted toward the side it curls into */   /* same charge, opposite directions: one curls wholly below the vertex, the other wholly above */   /* electron loses 520/900 of its momentum by the end; pion none */
+function path(t){const pts=[];let x=V2[0],y=V2[1],h=t.th;for(let s=0;s<=t.L;s+=1){const p=t.p0*(1-s/t.S),r=K*p/B;h+=t.q/r;x+=Math.cos(h);y+=Math.sin(h);if(s%3===0)pts.push([x,y]);}return pts;}
+function draw2(opts){opts=opts||{};T2=plan2();const G=rng(seed^0x77);z.fillStyle='#101214';z.fillRect(0,0,W2,H2);const im=z.getImageData(0,0,W2,H2);for(let i=0;i<im.data.length;i+=4){const n=(G()-.5)*14;im.data[i]+=n;im.data[i+1]+=n;im.data[i+2]+=n;}z.putImageData(im,0,0);
+  z.strokeStyle='rgba(217,164,65,.35)';z.lineWidth=2;z.beginPath();z.ellipse(W2/2,H2/2,W2/2-12,H2/2-12,0,0,7);z.stroke();
+  const e={...T2.e},pi={...T2.pi};if(opts.noLoss)e.S=1e9;if(opts.piLoss)pi.S=600;
+  [e,pi].forEach(t=>path(t).forEach(([u,v])=>{if(G()<.93){z.fillStyle=`rgba(236,236,232,${.75+.25*G()})`;z.beginPath();z.arc(u,v,1.3+.8*G(),0,7);z.fill();}}));
+  z.fillStyle='rgba(255,250,235,.9)';z.beginPath();z.arc(V2[0],V2[1],4,0,7);z.fill();
+  z.fillStyle='rgba(217,164,65,.92)';z.font='13px ui-monospace,Menlo,monospace';z.fillText(`e: electron, loses energy · π: pion, steady · B = ${B} T`,30,H2-24);}
+/* READER · bubbles outside 30 px of the vertex, split into the two separate strings of bubbles (the longer string is the electron), ordered by distance along the film from
+   the vertex, then a geometric circle fitted to the first and the last quarter of each track */
+function fit(P){let cx=P.reduce((a,p)=>a+p[0],0)/P.length,cy=P.reduce((a,p)=>a+p[1],0)/P.length,rad=50;
+  const a=P[0],m=P[P.length>>1],b=P[P.length-1],D=2*(a[0]*(m[1]-b[1])+m[0]*(b[1]-a[1])+b[0]*(a[1]-m[1]));if(Math.abs(D)>1e-6){cx=((a[0]**2+a[1]**2)*(m[1]-b[1])+(m[0]**2+m[1]**2)*(b[1]-a[1])+(b[0]**2+b[1]**2)*(a[1]-m[1]))/D;cy=((a[0]**2+a[1]**2)*(b[0]-m[0])+(m[0]**2+m[1]**2)*(a[0]-b[0])+(b[0]**2+b[1]**2)*(m[0]-a[0]))/D;rad=Math.hypot(a[0]-cx,a[1]-cy);}
+  const det=M=>M[0][0]*(M[1][1]*M[2][2]-M[1][2]*M[2][1])-M[0][1]*(M[1][0]*M[2][2]-M[1][2]*M[2][0])+M[0][2]*(M[1][0]*M[2][1]-M[1][1]*M[2][0]);
+  for(let it=0;it<40;it++){const A=[[0,0,0],[0,0,0],[0,0,0]],g=[0,0,0];P.forEach(([u,v])=>{const dd=Math.hypot(u-cx,v-cy)||1e-9,res=dd-rad,J=[(cx-u)/dd,(cy-v)/dd,-1];for(let i=0;i<3;i++){g[i]+=J[i]*res;for(let j=0;j<3;j++)A[i][j]+=J[i]*J[j];}});
+    const D0=det(A),st=[0,1,2].map(k=>det(A.map((row,i)=>row.map((v,j)=>j===k?-g[i]:v)))/D0);cx+=st[0];cy+=st[1];rad+=st[2];if(Math.abs(st[2])<1e-4)break;}return rad;}
+function read2(){const d=z.getImageData(0,0,W2,H2).data,side={all:[]};
+  for(let y=0;y<H2;y++)for(let X=0;X<W2;X++){const i=(y*W2+X)*4,r=d[i],b=d[i+2];if((r+d[i+1]+b)/3>150&&Math.abs(r-b)<30&&Math.hypot(X-V2[0],y-V2[1])>30)side.all.push([X,y]);}
+  const geo=P=>{const g=new Map(),key=(x,y)=>((x/14|0)<<12)|(y/14|0);P.forEach((p,i)=>{const k=key(p[0],p[1]);if(!g.has(k))g.set(k,[]);g.get(k).push(i);});
+    let s0=0,bd=1e9;P.forEach((p,i)=>{const dd=Math.hypot(p[0]-V2[0],p[1]-V2[1]);if(dd<bd){bd=dd;s0=i;}});
+    const D=new Float64Array(P.length).fill(Infinity),done=new Uint8Array(P.length);D[s0]=0;const Q=[[0,s0]];
+    while(Q.length){let m=0;for(let i=1;i<Q.length;i++)if(Q[i][0]<Q[m][0])m=i;const[dc,u]=Q[m];Q[m]=Q[Q.length-1];Q.pop();if(done[u])continue;done[u]=1;const[x,y]=P[u];
+      for(let gx=-1;gx<=1;gx++)for(let gy=-1;gy<=1;gy++){const L=g.get((((x/14|0)+gx)<<12)|((y/14|0)+gy));if(!L)continue;for(const v of L){if(done[v])continue;const w=Math.hypot(P[v][0]-x,P[v][1]-y);if(w<=14&&dc+w<D[v]){D[v]=dc+w;Q.push([D[v],v]);}}}}
+    return D;};   /* distance along the film from the bubble nearest the vertex, hopping at most 14 px (so two or three missing bubbles in a row don't cut the trail): arc length, however wide the trail */
+  const A0=side.all.filter((_,i)=>i%2===0),D0=geo(A0),T1=A0.filter((_,i)=>D0[i]<Infinity),T2r=A0.filter((_,i)=>D0[i]===Infinity);
+  const len=P=>{if(P.length<12)return 0;const D=geo(P);let m=0;D.forEach(v=>{if(v<Infinity&&v>m)m=v;});return m;},[eP,piP]=len(T1)>=len(T2r)?[T1,T2r]:[T2r,T1];   /* the two trails are two separate strings of bubbles; the longer one is the electron */
+  const res={};for(const[k,P]of[['e',eP],['pi',piP]]){if(P.length<12){res[k]={r0:NaN,r1:NaN,ratio:NaN,n:P.length};continue;}const D=geo(P);let Lm=0;D.forEach(v=>{if(v<Infinity&&v>Lm)Lm=v;});
+    const C=f=>{const t=f*Lm;let S=[];for(let w=6;S.length<4&&w<=30;w+=6)S=P.filter((_,i)=>Math.abs(D[i]-t)<=w);return[S.reduce((a,p)=>a+p[0],0)/S.length,S.reduce((a,p)=>a+p[1],0)/S.length];};
+    const circ=(a,b,c)=>{const A=Math.hypot(b[0]-c[0],b[1]-c[1]),Bb=Math.hypot(a[0]-c[0],a[1]-c[1]),Cc=Math.hypot(a[0]-b[0],a[1]-b[1]),ar=Math.abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))/2;return A*Bb*Cc/(4*ar);};
+    const r0=circ(C(.02),C(.25),C(.48)),r1=circ(C(.52),C(.75),C(.98));res[k]={r0,r1,ratio:r1/r0,n:P.length,Lm};}return res;}   /* circumradius through three smoothed points at 2, 25, 48 % of the track's length along the film, and at 52, 75, 98 %: wide chords, so a gentle pion arc still has a sagitta the reader can see */   /* circumradius through three smoothed points at 2, 12.5, 23 % of the track and at 77, 87.5, 98 % */
+const want=t=>(1-.75*t.L/t.S)/(1-.25*t.L/t.S);                                                                                                        /* radius at 75 % of the path over radius at 25 %, from the model: about 0.66 for the electron, 1 for the pion */
+function report2(){draw2();const r=read2(),we=want(T2.e),wp=want(T2.pi);
+  const okE=Math.abs(r.e.ratio-we)<=.15,okP=Math.abs(r.pi.ratio-wp)<=.15;window.chamber2={seed,e:+r.e.ratio.toFixed(3),eWant:+we.toFixed(3),pi:+r.pi.ratio.toFixed(3),ok:okE&&okP};
+  document.getElementById('chk2').innerHTML=`<b>the two tracks, from the finished film:</b> electron end/start radius <b>${r.e.ratio.toFixed(2)}</b> (model ${we.toFixed(2)}: it winds in) · pion <b>${r.pi.ratio.toFixed(2)}</b> (model 1.00: steady). ${window.chamber2.ok?'Each track behaves as its particle should.':'MISMATCH.'}`;}
+const run0=run;run=function(){run0();report2();};report2();
+window.knownBadNoLoss=()=>{draw2({noLoss:true});const r=read2();draw2();return{eRatio:r.e.ratio,caught:Math.abs(r.e.ratio-want(T2.e))>.15};};
+window.knownBadPiLoss=()=>{draw2({piLoss:true});const r=read2();draw2();return{piRatio:r.pi.ratio,caught:Math.abs(r.pi.ratio-1)>.15};};
+document.getElementById('kbe').onclick=()=>{const k=window.knownBadNoLoss();document.getElementById('chk2').innerHTML+=`<br>known-bad (electron drawn at constant momentum): its end/start ratio reads ${k.eRatio.toFixed(2)}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('kbpi').onclick=()=>{const k=window.knownBadPiLoss();document.getElementById('chk2').innerHTML+=`<br>known-bad (pion drawn losing energy): its ratio reads ${k.piRatio.toFixed(2)}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+})();
 </script>
 </body>
 </html>

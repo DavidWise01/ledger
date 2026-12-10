@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chladni plate · sand on the still lines · generative</title>
+<style>
+  body{margin:0;background:radial-gradient(ellipse at 50% 30%,#2a2118,#0f0c09 70%);color:#ece3d2;font-family:"Iowan Old Style",Georgia,serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 18px 50px rgba(0,0,0,.75)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c9bda6}
+  button{font:inherit;background:#221b14;color:#ece3d2;border:1px solid #c9a25a;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#e6c27a}
+  .eli5{border:2px solid #c9a25a;border-radius:12px;padding:1rem 1.3rem;background:#1b1611;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#f0d08e} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c9bda6;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8f8573;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="900" height="900"></canvas>
+  <div class="bar"><button id="again">bow it again</button><button id="kb">known-bad: the plate drawn one mode up</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> take a flat metal plate, hold it still at the middle, sprinkle sand on it, and rub the edge with a violin bow. The plate starts to hum, and while it hums, most of it is shaking up and down very fast. But some lines on the plate don't move at all. The sand gets bounced off the shaking parts and slides until it lands somewhere quiet, so after a few seconds all the sand is sitting on the still lines, and you can see a pattern that was hiding in the sound. A different note gives a different pattern. The page draws the plate from a rule that says exactly where the still lines are for the note it picked. Then it checks its own drawing the way you could with a ruler: it slides along a few straight lines across the plate and counts the heaps of sand it meets. The rule says how many heaps there should be on each line and where each should be. If the drawing showed the pattern for a different note, the heaps would be in the wrong places, and the page would catch it.
+    <p class="story">The plate came out of a drawer in the physics building where it had been for longer than anyone in the department, a square of brass with a hole in the centre and a threaded post screwed through it into a heavy iron foot. The sand was in a jam jar with a paper label written in pencil, fine and pale, the kind sold for egg timers. The man who ran the demonstrations kept them for the first week of term, when the new students were still frightened of the subject, because nothing he could say about waves did what the plate did. He clamped the foot to the bench, shook a thin even coat of sand over the brass so it looked like a dusty tabletop, rosined the bow, and drew it down the edge, slowly, with more weight than they expected. The note was ugly at first, a scrape, and then it caught and became a single high tone that filled the room, and the sand moved. It did not move all at once. It shivered off the open brass in little runs, gathering into ridges, and the ridges sharpened into lines, and the lines met and crossed, and after a few seconds the plate was clean metal with a pale drawing standing on it, like a window in a church, or a flower cut from paper. He stopped. The drawing stayed. He let them come up and look at it before he touched anything. Then he brushed the sand flat with the side of his hand, moved the bow a few centimetres along the edge, pressed a finger on a different spot, and played again, and a higher note made a finer drawing with more lines. Somebody always asked how the sand knew. He would say that the sand did not know anything, it was only bounced off everywhere the plate moved, and the lines were simply where the plate held still. Then he would write the rule on the board and show them that the drawing had been in the rule all along.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the brass grain, the centre post, the stray grains, the bow and its rosin dust, the shading. The sand drawn from f(x,y) = cos(mπx)cos(nπy) − cos(nπx)cos(mπy), and its heaps counted along chosen scan lines on the finished pixels against the zero crossings that formula predicts, is the instrument. The formula is the textbook free-edge approximation, not an exact plate solution: AMBER as physics, LIT as a check of the drawing against the formula.</div>
+</div>
+
+<script>
+'use strict';
+const qs=new URLSearchParams(location.search);
+let seed=+(qs.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const cv=document.getElementById('c'),x=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height;
+const P0=70,PS=760,SIG=0.07;                                   // plate from P0 to P0+PS px; sand settles where |f| is within about SIG
+const f=(m,n,u,v)=>Math.cos(m*Math.PI*u)*Math.cos(n*Math.PI*v)-Math.cos(n*Math.PI*u)*Math.cos(m*Math.PI*v);
+const fx=(m,n,u,v)=>-m*Math.PI*Math.sin(m*Math.PI*u)*Math.cos(n*Math.PI*v)+n*Math.PI*Math.sin(n*Math.PI*u)*Math.cos(m*Math.PI*v);
+let PL;
+/* crossings of f along the horizontal line v, in plate units, with their slopes */
+function crossings(m,n,v){const out=[],N=4000;let pu=.03,pf=f(m,n,pu,v);for(let i=1;i<=N;i++){const u=.03+.94*i/N,fu=f(m,n,u,v);if((pf<0)!==(fu<0)){const uc=pu+(u-pu)*pf/(pf-fu);out.push({u:uc,s:Math.abs(fx(m,n,uc,v))});}pu=u;pf=fu;}return out;}
+/* a scan line is usable when every crossing on it is steep (a narrow heap), the crossings stand apart, and nowhere between them does f come near 0 without crossing (no grazing) */
+function usable(m,n,v){const cs=crossings(m,n,v);if(!cs.length)return null;if(cs.some(c=>SIG/c.s>.011))return null;for(let i=1;i<cs.length;i++)if(cs[i].u-cs[i-1].u<.06)return null;
+  for(let i=0;i<=400;i++){const u=.03+.94*i/400;if(cs.some(c=>Math.abs(c.u-u)<.02))continue;if(Math.abs(f(m,n,u,v))<3*SIG)return null;}return cs;}
+function plan(){const R=rng(seed);for(let t=0;t<200;t++){const m=2+Math.floor(R()*6),n=1+Math.floor(R()*(m-1));const lines=[];
+    for(let v=.06;v<=.94;v+=.005){if(lines.length&&v-lines[lines.length-1].v<.05)continue;const cs=usable(m,n,v);if(cs)lines.push({v,cs});}
+    if(lines.length>=4){const keep=[];const step=lines.length/Math.min(9,lines.length);for(let i=0;i<Math.min(9,lines.length);i++)keep.push(lines[Math.floor(i*step)]);return{m,n,lines:keep,R};}}
+  return null;}
+function draw(mm,nn){const R=rng(seed^0x5a5a),m=mm??PL.m,n=nn??PL.n;
+  const bg=x.createRadialGradient(W/2,H*.35,50,W/2,H/2,W*.75);bg.addColorStop(0,'#2a2118');bg.addColorStop(1,'#0f0c09');x.fillStyle=bg;x.fillRect(0,0,W,H);
+  const g=x.createLinearGradient(P0,P0,P0+PS,P0+PS);g.addColorStop(0,'#6e5326');g.addColorStop(.5,'#8a6a32');g.addColorStop(1,'#5a4220');x.fillStyle=g;x.fillRect(P0,P0,PS,PS);
+  x.globalAlpha=.08;for(let i=0;i<260;i++){const y=P0+R()*PS;x.strokeStyle=R()<.5?'#000':'#d8b670';x.lineWidth=.6+R();x.beginPath();x.moveTo(P0,y);x.lineTo(P0+PS,y+(R()-.5)*6);x.stroke();}x.globalAlpha=1;   // brushed grain (ornament)
+  x.strokeStyle='#3a2a12';x.lineWidth=3;x.strokeRect(P0,P0,PS,PS);
+  /* sand: each grain lands with probability exp(-(f/SIG)^2), the still lines */
+  const grains=[];for(let i=0;i<900000;i++){const u=R(),v=R(),fv=f(m,n,u,v);if(R()<Math.exp(-((fv/SIG)**2)))grains.push([u,v]);}
+  for(const[u,v]of grains){const r=.7+R()*.9,c=210+R()*40|0;x.fillStyle=`rgb(${c},${c-8},${c-26})`;x.beginPath();x.arc(P0+u*PS,P0+v*PS,r,0,7);x.fill();}
+  for(let i=0;i<700;i++){const c=200+R()*40|0;x.fillStyle=`rgba(${c},${c-8},${c-26},.8)`;x.fillRect(P0+R()*PS,P0+R()*PS,1,1);}                                  // stray grains (ornament)
+  x.fillStyle='#2b2010';x.beginPath();x.arc(P0+PS/2,P0+PS/2,9,0,7);x.fill();x.fillStyle='#a88a4e';x.beginPath();x.arc(P0+PS/2-2,P0+PS/2-2,4,0,7);x.fill();   // centre post (ornament)
+  x.save();x.translate(P0+PS+22,P0+PS*.22);x.rotate(-.04);x.fillStyle='#3b2412';x.fillRect(-4,-60,9,PS*.55);x.fillStyle='#e8e0cc';x.fillRect(-9,-60,3,PS*.55);x.restore();   // bow at the edge (ornament): leaning outward, so it never crosses onto the plate the reader reads
+  x.fillStyle='rgba(236,227,210,.85)';x.font='14px ui-monospace,Menlo,monospace';x.fillText(`mode (${m}, ${n}) · sand on f = 0`,P0,P0+PS+40);}
+/* READER · sand = bright pixels on the plate; along each chosen scan line, the sand count per column in a 5-row band, smoothed;
+   heaps = runs above a third of the line's strongest column, each heap's centre its weighted mean; stray single grains fall under the floor */
+function read(){const d=x.getImageData(0,0,W,H).data,res=[];
+  for(const L of PL.lines){const y0=Math.round(P0+L.v*PS),col=new Float64Array(PS);
+    for(let i=0;i<PS;i++){const X=P0+i;let c=0;for(let y=y0-2;y<=y0+2;y++){const k=(y*W+X)*4;if((d[k]+d[k+1]+d[k+2])/3>165&&d[k]-d[k+2]<60)c++;}col[i]=c;}
+    const sm=new Float64Array(PS);for(let i=0;i<PS;i++){let s=0,c=0;for(let j=-3;j<=3;j++)if(i+j>=0&&i+j<PS){s+=col[i+j];c++;}sm[i]=s/c;}
+    const lo=Math.round(.025*PS),hi=Math.round(.975*PS);let mx=0;for(let i=lo;i<hi;i++)mx=Math.max(mx,sm[i]);const fl=Math.max(.6,mx/3),heaps=[];
+    for(let i=lo;i<hi;i++){if(sm[i]>fl){let s=0,w=0;const a=i;while(i<hi&&sm[i]>fl){s+=sm[i]*i;w+=sm[i];i++;}heaps.push(s/w/PS);}}
+    for(let k=heaps.length-1;k>0;k--)if((heaps[k]-heaps[k-1])*PS<15){heaps[k-1]=(heaps[k-1]+heaps[k])/2;heaps.splice(k,1);}   /* a heap split by a thin patch is one heap: true still lines stand at least 46 px apart on a chosen line */
+    const want=L.cs.map(c=>c.u),match=heaps.length===want.length&&want.every((u,k)=>Math.abs(heaps[k]-u)*PS<=4);
+    res.push({v:+L.v.toFixed(3),want:want.length,got:heaps.length,match,off:heaps.length===want.length?Math.max(...want.map((u,k)=>Math.abs(heaps[k]-u)*PS)):Infinity});}
+  return res;}
+function run(){document.getElementById('seedlbl').textContent='plate '+seed;document.getElementById('perma').href='?seed='+seed;PL=plan();draw();const r=read(),ok=r.every(l=>l.match);
+  window.chladni={seed,m:PL.m,n:PL.n,lines:r.length,ok,worst:+Math.max(...r.map(l=>l.off)).toFixed(2),heaps:r.reduce((a,l)=>a+l.got,0)};
+  document.getElementById('chk').innerHTML=`<b>reading the sand on the finished plate:</b> mode (${PL.m}, ${PL.n}); ${r.length} scan lines; heaps counted ${r.map(l=>l.got+'/'+l.want).join(' · ')}; worst heap ${window.chladni.worst} px from where the formula puts the still line (bar 4 px). ${ok?'Every heap is where the note says.':'MISMATCH.'}`;
+  if(/[?&]kb=1/.test(location.search))document.getElementById('kb').click();}
+window.knownBadMode=()=>{draw(PL.m+1,PL.n);const r=read();draw();return{caught:!r.every(l=>l.match),lines:r.filter(l=>!l.match).length};};
+document.getElementById('kb').onclick=()=>{const k=window.knownBadMode();document.getElementById('chk').innerHTML+=`<br>known-bad (sand drawn for mode (${PL.m+1}, ${PL.n}), read against (${PL.m}, ${PL.n})): ${k.lines} of ${PL.lines.length} lines disagree: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

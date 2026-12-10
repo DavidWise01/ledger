@@ -188,5 +188,10 @@
   "page": "bubble-chamber-event.html",
   "seed": 1955,
   "label": "the film"
+ },
+ {
+  "page": "chladni-plate-sand.html",
+  "seed": 1921,
+  "label": "the plate"
  }
 ]

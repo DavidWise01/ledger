@@ -574,3 +574,26 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   radius to K·p/B and its curl to the sign of its charge: within 2.2% on 61 of 61 frames (bar 3%: thin, stated on the page).
   Known-bads, each caught at that track alone 61/61: one charge flipped; one momentum doubled. Seven readers and plans died first (graveyard/022.md).
 - `ads/2026-12-10-which-way-did-it-curl.html`: this turn's print ad.
+
+---
+
+## v0+50 · 2026-12-10 · the electron that winds in; how close the tracks can stand (appended)
+
+- `gallery/bubble-chamber-event.html` v0+1: a second film with an electron whose momentum falls along its path (it spirals in) and a pion beside it
+  that keeps its radius. The energy-loss model is simplified (momentum falling in proportion to path length): AMBER as physics. The reader splits the
+  film into its two separate strings of bubbles, measures each along its own length, and compares the radius over the second half with the first:
+  electron within 0.013 of the model's 0.66, pion within 0.05 of 1, on 61 of 61 frames (bar 0.15). Known-bads, each 61/61: the electron drawn without
+  losing energy; the pion drawn losing it. Five readers died first (graveyard/023.md).
+- Track spacing, MEASURED before touching anything (v0 reader, 20 frames each): 24 px gives 3.15 tracks a frame, worst 1.4%; 18 px gives 3.95, worst 1.5%;
+  14 px gives 4.55, worst 2.5%. v0 stays frozen at 24; 18 px is the safe step if a v0+n ever wants more tracks.
+
+## v0+51 · 2026-12-10 · where the plate holds still, a Chladni plate (appended)
+
+- `gallery/chladni-plate-sand.html`: sand on a bowed brass plate, settled on the still lines of f = cos(mπx)cos(nπy) − cos(nπx)cos(mπy), the textbook
+  free-edge approximation (AMBER as physics, LIT as a check of the drawing against it). The self-check slides along 4 to 9 chosen scan lines across the
+  finished plate and counts the heaps of sand: every heap within 4 px of a predicted crossing, worst 3.25 px on 81 of 81 plates (a 0.75 px margin, stated).
+  Known-bad: the plate drawn one mode up, caught 81/81 with at least 4 lines disagreeing. The bow (ornament) first leaned onto the plate and was read
+  as sand (graveyard/024.md).
+- `ads/2026-12-10-where-the-plate-holds-still.html`: this turn's print ad.
+- A pass/fail history page was NOT built: Pages can't read CI artifacts, and letting CI commit history back needs write permission, a setting only the
+  owner can change.
