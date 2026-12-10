@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"Better at sitting still." · a print ad</title>
+<style>
+  body{margin:0;background:#2b2722;font-family:Georgia,"Times New Roman",serif;color:#1d1914}
+  .page{max-width:820px;margin:2rem auto 3rem;background:#f3ecdc;box-shadow:0 24px 60px rgba(0,0,0,.55);padding:3.2rem 3.6rem 2.6rem;position:relative}
+  .page:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.25),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(120,90,50,.12),transparent 55%)}
+  .tag{font:11px "Courier New",monospace;letter-spacing:.24em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+  h1{font-weight:normal;font-size:clamp(34px,6vw,58px);line-height:1.04;text-align:center;margin:1.1rem 0 .4rem;letter-spacing:-.01em}
+  h1 i{color:#a8322a}
+  .sub{text-align:center;font-style:italic;font-size:19px;color:#4a4033;margin-bottom:1.6rem}
+  canvas{display:block;width:100%;height:auto;margin:0 auto 1.6rem;background:#f3ecdc}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem;font-size:16px;line-height:1.62}
+  @media(max-width:640px){.page{padding:2rem 1.4rem}.cols{grid-template-columns:1fr}}
+  .cols p:first-child:first-letter{float:left;font-size:58px;line-height:.85;padding:.3rem .4rem 0 0;color:#a8322a}
+  .sig{margin-top:2rem;border-top:2px solid #1d1914;padding-top:.9rem;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem}
+  .brand{font-size:26px;letter-spacing:.08em;text-transform:uppercase}
+  .brand small{display:block;font-size:11px;letter-spacing:.3em;color:#7b6a4f}
+  .links{font:12px "Courier New",monospace;line-height:1.7}
+  .links a{color:#a8322a}
+  .eli5{margin-top:1.6rem;border:2px solid #1d1914;padding:.9rem 1.1rem;font-size:15.5px;line-height:1.6;background:#ece2cc}
+  .eli5 b{color:#a8322a}
+  .orn{margin-top:1.2rem;font:10.5px "Courier New",monospace;letter-spacing:.14em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="tag">ornament · labelled as ornament · an advertisement, in the manner of 1968</div>
+  <h1>"Better at<br><i>sitting still."</i></h1>
+  <div class="sub">Two forks, one green loop. Count its bumps and you have the interval.</div>
+  <canvas id="ad" width="1400" height="660"></canvas>
+  <div class="cols">
+    <p>Wire one tuning fork to move the dot sideways and another to move it up, and the screen draws the ratio of their notes. Bumps along the top give one number, bumps down the side the other. Our oscilloscope draws the figure and counts its own bumps: eighty-one screens, twelve intervals, every bump within three pixels of where the ratio puts it. Run the sideways fork one step faster and the count gives it away.</p>
+    <p>The sundial learned the calendar. The shadow's length on the bronze gives the season back to within half a degree of the sun's declination. Draw it for a date three months off and it's caught. A dial from the other half of the world has the same fan of lines, so only the shadow can tell, and the page says so plainly. And the sand plate now has a trap for each direction it measures.</p>
+  </div>
+  <div class="sig">
+    <div class="brand">The Ledger<small>instruments that check themselves</small></div>
+    <div class="links">see it working:<br>
+      <a href="../gallery/oscilloscope-two-forks.html">the forks</a> · <a href="../gallery/sundial-verdigris-garden.html">the dial</a><br>
+      <a href="../graveyard/">the graveyard</a> · <a href="index.html">all the ads</a></div>
+  </div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this is a pretend old magazine advert about this turn's work. On the left is a green glowing screen with a loopy shape on it, made by two humming tuning forks. Little arrows point at the bumps on the top and the side: three on top, two down the side. On the right is a sundial with two shadows, a short summer one and a long winter one, because the sun is higher in summer. The words say the screen counts its own bumps to find out which two notes made it, and the sundial can tell the time of year from how long its shadow is.</div>
+  <div class="orn">the headline, the copy, the drawing and the brand are ornament · every claim in the copy is a test on the linked pages</div>
+</div>
+<script>
+'use strict';
+/* the product shot: a 2:3 figure (a fifth) with its touches marked; a dial with a short summer shadow and a long winter one (drawn once, deterministic) */
+const c=document.getElementById('ad'),x=c.getContext('2d'),W=c.width,H=c.height;
+x.fillStyle='#f3ecdc';x.fillRect(0,0,W,H);
+const SX=60,SY=60,SW=640,SH=500,CX=SX+SW/2,CY=SY+SH/2;x.fillStyle='#2a2c2e';x.beginPath();x.roundRect(SX-18,SY-18,SW+36,SH+36,28);x.fill();x.fillStyle='#06100a';x.fillRect(SX,SY,SW,SH);
+const a=2,b=3,d=0,Ax=250,Ay=200,P=[];for(let i=0;i<=3000;i++){const t=2*Math.PI*i/3000;P.push([CX+Ax*Math.sin(a*t+d),CY-Ay*Math.sin(b*t)]);}
+x.strokeStyle='rgba(80,255,140,.18)';x.lineWidth=10;x.beginPath();P.forEach(([u,v],i)=>i?x.lineTo(u,v):x.moveTo(u,v));x.stroke();x.strokeStyle='rgb(190,255,205)';x.lineWidth=2;x.stroke();
+x.fillStyle='#f0c06a';for(let k=0;k<b;k++){const t=(Math.PI/2+2*Math.PI*k)/b,u=CX+Ax*Math.sin(a*t+d);x.beginPath();x.moveTo(u,CY-Ay-22);x.lineTo(u-8,CY-Ay-36);x.lineTo(u+8,CY-Ay-36);x.fill();}
+for(let k=0;k<a;k++){const t=(Math.PI/2-d+2*Math.PI*k)/a,v=CY-Ay*Math.sin(b*t);x.beginPath();x.moveTo(CX+Ax+22,v);x.lineTo(CX+Ax+36,v-8);x.lineTo(CX+Ax+36,v+8);x.fill();}
+const RX=1050,RY=560,D=r=>r*Math.PI/180,ang=h=>Math.atan(Math.sin(D(45))*Math.tan(D(15*(h-12))));
+x.save();x.beginPath();x.arc(RX,RY-120,260,Math.PI,0);x.lineTo(RX+260,RY);x.lineTo(RX-260,RY);x.closePath();x.clip();
+const g=x.createRadialGradient(RX-50,RY-220,20,RX,RY-120,300);g.addColorStop(0,'#7aa78e');g.addColorStop(1,'#46705c');x.fillStyle=g;x.fillRect(0,0,W,H);
+x.strokeStyle='#22301f';x.lineWidth=2;for(let h=6;h<=18;h++){const q=ang(h);x.beginPath();x.moveTo(RX,RY);x.lineTo(RX+Math.sin(q)*600,RY-Math.cos(q)*600);x.stroke();}
+const q=ang(14);[[150,'rgba(12,22,16,.55)'],[330,'rgba(12,22,16,.40)']].forEach(([L,col])=>{x.fillStyle=col;x.beginPath();x.moveTo(RX,RY);x.lineTo(RX,RY-140);x.lineTo(RX+Math.sin(q)*L,RY-Math.cos(q)*L);x.closePath();x.fill();});
+x.restore();x.fillStyle='#c9a85e';x.fillRect(RX-3,RY-140,6,140);
+x.font='italic 24px Georgia';x.fillStyle='#7b3a20';x.textAlign='center';x.fillText('three bumps on top, two down the side · summer short, winter long',W/2,H-22);
+</script>
+</body>
+</html>

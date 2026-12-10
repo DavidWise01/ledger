@@ -618,3 +618,22 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   0.54° of its hour (bar 1.5°), on 61 of 61 afternoons. Known-bads, each 61/61: the dial cut for a latitude 12° further north; the shadow an hour late.
   Three readers died first (graveyard/025.md).
 - `ads/2026-12-10-never-once-wrong-about-the-sun.html`: this turn's print ad.
+
+---
+
+## v0+54 · 2026-12-10 · the sundial's shadow is a calendar; the plate's bow laid the other way (appended)
+
+- `gallery/sundial-verdigris-garden.html` v0+1: the shadow's reach along a ray just inside its measured edge, against where that ray leaves the shadow
+  triangle for the planned sun: within 2.47 px (bar 3 px) on all 76 measurable afternoons of 81; 5 shadows run into the rim and are declared not
+  measurable. The sun's declination solved back from the reach alone: within 0.49°. Known-bads: a shadow for a date three months off (76/76, smallest
+  miss 13.1 px); a southern dial read as northern, caught by its shadow 81/81. The hour-line fan is the same both ways, stated on the page.
+- `gallery/chladni-plate-sand.html` v0+2: the bow laid side to side, where the columns must object: 81/81, at least 4 columns each.
+- Bubble chamber at 18 px: still waiting on the owner's call.
+
+## v0+55 · 2026-12-10 · better at sitting still, an oscilloscope (appended)
+
+- `gallery/oscilloscope-two-forks.html`: two tuning forks on the X and Y inputs draw a Lissajous figure. Checked in Node first: top touches = b and
+  right touches = a for every closed figure; 6 of 72 test cases fail, all folded phases, which the plan refuses. The self-check counts and places the
+  touches on the finished screen: 81 of 81 screens, 12 intervals, every touch within 2.73 px (bar 4 px). Known-bad: the sideways fork one step
+  faster, caught 81/81. Three deaths this turn (graveyard/026.md).
+- `ads/2026-12-10-better-at-sitting-still.html`: this turn's print ad.

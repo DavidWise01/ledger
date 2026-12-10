@@ -28,6 +28,15 @@
   <div class="orn">ornament · labelled as ornament: the stone, the leaves, the verdigris bloom, the worn gold on the fin, the numerals, the motto, the lichen (kept to the rim, outside the bands the reader reads). Each engraved hour line's angle on the finished pixels against atan(sin φ · tan 15°h), and the shadow's far edge against the hour line for the printed solar time, are the instrument. The geometry was checked in Node first: on 1,400 latitude, season and hour cases the gnomon's shadow edge lies on the hour-line formula to 1e-14°.</div>
 </div>
 
+<!-- ═══ v0+1 · 2026-12-10 · appended: the shadow's length reads the season; a southern dial read as northern ═══ -->
+<div class="wrap" style="border-top:2px solid #8fb39a;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · how long the shadow is</div>
+  <div class="bar"><button id="kbs">known-bad: shadow cast for a date three months off</button><button id="kbh">known-bad: a southern dial read as northern</button></div>
+  <div class="check" id="chk2">measuring the shadow…</div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> the shadow on a sundial doesn't only turn round like a clock hand, it also gets <b>longer and shorter</b> through the year. In summer the sun is high, so the shadow is short. In winter the sun is low, so the shadow stretches out long. So the shadow's length is a little calendar. The page now measures how far the shadow reaches across the plate and checks that against the day of the year it was drawn for, and it even works backwards to guess the season from the shadow alone. Two new traps: a shadow drawn for a day three months away is too long or too short and gets caught. And a sundial made for the other half of the world, where everything runs the opposite way round, turns out to have exactly the same fan of lines, so the lines alone can't tell. Only the shadow can, and the page says so.</div>
+  <div class="orn">ornament · labelled as ornament: nothing new is drawn. The shadow's reach along a ray just inside its measured edge, on the finished pixels, against where that ray leaves the shadow triangle for the planned sun, is the instrument; the season is solved back from it.</div>
+</div>
+
 <script>
 'use strict';
 const qs=new URLSearchParams(location.search);
@@ -95,6 +104,31 @@ document.getElementById('kbl').onclick=()=>{const k=knownBadLat();document.getEl
 document.getElementById('kbt').onclick=()=>{const k=knownBadHour();document.getElementById('chk').innerHTML+=`<br>known-bad (shadow cast an hour later than the label): edge ${k.err.toFixed(2)}° off: ${k.caught?'caught':'NOT CAUGHT'}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+/* v0+1 · 2026-12-10 · shadow length: along a ray 1.2° inside the measured edge, where the shadow ends, against where that ray leaves the triangle root, foot, tip */
+(()=>{
+'use strict';
+function exitAlong(a,T){const dE=Math.sin(a),dN=Math.cos(a),sE=T.E,sN=T.N-GD,den=dE*sN-dN*sE;if(Math.abs(den)<1e-9)return NaN;return -GD*sE/den;}   /* ray t·d meets foot + u·(T - foot): Cramer's rule */
+function rayAt(a,d,r){const X=RX+Math.sin(a)*r,Y=RY-Math.cos(a)*r,i0=X|0,j0=Y|0,fx=X-i0,fy=Y-j0,px=(i,j)=>{const q=(j*W+i)*4;return(d[q]+d[q+1]+d[q+2])/3;};return px(i0,j0)*(1-fx)*(1-fy)+px(i0+1,j0)*fx*(1-fy)+px(i0,j0+1)*(1-fx)*fy+px(i0+1,j0+1)*fx*fy;}
+function readLength(){const d=x.getImageData(0,0,W,H).data,e=read().edge,sg=PL.th>0?1:-1,a=(e-sg*1.2)*DEG,b=(e+sg*2)*DEG;
+  const med=A=>{const s=[...A].sort((p,q)=>p-q);return s[s.length>>1];},rs=[];for(let r=60;r<=80;r+=.5)rs.push(r);
+  const k=med(rs.map(r=>rayAt(a,d,r)))/med(rs.map(r=>rayAt(b,d,r))),thr=r=>{const v=[];for(let j=-6;j<=6;j++)v.push(rayAt(b,d,r+j));return med(v)*(1+k)/2;};   /* halfway between lit and shadow AT THE SAME RADIUS: the plate darkens toward its rim */
+  let r=80,p=rayAt(a,d,r)-thr(r);
+  while(r<560){const q=rayAt(a,d,r+.5)-thr(r+.5);if(q>0){r+=.5*(-p)/(q-p);break;}p=q;r+=.5;}
+  const ux=Math.sin(a),uy=-Math.cos(a),ox=RX-CX,oy=RY-CY,bq=ox*ux+oy*uy,rim=-bq+Math.sqrt(bq*bq-(ox*ox+oy*oy-RIM*RIM));   /* distance from the root to the dial's rim along the ray */
+  return{r,a,want:exitAlong(a,PL.T),rim};}
+function solveDec(a,r){let best=1e9,bd=NaN;for(let dc=-23.4;dc<=23.4;dc+=.05){const T=shadowTip(PL.phi,dc,PL.Hd);if(T.alt<3)continue;const e=Math.abs(exitAlong(a,T)-r);if(e<best){best=e;bd=dc;}}return bd;}
+function report2(){const m=readLength(),err=Math.abs(m.r-m.want),dEst=solveDec(m.a,m.r),meas=m.want<=m.rim-30;   /* a tip within 30 px of the rim is clipped by it: not measurable, not asked */
+  window.sundial2={seed,measurable:meas,r:+m.r.toFixed(2),want:+m.want.toFixed(2),err:+err.toFixed(2),dec:+PL.dec.toFixed(2),decEst:+dEst.toFixed(2),ok:!meas||err<=3};
+  if(!meas){document.getElementById('chk2').innerHTML=`<b>the shadow's reach:</b> the shadow runs to within 30 px of the rim (planned ${m.want.toFixed(0)} px, rim ${m.rim.toFixed(0)} px along the ray), where the dial's edge clips it: <b>not measurable on this afternoon</b>, so not asked.`;return;}
+  document.getElementById('chk2').innerHTML=`<b>the shadow's reach:</b> ${m.r.toFixed(1)} px along a ray just inside its edge; the planned sun puts it at ${m.want.toFixed(1)} px: ${err.toFixed(2)} px apart (bar 3 px). Solved back from the reach alone, the sun's declination is ${dEst.toFixed(1)}° (drawn at ${PL.dec.toFixed(1)}°). ${window.sundial2.ok?'The shadow is as long as its day.':'MISMATCH.'}`;}
+const run0=run;run=function(){run0();report2();};report2();
+window.knownBadSeason=()=>{const d0=PL.dec;PL.dec=d0>0?d0-20:d0+20;draw();PL.dec=d0;const m=readLength();draw();return{err:Math.abs(m.r-m.want),caught:m.want>m.rim-30?null:Math.abs(m.r-m.want)>3};};   /* null: this afternoon's true shadow is not measurable, so the season can't be judged */
+window.knownBadSouth=()=>{draw({Hd:-PL.Hd});const j=judge(read(),PL.phi);draw();return{linesSilent:j.lineOk,shadowCaught:!j.shOk,caught:!j.shOk};};   /* a southern dial is the mirror image; the fan of lines is symmetric, so only the shadow can tell */
+document.getElementById('kbs').onclick=()=>{const k=knownBadSeason();document.getElementById('chk2').innerHTML+=`<br>known-bad (shadow for a sun 20° further along its yearly swing): ${k.caught===null?'not judged: the true shadow reaches the rim on this afternoon':'reach '+k.err.toFixed(1)+' px off: '+(k.caught?'caught':'NOT CAUGHT')}.`;};
+document.getElementById('kbh').onclick=()=>{const k=knownBadSouth();document.getElementById('chk2').innerHTML+=`<br>known-bad (the mirror-image southern dial): the hour lines ${k.linesSilent?'stay silent':'object, but only because the shadow now covers lines on the wrong side (the fan itself is the same both ways)'}; the shadow ${k.shadowCaught?'is on the wrong side: caught':'NOT CAUGHT'}.`;};
+})();
 </script>
 </body>
 </html>

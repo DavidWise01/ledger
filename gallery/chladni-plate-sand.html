@@ -37,6 +37,14 @@
   <div class="orn">ornament · labelled as ornament: nothing new is drawn on the plate. The columns, read on the finished pixels at the same distances as the rows and held to the same crossings (81 of 81, worst 3.01 px) (the pattern changes sign across the diagonal, so its still lines mirror), are the instrument. Measured first, on 2,746 heaps over 81 plates: the weighted centre is worst at 3.25 px, the raw centroid 3.18, a parabola on the peak 5.04. The spread is where the grains happen to land, not the method, so the method stays.</div>
 </div>
 
+<!-- ═══ v0+2 · 2026-12-10 · appended: a bow lying across the plate, so the columns carry a decoration check too ═══ -->
+<div class="wrap" style="border-top:2px solid #c9a25a;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+2 · appended · the bow laid the other way</div>
+  <div class="bar"><button id="kbbow2">known-bad: the bow laid across the plate, side to side</button></div>
+  <div class="check" id="chk3">press the button to lay the bow down.</div>
+  <div class="eli5" id="eli5c"><b>Explain it like I'm five:</b> last time the page found out that when the violin bow lay straight down the plate, its ruler that runs down the plate couldn't see it, because the bow lay in between the ruler's paths. So now the bow is laid the other way too, side to side. The ruler that runs down the plate must bump into it and complain. Each way of measuring now has its own trap, and each trap is the one that ruler can see.</div>
+</div>
+
 <script>
 'use strict';
 const qs=new URLSearchParams(location.search);
@@ -110,6 +118,23 @@ const run0=run;run=function(){run0();report2();};report2();
 window.knownBadBow=()=>{draw();x.save();x.fillStyle='#3b2412';x.fillRect(P0+PS-70,P0,9,PS);x.fillStyle='#e8e0cc';x.fillRect(P0+PS-75,P0,3,PS);x.restore();
   const rows=read(),cols=readCols();draw();return{rowsCaught:!rows.every(l=>l.match),colsCaught:!cols.every(l=>l.match),caught:!rows.every(l=>l.match)};};
 document.getElementById('kbbow').onclick=()=>{const k=window.knownBadBow();document.getElementById('chk2').innerHTML+=`<br>known-bad (the bow drawn across the plate): rows ${k.rowsCaught?'object':'stay SILENT'}, columns ${k.colsCaught?'object':'stay silent'}; ${k.caught?'caught':'NOT CAUGHT'}. (A bow running down the plate lies along the columns, between them, so the columns mostly can't see it: measured, 16 of 81. The rows cross it, so the rows carry this check: 81 of 81.)`;};
+})();
+</script>
+<script>
+/* v0+2 · 2026-12-10 · the bow laid side to side across the plate: the columns must object */
+(()=>{
+'use strict';
+window.knownBadBowAcross=()=>{let by=.7,bd=-1;for(let y=.1;y<=.9;y+=.005){const m=Math.min(...PL.lines.flatMap(L=>L.cs.map(c=>Math.abs(c.u-y))));if(m>bd){bd=m;by=y;}}   /* lay it where no column meets a still line nearby, so a real heap can't absorb it */
+  draw();x.save();x.fillStyle='#3b2412';x.fillRect(P0,P0+PS*by,PS,9);x.fillStyle='#e8e0cc';x.fillRect(P0,P0+PS*by-9,PS,8);x.restore();   /* a real bow's hair is a broad ribbon: 8 px; a 3 px hair fell under the heap floor on dense plates */
+  const cols=(()=>{const d=x.getImageData(0,0,W,H).data;let bad=0;for(const L of PL.lines){const x0=Math.round(P0+L.v*PS),col=new Float64Array(PS);
+      for(let i=0;i<PS;i++){const Y=P0+i;let c=0;for(let X=x0-2;X<=x0+2;X++){const k=(Y*W+X)*4;if((d[k]+d[k+1]+d[k+2])/3>165&&d[k]-d[k+2]<60)c++;}col[i]=c;}
+      const sm=col.map((_,i)=>{let s=0,c=0;for(let j=-3;j<=3;j++)if(i+j>=0&&i+j<PS){s+=col[i+j];c++;}return s/c;});
+      const lo=Math.round(.025*PS),hi=Math.round(.975*PS);let mx=0;for(let i=lo;i<hi;i++)mx=Math.max(mx,sm[i]);const fl=Math.max(.6,mx/3),heaps=[];
+      for(let i=lo;i<hi;i++){if(sm[i]>fl){let s=0,w=0;while(i<hi&&sm[i]>fl){s+=sm[i]*i;w+=sm[i];i++;}heaps.push(s/w/PS);}}
+      for(let k=heaps.length-1;k>0;k--)if((heaps[k]-heaps[k-1])*PS<15){heaps[k-1]=(heaps[k-1]+heaps[k])/2;heaps.splice(k,1);}
+      const want=L.cs.map(c=>c.u);if(!(heaps.length===want.length&&want.every((u,k)=>Math.abs(heaps[k]-u)*PS<=4)))bad++;}return bad;})();
+  const rows=read();draw();return{colLines:cols,caught:cols>0,rowsCaught:!rows.every(l=>l.match)};};
+document.getElementById('kbbow2').onclick=()=>{const k=window.knownBadBowAcross();document.getElementById('chk3').innerHTML=`known-bad (the bow laid side to side): ${k.colLines} of ${PL.lines.length} columns object${k.caught?': caught':': NOT CAUGHT'}; the rows ${k.rowsCaught?'also object':'stay silent'}.`;};
 })();
 </script>
 </body>

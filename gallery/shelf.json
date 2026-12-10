@@ -198,5 +198,10 @@
   "page": "sundial-verdigris-garden.html",
   "seed": 1652,
   "label": "the dial"
+ },
+ {
+  "page": "oscilloscope-two-forks.html",
+  "seed": 1965,
+  "label": "the forks"
  }
 ]
