@@ -79,9 +79,12 @@ jobs:
       - run: python tests/gallery_blueprint_test.py "$PWD/gallery"
       - run: python tests/gallery_blueprint_mesh_test.py "$PWD/gallery"
       - run: python tests/gallery_trails_test.py "$PWD/gallery"
+      - run: python tests/gallery_trails_pole_test.py "$PWD/gallery"
+      - run: python tests/gallery_snowflake_test.py "$PWD/gallery"
       - run: python tests/pages_smoke_test.py
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: smoke-report, path: tests/out/smoke_report.txt, if-no-files-found: ignore }
       - run: python tests/gallery_cloisonne_test.py "$PWD/gallery"
       - run: python tests/seedlock_test.py
+      - run: python tests/measurelock_test.py

@@ -679,3 +679,27 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   the frame, and turns their median arc back into hours: within 0.59% of the label on 61 of 61 nights (bar 3%). Known-bad: trails for 1.5 × the
   labelled exposure, read back as ×1.49, caught 61/61. The foreground was capped below the read band before the first run (the bow's lesson).
 - `ads/2026-12-10-grooves-on-a-record.html`: this turn's print ad.
+
+---
+
+## v0+60 · 2026-12-10 · a measurement lock, beside the seed lock (appended)
+
+- `tests/measurelock_test.py` + `gallery/measurelock.json`: every shelf page at its seed must keep giving the same READINGS (the values in its own
+  window signals: 699 readings on 44 pages), numbers within 0.05 + 2%, text and true/false exact. Known-bad: a copy of the blueprint with gear C rolled
+  the wrong way fails it (gears2.bc, gears2.ok move), while the thumbnail seed lock sees that same copy move 0.011% (its bar is 1%). Both locks run in
+  CI now; the measurement lock sees what a thumbnail can't. Untested so far: whether CI's machine reproduces every reading within tolerance.
+
+## v0+61 · 2026-12-10 · finding north on the photograph (appended)
+
+- `gallery/star-trails-cabin.html` v0+1: the pole found from the picture alone, as the point nearest every across-the-trail gradient line (weighted
+  least squares, trail ends and the meteor weighted out): within 2.61 px on 61 of 61 nights (bar 3 px: thin, stated). Measured about the found pole,
+  the exposure comes back within 1.9% (bar 3%). Known-bad: the sky drawn turning about a point 30 px off the claimed pole, read 28 px off, 61/61.
+  What a still photograph of trails can't tell, stated on the page: which way the sky turned.
+
+## v0+62 · 2026-12-10 · completely true, a snowflake (appended)
+
+- `gallery/snowflake-on-wool.html`: a dendrite flake on a dark wool mitten. The photograph spun against itself about its own centre (found, not
+  given); the largest turn 1/n (n = 2 … 8) that lands back, with a score over 0.75, is its order: six on 61 of 61 flakes, the weakest six-fold score
+  0.952, the best five-fold −0.035. Known-bad: a five-armed flake, caught 61/61. The first reader read no symmetry at all because the caption pulled
+  the centre (graveyard/029.md).
+- `ads/2026-12-10-completely-true.html`: this turn's print ad.

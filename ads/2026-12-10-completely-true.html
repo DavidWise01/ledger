@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"Completely true." · a print ad</title>
+<style>
+  body{margin:0;background:#2b2722;font-family:Georgia,"Times New Roman",serif;color:#1d1914}
+  .page{max-width:820px;margin:2rem auto 3rem;background:#f3ecdc;box-shadow:0 24px 60px rgba(0,0,0,.55);padding:3.2rem 3.6rem 2.6rem;position:relative}
+  .page:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.25),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(120,90,50,.12),transparent 55%)}
+  .tag{font:11px "Courier New",monospace;letter-spacing:.24em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+  h1{font-weight:normal;font-size:clamp(34px,6vw,58px);line-height:1.04;text-align:center;margin:1.1rem 0 .4rem;letter-spacing:-.01em}
+  h1 i{color:#a8322a}
+  .sub{text-align:center;font-style:italic;font-size:19px;color:#4a4033;margin-bottom:1.6rem}
+  canvas{display:block;width:100%;height:auto;margin:0 auto 1.6rem;background:#f3ecdc}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem;font-size:16px;line-height:1.62}
+  @media(max-width:640px){.page{padding:2rem 1.4rem}.cols{grid-template-columns:1fr}}
+  .cols p:first-child:first-letter{float:left;font-size:58px;line-height:.85;padding:.3rem .4rem 0 0;color:#a8322a}
+  .sig{margin-top:2rem;border-top:2px solid #1d1914;padding-top:.9rem;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem}
+  .brand{font-size:26px;letter-spacing:.08em;text-transform:uppercase}
+  .brand small{display:block;font-size:11px;letter-spacing:.3em;color:#7b6a4f}
+  .links{font:12px "Courier New",monospace;line-height:1.7}
+  .links a{color:#a8322a}
+  .eli5{margin-top:1.6rem;border:2px solid #1d1914;padding:.9rem 1.1rem;font-size:15.5px;line-height:1.6;background:#ece2cc}
+  .eli5 b{color:#a8322a}
+  .orn{margin-top:1.2rem;font:10.5px "Courier New",monospace;letter-spacing:.14em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="tag">ornament · labelled as ornament · an advertisement, in the manner of 1968</div>
+  <h1>"Completely<br><i>true."</i></h1>
+  <div class="sub">No two alike. Every one of them six.</div>
+  <canvas id="ad" width="1400" height="660"></canvas>
+  <div class="cols">
+    <p>A snowflake grown fresh on every visit, and every one turned against itself to see what it really is. A sixth of a turn and it lands back on itself; a fifth, and it doesn't. Sixty-one flakes, sixty-one sixes, the weakest still scoring 0.95. Grow one with five arms, which ice will never do, and the page says so at once. The star trails now find north on their own, from the photograph and nothing else.</p>
+    <p>And a new lock on every picture in the gallery: not just how it looks, but what it measures. Six hundred and ninety-nine readings, held to the second decimal. Why? Because a gear turned a fraction of a tooth moved a thumbnail by eleven thousandths of a per cent, and moved its own mesh reading by three whole pixels. Now we watch the readings.</p>
+  </div>
+  <div class="sig">
+    <div class="brand">The Ledger<small>instruments that check themselves</small></div>
+    <div class="links">see it working:<br>
+      <a href="../gallery/snowflake-on-wool.html">the flake</a> · <a href="../gallery/star-trails-cabin.html">the night</a><br>
+      <a href="../graveyard/">the graveyard</a> · <a href="index.html">all the ads</a></div>
+  </div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this is a pretend old magazine advert about this turn's work. On the left is a snowflake with six arms, and a faint copy of it turned a sixth of the way round sitting exactly on top, to show it matches. Beside it a five-armed one gets a big cross, because real ice never grows five arms. On the right, star trails circle a spot, with little lines across them all pointing in to that spot, which is how the photo finds north. The words say every snowflake is checked for six arms, and that the gallery now remembers what each picture measures, not just what it looks like.</div>
+  <div class="orn">the headline, the copy, the drawing and the brand are ornament · every claim in the copy is a test on the linked pages</div>
+</div>
+<script>
+'use strict';
+/* the product shot: a six-armed flake with its sixth-turn ghost; a small five-armed one struck out; trails with normals to the pole (drawn once) */
+const c=document.getElementById('ad'),x=c.getContext('2d'),W=c.width,H=c.height;let s=17;const R=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+x.fillStyle='#f3ecdc';x.fillRect(0,0,W,H);x.fillStyle='#14203a';x.fillRect(40,40,640,560);
+const arm=(z,L)=>{z.lineCap='round';z.lineWidth=5;z.beginPath();z.moveTo(0,0);z.lineTo(L,0);z.stroke();for(let t=30;t<L-10;t+=24){const l=(L-t)*.45;for(const sgn of[-1,1]){z.lineWidth=2.5;z.beginPath();z.moveTo(t,0);z.lineTo(t+Math.cos(sgn*Math.PI/3)*l,Math.sin(sgn*Math.PI/3)*l);z.stroke();}}};
+const flake=(cx,cy,n,L,col,rot)=>{x.save();x.translate(cx,cy);x.strokeStyle=col;for(let k=0;k<n;k++){x.save();x.rotate(rot+k*2*Math.PI/n);arm(x,L);x.restore();}x.restore();};
+flake(300,300,6,190,'rgba(150,200,255,.35)',.25+Math.PI/3);flake(300,300,6,190,'rgba(230,240,255,.95)',.25);
+flake(590,510,5,60,'rgba(230,240,255,.8)',.1);x.strokeStyle='#e0533a';x.lineWidth=6;x.beginPath();x.moveTo(530,450);x.lineTo(650,570);x.moveTo(650,450);x.lineTo(530,570);x.stroke();
+x.fillStyle='#04070f';x.fillRect(720,40,640,560);const PX=1040,PY=300;x.lineCap='butt';for(let r=20;r<330;r+=7+R()*6){const a0=R()*6.28;x.strokeStyle=`rgba(230,235,255,${.4+R()*.5})`;x.lineWidth=1.6;x.beginPath();x.arc(PX,PY,r,a0,a0-.7,true);x.stroke();
+  if(R()<.35){const a=a0-.35,u=PX+r*Math.cos(a),v=PY+r*Math.sin(a);x.strokeStyle='rgba(240,192,106,.75)';x.lineWidth=1.2;x.beginPath();x.moveTo(u,v);x.lineTo(u+(PX-u)*.35,v+(PY-v)*.35);x.stroke();}}
+x.fillStyle='#f0c06a';x.beginPath();x.arc(PX,PY,6,0,7);x.fill();
+x.font='italic 24px Georgia';x.fillStyle='#7b3a20';x.textAlign='center';x.fillText('a sixth of a turn lands home · every line points north',W/2,H-22);
+</script>
+</body>
+</html>

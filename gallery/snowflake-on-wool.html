@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>snowflake · macro on a wool mitten · generative</title>
+<style>
+  body{margin:0;background:radial-gradient(ellipse at 50% 20%,#1a2340,#06080f 72%);color:#e4eaf6;font-family:"Gill Sans","Gill Sans MT",Calibri,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 18px 50px rgba(0,0,0,.8)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#b8c2d8}
+  button{font:inherit;background:#121a2c;color:#e4eaf6;border:1px solid #a9c8ff;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#b9d3ff}
+  .eli5{border:2px solid #a9c8ff;border-radius:12px;padding:1rem 1.3rem;background:#0f1524;font-size:16.5px;line-height:1.65;font-family:Georgia,serif}
+  .eli5 b{color:#d6e5ff} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#b8c2d8;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#7d879c;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="900" height="900"></canvas>
+  <div class="bar"><button id="again">catch another</button><button id="kb">known-bad: a five-armed flake</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> every snowflake is a tiny crystal of ice, and ice crystals always grow in a six-sided pattern, because of the way water molecules fit together, a bit like how honeycomb cells are always six-sided. So a snowflake has six arms, and if you turn it a sixth of the way round it looks the same again. No two flakes look alike, because each one tumbles through different air on its way down, but every one of them has six arms. The page grows a new flake each time, then checks its own picture: it spins a copy of the photo by a sixth of a turn and sees whether it lands back on itself, then tries a fifth, a quarter, and so on. Six must win. If the page ever drew a flake with five arms, which ice can't do, the spin test would pick five and the page would say something was wrong.
+    <p class="story">His grandmother kept a black wool mitten in the freezer, which everyone in the family thought was the strangest thing about her until the first real snow of each winter, when they understood. She'd take it out, put it on, and stand at the back door with her arm held out and still, catching flakes on the dark wool, and she'd call the children over one at a time to look before their breath melted it. She had a magnifying glass on a cord round her neck for this and nothing else. The wool had to be cold already, she said, or the flake died the moment it landed; and you had to look fast, and not breathe on it, and choose a flake that had landed flat, because the ones on their edge looked like nothing at all. He was eight the year she showed him a perfect one: six arms, every arm with the same little branches in the same places, like six copies of one feather. He asked how the arms knew to match when they were so far apart, and she said they didn't know anything, they had all been through exactly the same weather at exactly the same moment, so they had all grown the same way. The next flake that landed beside it was different in every detail and still had six arms, and so did the one after that, and the one after that. He counted arms for the rest of the afternoon, sure he would find a five or a seven. He never did, and he was disappointed, and she laughed and told him he never would, and that was the first thing anyone had ever told him about the world that turned out to be completely true.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the wool, its fibres and fuzz, the shadow, the soft light, the colour of the ice, the caption (kept dimmer than the ice, so it can't pull the centre). The flake's brightness on the finished pixels, resampled round its own bright centre (found, not given: the centroid, sharpened to the point that best matches itself turned half a turn) and compared with itself turned by 1/n of a turn for n = 2 … 8, the largest n that still lands on itself (score over 0.75) taken as its order, is the instrument. Six arms is how ice grows (hexagonal ice, Ih): stated, not tested.</div>
+</div>
+
+<script>
+'use strict';
+const qs=new URLSearchParams(location.search);
+let seed=+(qs.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const cv=document.getElementById('c'),x=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height;
+let PL;
+/* one arm, along +x from the centre, mirror-symmetric about its own axis: the stem, side branches at ±60°, their own small twigs */
+function plan(){const R=rng(seed),L=170+R()*90,br=[];let t=34+R()*16;while(t<L-18){const len=(L-t)*(.25+R()*.4)*(1-t/L*.35),tw=[];let u=len*.35;while(u<len-6){tw.push({u,len:(len-u)*(.25+R()*.35)});u+=8+R()*12;}br.push({t,len,w:2+R()*2.2,tw});t+=14+R()*22;}
+  return{cx:W/2+(R()-.5)*60,cy:H/2+(R()-.5)*60,rot:R()*Math.PI,L,stem:4+R()*2.5,plate:16+R()*16,br,tip:R()<.5};}
+function armPath(z){const{L,stem,br,tip}=PL;z.lineCap='round';z.lineWidth=stem;z.beginPath();z.moveTo(0,0);z.lineTo(L,0);z.stroke();
+  for(const b of br)for(const s of[-1,1]){const a=s*Math.PI/3,ex=b.t+Math.cos(a)*b.len,ey=Math.sin(a)*b.len;z.lineWidth=b.w;z.beginPath();z.moveTo(b.t,0);z.lineTo(ex,ey);z.stroke();
+    for(const t of b.tw){const px=b.t+Math.cos(a)*t.u,py=Math.sin(a)*t.u;z.lineWidth=Math.max(1,b.w*.6);z.beginPath();z.moveTo(px,py);z.lineTo(px+Math.cos(a-s*Math.PI/3)*t.len,py+Math.sin(a-s*Math.PI/3)*t.len);z.stroke();}}
+  if(tip){z.beginPath();z.moveTo(L+10,0);z.lineTo(L-6,-9);z.lineTo(L-6,9);z.closePath();z.fill();}}
+function draw(arms){arms=arms||6;const R=rng(seed^0x6e6e),{cx,cy,rot,plate}=PL;
+  const bg=x.createRadialGradient(W*.45,H*.4,40,W/2,H/2,W*.75);bg.addColorStop(0,'#1d2a4a');bg.addColorStop(1,'#0a0f1d');x.fillStyle=bg;x.fillRect(0,0,W,H);   // the mitten (ornament)
+  for(let i=0;i<5000;i++){const u=R()*W,v=R()*H,a=R()*Math.PI,l=6+R()*22;x.strokeStyle=`rgba(${70+R()*40|0},${90+R()*40|0},${140+R()*50|0},${.08+R()*.18})`;x.lineWidth=.6+R()*1.4;x.beginPath();x.moveTo(u,v);x.quadraticCurveTo(u+Math.cos(a)*l*.5+R()*6,v+Math.sin(a)*l*.5+R()*6,u+Math.cos(a)*l,v+Math.sin(a)*l);x.stroke();}   // wool fibres, dim (ornament)
+  const one=z=>{for(let k=0;k<arms;k++){z.save();z.rotate(rot+k*2*Math.PI/arms);armPath(z);z.restore();}z.beginPath();for(let k=0;k<6;k++){const a=rot+k*Math.PI/3;z.lineTo(Math.cos(a)*plate,Math.sin(a)*plate);}z.closePath();z.fill();};
+  x.save();x.translate(cx+5,cy+7);x.strokeStyle=x.fillStyle='rgba(0,0,8,.35)';one(x);x.restore();                                                    // shadow on the wool (ornament)
+  x.save();x.translate(cx,cy);x.strokeStyle=x.fillStyle='rgba(205,225,255,.95)';one(x);x.restore();
+  x.save();x.translate(cx,cy);x.globalCompositeOperation='lighter';x.strokeStyle=x.fillStyle='rgba(60,70,90,.35)';   /* a brighter core along each arm, the same on every arm */for(let k=0;k<arms;k++){x.save();x.rotate(rot+k*2*Math.PI/arms);x.scale(1,.45);armPath(x);x.restore();}x.restore();
+  const vg=x.createRadialGradient(W/2,H/2,W*.3,W/2,H/2,W*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=vg;x.fillRect(0,0,W,H);   // lens falloff (ornament)
+  x.fillStyle='rgba(150,165,200,.9)';x.font='13px ui-monospace,Menlo,monospace';x.fillText(`arm ${(PL.L*0.0125).toFixed(2)} mm · −15 °C · caught ${new Date(2026,11,1+(seed%28)).toDateString().slice(4,10)}`,24,H-22);}
+/* READER · bright pixels (over 170) give the centre; brightness resampled in rings round it (every 2 px, 720 angles), each ring's mean removed;
+   C(φ) = correlation of the picture with itself turned by φ; S(n) = mean of C over k/n turns; the order is the largest n in 2…8 with S(n) > 0.75 */
+function read(){const d=x.getImageData(0,0,W,H).data,L0=(X,Y)=>{const k=(Y*W+X)*4;return(d[k]+d[k+1]+d[k+2])/3;},Lu=(X,Y)=>{const i=X|0,j=Y|0,fx=X-i,fy=Y-j;return L0(i,j)*(1-fx)*(1-fy)+L0(i+1,j)*fx*(1-fy)+L0(i,j+1)*(1-fx)*fy+L0(i+1,j+1)*fx*fy;};let sx=0,sy=0,n=0,rs=[];
+  for(let Y=0;Y<H;Y+=2)for(let X=0;X<W;X+=2)if(Lu(X,Y)>170){sx+=X;sy+=Y;n++;}const cx0=sx/n,cy0=sy/n;let cx=cx0,cy=cy0;
+  for(let Y=0;Y<H;Y+=2)for(let X=0;X<W;X+=2)if(Lu(X,Y)>170)rs.push(Math.hypot(X-cx,Y-cy));rs.sort((a,b)=>a-b);const rMax=rs[Math.floor(rs.length*.97)];
+  /* sharpen the centre: within 3 px of the centroid, the point where the picture best matches itself turned half a turn (assumes only point symmetry) */
+  const half=(qx,qy)=>{let num=0,den=0;for(let r=12;r<rMax;r+=6){for(let k=0;k<180;k++){const a=2*Math.PI*k/360,u=Lu(qx+r*Math.cos(a),qy+r*Math.sin(a)),v=Lu(qx-r*Math.cos(a),qy-r*Math.sin(a));num+=u*v;den+=(u*u+v*v)/2;}}return num/den;};
+  let best=-1;for(let dy=-3;dy<=3;dy+=.5)for(let dx=-3;dx<=3;dx+=.5){const h=half(cx0+dx,cy0+dy);if(h>best){best=h;cx=cx0+dx;cy=cy0+dy;}}
+  const A=720,rings=[];for(let r=12;r<rMax;r+=2){const v=new Float64Array(A);let m=0;for(let k=0;k<A;k++){const a=2*Math.PI*k/A;v[k]=Lu(cx+r*Math.cos(a),cy+r*Math.sin(a));m+=v[k];}m/=A;for(let k=0;k<A;k++)v[k]-=m;rings.push(v);}
+  const C=sh=>{let num=0,den=0;for(const v of rings)for(let k=0;k<A;k++){num+=v[k]*v[(k+sh)%A];den+=v[k]*v[k];}return num/den;};
+  const S={};for(let nn=2;nn<=8;nn++){let s=0;for(let k=1;k<nn;k++)s+=C(Math.round(k*A/nn)%A);S[nn]=s/(nn-1);}
+  let order=1;for(let nn=2;nn<=8;nn++)if(S[nn]>.75)order=nn;return{order,S,cx,cy};}
+function run(){document.getElementById('seedlbl').textContent='flake '+seed;document.getElementById('perma').href='?seed='+seed;PL=plan();draw();const r=read(),ok=r.order===6;
+  window.flake={seed,order:r.order,s6:+r.S[6].toFixed(3),s5:+r.S[5].toFixed(3),s4:+r.S[4].toFixed(3),off:+Math.hypot(r.cx-PL.cx,r.cy-PL.cy).toFixed(2),ok};
+  document.getElementById('chk').innerHTML=`<b>spinning the finished photograph against itself:</b> turned by sixths it lands back with a score of ${r.S[6].toFixed(2)}; by fifths ${r.S[5].toFixed(2)}, by quarters ${r.S[4].toFixed(2)}, by thirds ${r.S[3].toFixed(2)}, by halves ${r.S[2].toFixed(2)}. The largest turn that still lands (score over 0.75) is 1/${r.order}: <b>${r.order} arms</b>. ${ok?'Ice, as ice grows.':'MISMATCH.'}`;}
+window.knownBadFive=()=>{draw(5);const r=read();draw();return{order:r.order,caught:r.order!==6};};
+document.getElementById('kb').onclick=()=>{const k=window.knownBadFive();document.getElementById('chk').innerHTML+=`<br>known-bad (the flake grown with five arms): the spin test reads ${k.order}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

@@ -28,6 +28,15 @@
   <div class="orn">ornament · labelled as ornament: the sky gradient, the town glow, the trees, the cabin and its window, the meteor, the star colours and glows, the faint stars outside the read band. Each trail's arc, read around the pole on the finished pixels in rings of every radius inside the band where whole circles stay above the trees and inside the frame, its angular length against 15.0411° per hour (the sky turns once per sidereal day, 86,164 s: LIT) times the printed exposure, is the instrument. The pole's position is taken from the plan.</div>
 </div>
 
+<!-- ═══ v0+1 · 2026-12-10 · appended: where is north? the pole found on the photograph itself ═══ -->
+<div class="wrap" style="border-top:2px solid #9fb2ff;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · finding north</div>
+  <div class="bar"><button id="kbpole">known-bad: the sky drawn turning about a point 30 px off the label's pole</button></div>
+  <div class="check" id="chk2">finding the pole…</div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> every star trail is a piece of a circle, and every one of those circles has the same middle: the spot in the sky the Earth's axis points at, which is (very nearly) where the Pole Star is. So you can find north from the photo alone. Put a ruler across any trail, straight across it, the short way, and the ruler points at the middle. Do that for thousands of little bits of trail and all the rulers cross at one spot. The page does exactly that on its own picture, without being told where the middle is. Then, using the middle it found, it measures the trails again to work out how long the camera was open. A trap: if the stars were drawn turning round a different spot from the one the picture claims, the rulers would cross in the wrong place, and the page would say so. One thing this photo can't tell you is which way round the sky turned: a curve looks the same drawn either way.</div>
+  <div class="orn">ornament · labelled as ornament: nothing new is drawn. The brightness gradient across every trail (Sobel, on the finished pixels, above the skyline) as a line through that point, and the one point nearest all those lines (weighted least squares, the weights reduced for lines far from the answer so trail ends and the meteor drop out), is the instrument. The skyline height comes from the plan, as a mask only.</div>
+</div>
+
 <script>
 'use strict';
 const qs=new URLSearchParams(location.search);
@@ -68,6 +77,24 @@ window.knownBadLong=()=>{draw(PL.hours*1.5);const r=read(),e=Math.abs(r.deg/RATE
 document.getElementById('kb').onclick=()=>{const k=window.knownBadLong();document.getElementById('chk').innerHTML+=`<br>known-bad (trails drawn for 1.5 × the labelled exposure): the photograph reads ×${k.ratio.toFixed(2)}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+/* v0+1 · 2026-12-10 · the pole from the photograph: every across-the-trail gradient line passes through it */
+(()=>{
+'use strict';
+function findPole(){const d=x.getImageData(0,0,W,H).data,L=(X,Y)=>{const k=(Y*W+X)*4;return(d[k]+d[k+1]+d[k+2])/3;},lines=[],ymax=Math.round(PL.sky-70);
+  for(let Y=3;Y<ymax;Y+=2)for(let X=3;X<W-3;X+=2){const gx=(L(X+1,Y-1)+2*L(X+1,Y)+L(X+1,Y+1))-(L(X-1,Y-1)+2*L(X-1,Y)+L(X-1,Y+1)),gy=(L(X-1,Y+1)+2*L(X,Y+1)+L(X+1,Y+1))-(L(X-1,Y-1)+2*L(X,Y-1)+L(X+1,Y-1)),m=Math.hypot(gx,gy);
+    if(m>120)lines.push([X,Y,-gy/m,gx/m]);}                                                     // the line's unit normal (perpendicular to the gradient): distance from c is |n·(c − p)|
+  let c=[W/2,H/3];for(let it=0;it<25;it++){let a=0,b=0,e=0,u=0,v=0;for(const[X,Y,nx,ny]of lines){const dd=nx*(c[0]-X)+ny*(c[1]-Y),w=it?1/(1+(dd/4)**2):1;a+=w*nx*nx;b+=w*nx*ny;e+=w*ny*ny;const s=w*(nx*X+ny*Y);u+=s*nx;v+=s*ny;}
+    const det=a*e-b*b;c=[(e*u-b*v)/det,(a*v-b*u)/det];}
+  return{c,n:lines.length};}
+function report2(){const f=findPole(),off=Math.hypot(f.c[0]-PL.PX,f.c[1]-PL.PY),P0=[PL.PX,PL.PY];PL.PX=f.c[0];PL.PY=f.c[1];const r=read();PL.PX=P0[0];PL.PY=P0[1];const hrs=r.deg/RATE,eh=Math.abs(hrs/PL.hours-1);
+  window.trails2={seed,px:+f.c[0].toFixed(2),py:+f.c[1].toFixed(2),off:+off.toFixed(2),hours:+hrs.toFixed(3),errH:+(eh*100).toFixed(2),lines:f.n,ok:off<=3&&eh<=.03};
+  document.getElementById('chk2').innerHTML=`<b>north, from the photograph alone:</b> ${f.n} across-the-trail lines cross at (${f.c[0].toFixed(1)}, ${f.c[1].toFixed(1)}), ${off.toFixed(2)} px from the pole the picture was drawn about (bar 3 px). Measured about that point, the trails give ${hrs.toFixed(2)} h against the label's ${PL.hours.toFixed(2)} h (${(eh*100).toFixed(1)}%, bar 3%). ${window.trails2.ok?'Both come out of the picture by themselves.':'MISMATCH.'}`;}
+const run0=run;run=function(){run0();report2();};report2();
+window.knownBadPole=()=>{const P0=[PL.PX,PL.PY];PL.PX+=30;draw();PL.PX=P0[0];const f=findPole(),off=Math.hypot(f.c[0]-PL.PX,f.c[1]-PL.PY);draw();return{off,caught:off>3};};
+document.getElementById('kbpole').onclick=()=>{const k=knownBadPole();document.getElementById('chk2').innerHTML+=`<br>known-bad (the sky turning about a point 30 px east of the claimed pole): the lines cross ${k.off.toFixed(1)} px from it: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+})();
 </script>
 </body>
 </html>
