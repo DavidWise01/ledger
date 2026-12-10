@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"Grooves on a record." · a print ad</title>
+<style>
+  body{margin:0;background:#2b2722;font-family:Georgia,"Times New Roman",serif;color:#1d1914}
+  .page{max-width:820px;margin:2rem auto 3rem;background:#f3ecdc;box-shadow:0 24px 60px rgba(0,0,0,.55);padding:3.2rem 3.6rem 2.6rem;position:relative}
+  .page:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.25),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(120,90,50,.12),transparent 55%)}
+  .tag{font:11px "Courier New",monospace;letter-spacing:.24em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+  h1{font-weight:normal;font-size:clamp(34px,6vw,58px);line-height:1.04;text-align:center;margin:1.1rem 0 .4rem;letter-spacing:-.01em}
+  h1 i{color:#a8322a}
+  .sub{text-align:center;font-style:italic;font-size:19px;color:#4a4033;margin-bottom:1.6rem}
+  canvas{display:block;width:100%;height:auto;margin:0 auto 1.6rem;background:#f3ecdc}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem;font-size:16px;line-height:1.62}
+  @media(max-width:640px){.page{padding:2rem 1.4rem}.cols{grid-template-columns:1fr}}
+  .cols p:first-child:first-letter{float:left;font-size:58px;line-height:.85;padding:.3rem .4rem 0 0;color:#a8322a}
+  .sig{margin-top:2rem;border-top:2px solid #1d1914;padding-top:.9rem;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem}
+  .brand{font-size:26px;letter-spacing:.08em;text-transform:uppercase}
+  .brand small{display:block;font-size:11px;letter-spacing:.3em;color:#7b6a4f}
+  .links{font:12px "Courier New",monospace;line-height:1.7}
+  .links a{color:#a8322a}
+  .eli5{margin-top:1.6rem;border:2px solid #1d1914;padding:.9rem 1.1rem;font-size:15.5px;line-height:1.6;background:#ece2cc}
+  .eli5 b{color:#a8322a}
+  .orn{margin-top:1.2rem;font:10.5px "Courier New",monospace;letter-spacing:.14em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="tag">ornament · labelled as ornament · an advertisement, in the manner of 1968</div>
+  <h1>"Grooves<br><i>on a record."</i></h1>
+  <div class="sub">Leave the shutter open and the sky writes down how long you waited.</div>
+  <canvas id="ad" width="1400" height="660"></canvas>
+  <div class="cols">
+    <p>The sky turns fifteen degrees and a whisker every hour. Our photograph of a night over the cabin is read back the slow way: every trail around the pole measured, the median turned back into hours. Sixty-one nights, every one within six-tenths of a per cent of the label. Leave the shutter open half as long again and the trails tell on you.</p>
+    <p>And a correction, printed as large as the claim. Last time we said a person had caught two gears drawn jammed together. In fact the person put them there, by "fixing" a drawing that was right. This turn the gears learned to check their own mesh, a tooth into every gap, and it was the check that found the mistake. The drawing is right now, and the confession is in the graveyard.</p>
+  </div>
+  <div class="sig">
+    <div class="brand">The Ledger<small>instruments that check themselves</small></div>
+    <div class="links">see it working:<br>
+      <a href="../gallery/star-trails-cabin.html">the night</a> · <a href="../gallery/blueprint-gear-train.html">the gears</a><br>
+      <a href="../graveyard/">the graveyard</a> · <a href="index.html">all the ads</a></div>
+  </div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this is a pretend old magazine advert about this turn's work. On the left, star trails curl round one spot in the sky like the grooves on a vinyl record, with a little protractor measuring how far round one trail goes. On the right, two gears fit together, a tooth in every gap, with a small arrow showing the fit. The words say the photo can tell how long the camera was left open, and they own up that last time a person made a mistake on the gears and the new gear check found it.</div>
+  <div class="orn">the headline, the copy, the drawing and the brand are ornament · every claim in the copy is a test on the linked pages</div>
+</div>
+<script>
+'use strict';
+/* the product shot: star trails round a pole with a protractor arc over one; two gears meshing (drawn once, deterministic) */
+const c=document.getElementById('ad'),x=c.getContext('2d'),W=c.width,H=c.height;let s=13;const R=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+x.fillStyle='#f3ecdc';x.fillRect(0,0,W,H);
+const g=x.createLinearGradient(0,40,0,600);g.addColorStop(0,'#02040b');g.addColorStop(1,'#1b2442');x.fillStyle=g;x.fillRect(40,40,620,560);
+x.save();x.beginPath();x.rect(40,40,620,560);x.clip();const PX=350,PY=300,dA=2.5*15.0411*Math.PI/180;x.lineCap='butt';
+for(let r=10;r<520;r+=4+R()*5){const a0=R()*6.283,b=.35+R()*.6;x.strokeStyle=`rgba(${230+R()*25|0},${225+R()*25|0},255,${b})`;x.lineWidth=1+b;x.beginPath();x.arc(PX,PY,r,a0,a0-dA,true);x.stroke();}
+x.strokeStyle='#f0c06a';x.lineWidth=2.5;x.beginPath();x.arc(PX,PY,180,-.3,-.3-dA,true);x.stroke();x.setLineDash([6,5]);x.beginPath();x.moveTo(PX,PY);x.lineTo(PX+200*Math.cos(-.3),PY+200*Math.sin(-.3));x.moveTo(PX,PY);x.lineTo(PX+200*Math.cos(-.3-dA),PY+200*Math.sin(-.3-dA));x.stroke();x.setLineDash([]);
+x.fillStyle='#030405';x.beginPath();x.moveTo(40,600);for(let u=40;u<=660;u+=10)x.lineTo(u,560-Math.abs(Math.sin(u*.03))*30);x.lineTo(660,600);x.fill();x.restore();
+x.fillStyle='#f0c06a';x.font='italic 20px Georgia';x.textAlign='left';x.fillText('37.6° = 2 h 30 min',PX+150,PY-120);
+const gear=(cx,cy,N,ph,m)=>{const r=m*N/2,ra=r+m,rf=r-1.25*m,p=2*Math.PI/N;x.beginPath();for(let k=0;k<N;k++){const th=ph+k*p;[[rf,-.5],[rf,-.32],[ra,-.17],[ra,.17],[rf,.32]].forEach(([rr,f],j)=>{const u=cx+rr*Math.cos(th+f*p),v=cy+rr*Math.sin(th+f*p);(k||j)?x.lineTo(u,v):x.moveTo(u,v);});}x.closePath();x.stroke();};
+x.fillStyle='#1f4c80';x.fillRect(720,40,640,560);x.strokeStyle='rgba(235,244,255,.95)';x.lineWidth=2.2;const m=16,N1=14,N2=20,r1=m*N1/2,r2=m*N2/2,cx1=860,cy=320,cx2=cx1+r1+r2;
+gear(cx1,cy,N1,0,m);gear(cx2,cy,N2,Math.PI+Math.PI/N2,m);x.fillStyle='#f0c06a';x.beginPath();x.moveTo(cx1+r1+m+6,cy-40);x.lineTo(cx1+r1+m-4,cy-58);x.lineTo(cx1+r1+m+16,cy-58);x.fill();
+x.font='italic 24px Georgia';x.fillStyle='#7b3a20';x.textAlign='center';x.fillText('fifteen degrees an hour · a tooth in every gap',W/2,H-22);
+</script>
+</body>
+</html>

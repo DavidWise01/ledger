@@ -77,6 +77,8 @@ jobs:
       - run: python tests/gallery_scope_test.py "$PWD/gallery"
       - run: python tests/gallery_scope_roll_test.py "$PWD/gallery"
       - run: python tests/gallery_blueprint_test.py "$PWD/gallery"
+      - run: python tests/gallery_blueprint_mesh_test.py "$PWD/gallery"
+      - run: python tests/gallery_trails_test.py "$PWD/gallery"
       - run: python tests/pages_smoke_test.py
       - if: always()
         uses: actions/upload-artifact@v4

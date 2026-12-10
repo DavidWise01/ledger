@@ -656,3 +656,26 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   caught 81/81 and only on that gear. Gear centres come from the plan, stated on the page. The checks passed while the third gear's teeth
   overlapped the second's: the rolling phase's sign was flipped, and it was caught by eye (graveyard/027.md).
 - `ads/2026-12-10-one-tooth-too-many.html`: this turn's print ad.
+
+---
+
+## v0+58 · 2026-12-10 · do the gears mesh? and a correction to v0+57 (appended)
+
+- `gallery/blueprint-gear-train.html` v0+1: each gear's tooth phase read from the drawing (edges paired across each tooth on a ring near the tips), and
+  at each contact the rule that a tooth sits in the middle of a gap: within 0.28 px on 81 of 81 drawings (bar 1.5 px of a 22 px circular pitch).
+  Known-bads: gear C turned half a tooth, 81/81; gear C rolled the wrong way, 59/59 wherever the two rolls differ by 3 px or more (22 of 81 drawings
+  can't tell them apart, stated on the page).
+- **CORRECTION to v0+57 and graveyard/027:** v0+57 said gear C's rolling sign "was flipped, and it was caught by eye". It was not: the sign shipped
+  in v0+57 was the wrong one, put there by that eye-check. This turn's mesh check measured it (A–B 0 px, B–C random), a 3× zoom confirmed it, and
+  the rule worked on paper gives the original formula. A v0+1 block replaces the planner with the right sign; v0's text stays frozen. The seed lock
+  and gallery picture for this page were re-taken, because the drawing is now correct (graveyard/028.md).
+- Found while re-taking that lock: turning gear C by a fraction of a tooth moved the 160×112 seed-lock thumbnail by only 0.011%, a hundred times under
+  its 1% bar. The seed lock cannot see a fine change like this; only the page's own instrument can.
+
+## v0+59 · 2026-12-10 · grooves on a record, star trails (appended)
+
+- `gallery/star-trails-cabin.html`: a long exposure of the northern sky over pines and a cabin. Checked in Node first: the sky turns 15.0411° an hour
+  (once per sidereal day, 86,164 s). The self-check reads the trails in rings around the pole, only where whole circles stay above the trees and inside
+  the frame, and turns their median arc back into hours: within 0.59% of the label on 61 of 61 nights (bar 3%). Known-bad: trails for 1.5 × the
+  labelled exposure, read back as ×1.49, caught 61/61. The foreground was capped below the read band before the first run (the bow's lesson).
+- `ads/2026-12-10-grooves-on-a-record.html`: this turn's print ad.

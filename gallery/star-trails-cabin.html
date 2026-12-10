@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>star trails · a long exposure over the cabin · generative</title>
+<style>
+  body{margin:0;background:radial-gradient(ellipse at 50% 15%,#14203a,#04060c 70%);color:#e2e6f2;font-family:"Avenir Next","Segoe UI",Helvetica,sans-serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 18px 50px rgba(0,0,0,.8)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#b4bcd2}
+  button{font:inherit;background:#101828;color:#e2e6f2;border:1px solid #9fb2ff;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#b5c4ff}
+  .eli5{border:2px solid #9fb2ff;border-radius:12px;padding:1rem 1.3rem;background:#0d1322;font-size:16.5px;line-height:1.65;font-family:Georgia,serif}
+  .eli5 b{color:#d3dcff} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#b4bcd2;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#7c849c;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1000" height="720"></canvas>
+  <div class="bar"><button id="again">another night</button><button id="kb">known-bad: shutter left open half as long again</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> the Earth spins, so the whole sky seems to turn around one spot in the north, near the Pole Star, about once a day. If you leave a camera's shutter open for a long time at night, every star draws a curved line across the photo as the sky turns, and all the curves are parts of circles around that one spot. The longer the shutter stays open, the longer the curves: in one hour every star travels a bit more than 15 degrees around its circle, which is about one twenty-fourth of the way round. So you can read how long the photo took just by measuring how far round its circle each trail goes. The page draws a night sky for a number of hours it chose, then measures the trails on its own picture and works out how long the shutter was open. If the picture had been drawn with the shutter open half as long again as the label says, the trails would be too long and the page would catch it.
+    <p class="story">She drove up to the cabin on the last clear night before the snow, because the forecast had promised no moon and no cloud until morning, and because she had promised her father she would finally do it. He had taken the same photograph every winter for thirty years from the same spot by the woodpile, the camera on its heavy tripod pointed a little to the left of the chimney, at the star you find by following the two end stars of the Plough. She set it up exactly where the three dents in the frozen ground said it had always stood. She focused on a bright star by hand the way he had shown her, with the lens wide open, then stopped it down two clicks, opened the shutter with the cable release, and locked it. Then there was nothing to do. She sat on the steps in his old coat with a flask of tea and listened to the trees, and every so often a car went by on the far road, and once something large and quiet walked past in the dark below the woodpile and did not come back. The cabin window glowed behind her where she had left the lamp on. After a little over two hours her hands were too cold to hold the flask, so she closed the shutter and went in. She didn't see the picture until she got home. Every star had drawn its own bright curve, every curve centred on the same point, like grooves on a record, and in the bottom corner the square of yellow from the window had burned itself in. She measured one curve with a protractor, the way he would have, and wrote the time on the back in pencil, the way he always did.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the sky gradient, the town glow, the trees, the cabin and its window, the meteor, the star colours and glows, the faint stars outside the read band. Each trail's arc, read around the pole on the finished pixels in rings of every radius inside the band where whole circles stay above the trees and inside the frame, its angular length against 15.0411° per hour (the sky turns once per sidereal day, 86,164 s: LIT) times the printed exposure, is the instrument. The pole's position is taken from the plan.</div>
+</div>
+
+<script>
+'use strict';
+const qs=new URLSearchParams(location.search);
+let seed=+(qs.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const cv=document.getElementById('c'),x=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height,RATE=360/86164.0905*3600;   // degrees per hour
+let PL;
+function plan(){const R=rng(seed),PX=380+R()*240,PY=230+R()*40,hours=1.5+R()*2.5,sky=H-150-R()*40,rMax=Math.min(PY-6,PX-6,W-PX-6,sky-90-PY),rMin=48;
+  const stars=[];for(let r=rMin+2+R()*3;r<rMax-2;r+=4+R()*2.5){const b=.55+R()*.45;stars.push({r,a0:R()*2*Math.PI,b,w:1.3+b*1.1,col:R(),read:true});}   // the read band: one trail per ring, at least 4 px apart
+  for(let i=0;i<260;i++){const r=rMax+4+R()*700;stars.push({r,a0:R()*2*Math.PI,b:.2+R()*.7,w:.8+R()*1.4,col:R(),read:false});}                     // the rest of the sky (ornament)
+  for(let i=0;i<40;i++){const r=4+R()*(rMin-8);stars.push({r,a0:R()*2*Math.PI,b:.2+R()*.6,w:.8+R(),col:R(),read:false});}
+  return{PX,PY,hours,sky,rMin,rMax,stars,R};}
+function starCol(c,b){const t=c<.2?[255,200,160]:c<.5?[255,244,230]:c<.85?[225,235,255]:[190,210,255];return`rgba(${t[0]},${t[1]},${t[2]},${b})`;}
+function draw(hoursDrawn){const R=rng(seed^0x5151),{PX,PY,sky}=PL,dA=(hoursDrawn??PL.hours)*RATE*Math.PI/180;
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#02040b');g.addColorStop(.55,'#0b1530');g.addColorStop(.82,'#2a2440');g.addColorStop(1,'#4a3328');x.fillStyle=g;x.fillRect(0,0,W,H);   // sky with town glow low (ornament)
+  x.lineCap='butt';
+  for(const s of PL.stars){x.strokeStyle=starCol(s.col,s.b);x.lineWidth=s.w;x.beginPath();x.arc(PX,PY,s.r,s.a0,s.a0-dA,true);x.stroke();                     // the sky turns counter-clockwise round the north pole
+    if(s.b>.9&&!s.read){x.strokeStyle=starCol(s.col,.12);x.lineWidth=s.w+5;x.stroke();}}
+  x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=1.2;const mx=W-170+R()*60,my=60+R()*40;x.beginPath();x.moveTo(mx,my);x.lineTo(mx+90,my+38);x.stroke();   // a meteor, outside the read band (ornament)
+  /* trees and the cabin (ornament): kept below the skyline's top, which stays at least 58 px under the read band */
+  x.fillStyle='#030405';x.beginPath();x.moveTo(0,H);for(let u=0;u<=W;u+=6){x.lineTo(u,sky+18-Math.abs(Math.sin(u*.031)*36)-(R()<.06?20+R()*20:0));}x.lineTo(W,H);x.fill();
+  for(let i=0;i<9;i++){const tx=R()*W,th=50+R()*50,ty=sky+30;x.beginPath();x.moveTo(tx,ty-th);for(let k=0;k<6;k++){x.lineTo(tx+(k+1)*6,ty-th+(k+1)*th/6);x.lineTo(tx+3,ty-th+(k+1)*th/6);}for(let k=5;k>=0;k--){x.lineTo(tx-3,ty-th+(k+1)*th/6);x.lineTo(tx-(k+1)*6,ty-th+(k+1)*th/6);}x.closePath();x.fill();}
+  const cx=120+R()*200,cy=H-110;x.fillStyle='#050607';x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+80,cy-50);x.lineTo(cx+160,cy);x.lineTo(cx+160,H);x.lineTo(cx,H);x.fill();x.fillRect(cx+110,cy-60,14,40);
+  const wg=x.createRadialGradient(cx+60,cy+30,2,cx+60,cy+30,60);wg.addColorStop(0,'rgba(255,190,90,.35)');wg.addColorStop(1,'rgba(255,190,90,0)');x.fillStyle=wg;x.fillRect(cx,cy-30,160,120);x.fillStyle='#f2b552';x.fillRect(cx+48,cy+18,24,20);
+  x.fillStyle='rgba(226,230,242,.85)';x.font='13px ui-monospace,Menlo,monospace';x.textAlign='left';const h=PL.hours,hh=Math.floor(h),mm=Math.round((h-hh)*60);x.fillText(`exposure ${hh} h ${String(mm).padStart(2,'0')} min · f/4 · ISO 100`,W-330,H-22);}
+/* READER · rings round the pole every 0.5 px from rMin to rMax; brightness sampled every 0.4 px of arc; runs over the threshold (sky median + 60);
+   each run's angular length; the median over all runs longer than a fifth of the longest, as hours at 15.0411°/h */
+function read(){const d=x.getImageData(0,0,W,H).data,{PX,PY,rMin,rMax}=PL,lens=[];
+  const px=(X,Y)=>{const i0=X|0,j0=Y|0,fx=X-i0,fy=Y-j0,q=(u,v)=>{const k=(v*W+u)*4;return(d[k]+d[k+1]+d[k+2])/3;};return q(i0,j0)*(1-fx)*(1-fy)+q(i0+1,j0)*fx*(1-fy)+q(i0,j0+1)*(1-fx)*fy+q(i0+1,j0+1)*fx*fy;};
+  for(let r=rMin;r<=rMax;r+=.5){const n=Math.ceil(2*Math.PI*r/.4),pr=new Float64Array(n);for(let k=0;k<n;k++){const a=2*Math.PI*k/n;pr[k]=px(PX+r*Math.cos(a),PY+r*Math.sin(a));}
+    const srt=[...pr].sort((a,b)=>a-b),th=srt[n>>1]+60;let k0=0;while(k0<n&&pr[k0]>th)k0++;if(k0>=n)continue;
+    for(let m=0;m<n;m++){const k=(k0+m)%n;if(pr[k]>th){let L=0;while(L<n&&pr[(k+L)%n]>th)L++;lens.push(L/n*360);m+=L;}}}
+  const mx=Math.max(...lens),use=lens.filter(v=>v>mx/5).sort((a,b)=>a-b);return{deg:use[use.length>>1],n:use.length};}
+function run(){document.getElementById('seedlbl').textContent='night '+seed;document.getElementById('perma').href='?seed='+seed;PL=plan();draw();const r=read(),hours=r.deg/RATE,err=Math.abs(hours/PL.hours-1);
+  window.trails={seed,hours:+PL.hours.toFixed(3),est:+hours.toFixed(3),err:+(err*100).toFixed(2),runs:r.n,ok:err<=.03};
+  document.getElementById('chk').innerHTML=`<b>measuring the finished photograph:</b> ${r.n} trail pieces read around the pole; their median arc is ${r.deg.toFixed(2)}°, which at 15.0411° an hour is ${hours.toFixed(2)} h. The label says ${PL.hours.toFixed(2)} h: ${(err*100).toFixed(1)}% apart (bar 3%). ${window.trails.ok?'The trails are as long as the night.':'MISMATCH.'}`;}
+window.knownBadLong=()=>{draw(PL.hours*1.5);const r=read(),e=Math.abs(r.deg/RATE/PL.hours-1);draw();return{caught:e>.03,ratio:r.deg/RATE/PL.hours};};
+document.getElementById('kb').onclick=()=>{const k=window.knownBadLong();document.getElementById('chk').innerHTML+=`<br>known-bad (trails drawn for 1.5 × the labelled exposure): the photograph reads ×${k.ratio.toFixed(2)}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

@@ -28,6 +28,15 @@
   <div class="orn">ornament · labelled as ornament: the paper grain, the grid, the title block, the hubs and keyways, the pitch circles, the centre lines, the lettering. The teeth of each gear, counted on the finished pixels along a ring just inside the pitch circle (flank crossings ÷ 2, each within 2 px of a predicted flank, the sectors where a neighbour's teeth cross that ring left out and predicted the same way), against the planned counts, is the instrument. Gear centres are taken from the plan, not found.</div>
 </div>
 
+<!-- ═══ v0+1 · 2026-12-10 · appended: do the gears actually mesh? each gear's tooth phase read from the drawing ═══ -->
+<div class="wrap" style="border-top:2px solid #9cc4ec;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · tooth into gap</div>
+  <div class="bar"><button id="kbflip">known-bad: gear C rolled the wrong way (the mistake v0 shipped with)</button><button id="kbhalf">known-bad: gear C turned half a tooth</button></div>
+  <div class="check" id="chk2">reading the mesh…</div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> counting teeth isn't enough: two gears with the right number of teeth can still be drawn jammed together, tooth hitting tooth, and then they could never turn. That's exactly the mistake this page shipped with: a person looked at it, thought they'd fixed it, and actually made it worse, and it was this new check that noticed. Now the page checks it itself, and the gears are drawn the right way. For each gear it works out, from the drawing, where its teeth are pointing. Then, where two gears meet, it checks that a tooth of one sits right in the middle of a gap of the other, like fingers of two hands slotted together. If one gear were drawn twisted the wrong way, or turned half a tooth so tooth meets tooth, the page would see the teeth in the wrong places and complain.</div>
+  <div class="orn">ornament · labelled as ornament: nothing new is drawn. Each gear's phase from its tooth edges on the finished pixels (edges paired across each tooth on a ring near the tips, the N-fold circular mean of the tooth centres), the offset of its nearest tooth from the line to each neighbour as an arc on the pitch circle, and the mesh rule (the two offsets differ by half a circular pitch, π·module/2) are the instrument.</div>
+</div>
+
 <script>
 'use strict';
 const qs=new URLSearchParams(location.search);
@@ -87,6 +96,44 @@ window.knownBadTooth=()=>{draw({bump:1});const j=judge(read());draw();return{cau
 document.getElementById('kb').onclick=()=>{const k=window.knownBadTooth();document.getElementById('chk').innerHTML+=`<br>known-bad (gear B cut with ${PL.N[1]+1} teeth on the same circle): ${k.runs} edges where ${k.want} were expected: ${k.caught?'caught':'NOT CAUGHT'}${k.others?', and only gear B':''}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+/* v0+1 · 2026-12-10 · mesh: phase of each gear from its edges, then tooth-into-gap at each contact */
+(()=>{
+'use strict';
+const wrap=(a,p)=>((a%p)+p+p/2)%p-p/2;
+function edgesOf(d,i,rad,S){const[cx,cy]=PL.C[i],K=8192,pr=new Float64Array(K);
+  for(let k=0;k<K;k++){const a=2*Math.PI*k/K,X=cx+rad*Math.cos(a),Y=cy+rad*Math.sin(a),i0=X|0,j0=Y|0,fx=X-i0,fy=Y-j0,px=(u,v)=>{const q=(v*W+u)*4;return(d[q]+d[q+1]+d[q+2])/3;};
+    pr[k]=px(i0,j0)*(1-fx)*(1-fy)+px(i0+1,j0)*fx*(1-fy)+px(i0,j0+1)*(1-fx)*fy+px(i0+1,j0+1)*fx*fy;}
+  const srt=[...pr].sort((a,b)=>a-b),th=(srt[K>>1]+srt[K-20])/2;let k0=0;while(k0<K&&pr[k0]>th)k0++;const out=[];
+  for(let n=0;n<K;n++){const k=(k0+n)%K;if(pr[k]>th){let m=0;while(m<K&&pr[(k+m)%K]>th)m++;out.push({a:2*Math.PI*((k+m/2)%K)/K,out:inSec(2*Math.PI*((k+m/2)%K)/K,S)});n+=m;}}return out;}
+/* phase: on a ring 0.35 module inside the tips a tooth is clearly narrower than a gap (about 0.39 of a pitch against 0.61), so neighbouring edges closer
+   than half a pitch bracket a tooth; the tooth centres' N-fold circular mean is the phase. (On the counting ring the two edges of a tooth sit a quarter
+   period apart and cancel in that mean: tried first, read noise.) Neighbours' teeth are left out by the same cosine-rule sectors, for this ring. */
+function phaseOf(d,i){const N=PL.N[i],p=2*Math.PI/N,rad=PL.g[i].ra-0.35*M,S=[];
+  PL.C.forEach((c,j)=>{if(Math.abs(i-j)!==1)return;const D=Math.hypot(c[0]-PL.C[i][0],c[1]-PL.C[i][1]),ra=PL.g[j].ra,cf=(rad*rad+D*D-ra*ra)/(2*rad*D);if(cf<1)S.push([Math.atan2(c[1]-PL.C[i][1],c[0]-PL.C[i][0]),Math.acos(Math.max(-1,cf))+6*Math.PI/180]);});
+  const E=edgesOf(d,i,rad,S);let re=0,im=0;for(let k=0;k<E.length;k++){const e1=E[k],e2=E[(k+1)%E.length];let g=e2.a-e1.a;if(g<0)g+=2*Math.PI;
+    if(!e1.out&&!e2.out&&g<p/2){const c=e1.a+g/2;re+=Math.cos(N*c);im+=Math.sin(N*c);}}
+  return Math.atan2(im,re)/N;}
+function meshErr(ph,i,j){const di=Math.atan2(PL.C[j][1]-PL.C[i][1],PL.C[j][0]-PL.C[i][0]),dj=di+Math.PI,pi_=2*Math.PI/PL.N[i],pj=2*Math.PI/PL.N[j];
+  const ti=PL.g[i].r*wrap(ph[i]-di,pi_),tj=PL.g[j].r*wrap(ph[j]-dj,pj),cp=Math.PI*M;return Math.abs(wrap(tj+ti-cp/2,cp));}   /* teeth meet a gap: the two arc offsets (measured from each gear's own line of centres, mirror-wise) sum to half a circular pitch */
+function readMesh(){const d=x.getImageData(0,0,W,H).data,ph=[0,1,2].map(i=>phaseOf(d,i));return{ab:meshErr(ph,0,1),bc:meshErr(ph,1,2)};}
+const PHBAR=1.5;
+/* CORRECTION · 2026-12-10 · v0's gear C phase (a2 + π − u·N_B/N_C − π/N_C) jams C into B. Last turn it was "fixed" by eye from the opposite sign, and the
+   eye was wrong; this mesh check measured it. The rolling rule: a tooth of B at lateral offset −r_B·u meets a gap of C at the same lateral place, so
+   C's phase is a2 + π + u·N_B/N_C − π/N_C. Replacing the planner here leaves v0's text frozen. */
+const plan0=plan;plan=function(){const P=plan0();if(P){const a2=Math.atan2(P.C[2][1]-P.C[1][1],P.C[2][0]-P.C[1][0]),p2=2*Math.PI/P.N[1],u=(((a2-P.ph[1])%p2)+p2)%p2;P.ph[2]=a2+Math.PI+u*P.N[1]/P.N[2]-Math.PI/P.N[2];}return P;};
+function report2(){const m=readMesh(),ok=m.ab<=PHBAR&&m.bc<=PHBAR;window.gears2={seed,ab:+m.ab.toFixed(2),bc:+m.bc.toFixed(2),ok};
+  document.getElementById('chk2').innerHTML=`<b>the mesh, read off the drawing:</b> where A meets B a tooth sits ${m.ab.toFixed(2)} px from the middle of its gap; where B meets C, ${m.bc.toFixed(2)} px (bar ${PHBAR} px of a ${(Math.PI*M).toFixed(1)} px circular pitch). ${ok?'Every tooth goes into a gap: this train can turn.':'MISMATCH: teeth meet teeth.'}`;}
+const run0=run;run=function(){run0();report2();};run();   /* redraw at once with the corrected planner */
+function withC(ph2,fn){const o=PL.ph[2];PL.ph[2]=ph2;draw();PL.ph[2]=o;const r=fn();draw();return r;}
+window.knownBadFlip=()=>{const a2=Math.atan2(PL.C[2][1]-PL.C[1][1],PL.C[2][0]-PL.C[1][0]),p2=2*Math.PI/PL.N[1],u=(((a2-PL.ph[1])%p2)+p2)%p2,bad=a2+Math.PI-u*PL.N[1]/PL.N[2]-Math.PI/PL.N[2];   /* yesterday's sign */
+  const cp=Math.PI*M,diff=Math.abs(wrap(2*PL.g[1].r*u,cp));if(diff<3)return{bc:NaN,caught:null,diff};   /* when B shows C almost exactly a tooth or a gap, both rolls draw nearly the same gear: not judgeable */
+  return withC(bad,()=>{const m=readMesh();return{bc:m.bc,caught:m.bc>PHBAR,diff};});};
+window.knownBadHalf=()=>withC(PL.ph[2]+Math.PI/PL.N[2],()=>{const m=readMesh();return{bc:m.bc,caught:m.bc>PHBAR};});
+document.getElementById('kbflip').onclick=()=>{const k=knownBadFlip();document.getElementById('chk2').innerHTML+=k.caught===null?`<br>known-bad (C rolled the wrong way): not judged on this drawing: B shows C almost exactly a tooth or a gap, so both rolls differ by only ${k.diff.toFixed(1)} px.`:`<br>known-bad (C rolled the wrong way): B–C off by ${k.bc.toFixed(2)} px: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('kbhalf').onclick=()=>{const k=knownBadHalf();document.getElementById('chk2').innerHTML+=`<br>known-bad (C turned half a tooth): B–C off by ${k.bc.toFixed(2)} px: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+})();
 </script>
 </body>
 </html>
