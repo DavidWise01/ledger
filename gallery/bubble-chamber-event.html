@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bubble chamber · one event on the film · generative</title>
+<style>
+  body{margin:0;background:#0d0e10;color:#e7e5df;font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 16px 44px rgba(0,0,0,.7)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#bdbab1}
+  button{font:inherit;background:#1d1f23;color:#e7e5df;border:1px solid #d9a441;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#f0c06a}
+  .eli5{border:2px solid #d9a441;border-radius:12px;padding:1rem 1.3rem;background:#17181b;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#f5cf86} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#bdbab1;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#86837b;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1000" height="760"></canvas>
+  <div class="bar"><button id="again">next frame</button><button id="kbq">known-bad: one track's charge flipped</button><button id="kbp">known-bad: one track's momentum doubled</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> a bubble chamber is a big tank of liquid kept right on the edge of boiling. When a tiny charged particle zooms through it, it leaves a trail of little bubbles, like a jet leaving a white line across the sky, and a camera photographs the trail. The tank sits inside a giant magnet, and the magnet bends every charged particle into a curve. Two simple rules decide the curve. A particle with a <b>plus</b> charge curls one way and a <b>minus</b> charge curls the other way. And a particle with more <b>momentum</b> (heavier, or faster) curves more gently, in a bigger circle. The circle's size is the momentum divided by the charge and the magnet's strength. On this film, one particle came in from the left, hit something at the bright spot, and burst into several new particles. The list in the corner says what each track should be. The page checks the photo against the list: it finds every trail of bubbles, measures how big a circle it's part of and which way it curls, and compares. If a track curled the wrong way, or curved twice as gently as its label says, the page would point at it.
+    <p class="story">In the scanning room the lights were kept low and the films came down from the lab in tins, each frame a single moment from inside the chamber, most of them empty, a few with something in them. The scanners were mostly students and a handful of women who had done it for years and could tell a good event from across the room. They worked at big tables that projected each frame from below, and they had templates, sheets of clear plastic with circles of every size ruled on them, and they laid the circles over a track until one fitted, and wrote down its size. That size was the particle's momentum, straight from the magnet's strength. Which way it curled was its charge. One of the older scanners caught an event once where a track curled the wrong way for what the physicists said it must be. Everyone assumed she'd misread it. She laid the template on it three times in front of them, the same circle, the same side, until somebody went upstairs and found that a cable on the magnet had been reversed for one shift and nobody had written it down.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the film grain, the fiducial crosses, the chamber window, the passing beam tracks, the bubble jitter. Each outgoing track's radius and curl, fitted to its bubbles on the finished pixels, against r = p / (qB) and the sign of its charge, is the instrument. Measured on 61 frames: radii within 2.2% (bar 3%): a thin margin, stated. Most frames carry three tracks, because the plan keeps every track (and both known-bad versions of one) 24 px clear of the others.</div>
+</div>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+let seed=+(q.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+let R;const rr=(a,b)=>a+(b-a)*R(), ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const cv=document.getElementById('c'),x=cv.getContext('2d'),W=cv.width,H=cv.height,VX=330,VY=390,B=1.5,K=600;     // r(px) = K * p(GeV/c) / B(T): the film's scale
+let EV;
+function arc(t,L){const r=K*t.p/B,n=[Math.cos(t.th+t.q*Math.PI/2),Math.sin(t.th+t.q*Math.PI/2)],c=[VX+r*n[0],VY+r*n[1]],a0=Math.atan2(VY-c[1],VX-c[0]),pts=[];
+  for(let s=0;s<=L;s+=3){const a=a0+t.q*s/r;pts.push([c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)]);}return pts;}                                // curls toward the side its charge picks
+function plan(){R=rng(seed);const n0=ri(4,6);for(let tries=0;tries<900;tries++){const n=Math.max(3,n0-Math.floor(tries/200)),ths=[],tr=[];   /* fewer tracks if the spacing can't be met */
+    for(let k=0;k<n;k++){let th;let g=0;do{th=rr(-1.35,1.35);g++;}while(ths.some(o=>Math.abs(o-th)<.32)&&g<50);ths.push(th);const pp=+rr(.15,1.1).toFixed(2);tr.push({th,q:R()<.5?1:-1,p:pp,L:Math.min(ri(220,340),Math.round(2.4*K*pp/B)),name:'ABCDEF'[k]});}   /* at most 2.4 radii of arc (about 140 deg): a tight curl never loops back past the vertex */
+    const kk=Math.floor(n/2),far=a=>a.filter(p=>Math.hypot(p[0]-VX,p[1]-VY)>32),arcs=tr.map(t=>far(arc(t,t.L)));
+    const variants=[arcs,arcs.map((a,i)=>i===kk?far(arc({...tr[i],q:-tr[i].q},tr[i].L)):a),arcs.map((a,i)=>i===kk?far(arc({...tr[i],p:2*tr[i].p},tr[i].L)):a)];   /* the known-bads must stay clean single faults too */
+    const inside=variants.every(v=>v.every(a=>a.every(p=>p[0]>40&&p[0]<W-40&&p[1]>100&&p[1]<H-100)));                                                                    /* 30 px clear of the passing beams */
+    let apart=true;for(const v of variants){for(let i=0;i<v.length&&apart;i++)for(let j=i+1;j<v.length&&apart;j++)for(const p of v[i]){if(v[j].some(o=>Math.hypot(o[0]-p[0],o[1]-p[1])<24)){apart=false;break;}}if(!apart)break;}
+    if(inside&&apart)return{tracks:tr};}
+  return{tracks:[]};}
+function draw(opts){opts=opts||{};EV=plan();const E=EV,G=rng(seed^0x51);
+  x.fillStyle='#101214';x.fillRect(0,0,W,H);const img=x.getImageData(0,0,W,H);for(let i=0;i<img.data.length;i+=4){const n=(G()-.5)*14;img.data[i]+=n;img.data[i+1]+=n;img.data[i+2]+=n;}x.putImageData(img,0,0);   // film grain (ornament)
+  x.strokeStyle='rgba(217,164,65,.35)';x.lineWidth=2;x.beginPath();x.ellipse(W/2,H/2,W/2-12,H/2-12,0,0,7);x.stroke();                                    // the chamber window (ornament)
+  x.strokeStyle='rgba(217,164,65,.6)';x.lineWidth=1.5;[[120,110],[880,110],[120,650],[880,650]].forEach(([u,v])=>{x.beginPath();x.moveTo(u-9,v);x.lineTo(u+9,v);x.moveTo(u,v-9);x.lineTo(u,v+9);x.stroke();});   // fiducial crosses (ornament)
+  const bub=(px,py)=>{if(G()<.93){x.fillStyle=`rgba(236,236,232,${.75+.25*G()})`;x.beginPath();x.arc(px+(G()-.5)*.8,py+(G()-.5)*.8,1.3+.8*G(),0,7);x.fill();}};
+  [70,700].forEach(y=>{for(let X=30;X<W-30;X+=3.2)bub(X,y+X*.004);});                                                                                    // two beam particles passing straight through (ornament, far from the event)
+  for(let X=40;X<VX;X+=3.2)bub(X,VY);                                                                                                                      // the incoming beam particle, ending at the vertex
+  E.tracks.forEach((t,k)=>{const tt={...t};if(opts.flip===k)tt.q=-t.q;if(opts.dbl===k)tt.p=t.p*2;arc(tt,t.L).forEach(([px,py])=>bub(px,py));});
+  x.fillStyle='rgba(255,250,235,.9)';x.beginPath();x.arc(VX,VY,4,0,7);x.fill();
+  x.fillStyle='rgba(217,164,65,.92)';x.font='13px ui-monospace,Menlo,monospace';x.fillText(`B = ${B} T · r = p / (0.3 qB)`,W-300,H-180);                       // the log sheet: what each track should be
+  E.tracks.forEach((t,k)=>x.fillText(`${t.name}  ${t.q>0?'+':'−'}  ${t.p.toFixed(2)} GeV/c  at ${Math.round(-t.th*180/Math.PI)}°`,W-300,H-160+k*16));
+  x.fillText(`frame ${seed}`,60,H-30);}
+// READER · bubble pixels (bright, colourless); outside a 28 px disc round the vertex, linked into tracks (gaps up to 11 px; the plan keeps tracks 24 px apart so no link can bridge two); a track is one that starts
+// within 48 px of the vertex (pixels closer than 36 px are skipped: the plan only separates tracks beyond 32 px); its circle fitted to all its pixels
+// (algebraic fit, then refined geometrically: the algebraic fit alone shrank gently curving tracks); curl = which side of the start direction the centre lies;
+// each planned track matched by the fitted circle's tangent at the vertex (a tight curl has already turned 30 degrees by 50 px out, so its
+// raw start direction misleads), radius held to K p / B and curl to the sign of its charge
+function readTracks(){const d=x.getImageData(0,0,W,H).data,pts=[],idx=new Map();
+  for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=(y*W+X)*4,r=d[i],g=d[i+1],b=d[i+2];if((r+g+b)/3>150&&Math.abs(r-b)<30&&Math.hypot(X-VX,y-VY)>36){   /* the plan keeps tracks 16 px apart beyond 32 px: read only beyond that */idx.set(y*W+X,pts.length);pts.push([X,y]);}}
+  const par=pts.map((_,i)=>i),find=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;};
+  pts.forEach(([X,y],i)=>{for(let dy=-11;dy<=11;dy++)for(let dx=-11;dx<=11;dx++){if(dx*dx+dy*dy>121)continue;   /* link bubbles up to 11 px apart: a track must stay ONE track across its gaps */const j=idx.get((y+dy)*W+X+dx);if(j!==undefined){const a=find(i),b=find(j);if(a!==b)par[a]=b;}}});
+  const groups=new Map();pts.forEach((p,i)=>{const r=find(i);if(!groups.has(r))groups.set(r,[]);groups.get(r).push(p);});
+  const tracks=[];for(const g of groups.values()){if(g.length<40)continue;const near=g.filter(p=>Math.hypot(p[0]-VX,p[1]-VY)<55);if(!near.length||Math.min(...g.map(p=>Math.hypot(p[0]-VX,p[1]-VY)))>48)continue;
+    const sx=near.reduce((a,p)=>a+p[0],0)/near.length-VX,sy=near.reduce((a,p)=>a+p[1],0)/near.length-VY,dir=Math.atan2(sy,sx);if(Math.abs(Math.abs(dir)-Math.PI)<.5)continue;     // the incoming beam leaves to the left
+    let Sxx=0,Syy=0,Sxy=0,Sx=0,Sy=0,Sz=0,Sxz=0,Syz=0,n=g.length;g.forEach(([u,v])=>{const z=u*u+v*v;Sxx+=u*u;Syy+=v*v;Sxy+=u*v;Sx+=u;Sy+=v;Sz+=z;Sxz+=u*z;Syz+=v*z;});
+    const M=[[Sxx,Sxy,Sx],[Sxy,Syy,Sy],[Sx,Sy,n]],rhs=[-Sxz,-Syz,-Sz],det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+    const D0=det(M),sol=[0,1,2].map(k=>det(M.map((row,i)=>row.map((v,j)=>j===k?rhs[i]:v)))/D0);let cx=-sol[0]/2,cy=-sol[1]/2,rad=Math.sqrt(cx*cx+cy*cy-sol[2]);
+    for(let it=0;it<30;it++){let JtJ=[[0,0,0],[0,0,0],[0,0,0]],Jtr=[0,0,0];g.forEach(([u,v])=>{const dd=Math.hypot(u-cx,v-cy)||1e-9,res=dd-rad,J=[(cx-u)/dd,(cy-v)/dd,-1];for(let i=0;i<3;i++){Jtr[i]+=J[i]*res;for(let j=0;j<3;j++)JtJ[i][j]+=J[i]*J[j];}});   /* geometric refinement: the algebraic fit shrinks short arcs */
+      const D=det(JtJ),st=[0,1,2].map(k=>det(JtJ.map((row,i)=>row.map((v,j)=>j===k?-Jtr[i]:v)))/D);cx+=st[0];cy+=st[1];rad+=st[2];if(Math.abs(st[2])<1e-4)break;}
+    const ux=(VX-cx)/Math.hypot(VX-cx,VY-cy),uy=(VY-cy)/Math.hypot(VX-cx,VY-cy);let tx=-uy,ty=ux;if(tx*sx+ty*sy<0){tx=-tx;ty=-ty;}const dir0=Math.atan2(ty,tx);   /* the circle's tangent at the vertex, pointing out along the track */
+    const curl=Math.sign(Math.cos(dir0)*(cy-VY)-Math.sin(dir0)*(cx-VX));tracks.push({dir:dir0,rad,curl,n});}
+  window.__found=tracks.map(o=>({deg:Math.round(o.dir*180/Math.PI),rad:Math.round(o.rad),curl:o.curl,n:o.n}));
+  const used=new Set(),pairs=[];EV.tracks.forEach((t,i)=>tracks.forEach((o,j)=>pairs.push({i,j,e:Math.abs(Math.atan2(Math.sin(o.dir-t.th),Math.cos(o.dir-t.th)))})));pairs.sort((a,b)=>a.e-b.e);
+  const pick={};for(const pr of pairs){if(pick[pr.i]!==undefined||used.has(pr.j))continue;pick[pr.i]=pr;used.add(pr.j);}                                    /* one log line, one track: no borrowing */
+  return EV.tracks.map((t,i)=>{const m=pick[i]?{e:pick[i].e,o:tracks[pick[i].j]}:{e:1e9,o:null};
+    const want=K*t.p/B;return{name:t.name,found:!!m.o&&m.e<.14,rad:m.o?m.o.rad:0,want,rel:m.o?Math.abs(m.o.rad-want)/want:9,curl:m.o?m.o.curl:0,q:t.q};});}
+const BAR=.03;
+function run(){document.getElementById('seedlbl').textContent='frame '+seed;document.getElementById('perma').href='?seed='+seed;draw();const r=readTracks();
+  const ok=r.length>0&&r.every(t=>t.found&&t.rel<=BAR&&t.curl===t.q);window.chamber={seed,n:r.length,ok,worst:Math.max(...r.map(t=>t.rel)),tracks:r.map(t=>[t.name,Math.round(t.rad),Math.round(t.want),t.curl,t.q])};
+  document.getElementById('chk').innerHTML=`<b>self-check, read from the finished film:</b> ${r.map(t=>`${t.name}: radius <b>${t.rad.toFixed(0)}</b> px (p/qB says ${t.want.toFixed(0)}), curls ${t.curl>0?'+':t.curl<0?'−':'?'} (charge ${t.q>0?'+':'−'})`).join(' · ')}. ${ok?'Every track is the particle its log line says.':'MISMATCH.'}`;}
+const kb=o=>{const k=Math.floor(EV.tracks.length/2);draw({[o]:k});const r=readTracks();draw();return{k,name:EV.tracks[k].name,wrong:r.filter(t=>!(t.found&&t.rel<=BAR&&t.curl===t.q)).map(t=>t.name)};};
+window.knownBadFlip=()=>kb('flip');window.knownBadDouble=()=>kb('dbl');
+document.getElementById('kbq').onclick=()=>{const k=window.knownBadFlip();document.getElementById('chk').innerHTML+=`<br>known-bad (track ${k.name}'s charge flipped, read, then redrawn): tracks flagged: ${k.wrong.join(', ')||'none'}.`;};
+document.getElementById('kbp').onclick=()=>{const k=window.knownBadDouble();document.getElementById('chk').innerHTML+=`<br>known-bad (track ${k.name}'s momentum doubled, read, then redrawn): tracks flagged: ${k.wrong.join(', ')||'none'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

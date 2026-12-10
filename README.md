@@ -552,3 +552,25 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   worst 0.06 off on 61 album pages (bar 0.15). Known-bad: one right edge punched half a gauge finer is caught at exactly that edge, 61/61.
   A first layout let a wide row of stamps run off the canvas; the plan now drops stamps until the row fits.
 - `ads/2026-12-10-twelve-by-eleven-and-a-half.html`: this turn's print ad.
+
+---
+
+## v0+48 · 2026-12-10 · the page tester keeps notes; the stamp sheet's rows held straight (appended)
+
+- `tests/pages_smoke_test.py`: writes `tests/out/smoke_report.txt` on every run, one line per page plus every known-bad, and CI keeps it as an artifact
+  even when the run fails (`actions/upload-artifact`, `if: always()`). Known-bad: the saved report must name all 5 broken pages DEAD, or the run fails.
+  (The one unexplained failure last turn could not be read because I printed only the last line of its output.)
+- `gallery/stamp-album-perforations.html` v0+1: a sheet of twelve, comb perforation (no hole at a crossing). Every row and column of holes found hole by
+  hole on the finished pixels: DRIFT across the sheet and KINK off a straight line. A tilted row is still straight, so straightness alone can't see it:
+  the 0.8° tilt known-bad is caught by drift while the kink test stays silent (41/41); the 3 px step is caught by kink (41/41). A first reader's window
+  reached the crossing column's nearest hole and read an 11 px kink on good sheets; it now stays within half a pitch of the line.
+
+---
+
+## v0+49 · 2026-12-10 · one event on the film, a bubble chamber (appended)
+
+- `gallery/bubble-chamber-event.html`: a beam particle ends at a vertex; three to four charged tracks curl out in a 1.5 T field, with a log of each.
+  The self-check finds the bubbles on the finished **film**, links them into tracks, fits each track's circle (algebraic, then geometric), and holds its
+  radius to K·p/B and its curl to the sign of its charge: within 2.2% on 61 of 61 frames (bar 3%: thin, stated on the page).
+  Known-bads, each caught at that track alone 61/61: one charge flipped; one momentum doubled. Seven readers and plans died first (graveyard/022.md).
+- `ads/2026-12-10-which-way-did-it-curl.html`: this turn's print ad.

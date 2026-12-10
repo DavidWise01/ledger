@@ -27,6 +27,16 @@
   <div class="check" id="chk">checking…</div>
   <div class="orn">ornament · labelled as ornament: the album page, the stock strip, the stamp designs, colours and denominations (an invented country, no real issue), and the hinges. Each edge's gauge, measured from its holes on the finished pixels (8 px to the millimetre), against the catalogue line under its stamp, is the instrument.</div>
 </div>
+<!-- ═══ v0+1 · 2026-12-10 · appended: a whole sheet, and every row of holes checked for drift and kinks ═══ -->
+<div class="wrap" style="border-top:2px solid #b8863a;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · before they were torn apart: the sheet</div>
+  <canvas id="c2" width="1000" height="760"></canvas>
+  <div class="bar"><button id="kbt">known-bad: one row punched tilted 0.8°</button><button id="kbs">known-bad: one row with a 3 px step</button></div>
+  <div class="check" id="chk2">checking the sheet…</div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> stamps are printed many to a sheet, and a machine punches straight rows of holes between them so they tear apart neatly. If the machine was set crooked, a whole row of holes runs slightly uphill or downhill across the sheet. If it jumped partway, the row has a little step in it. Either way the stamps tear off lopsided, and collectors notice. So this page draws a whole sheet of twelve stamps and checks every row and every column of holes. For each row it finds every hole in the finished picture and works out where its middle is. Then it checks two things: does the row drift up or down across the sheet, and does any hole step off the line? A row can be perfectly straight and still tilted, so checking only "straight" would miss a tilted row. That's why there are two checks, and a broken row to prove each one works.</div>
+  <div class="orn">ornament · labelled as ornament: the stamps' designs, the sheet margin, the plate number. Every perforation row and column, found hole by hole on the finished pixels: its drift across the sheet and its worst kink off a straight line, in px, are the instrument. Comb perforation leaves the crossings unpunched, so no hole belongs to two lines.</div>
+</div>
+
 <script>
 'use strict';
 const q=new URLSearchParams(location.search);
@@ -76,6 +86,43 @@ window.knownBadEdge=()=>{const k=Math.floor(PL.stamps.length/2);draw({wrong:[k]}
 document.getElementById('kb').onclick=()=>{const k=window.knownBadEdge();document.getElementById('chk').innerHTML+=`<br>known-bad (stamp ${k.stamp+1}'s right edge punched half a gauge finer, read, then re-punched): edges off: ${k.wrong.join(', ')||'none'}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+/* v0+1 · 2026-12-10 · the sheet: 4 x 3 stamps, comb perforation; each line's hole centroids fitted, drift (tilt) and kink (residual) in px */
+(()=>{
+'use strict';
+const cv=document.getElementById('c2'),y2=cv.getContext('2d'),W2=cv.width,H2=cv.height,SW=20*PXMM,SH=24*PXMM,NC=4,NR=3;
+let SHEET;
+function draw2(opts){opts=opts||{};const R2=rng(seed+21),g=GAUGES[Math.floor(R2()*9)],ink=['#7a2a2a','#1f4a7a','#2f6a3a','#6a3a7a'][Math.floor(R2()*4)],X0=(W2-NC*SW)/2,Y0=(H2-NR*SH)/2-10;
+  SHEET={g,X0,Y0,rows:[],cols:[]};y2.fillStyle=`rgb(${ALBUM})`;y2.fillRect(0,0,W2,H2);
+  y2.fillStyle='rgba(0,0,0,.45)';y2.fillRect(X0-26+6,Y0-26+8,NC*SW+52,NR*SH+52);y2.fillStyle='#f4efe2';y2.fillRect(X0-26,Y0-26,NC*SW+52,NR*SH+52);   // the sheet with its margin
+  for(let r=0;r<NR;r++)for(let c=0;c<NC;c++){const sx=X0+c*SW,sy=Y0+r*SH,m=3*PXMM;y2.fillStyle=ink;y2.fillRect(sx+m,sy+m,SW-2*m,SH-2*m);y2.fillStyle='#f4efe2';y2.fillRect(sx+m+5,sy+m+5,SW-2*m-10,SH-2*m-10);
+    y2.fillStyle=ink;y2.font='bold 22px Georgia';y2.fillText(String([3,5,8,12][r%4]),sx+m+10,sy+SH-m-12);y2.beginPath();y2.arc(sx+SW/2,sy+SH*.42,SW*.16,0,7);y2.fill();}      // stamp designs (ornament)
+  y2.fillStyle='rgba(60,50,40,.7)';y2.font='11px Georgia';y2.fillText('PLATE 1',X0-20,Y0+NR*SH+18);
+  const pitch=20*PXMM/g,rad=.36*pitch;y2.fillStyle=`rgb(${ALBUM})`;
+  for(let r=0;r<=NR;r++){const yl=Y0+r*SH,pts=[];for(let t=-20+pitch/2;t<NC*SW+20;t+=pitch){const near=[...Array(NC+1).keys()].some(c=>Math.abs(t-c*SW)<pitch*.9);if(near)continue;   // comb: no hole at a crossing
+      let yy=yl;if(opts.tilt===r)yy+=Math.tan(.8*Math.PI/180)*t;if(opts.step===r&&t>NC*SW/2)yy+=3;pts.push([X0+t,yy]);}
+    pts.forEach(([u,v])=>{y2.beginPath();y2.arc(u,v,rad,0,7);y2.fill();});SHEET.rows.push({y:yl,n:pts.length});}
+  for(let c=0;c<=NC;c++){const xl=X0+c*SW;for(let t=-20+pitch/2;t<NR*SH+20;t+=pitch){const near=[...Array(NR+1).keys()].some(r=>Math.abs(t-r*SH)<pitch*.9);if(near)continue;y2.beginPath();y2.arc(xl,Y0+t,rad,0,7);y2.fill();}SHEET.cols.push({x:xl});}
+  y2.fillStyle='rgba(236,230,216,.7)';y2.font='italic 15px Georgia';y2.textAlign='center';y2.fillText(`a sheet of twelve · comb perf. ${fmt(g)}`,W2/2,H2-30);y2.textAlign='left';}
+/* READER · each line: walk it, collect each hole's pixels in a window round the line (album colour), take their centroid; fit across-position against
+   along-position; drift = the fit's change over the line's length; kink = the worst hole's distance from the fit; both in px */
+function readSheet(){const d=y2.getImageData(0,0,W2,H2).data,isH=(X,Y)=>{const i=(Y*W2+X)*4;return Math.abs(d[i]-ALBUM[0])+Math.abs(d[i+1]-ALBUM[1])+Math.abs(d[i+2]-ALBUM[2])<60;},S=SHEET,out=[];
+  const hw=Math.floor(.5*20*PXMM/S.g),line=(horiz,pos,lo,hi)=>{const cs=[];let cur=null;for(let t=lo;t<=hi;t++){let sa=0,sb=0,n=0;for(let o=-hw;o<=hw;o++){   /* half a pitch across: covers a row's own holes (radius 0.36 pitch), never a column's (0.9 pitch away) */const X=horiz?t:pos+o,Y=horiz?pos+o:t;if(isH(X,Y)){sa+=t;sb+=o;n++;}}
+      if(n){if(!cur)cur={sa:0,sb:0,n:0};cur.sa+=sa;cur.sb+=sb;cur.n+=n;}else if(cur){cs.push([cur.sa/cur.n,cur.sb/cur.n]);cur=null;}}
+    const m=cs.length,ma=cs.reduce((p,c)=>p+c[0],0)/m,mb=cs.reduce((p,c)=>p+c[1],0)/m;let nu=0,de=0;cs.forEach(c=>{nu+=(c[0]-ma)*(c[1]-mb);de+=(c[0]-ma)**2;});const sl=nu/de;
+    const kink=Math.max(...cs.map(c=>Math.abs(c[1]-(mb+sl*(c[0]-ma)))));return{holes:m,drift:Math.abs(sl*(hi-lo)),kink};};
+  S.rows.forEach((r,i)=>out.push({line:'row '+i,...line(true,Math.round(r.y),Math.round(S.X0-24),Math.round(S.X0+NC*SW+24))}));
+  S.cols.forEach((c,i)=>out.push({line:'col '+i,...line(false,Math.round(c.x),Math.round(S.Y0-24),Math.round(S.Y0+NR*SH+24))}));return out;}
+const DRIFT=1.5,KINK=1.0;
+function report(){draw2();const r=readSheet(),wd=Math.max(...r.map(l=>l.drift)),wk=Math.max(...r.map(l=>l.kink));window.sheet={seed,lines:r.length,worstDrift:wd,worstKink:wk,ok:wd<=DRIFT&&wk<=KINK};
+  document.getElementById('chk2').innerHTML=`<b>the sheet, from the finished pixels:</b> ${r.length} lines of holes (${NR+1} rows, ${NC+1} columns). Worst drift across the sheet <b>${wd.toFixed(2)} px</b> (bar ${DRIFT}); worst kink off a straight line <b>${wk.toFixed(2)} px</b> (bar ${KINK}). ${window.sheet.ok?'Every row and column runs true.':'MISMATCH.'}`;}
+const run0=run;run=function(){run0();report();};report();
+const kb=o=>{draw2(o);const r=readSheet();draw2();return{drift:r.filter(l=>l.drift>DRIFT).map(l=>l.line),kink:r.filter(l=>l.kink>KINK).map(l=>l.line)};};
+window.knownBadTilt=()=>kb({tilt:1});window.knownBadStep=()=>kb({step:2});
+document.getElementById('kbt').onclick=()=>{const k=window.knownBadTilt();document.getElementById('chk2').innerHTML+=`<br>known-bad (row 1 punched tilted 0.8°): drift flags ${k.drift.join(', ')||'nothing'}; kink flags ${k.kink.join(', ')||'nothing'} (a tilted row is still straight).`;};
+document.getElementById('kbs').onclick=()=>{const k=window.knownBadStep();document.getElementById('chk2').innerHTML+=`<br>known-bad (row 2 with a 3 px step halfway): kink flags ${k.kink.join(', ')||'nothing'}; drift flags ${k.drift.join(', ')||'nothing'}.`;};
+})();
 </script>
 </body>
 </html>

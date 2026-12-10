@@ -22,6 +22,16 @@ with sync_playwright() as p:
     chk('KNOWN-BAD: a new seed -> a different picture',pg.evaluate("document.getElementById('c').toDataURL()")!=a1)
     chk('ELI5 present',len(pg.inner_text('.eli5'))>1200)
     chk('story present',len(pg.inner_text('.story'))>800)
+    pg.goto(U(1840));pg.wait_for_function('window.sheet',timeout=60000);sh=pg.evaluate('window.sheet');print('    v0+1',sh)
+    chk('v0+1 a sheet of twelve: every row and column of holes, drift under 1.5 px and kink under 1 px',sh['ok'] and sh['lines']==9)
+    oks=[];kt=[];ks=[]
+    for k in range(1,21):
+        pg.goto(U(k));pg.wait_for_function('window.sheet',timeout=60000);oks.append(pg.evaluate('window.sheet.ok'));a=pg.evaluate('knownBadTilt()');c=pg.evaluate('knownBadStep()')
+        kt.append(a['drift']==['row 1'] and not a['kink']);ks.append(c['kink']==['row 2'])
+    chk(f'v0+1 20 more sheets run true ({sum(oks)}/20)',all(oks))
+    chk(f'KNOWN-BAD: a row punched tilted 0.8 deg is caught by drift alone; the straightness test stays silent, so drift is needed ({sum(kt)}/20)',all(kt))
+    chk(f'KNOWN-BAD: a row with a 3 px step is caught by kink at that row ({sum(ks)}/20)',all(ks))
+    chk('v0+1 ELI5 present',len(pg.inner_text('#eli5b'))>800)
     chk('no page errors',not errs);[print('   ',x) for x in errs]
     b.close()
 print(f"  {sum(res)} LIT / {len(res)-sum(res)} DEAD");sys.exit(0 if all(res) else 1)

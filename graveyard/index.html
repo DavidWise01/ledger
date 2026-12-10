@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>the graveyard · twenty-one deaths, five lessons</title>
+<title>the graveyard · twenty-two deaths, five lessons</title>
 <style>
   body{margin:0;background:#141513;color:#e6e2d6;font-family:Georgia,"Times New Roman",serif}
   .wrap{max-width:980px;margin:0 auto;padding:2rem 1.2rem 3rem}
@@ -30,8 +30,8 @@
 <div class="wrap">
   <div class="tag">index · appended 2026-12-10 · the tombstones stay where they are; this page only groups them</div>
   <h1>The graveyard, <i>by what it taught</i></h1>
-  <div class="sub">Twenty-one things that died here, and the five lessons they keep repeating.</div>
-  <div class="eli5"><b>Explain it like I'm five:</b> every time something we built turned out to be wrong, we didn't hide it. We wrote it a little gravestone: what it was, what killed it, why it was wrong, what replaced it, and why we're keeping the stone. There are twenty-one stones now. Reading them together, the same few mistakes keep coming back, like a kid who keeps tripping on the same step. This page puts the stones into groups by the mistake, so the step is easy to see. The biggest group is about measuring: over and over, a check looked at the wrong thing in the picture, and the fix was always to ask "what is this dot really?"</div>
+  <div class="sub">Twenty-two things that died here, and the five lessons they keep repeating.</div>
+  <div class="eli5"><b>Explain it like I'm five:</b> every time something we built turned out to be wrong, we didn't hide it. We wrote it a little gravestone: what it was, what killed it, why it was wrong, what replaced it, and why we're keeping the stone. There are twenty-two stones now. Reading them together, the same few mistakes keep coming back, like a kid who keeps tripping on the same step. This page puts the stones into groups by the mistake, so the step is easy to see. The biggest group is about measuring: over and over, a check looked at the wrong thing in the picture, and the fix was always to ask "what is this dot really?"</div>
   <canvas id="c" width="980" height="200"></canvas>
   <div id="lessons"></div>
   <div class="check" id="chk">checking…</div>
@@ -43,7 +43,7 @@ const BASE='https://github.com/DavidWise01/ledger/blob/main/graveyard/';
 const L=[
  ['Ask what each pixel actually is','the right object, in the right unit',[
    ['013','marbling self-check, its first two readers'],['014','two first readers that measured the wrong edge'],['015','the string-art reader that believed the middle was empty'],
-   ['017','six tangram readers, each measuring a different wrong thing'],['020','nine spirograph readers and layouts'],['021','three outside-wheel readers, and a family too blurred to count']]],
+   ['017','six tangram readers, each measuring a different wrong thing'],['020','nine spirograph readers and layouts'],['021','three outside-wheel readers, and a family too blurred to count'],['022','seven bubble-chamber readers and plans']]],
  ['Check the output, not the intention','a check that reads the plan passes forever',[
    ['001','the claim "It is hashed." (a hash asserted, never printed)'],['012','checks that read the program’s intentions, not its output'],
    ['016','a known-bad that agreed with itself (it flipped the yardstick too)'],['019','a whole-sheet check that never touched the interior']]],
@@ -63,7 +63,7 @@ L.forEach(([,,s],g)=>s.forEach(([n])=>{const k=+n-1,X=30+k*46,h=60+k*3.5;x.fillS
   x.fillStyle='#141513';x.font='11px ui-monospace,Menlo,monospace';x.fillText(n,X+5,H-40);}));
 /* CHECK: every stone 001..020 filed exactly once (known-bad: a duplicated or missing number must make noise) */
 const filed=n=>{const all=L.flatMap(g=>g[2].map(s=>s[0]));return Array.from({length:n},(_,i)=>String(i+1).padStart(3,'0')).filter(k=>all.filter(a=>a===k).length!==1);};
-const bad=filed(21),kb=(()=>{const keep=L[4][2];L[4][2]=keep.concat([['009','dup']]);const r=filed(21);L[4][2]=keep;return r;})();
+const bad=filed(22),kb=(()=>{const keep=L[4][2];L[4][2]=keep.concat([['009','dup']]);const r=filed(22);L[4][2]=keep;return r;})();
 window.graveyard={stones:L.reduce((a,g)=>a+g[2].length,0),misfiled:bad,kb};
 document.getElementById('chk').innerHTML=`<b>check:</b> ${window.graveyard.stones} stones, each of 001–020 filed exactly once: ${bad.length?'NO, '+bad.join(', '):'yes'}. Known-bad (009 filed twice) is caught: ${kb.includes('009')?'yes':'NO'}.`;
 </script>
