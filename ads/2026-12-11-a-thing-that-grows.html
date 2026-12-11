@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"A shell is growing." · a print ad</title>
+<style>
+  body{margin:0;background:#2b2722;font-family:Georgia,"Times New Roman",serif;color:#1d1914}
+  .page{max-width:820px;margin:2rem auto 3rem;background:#f3ecdc;box-shadow:0 24px 60px rgba(0,0,0,.55);padding:3.2rem 3.6rem 2.6rem;position:relative}
+  .page:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.25),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(120,90,50,.12),transparent 55%)}
+  .tag{font:11px "Courier New",monospace;letter-spacing:.24em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+  h1{font-weight:normal;font-size:clamp(34px,6vw,58px);line-height:1.04;text-align:center;margin:1.1rem 0 .4rem;letter-spacing:-.01em}
+  h1 i{color:#a8322a}
+  .sub{text-align:center;font-style:italic;font-size:19px;color:#4a4033;margin-bottom:1.6rem}
+  canvas{display:block;width:100%;height:auto;margin:0 auto 1.6rem;background:#f3ecdc}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem;font-size:16px;line-height:1.62}
+  @media(max-width:640px){.page{padding:2rem 1.4rem}.cols{grid-template-columns:1fr}}
+  .cols p:first-child:first-letter{float:left;font-size:58px;line-height:.85;padding:.3rem .4rem 0 0;color:#a8322a}
+  .sig{margin-top:2rem;border-top:2px solid #1d1914;padding-top:.9rem;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem}
+  .brand{font-size:26px;letter-spacing:.08em;text-transform:uppercase}
+  .brand small{display:block;font-size:11px;letter-spacing:.3em;color:#7b6a4f}
+  .links{font:12px "Courier New",monospace;line-height:1.7}
+  .links a{color:#a8322a}
+  .eli5{margin-top:1.6rem;border:2px solid #1d1914;padding:.9rem 1.1rem;font-size:15.5px;line-height:1.6;background:#ece2cc}
+  .eli5 b{color:#a8322a}
+  .orn{margin-top:1.2rem;font:10.5px "Courier New",monospace;letter-spacing:.14em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="tag">ornament · labelled as ornament · an advertisement, in the manner of 1968</div>
+  <h1>A rope is the same all the way out.<br><i>A shell is growing.</i></h1>
+  <div class="sub">Every turn the same number of times wider. Measured off the bone.</div>
+  <canvas id="ad" width="1400" height="660"></canvas>
+  <div class="cols">
+    <p>Our scrimshaw nautilus is scratched from a growth number, then read back off its own picture along twelve rays: every crossing found, every turn compared with the one before. Each turn comes out the same number of times wider, within a percent, and equal to the number it was drawn from. Coil it like a rope, or let it grow faster than its label, and it says so.</p>
+    <p>And we owe a correction. Last time we wrote that our first mended bowl hid the same fault we'd caught in the second. We tested it this time, and it didn't: a small rule about blue glaze had been protecting it all along. The correction is written into the graveyard, beside the claim it corrects.</p>
+  </div>
+  <div class="sig">
+    <div class="brand">The Ledger<small>instruments that check themselves</small></div>
+    <div class="links">see it working:<br>
+      <a href="../gallery/scrimshaw-nautilus.html">the nautilus</a> · <a href="../graveyard/039.md">the correction</a><br>
+      <a href="../graveyard/">the graveyard</a> · <a href="index.html">all the ads</a></div>
+  </div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this is a pretend old magazine advert about this turn's work. On the left, a coiled rope, whose loops are all the same distance apart. On the right, a nautilus shell spiral, whose loops get wider and wider by the same amount each time round. The words say the shell picture checks that it really grows like a shell, and that we got something wrong last time and fixed it.</div>
+  <div class="orn">the headline, the copy, the drawing and the brand are ornament · every claim in the copy is a test on the linked pages</div>
+</div>
+<script>
+'use strict';
+/* the product shot: an Archimedean (rope) spiral beside an equiangular (shell) spiral (drawn once, deterministic) */
+const c=document.getElementById('ad'),x=c.getContext('2d'),W=c.width,H=c.height;
+x.fillStyle='#f3ecdc';x.fillRect(0,0,W,H);x.fillStyle='#e9dcc0';x.fillRect(40,40,620,560);x.fillRect(740,40,620,560);
+x.strokeStyle='#5a4630';x.lineWidth=9;x.lineCap='round';x.beginPath();for(let t=0;t<=8*Math.PI;t+=.02){const r=8+t*10.5;const u=350+r*Math.cos(t),v=320+r*Math.sin(t);t===0?x.moveTo(u,v):x.lineTo(u,v);}x.stroke();
+x.strokeStyle='#17110b';x.lineWidth=4;x.beginPath();const g=2.9,T=2*Math.PI*Math.log(260/6)/Math.log(g);for(let t=0;t<=T;t+=.01){const r=260*Math.pow(g,(t-T)/(2*Math.PI));const u=1050+r*Math.cos(t),v=320+r*Math.sin(t);t===0?x.moveTo(u,v):x.lineTo(u,v);}x.stroke();
+x.font='bold 22px Georgia';x.fillStyle='#7b3a20';x.textAlign='center';x.fillText('THE ROPE: the same gap every turn',350,628);x.fillText('THE SHELL: 2.9 times wider every turn',1050,628);
+</script>
+</body>
+</html>

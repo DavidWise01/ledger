@@ -928,6 +928,10 @@
 "kintsugi.pieces": 9,
 "kintsugi.small": 2,
 "kintsugi.ok": true,
+"kintsugi0w.want": 9,
+"kintsugi0w.warm": 9,
+"kintsugi0w.old": 9,
+"kintsugi0w.ok": true,
 "kintsugi2.cracks": 5,
 "kintsugi2.crossings": 5,
 "kintsugi2.twice": 0,
@@ -939,6 +943,17 @@
 "sashiko.segs": 1300,
 "sashiko.slips": 0,
 "sashiko.wrong": 0,
-"sashiko.ok": true
+"sashiko.ok": true,
+"sashiko2.edges": 1200,
+"sashiko2.disagree": 0,
+"sashiko2.ok": true
+},
+"scrimshaw-nautilus.html?seed=1851": {
+"nautilus.g": 2.78,
+"nautilus.mean": 2.776,
+"nautilus.cv": 0.008,
+"nautilus.n": 19,
+"nautilus.hits": 41,
+"nautilus.ok": true
 }
 }

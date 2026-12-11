@@ -37,6 +37,16 @@
   <div class="orn">ornament · labelled as ornament: as above. Each crack is a rim-to-rim path wandering either side of its chord (the wander fades to nothing at the rim, and a path that strays outside the rim and back is refused, since it would cut off a sliver of its own); crossings counted exactly from the drawn paths, every one (crossings kept at least 22 px apart and from the rim; away from its ends a crack keeps 12 px off the rim, and away from their crossings two cracks keep 14 px apart, so no piece is thinner than the gold). On the finished pixels the glazed pieces are counted between the gold, against 1 + cracks + crossings. Checked in Node first: 200 of 200 wandering plans found, 7 with a pair of cracks crossing twice; but once the page keeps cracks 14 px apart, no bowl in 301 had a double crossing, so that case is NOT exercised here.</div>
 </div>
 
+<!-- ═══ v0+2 · 2026-12-11 · appended: the first bowl, re-read ═══ -->
+<div class="wrap" style="border-top:2px solid #d4a640;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+2 · appended · the first bowl, re-read</div>
+  <div class="bar"><button id="kbwide">known-bad: the first bowl read without its blue-glaze guard, highlights drawn wider</button></div>
+  <div class="check" id="chk3">re-reading the first bowl…</div>
+  <div class="eli5" id="eli5c"><b>Explain it like I'm five:</b> after the second bowl's counter got fooled by the shiny line painted along each gold seam, I said the first bowl's counter probably had the same hidden mistake. I was wrong, and this part shows why. The first bowl's glaze is blue, so its counter only calls a pixel glaze if it's at least about as blue as it is red. The shiny line is yellowish, more red than blue, so the first counter never mistook it for glaze. That extra rule was protecting it all along. The second bowl's glaze is a warm ash colour, so that rule couldn't be used there, and that's where the mistake crept in. To prove it, this part counts the first bowl three ways: with its own rule, with the second bowl's fixed rule, and with its own rule minus the blueness check while the shiny lines are painted a bit wider. The first two always get it right. The third one gets fooled, just like the second bowl's first counter did.</div>
+  <div class="orn">ornament · labelled as ornament: none new. v0's canvas read with v0+1's warmth rule must give 1 + cracks + crossings, as v0's own rule does. The known-bad redraws v0's bowl with each seam's highlight 2.6 px wide instead of 1.4 px and reads it with v0's rule MINUS its blue-glaze guard (glaze only where blue is at least red − 12): that reader must miscount, which shows the guard is what kept v0 right. The claim in graveyard/039.md that v0 carried the same latent fault is retracted.</div>
+</div>
+</div>
+
 <script>
 'use strict';
 const qs=new URLSearchParams(location.search);
@@ -108,6 +118,22 @@ window.knownBadCurl=()=>{draw2({curl:true});const g=read2(),w=1+Q.n+Q.k;draw2();
 window.knownBadShort2=()=>{draw2({short:true});const g=read2(),w=1+Q.n+Q.k;draw2();return{pieces:g,want:w,caught:g!==w};};
 document.getElementById('kbcurl').onclick=()=>{const k=knownBadCurl();document.getElementById('chk2').innerHTML+=`<br>known-bad (a crack curls and crosses itself): ${k.pieces} pieces against ${k.want}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
 document.getElementById('kbshort2').onclick=()=>{const k=knownBadShort2();document.getElementById('chk2').innerHTML+=`<br>known-bad (a crack stops short): ${k.pieces} pieces against ${k.want}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+})();
+</script>
+<script>
+'use strict';
+/* v0+2 · re-read the first bowl with the warmth rule; show the old rule's fault on wider highlights */
+(()=>{
+function readWarm(){const d=x.getImageData(0,0,W,H).data,L=new Uint8Array(W*H);for(let i=0;i<W*H;i++){const q=i*4,r=d[q],g=d[q+1],b=d[q+2];const gold=r>150&&g>110&&r-b>60;L[i]=(!gold&&(r+g+b)/3>70&&b>=r-12)?1:0;}
+  const st=new Int32Array(W*H);let n=0;for(let i=0;i<W*H;i++){if(L[i]!==1)continue;let sp=0,c=0,edge=false;st[sp++]=i;L[i]=2;while(sp){const j=st[--sp],jx=j%W,jy=(j-jx)/W;c++;if(jx===0||jy===0||jx===W-1||jy===H-1)edge=true;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const ux=jx+dx,uy=jy+dy;if(ux<0||uy<0||ux>=W||uy>=H)continue;const u=uy*W+ux;if(L[u]===1){L[u]=2;st[sp++]=u;}}}if(!edge&&c>=40)n++;}return n;}
+function wide(){draw();x.save();x.beginPath();x.arc(CX,CY,R0+2,0,7);x.clip();x.lineCap='round';x.strokeStyle='rgba(255,236,170,.7)';x.lineWidth=2.6;for(const[a,b]of PL.L){x.beginPath();x.moveTo(a[0]-1,a[1]-1);x.lineTo(b[0]-1,b[1]-1);x.stroke();}x.restore();}
+function report2(){draw();const want=1+PL.n+PL.k,warm=readWarm(),old=read().n;window.kintsugi0w={seed,want,warm,old,ok:warm===want};
+  document.getElementById('chk3').innerHTML=`<b>re-reading the first bowl:</b> ${want} pieces by the rule; the warmth rule counts ${warm}, the first bowl's own rule ${old}. ${warm===want?'The same bowl, the same answer.':'MISMATCH.'}`;}
+const run2=run;run=function(){run2();report2();};report2();
+function readNoGuard(){const d=x.getImageData(0,0,W,H).data,L=new Uint8Array(W*H);for(let i=0;i<W*H;i++){const q=i*4,r=d[q],g=d[q+1],b=d[q+2];const gold=r>150&&g>110&&b<120&&r-b>60;L[i]=(!gold&&(r+g+b)/3>70)?1:0;}
+  const st=new Int32Array(W*H);let n=0;for(let i=0;i<W*H;i++){if(L[i]!==1)continue;let sp=0,c=0,edge=false;st[sp++]=i;L[i]=2;while(sp){const j=st[--sp],jx=j%W,jy=(j-jx)/W;c++;if(jx===0||jy===0||jx===W-1||jy===H-1)edge=true;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const ux=jx+dx,uy=jy+dy;if(ux<0||uy<0||ux>=W||uy>=H)continue;const u=uy*W+ux;if(L[u]===1){L[u]=2;st[sp++]=u;}}}if(!edge&&c>=40)n++;}return n;}
+window.knownBadWide=()=>{wide();const want=1+PL.n+PL.k,warm=readWarm(),old=read().n,bare=readNoGuard();draw();return{want,warm,old,bare,caught:bare!==want&&old===want&&warm===want};};
+document.getElementById('kbwide').onclick=()=>{const k=knownBadWide();document.getElementById('chk3').innerHTML+=`<br>wider highlights: the right answer ${k.want}; the first bowl's rule ${k.old}, the warmth rule ${k.warm}, the first bowl's rule without its blue-glaze guard ${k.bare}: ${k.caught?'caught: the guard is what kept the first bowl right':'NOT CAUGHT'}.`;};
 })();
 </script>
 </body>

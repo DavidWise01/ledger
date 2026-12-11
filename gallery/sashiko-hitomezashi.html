@@ -27,6 +27,16 @@
   <div class="check" id="chk">checking…</div>
   <div class="orn">ornament · labelled as ornament: the indigo and its uneven dye, the cloth's weave, the thread's twist and sheen, the knot at each line's end, the selvedge, the maker's mark. The grid's spacing and origin come from the plan. On the finished pixels: at the middle of every grid segment, thread or not (the mean brightness within 2 px); along every row and every column the run must alternate thread, gap, thread with no slip; and the bit read from where each line starts must equal the bit it was sewn from. A cloth of 26 rows and 26 columns: 52 lines, 1300 segments read.</div>
 </div>
+<!-- ═══ v0+1 · 2026-12-11 · appended: the two-colour theorem ═══ -->
+<div class="wrap" style="border-top:2px solid #e8e2d0;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · two indigos</div>
+  <canvas id="c2" width="900" height="900"></canvas>
+  <div class="bar"><button id="kbflip">known-bad: one square dyed the wrong indigo</button></div>
+  <div class="check" id="chk2">checking the two indigos…</div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> the stitches cut the cloth into shapes, like the walls of a maze cut a floor into rooms. Here's a surprising fact that mathematicians have proved: you can always dye those shapes with just two colours so that whenever you cross a stitch the colour changes, and whenever you pass through a gap it stays the same, like the black and white squares of a chessboard, however the coins came up. This second cloth is dyed that way. The page doesn't dye it by looking at the shapes; it dyes each square by walking to it along just one route and flipping the colour at every stitch it crosses. Then it reads its own picture and checks every other edge of every square: across each stitch the two indigos must differ, and across each gap they must match. If the fact weren't true, some edge somewhere would disagree. If one square were dyed the wrong colour, its edges would disagree, and the page would catch it.</div>
+  <div class="orn">ornament · labelled as ornament: as above. Each square's indigo comes from ONE path to it (along the top row, then down its column), flipping at every stitch crossed. On the finished pixels: each square's indigo read at its centre (light or dark), and every stitch or gap between neighbouring squares read as before; across every stitch the indigos must differ and across every gap they must match, on all 1200 edges, the 600 the dyeing path never used included. Checked in Node first: 2000 of 2000 random cloths consistent on every edge.</div>
+</div>
+
 <script>
 'use strict';
 const qs=new URLSearchParams(location.search);
@@ -55,6 +65,33 @@ window.knownBadFlip=()=>{draw({flip:true});const r=read();draw();return{slips:r.
 document.getElementById('kb').onclick=()=>{const k=knownBadFlip();document.getElementById('chk').innerHTML+=`<br>known-bad (one stitch where a gap should be): ${k.slips} slips: ${k.caught?'caught':'NOT CAUGHT'}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+'use strict';
+/* v0+1 · the two-colour theorem: dye by one path, check every edge */
+(()=>{
+const c2=document.getElementById('c2'),z=c2.getContext('2d',{willReadFrequently:true});
+const hs=(j,i)=>(i+PL.r[j])%2===0,vs=(i,j)=>(j+PL.c[i])%2===0;
+function dye(){const col=[];for(let i=0;i<N;i++){col.push([]);for(let j=0;j<N;j++)col[i][j]=j===0?(i===0?0:col[i-1][0]^(vs(i,0)?1:0)):col[i][j-1]^(hs(j,i)?1:0);}return col;}
+function draw2(o){o=o||{};const R=rng(seed^0x6d6d),col=dye();if(o.flip){const i=3+Math.floor(R()*(N-6)),j=3+Math.floor(R()*(N-6));col[i][j]^=1;}
+  z.fillStyle='#0e1730';z.fillRect(0,0,W,H);
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){z.fillStyle=col[i][j]?'#4a6394':'#16244a';z.fillRect(O+i*G,O+j*G,G,G);}   // the two indigos
+  z.globalAlpha=.06;z.strokeStyle='#000';for(let i=0;i<W;i+=2){z.beginPath();z.moveTo(i,0);z.lineTo(i,H);z.stroke();}z.globalAlpha=1;   // weave (ornament)
+  z.lineCap='round';const st=(x1,y1,x2,y2)=>{z.strokeStyle='#ece6d6';z.lineWidth=4.2;z.beginPath();z.moveTo(x1,y1);z.lineTo(x2,y2);z.stroke();};
+  for(let j=0;j<=N;j++)for(let i=0;i<N;i++)if(hs(j,i))st(O+i*G+4,O+j*G,O+(i+1)*G-4,O+j*G);
+  for(let i=0;i<=N;i++)for(let j=0;j<N;j++)if(vs(i,j))st(O+i*G,O+j*G+4,O+i*G,O+(j+1)*G-4);}
+function read2(){const d=z.getImageData(0,0,W,H).data,lum=(X,Y)=>{let s=0,n=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const q=((Math.round(Y)+dy)*W+Math.round(X)+dx)*4;s+=(d[q]+d[q+1]+d[q+2])/3;n++;}return s/n;};
+  const shade=[];for(let i=0;i<N;i++){shade.push([]);for(let j=0;j<N;j++)shade[i][j]=lum(O+(i+.5)*G,O+(j+.5)*G)>70?1:0;}
+  const thread=(X,Y)=>lum(X,Y)>150;let bad=0,edges=0;
+  for(let i=1;i<N;i++)for(let j=0;j<N;j++){const st=thread(O+i*G,O+(j+.5)*G);edges++;if((shade[i][j]!==shade[i-1][j])!==st)bad++;}
+  for(let i=0;i<N;i++)for(let j=1;j<N;j++){const st=thread(O+(i+.5)*G,O+j*G);edges++;if((shade[i][j]!==shade[i][j-1])!==st)bad++;}
+  return{bad,edges};}
+function report1(){draw2();const r=read2();window.sashiko2={seed,edges:r.edges,disagree:r.bad,ok:r.bad===0};
+  document.getElementById('chk2').innerHTML=`<b>reading the dyed cloth:</b> ${r.edges} edges between neighbouring squares checked; ${r.bad} disagree (across a stitch the indigos must differ, across a gap they must match). ${r.bad===0?'Two indigos, like a chessboard, as proved.':'MISMATCH.'}`;}
+const run1=run;run=function(){run1();report1();};report1();
+window.knownBadDye=()=>{draw2({flip:true});const r=read2();draw2();return{disagree:r.bad,caught:r.bad>0};};
+document.getElementById('kbflip').onclick=()=>{const k=knownBadDye();document.getElementById('chk2').innerHTML+=`<br>known-bad (one square the wrong indigo): ${k.disagree} edges disagree: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+})();
 </script>
 </body>
 </html>

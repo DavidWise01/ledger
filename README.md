@@ -904,3 +904,23 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   segments read for thread; every line alternates with no slip; the 52 bits read back equal the bits sewn: 61/61. Known-bad: one stitch where a gap
   should be, 61/61.
 - `ads/2026-12-11-one-coin-per-row.html`: this turn's print ad.
+
+---
+
+## v0+82 · 2026-12-11 · shorter smoke pauses held by a known-bad; the two-colour theorem; a retraction; the nautilus (appended)
+
+- Smoke test: pauses between actions cut (300 → 100 ms after load, 250 → 80 ms after each click, checkbox and slider pauses to 80 ms; the 800 ms
+  tail kept). Held by a new known-bad: a click whose handler throws 600 ms later must still be caught (it is: errors are heard until the page closes,
+  and the tail follows the last action). 193 s → 146 s locally. The shorter pauses exposed a silent skip that was already there: a click on a page
+  still busy from the last button timed out and was passed over without a word (the oscilloscope page, once). Clicks now get a second, longer try,
+  and a button that still can't be pressed fails the page. Known-bad: a visible button under a transparent overlay. 8 known-bads, all caught.
+- `gallery/sashiko-hitomezashi.html` v0+1: the two-colour theorem. Squares dyed along ONE path each (top row, then down), flipping at every stitch;
+  on the finished pixels all 1200 edges checked (stitch: indigos differ; gap: they match), the 600 the dyeing never used included: 61/61. Node first:
+  2000 of 2000 cloths consistent. Known-bad: one square the wrong indigo, 61/61.
+- `gallery/kintsugi-mended-bowl.html` v0+2: the first bowl re-read with the warmth rule, 61/61, and a RETRACTION. Last turn's graveyard/039.md said
+  v0 carried the same latent fault; it doesn't. v0's glaze test also requires blue ≥ red − 12, which the yellowish highlight fails. Shown: with
+  highlights drawn wider, v0's own rule still counts right 61/61, and only v0's rule with that guard removed miscounts. Retraction appended to 039.
+- `gallery/scrimshaw-nautilus.html`: an equiangular spiral scratched on bone. On the finished pixels, crossings along 12 rays; growth per turn
+  constant (worst spread 1.09%, bar 3%) and as drawn (worst 0.41%, bar 3%): 61/61. Known-bads 61/61 each: a coiled-rope (evenly spaced) spiral; a
+  shell grown 15% faster than labelled.
+- `ads/2026-12-11-a-thing-that-grows.html`: this turn's print ad.

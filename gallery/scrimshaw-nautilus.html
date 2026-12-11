@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scrimshaw · the nautilus · generative</title>
+<style>
+  body{margin:0;background:radial-gradient(ellipse at 50% 20%,#2a241c,#0b0906 72%);color:#ece6da;font-family:"Garamond","EB Garamond",Georgia,serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c7bfb0}
+  button{font:inherit;background:#1c1812;color:#ece6da;border:1px solid #d9cfb4;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#e2c99c}
+  .eli5{border:2px solid #d9cfb4;border-radius:12px;padding:1rem 1.3rem;background:#17140f;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#f0dcb8} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c7bfb0;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8a8273;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="900" height="900"></canvas>
+  <div class="bar"><button id="again">another tooth</button><button id="kb">known-bad: the spiral drawn like a coiled rope, evenly spaced</button><button id="kb2">known-bad: the shell grown 15% faster than its label says</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> scrimshaw is pictures scratched into whale bone or tooth by sailors with a needle, then rubbed with soot so the scratches show black. This one is a nautilus shell. A nautilus grows by adding a new room on the end of its shell, each room the same shape as the last but a bit bigger, so the shell curls round in a special spiral: every time it goes once round, it gets the same number of times wider, about three times for a real nautilus. That's different from a coiled rope, where every loop is the same distance from the last, so the loops look evenly spaced. The page scratches a nautilus with a growth number it picks, then looks at its own picture: from the middle it looks out along twelve straight lines, finds where each crosses the spiral, and measures how much bigger each crossing is than the one before. For a real nautilus spiral those jumps are all the same size, and equal to the growth number. If the spiral had been drawn like a rope, the jumps would shrink as you go out, and if it had grown faster than its label said, the jumps would be too big, and the page would catch either.
+    <p class="story">The second mate on the whaler kept the tooth in his sea chest for three voyages before he started on it, because he wanted to get the shell right and he had never seen a nautilus. On the fourth voyage they put in at an island where the boys sold shells on the beach, and he bought one, sawn in half, with all its rooms showing in a row going round, each a little bigger than the one before. He measured it every night for a week with a pair of dividers and a strip of paper, and found that each time the curve came round it was about three times as far from the middle as the time before, always the same, from the smallest room to the last. He scratched it out with a sail needle by lantern light, one turn a night, and rubbed lampblack into the lines in the morning. The captain asked him why he didn't just draw a curl like everyone else did. He said a curl was a rope, and a rope was the same all the way out, and this was a thing that was growing. He gave the tooth to his wife when he got home. She kept the shell too, on the windowsill, next to it, so people could check.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the bone's colour and grain, the stipple shading, the chamber walls (scratched thin and pale, so they are not read), the border, the date and initials. The spiral is r = r₀·g^(θ/2π), drawn as a black scratch. On the finished pixels, along 12 rays from the centre (the plan's centre), every crossing of the black line is found (darkness-weighted centre of each dark run); successive radii along each ray give the growth per turn; their spread (coefficient of variation, bar 3%) and their mean against the drawn g (bar 3%) are the instrument.</div>
+</div>
+<script>
+'use strict';
+const qs=new URLSearchParams(location.search);
+let seed=+(qs.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const cv=document.getElementById('c'),x=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height,RAYS=12;
+let PL;
+function plan(){const R=rng(seed);return{g:2.6+R()*.8,cx:W/2+(R()-.5)*60,cy:H/2+(R()-.5)*60,rot:R()*2*Math.PI,rmax:340};}
+function rad(o,th){const g=o.g??PL.g;if(o.rope){const turns=Math.log(PL.rmax/10)/Math.log(PL.g);return 10+(PL.rmax-10)*th/(2*Math.PI*turns);}return PL.rmax*Math.pow(g,(th-thMax(g))/(2*Math.PI));}
+function thMax(g){return 2*Math.PI*Math.log(PL.rmax/10)/Math.log(g);}
+function draw(o){o=o||{};const R=rng(seed^0x9e9e),g=o.g??PL.g,T=o.rope?thMax(PL.g):thMax(g);
+  const bg=x.createRadialGradient(W/2,H/2,60,W/2,H/2,640);bg.addColorStop(0,'#efe5cc');bg.addColorStop(1,'#cbbb96');x.fillStyle=bg;x.fillRect(0,0,W,H);   // bone (ornament)
+  x.strokeStyle='rgba(150,120,80,.18)';x.lineWidth=1;for(let i=0;i<40;i++){x.beginPath();const y0=R()*H;x.moveTo(0,y0);x.bezierCurveTo(W/3,y0+(R()-.5)*80,2*W/3,y0+(R()-.5)*80,W,y0+(R()-.5)*60);x.stroke();}   // grain (ornament)
+  const P=th=>{const r=rad(o,th);return[PL.cx+r*Math.cos(th+PL.rot),PL.cy+r*Math.sin(th+PL.rot)];};
+  x.fillStyle='rgba(90,70,50,.22)';for(let i=0;i<2600;i++){const th=R()*T,f=.1+R()*.8,r=rad(o,th)*(1-f*(1-1/Math.pow(o.rope?1.6:g,.5)));const[u,v]=[PL.cx+r*Math.cos(th+PL.rot),PL.cy+r*Math.sin(th+PL.rot)];x.fillRect(u,v,1.3,1.3);}   // stipple shading inside the whorls (ornament, pale)
+  x.strokeStyle='rgba(120,100,80,.45)';x.lineWidth=1;for(let th=T-2*Math.PI*2.6;th<T;th+=.42){if(th<2*Math.PI)continue;const a=P(th),b=P(th-2*Math.PI),m=[(a[0]+b[0])/2+(R()-.5)*6,(a[1]+b[1])/2+(R()-.5)*6];x.beginPath();x.moveTo(...a);x.quadraticCurveTo(m[0]+(a[1]-b[1])*.12,m[1]-(a[0]-b[0])*.12,...b);x.stroke();}   // chamber walls (ornament: thin and pale, not read)
+  x.strokeStyle='#17110b';x.lineWidth=3;x.lineJoin='round';x.beginPath();for(let th=0;th<=T;th+=.01){const[u,v]=P(th);th===0?x.moveTo(u,v):x.lineTo(u,v);}x.stroke();   // the spiral, scratched and blacked
+  x.strokeStyle='rgba(40,30,20,.5)';x.lineWidth=1.2;x.strokeRect(24,24,W-48,H-48);x.strokeRect(30,30,W-60,H-60);   // border (ornament)
+  x.fillStyle='rgba(40,30,20,.55)';x.font='italic 16px Georgia,serif';x.fillText('Nautilus · scratched at sea · J.W. 1851',40,H-42);}
+/* READER: along 12 rays from the centre, dark runs of the black scratch; radii in order; growth per turn from each ray's successive radii */
+function read(){const d=x.getImageData(0,0,W,H).data,ratios=[];let hits=0;
+  for(let k=0;k<RAYS;k++){const a=k*2*Math.PI/RAYS,rs=[];let inRun=false,s=0,m=0;
+    for(let r=6;r<PL.rmax+12;r+=.5){const X=Math.round(PL.cx+r*Math.cos(a)),Y=Math.round(PL.cy+r*Math.sin(a)),q=(Y*W+X)*4,v=(d[q]+d[q+1]+d[q+2])/3,dark=v<90;
+      if(dark){const w=200-v;s+=w;m+=w*r;inRun=true;}else if(inRun){rs.push(m/s);s=0;m=0;inRun=false;}}
+    hits+=rs.length;for(let i=1;i<rs.length;i++)if(rs[i-1]>25)ratios.push(rs[i]/rs[i-1]);}
+  const mean=ratios.reduce((p,q)=>p+q,0)/ratios.length,sd=Math.sqrt(ratios.reduce((p,q)=>p+(q-mean)**2,0)/ratios.length);return{hits,n:ratios.length,mean,cv:sd/mean};}
+function judge(r){return{...r,ok:r.cv<=.03&&Math.abs(r.mean/PL.g-1)<=.03&&r.n>=12};}
+function run(){document.getElementById('seedlbl').textContent='tooth '+seed;document.getElementById('perma').href='?seed='+seed;PL=plan();draw();const j=judge(read());
+  window.nautilus={seed,g:+PL.g.toFixed(3),mean:+j.mean.toFixed(3),cv:+j.cv.toFixed(4),n:j.n,hits:j.hits,ok:j.ok};
+  document.getElementById('chk').innerHTML=`<b>reading the finished tooth:</b> ${j.hits} crossings of the spiral along ${RAYS} rays, ${j.n} turn-to-turn ratios; each turn ${j.mean.toFixed(3)} times wider (scratched at ${PL.g.toFixed(3)}, ${(Math.abs(j.mean/PL.g-1)*100).toFixed(2)}% off, bar 3%), varying by ${(j.cv*100).toFixed(2)}% (bar 3%). ${j.ok?'A shell that grows.':'MISMATCH.'}`;}
+window.knownBadRope=()=>{draw({rope:true});const j=judge(read());draw();return{cv:j.cv,caught:!j.ok};};
+window.knownBadFast=()=>{draw({g:PL.g*1.15});const j=judge(read());draw();return{mean:j.mean,caught:!j.ok};};
+document.getElementById('kb').onclick=()=>{const k=knownBadRope();document.getElementById('chk').innerHTML+=`<br>known-bad (a coiled rope): the turn-to-turn ratios vary by ${(k.cv*100).toFixed(1)}%: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('kb2').onclick=()=>{const k=knownBadFast();document.getElementById('chk').innerHTML+=`<br>known-bad (grown 15% faster than labelled): each turn reads ${k.mean.toFixed(3)} times wider: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>
