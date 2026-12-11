@@ -27,6 +27,15 @@
   <div class="check" id="chk">checking…</div>
   <div class="orn">ornament · labelled as ornament: the bone's colour and grain, the stipple shading, the chamber walls (scratched thin and pale, so they are not read), the border, the date and initials. The spiral is r = r₀·g^(θ/2π), drawn as a black scratch. On the finished pixels, along 12 rays from the centre (the plan's centre), every crossing of the black line is found (darkness-weighted centre of each dark run); successive radii along each ray give the growth per turn; their spread (coefficient of variation, bar 3%) and their mean against the drawn g (bar 3%) are the instrument.</div>
 </div>
+<!-- ═══ v0+1 · 2026-12-11 · appended: the centre found from the scratches ═══ -->
+<div class="wrap" style="border-top:2px solid #d9cfb4;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · where the shell began</div>
+  <div class="bar"><button id="kbrope2">known-bad: the rope again, with the centre searched for</button></div>
+  <div class="check" id="chk2">finding the centre…</div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> the first check measured the shell from the middle, but it was told where the middle was. A real sailor with a real shell wouldn't be told; he'd have to find it. Here's how: a nautilus spiral is special, because from its true centre every turn is exactly the same number of times wider than the last, in every direction. Stand anywhere else and look out, and the jumps come out uneven: bigger on one side, smaller on the other. So this part tries hundreds of possible middles, measures the jumps from each one, and picks the spot where the jumps are most even. Then it checks that spot against where the shell was really drawn from, and measures the growth again from there. A coiled rope has no spot like that: from anywhere you stand its jumps shrink as you go out, so even at its best spot the jumps stay uneven, and the page catches it.</div>
+  <div class="orn">ornament · labelled as ornament: none new. The centre is no longer taken from the plan: on v0's finished pixels the same 12-ray reading is taken from every candidate centre on a 5 px grid within 50 px of the canvas middle, then on a 0.5 px grid within 5 px of the best; the centre is where the turn-to-turn ratios vary least. Checked against the plan's centre (bar 2 px), and the growth re-read from it against the drawn g (bar 3%) with its spread (bar 3%).</div>
+</div>
+
 <script>
 'use strict';
 const qs=new URLSearchParams(location.search);
@@ -63,6 +72,27 @@ document.getElementById('kb').onclick=()=>{const k=knownBadRope();document.getEl
 document.getElementById('kb2').onclick=()=>{const k=knownBadFast();document.getElementById('chk').innerHTML+=`<br>known-bad (grown 15% faster than labelled): each turn reads ${k.mean.toFixed(3)} times wider: ${k.caught?'caught':'NOT CAUGHT'}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+'use strict';
+/* v0+1 · the centre of an equiangular spiral is where its turn-to-turn ratios are most even: found, not given */
+(()=>{
+function readAt(d,cx,cy){const ratios=[];for(let k=0;k<RAYS;k++){const a=k*2*Math.PI/RAYS,rs=[];let inRun=false,s=0,m=0;
+    for(let r=6;r<PL.rmax+12;r+=.5){const X=Math.round(cx+r*Math.cos(a)),Y=Math.round(cy+r*Math.sin(a));if(X<0||Y<0||X>=W||Y>=H)break;const q=(Y*W+X)*4,v=(d[q]+d[q+1]+d[q+2])/3;
+      if(v<90){const w=200-v;s+=w;m+=w*r;inRun=true;}else if(inRun){rs.push(m/s);s=0;m=0;inRun=false;}}
+    for(let i=1;i<rs.length;i++)if(rs[i-1]>25)ratios.push(rs[i]/rs[i-1]);}
+  if(ratios.length<12)return{cv:Infinity,mean:NaN,n:ratios.length};const mean=ratios.reduce((p,q)=>p+q,0)/ratios.length,sd=Math.sqrt(ratios.reduce((p,q)=>p+(q-mean)**2,0)/ratios.length);return{cv:sd/mean,mean,n:ratios.length};}
+function findCentre(){const d=x.getImageData(0,0,W,H).data;let best={cv:Infinity},bx=0,by=0;
+  for(let u=W/2-50;u<=W/2+50;u+=5)for(let v=H/2-50;v<=H/2+50;v+=5){const r=readAt(d,u,v);if(r.cv<best.cv){best=r;bx=u;by=v;}}
+  const cx0=bx,cy0=by;for(let u=cx0-5;u<=cx0+5;u+=.5)for(let v=cy0-5;v<=cy0+5;v+=.5){const r=readAt(d,u,v);if(r.cv<best.cv){best=r;bx=u;by=v;}}
+  return{cx:bx,cy:by,...best};}
+function report1(){draw();const f=findCentre(),err=Math.hypot(f.cx-PL.cx,f.cy-PL.cy),ok=err<=2&&f.cv<=.03&&Math.abs(f.mean/PL.g-1)<=.03;
+  window.nautilus2={seed,centreErr:+err.toFixed(2),mean:+f.mean.toFixed(3),cv:+f.cv.toFixed(4),g:+PL.g.toFixed(3),ok};
+  document.getElementById('chk2').innerHTML=`<b>the centre, found:</b> the turn-to-turn ratios are most even at (${f.cx.toFixed(1)}, ${f.cy.toFixed(1)}), ${err.toFixed(2)} px from where the shell was drawn from (bar 2 px); from there each turn is ${f.mean.toFixed(3)} times wider (drawn ${PL.g.toFixed(3)}), varying by ${(f.cv*100).toFixed(2)}%. ${ok?'Found where it began.':'MISMATCH.'}`;}
+const run1=run;run=function(){run1();report1();};report1();
+window.knownBadRope2=()=>{draw({rope:true});const f=findCentre();draw();return{cv:f.cv,caught:!(f.cv<=.03)};};
+document.getElementById('kbrope2').onclick=()=>{const k=knownBadRope2();document.getElementById('chk2').innerHTML+=`<br>known-bad (a rope, its best centre searched for): its ratios still vary by ${(k.cv*100).toFixed(1)}%: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+})();
 </script>
 </body>
 </html>

@@ -954,6 +954,18 @@
 "nautilus.cv": 0.008,
 "nautilus.n": 19,
 "nautilus.hits": 41,
-"nautilus.ok": true
+"nautilus.ok": true,
+"nautilus2.centreErr": 0.74,
+"nautilus2.mean": 2.782,
+"nautilus2.cv": 0.0038,
+"nautilus2.g": 2.78,
+"nautilus2.ok": true
+},
+"stencil-bridges.html?seed=1923": {
+"stencil.word": "POND",
+"stencil.pieces": 1,
+"stencil.held": 3,
+"stencil.want": 3,
+"stencil.ok": true
 }
 }

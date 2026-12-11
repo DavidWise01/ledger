@@ -924,3 +924,24 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   constant (worst spread 1.09%, bar 3%) and as drawn (worst 0.41%, bar 3%): 61/61. Known-bads 61/61 each: a coiled-rope (evenly spaced) spiral; a
   shell grown 15% faster than labelled.
 - `ads/2026-12-11-a-thing-that-grows.html`: this turn's print ad.
+
+---
+
+## v0+83 · 2026-12-11 · the shell's centre found; the oscilloscope un-stuck; a reader audit; the stencil (appended)
+
+- `gallery/scrimshaw-nautilus.html` v0+1: the centre no longer comes from the plan. The equiangular spiral's centre is where its turn-to-turn
+  ratios are most even; searched on v0's pixels (5 px grid within 50 px, then 0.5 px within 5 px): within 1.52 px of the drawn centre on 61/61,
+  growth re-read within 3% (spread at most 0.59%). Known-bad: a rope, its best centre searched for, still caught 61/61.
+- `gallery/oscilloscope-two-forks.html` v0+2: measured first. Over 40 seeds, loading and three of four buttons take under 0.9 s; the folded-phase
+  known-bad took up to 4.09 s, scanning up to 1434 of 2000 phases one by one (1:2 fork pairs), which is what kept the page busy for the smoke test.
+  Folded phases come in runs at least 112 wide (80 pairs), so a scan every 50 then a step back finds the identical first phase: 80/80 identical,
+  slowest 0.21 s. A full scan is the fallback.
+- `tools/reader_audit.py` (now run in CI): pulls every `read*` function from the gallery and lists pairs at least 70% alike, with their pixel rules
+  when they differ. It must find the kintsugi case (it does). Result: apart from the kintsugi variants written on purpose, no reader was copied
+  across pages with a changed rule; the stencil's flood fill is flagged as alike to the kintsugi one, with its own rule for its own picture (checked
+  by hand: intended). NOT SEEN: 22 older pages have no function named read*, so the audit can't compare them; named in its output.
+- `gallery/stencil-bridges.html`: a stencil card on a brick wall, a random word cut out, a card bridge down each letter. On the finished pixels
+  the card is exactly one piece (nothing falls out), and the middles the bridges hold (the same word cut with no bridges, counted the same way)
+  equal the capitals' own middles counted by hand (A, D, O, P, Q, R one; B two): 61/61. Known-bad: one letter with a middle cut without its
+  bridge, 61/61. My first hand-count of the middles was wrong for BOAT and BAKERY; the page was right.
+- `ads/2026-12-11-nothing-falls-out.html`: this turn's print ad.

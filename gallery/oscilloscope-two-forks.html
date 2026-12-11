@@ -38,6 +38,13 @@
   <div class="orn">ornament · labelled as ornament: the bezels and the frame times. X = sin(2π·a·f₀·t + δ), Y = sin(2π·b·f₀·(1+ε)·t): the touches drift along the top at 2π·a·f₀·ε radians a second. The touches in each frame, read on the finished pixels, against the drifted figure; ε solved back from all four frames together, is the instrument.</div>
 </div>
 
+<!-- ═══ v0+2 · 2026-12-11 · appended: the folded phase found in fewer steps ═══ -->
+<div class="wrap" style="margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+2 · appended · the fold, found faster</div>
+  <div class="eli5" id="eli5c"><b>Explain it like I'm five:</b> one of this page's known-bad buttons looks for a special "folded" setting where the figure on the screen collapses and doubles back on itself. It used to look by trying 2000 settings one after another, starting from zero, until it found one. For some pairs of forks the first folded setting is far along, so it tried over 1400 settings, which made the page freeze for up to four seconds, long enough that the robot testing every page sometimes gave up pressing the next button. Here's the trick: the folded settings never come one at a time, they come in a run at least 112 settings long (measured on 80 pairs). So now the button tries every 50th setting until it lands inside a run, then steps back one at a time to find exactly where the run starts. It finds the very same setting as before, in about a twentieth of the tries. If it ever found nothing that way, it would fall back to trying all 2000.</div>
+  <div class="orn">ornament · labelled as ornament: none. The v0+1 known-bad's search is replaced, from here, by a coarse scan every 50 of the same 2000 phases, then a step back one at a time to the first folded phase; if the coarse scan finds none, the full scan runs. The result is identical whenever the folded phases come in runs of at least 50: measured, the shortest run was 112 over 80 fork pairs, and the first folded phase was identical on all 80.</div>
+</div>
+
 <script>
 'use strict';
 const qs=new URLSearchParams(location.search);
@@ -126,6 +133,17 @@ window.knownBadFold=()=>{let df=null;for(let k=0;k<2000&&df===null;k++){const dd
   if(df===null)return{caught:null};const d0=PL.d;PL.d=df;draw();PL.d=d0;const j=judge(read());draw();return{caught:!j.ok,top:j.nTop,right:j.nRight,phase:df};};
 document.getElementById('kbroll').onclick=()=>{const k=knownBadRoll();document.getElementById('chk2').innerHTML+=`<br>known-bad (frames rolled twice as fast): touches ${isFinite(k.off)?k.off.toFixed(1)+' px':'counted wrong'} off the planned roll; solved back, the detuning reads ×${k.solvedRatio.toFixed(2)}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
 document.getElementById('kbfold').onclick=()=>{const k=knownBadFold();document.getElementById('chk2').innerHTML+=k.caught===null?'<br>known-bad (folded phase): no folded phase found for this pair.':`<br>known-bad (the figure at a folded phase, ${k.phase.toFixed(3)} rad): the count reads ${k.right} : ${k.top}: ${k.caught?'caught, loudly':'NOT CAUGHT'}.`;};
+})();
+</script>
+<script>
+'use strict';
+/* v0+2 · the same first folded phase, found by a coarse scan then a step back (runs of folded phases are at least 112 wide, measured) */
+(()=>{
+const folded=k=>{const T=touches(PL.a,PL.b,k/2000*Math.PI,PL.Ax,PL.Ay);return T.top.length!==PL.b||T.right.length!==PL.a;};
+window.firstFolded=()=>{let hit=null;for(let k=0;k<2000;k+=50)if(folded(k)){hit=k;break;}
+  if(hit===null){for(let k=0;k<2000;k++)if(folded(k))return k;return null;}
+  let f=hit;while(f>0&&folded(f-1))f--;return f;};
+window.knownBadFold=()=>{const k=firstFolded();if(k===null)return{caught:null};const df=k/2000*Math.PI,d0=PL.d;PL.d=df;draw();PL.d=d0;const j=judge(read());draw();return{caught:!j.ok,top:j.nTop,right:j.nRight,phase:df};};
 })();
 </script>
 </body>
