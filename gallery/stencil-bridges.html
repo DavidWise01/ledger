@@ -27,6 +27,15 @@
   <div class="check" id="chk">checking…</div>
   <div class="orn">ornament · labelled as ornament: the wall, its brick and its old paint, the overspray, the drips, the tape at the corners, the spray can. The stencil card is drawn as a light sheet with the word cut out (the wall shows through) and a bridge of card left across each letter's middle, top to bottom. On the finished pixels: the light card pixels inside the sheet joined into pieces; there must be exactly one. The same word cut with no bridges at all is drawn off-screen and its card pieces counted the same way; the difference is the number of letter-middles the bridges hold, and it must equal the middles the word's capitals have, counted by hand (A, D, O, P, Q, R one each; B two).</div>
 </div>
+<!-- ═══ v0+1 · 2026-12-11 · appended: three more typefaces ═══ -->
+<div class="wrap" style="border-top:2px solid #e05a2b;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · the same word, three more typefaces</div>
+  <canvas id="c2" width="1000" height="780"></canvas>
+  <div class="check" id="chk2">cutting the word in three more typefaces…</div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> letters look different in different typefaces: a serif O has thick and thin sides, a typewriter O is narrow, a plain O is round. But every O still has one middle, every B still has two, and every E has none. That's a fact about the letters, not about how they're drawn. So if the stencil's counting really measures the letters, it should get the same answer whatever typeface it cuts them in. This part cuts the same word in three other typefaces, counts the pieces of card each time, and checks there's still exactly one piece and that the bridges still hold the same number of middles. It also leaves one bridge out in each typeface to make sure the missing bridge is still caught. If the count only worked in one typeface, it would be measuring the typeface, not the letters.</div>
+  <div class="orn">ornament · labelled as ornament: the card colour and the labels. The word is cut again in DejaVu Serif, DejaVu Sans Mono and Liberation Sans (bold), each on its own card the same size as v0's, with the same bridges; the page reports which typefaces the browser really drew (by measuring each against a fallback). On each card's finished pixels: one piece; middles held (the card cut with no bridges, counted the same way) equal to the capitals' middles; and one letter with a middle cut without its bridge must make two pieces.</div>
+</div>
+
 <script>
 'use strict';
 const qs=new URLSearchParams(location.search);
@@ -63,6 +72,27 @@ window.knownBadNoBridge=()=>{const C=card({noBridges:true});let idx=null;const p
 document.getElementById('kb').onclick=()=>{const k=knownBadNoBridge();document.getElementById('chk').innerHTML+=k.caught===null?'<br>known-bad: this word has no letter with a middle.':`<br>known-bad (the ${k.letter} cut without its bridge): the card is ${k.pieces} pieces: ${k.caught?'caught':'NOT CAUGHT'}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+'use strict';
+/* v0+1 · the count is a fact about the letters, so it must not depend on the typeface */
+(()=>{
+const FACES=['"DejaVu Serif"','"DejaVu Sans Mono"','"Liberation Sans"'],MID={A:1,B:2,D:1,O:1,P:1,Q:1,R:1};
+function cardIn(face,o){o=o||{};const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#ece5d3';g.fillRect(SX,SY,SW,SH);
+  const w=PL.word,GAP=16;g.textBaseline='middle';g.textAlign='left';g.font=`bold 100px ${face}`;let tw=GAP*(w.length-1);for(const ch of w)tw+=g.measureText(ch).width;
+  const fs=Math.min(230,100*(SW*.86-GAP*(w.length-1))/(tw-GAP*(w.length-1)));g.font=`bold ${fs}px ${face}`;let ww=GAP*(w.length-1);for(const ch of w)ww+=g.measureText(ch).width;
+  const x0=SX+(SW-ww)/2,y0=SY+SH/2,pos=[];let xc=x0;for(const ch of w){const cw=g.measureText(ch).width;pos.push([ch,xc,cw]);xc+=cw+GAP;}
+  g.save();g.globalCompositeOperation='destination-out';for(const[ch,xl]of pos)g.fillText(ch,xl,y0);g.restore();
+  if(!o.noBridges){g.fillStyle='#ece5d3';pos.forEach(([ch,xl,cw],i)=>{if(o.skip===i)return;g.fillRect(xl+cw/2-5,SY,10,SH);});}return c;}
+function drawn(face){const g=document.createElement('canvas').getContext('2d'),m=fb=>{g.font=`bold 40px ${face}, ${fb}`;return g.measureText('BOARDQ').width;};return Math.abs(m('monospace')-m('serif'))<.01;}   /* if the face is there, the fallback is never used, so two different fallbacks measure the same */
+function report1(){const z=document.getElementById('c2').getContext('2d');z.fillStyle='#2b2320';z.fillRect(0,0,1000,780);
+  const want=[...PL.word].reduce((t,c)=>t+(MID[c]||0),0),idx=[...PL.word].findIndex(c=>'ABDOPQR'.includes(c)),rows=[];
+  FACES.forEach((f,i)=>{const c=cardIn(f),n=readPieces(c.getContext('2d')),held=readPieces(cardIn(f,{noBridges:true}).getContext('2d'))-1,miss=idx<0?null:readPieces(cardIn(f,{skip:idx}).getContext('2d'));
+    rows.push({face:f.replace(/"/g,''),real:drawn(f),pieces:n,held,miss,ok:n===1&&held===want&&(miss===null||miss>1)});z.drawImage(c,SX,SY,SW,SH,110,28+i*255,780,226);z.fillStyle='#e05a2b';z.font='14px Georgia';z.fillText(f.replace(/"/g,''),112,18+i*255);});
+  const ok=rows.every(r=>r.ok);window.stencil2={seed,word:PL.word,want,rows,ok};
+  document.getElementById('chk2').innerHTML=`<b>"${PL.word}" in three more typefaces</b> (its capitals have ${want} middles): `+rows.map(r=>`${r.face}${r.real?'':' (NOT available: fell back)'}: ${r.pieces} piece${r.pieces===1?'':'s'}, ${r.held} middles held${r.miss===null?'':`, a bridge left out makes ${r.miss} pieces`}`).join(' · ')+`. ${ok?'The count is about the letters, not the typeface.':'MISMATCH.'}`;}
+const run1=run;run=function(){run1();report1();};report1();
+})();
 </script>
 </body>
 </html>

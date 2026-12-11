@@ -1,0 +1,104 @@
+{
+ "_about": "Reader names for gallery pages whose readers are not functions named read*, filled by hand 2026-12-11 for tools/reader_audit.py. An empty list means the page's check does not read its own finished pixels; the note says what it uses getImageData for, if anything.",
+ "pages": {
+  "bauhaus-three-primaries.html": {
+   "readers": [
+    "measure"
+   ]
+  },
+  "benday-last-coin.html": {
+   "readers": [
+    "measure"
+   ]
+  },
+  "cloisonne-three-observers.html": {
+   "readers": [
+    "countElectrons"
+   ]
+  },
+  "cylinder-seal-river-road.html": {
+   "readers": [
+    "luminanceStrip"
+   ]
+  },
+  "deco-lake-limited.html": {
+   "readers": [
+    "countRays"
+   ]
+  },
+  "mosaic-heron.html": {
+   "readers": [
+    "countTiles"
+   ]
+  },
+  "papercut-lighthouse.html": {
+   "readers": [
+    "countSheets"
+   ]
+  },
+  "stained-glass-water-tower.html": {
+   "readers": [
+    "reg"
+   ]
+  },
+  "sumi-e-moon-over-ur.html": {
+   "readers": [
+    "isRed",
+    "draw"
+   ],
+   "note": "the moon's phase is read inside draw(); isRed reads the seal"
+  },
+  "batik-ring-ropes.html": {
+   "readers": [],
+   "note": "getImageData only for the crackle effect; its check does not read the finished picture"
+  },
+  "knotwork-mailbox.html": {
+   "readers": [],
+   "note": "getImageData only for parchment grain; its check does not read the finished picture"
+  },
+  "linocut-radio.html": {
+   "readers": [],
+   "note": "getImageData only to composite the print layers; its check does not read the finished picture"
+  },
+  "marbling-bobber.html": {
+   "readers": [],
+   "note": "getImageData only for paper grain; its check does not read the finished picture"
+  },
+  "riso-ferris-wheel.html": {
+   "readers": [],
+   "note": "getImageData only to overprint the drums; its check does not read the finished picture"
+  },
+  "stipple-canoe.html": {
+   "readers": [],
+   "note": "getImageData only for the tonal field and paper grain; its check does not read the finished picture"
+  },
+  "watercolour-two-ships.html": {
+   "readers": [],
+   "note": "getImageData only for paper grain; its check does not read the finished picture"
+  },
+  "chalkboard-grain-truck.html": {
+   "readers": [],
+   "note": "no getImageData: its check never reads the picture"
+  },
+  "engraving-lightning-rod.html": {
+   "readers": [],
+   "note": "no getImageData: its check never reads the picture"
+  },
+  "mezzotint-lit-window.html": {
+   "readers": [],
+   "note": "no getImageData: its check never reads the picture"
+  },
+  "neon-arcade-sign.html": {
+   "readers": [],
+   "note": "no getImageData: its check never reads the picture"
+  },
+  "op-art-einstein-rosen.html": {
+   "readers": [],
+   "note": "no getImageData: its check never reads the picture"
+  },
+  "sampler-icehouse.html": {
+   "readers": [],
+   "note": "no getImageData: its check never reads the picture"
+  }
+ }
+}

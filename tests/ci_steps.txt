@@ -92,3 +92,5 @@
 25	python tests/gallery_nautilus_centre_test.py "$PWD/gallery"
 15	python tests/gallery_oscilloscope_fold_test.py "$PWD/gallery"
 10	python tools/reader_audit.py
+10	python tests/gallery_quilt_test.py "$PWD/gallery"
+15	python tests/gallery_stencil_faces_test.py "$PWD/gallery"

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>patchwork quilt · Pythagoras · generative</title>
+<style>
+  body{margin:0;background:radial-gradient(ellipse at 50% 20%,#3a3330,#121010 72%);color:#ece6da;font-family:"Garamond","EB Garamond",Georgia,serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c7bfb0}
+  button{font:inherit;background:#211c19;color:#ece6da;border:1px solid #d9a066;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#e2c99c}
+  .eli5{border:2px solid #d9a066;border-radius:12px;padding:1rem 1.3rem;background:#1b1715;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#f0dcb8} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c7bfb0;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8a8273;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1000" height="920"></canvas>
+  <div class="bar"><button id="again">another quilt</button><button id="kb">known-bad: the corner sewn at 95°, not square</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> take a triangle with one perfectly square corner, like the corner of a book. Sew a square patch of fabric onto each of its three sides, each patch exactly as wide as the side it sits on. The two patches on the short sides are small and the one on the long side is big. Here's the old, famous fact, older than anyone knows: the two small patches together use exactly as much fabric as the big one. Not nearly, exactly. You could cut the two small ones up and they'd cover the big one with nothing left over. It's called Pythagoras' theorem. This page sews a quilt like that, with a new triangle every time, then looks at its own picture and counts the fabric: every pixel of red, every pixel of green, every pixel of blue. The red and green together must match the blue. If the corner had been sewn at 95 degrees instead of a square corner, the big patch would come out too big, and the page would notice.
+    <p class="story">The quilt was for the new maths teacher at the county school, a going-away present from the quilting group when she left for the city, and the group argued for a month about what to put on it. One woman wanted a star and one wanted her initials. The oldest of them, who had taught there herself fifty years before, said it should be the theorem, because that was what the girl had been trying to get into their grandchildren's heads all year, and she drew it on the back of a seed packet: a little triangle with a square on each side. They cut the patches from what they had. The two small squares came out of a red curtain and a green tablecloth, and the big one from a blue shirt that had belonged to somebody's husband. When the top was pieced, one of the younger women weighed the offcuts on the kitchen scales to see if it was true, and it was, near enough for kitchen scales. They gave it to the teacher at the station. She unfolded it on the platform and laughed, and then she went quiet for a moment, and then she said she would put it on the wall of her new classroom and tell them where it came from.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the background quilt and its stitching, the polka dots and stripes on each patch (printed in a lighter shade of the patch's own hue), the binding, the triangle's cream fabric, the maker's label. On the finished pixels: every pixel classed by hue (red, green or blue patch, if saturated enough and within 22° of the patch's hue); the red and green counts together against the blue count, bar 1%.</div>
+</div>
+<script>
+'use strict';
+const qs=new URLSearchParams(location.search);
+let seed=+(qs.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const cv=document.getElementById('c'),x=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height,HUE=[2,128,218];
+let PL;
+function plan(){const R=rng(seed);return{a:1,b:.55+R()*.9,rot:R()*2*Math.PI,flip:R()<.5};}
+function geom(angDeg){/* triangle with legs a (along x) and b, the angle between them angDeg; squares outward on each side; fitted to the canvas */
+  const A=[0,0],B=[PL.a,0],t=angDeg*Math.PI/180,C=[PL.b*Math.cos(t),PL.b*Math.sin(t)];
+  const sq=(P,Q)=>{const dx=Q[0]-P[0],dy=Q[1]-P[1];return[P,Q,[Q[0]+dy,Q[1]-dx],[P[0]+dy,P[1]-dx]];};   // the square on PQ, on the side away from the triangle
+  const S=[sq(A,B),sq(C,A),sq(B,C)];let pts=[A,B,C,...S.flat()].map(([u,v])=>[u*Math.cos(PL.rot)-v*Math.sin(PL.rot),(PL.flip?-1:1)*(u*Math.sin(PL.rot)+v*Math.cos(PL.rot))]);
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),k=Math.min((W-120)/(Math.max(...xs)-Math.min(...xs)),(H-120)/(Math.max(...ys)-Math.min(...ys))),ox=(W-k*(Math.max(...xs)+Math.min(...xs)))/2,oy=(H-k*(Math.max(...ys)+Math.min(...ys)))/2;
+  pts=pts.map(([u,v])=>[ox+k*u,oy+k*v]);return{tri:pts.slice(0,3),sq:[pts.slice(3,7),pts.slice(7,11),pts.slice(11,15)]};}
+function poly(P){x.beginPath();x.moveTo(...P[0]);for(const q of P.slice(1))x.lineTo(...q);x.closePath();}
+function draw(o){o=o||{};const R=rng(seed^0x4f4f),G=geom(o.ang??90);
+  x.fillStyle='#5d5550';x.fillRect(0,0,W,H);x.strokeStyle='rgba(255,255,255,.07)';x.setLineDash([6,6]);for(let i=0;i<W+H;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i-H,H);x.stroke();}x.setLineDash([]);   // backing quilt and its stitching (ornament, unsaturated)
+  G.sq.forEach((P,i)=>{x.fillStyle=`hsl(${HUE[i]},62%,42%)`;poly(P);x.fill();x.save();poly(P);x.clip();x.fillStyle=`hsl(${HUE[i]},62%,58%)`;const kind=Math.floor(R()*2);
+      if(kind===0){for(let u=0;u<W;u+=26)for(let v=0;v<H;v+=26){x.beginPath();x.arc(u+(v/26%2)*13,v,4.5,0,7);x.fill();}}else{for(let u=-H;u<W;u+=22){x.fillRect(u,0,7,H);}}   // dots or stripes in a lighter shade of the same hue (ornament)
+      x.restore();x.strokeStyle=`hsl(${HUE[i]},62%,64%)`;x.lineWidth=1.6;x.setLineDash([7,5]);const c=P.reduce((a,p)=>[a[0]+p[0]/4,a[1]+p[1]/4],[0,0]);x.beginPath();P.forEach((p,j)=>{const q=[c[0]+(p[0]-c[0])*.94,c[1]+(p[1]-c[1])*.94];j?x.lineTo(...q):x.moveTo(...q);});x.closePath();x.stroke();x.setLineDash([]);});   // running stitch, same hue (ornament)
+  x.fillStyle='#e8dcc0';poly(G.tri);x.fill();   // the triangle (cream)
+  x.fillStyle='#efe6d2';x.fillRect(W-210,H-58,180,34);x.fillStyle='#6b5a48';x.font='italic 14px Georgia,serif';x.fillText('for Miss Hale · a² + b² = c²',W-200,H-36);}   // the maker's label (ornament, unsaturated)
+/* READER: every pixel classed by hue; red + green against blue */
+function read(){const d=x.getImageData(0,0,W,H).data,n=[0,0,0];for(let i=0;i<d.length;i+=4){const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),c=mx-mn;if(c<.25)continue;
+    let h=mx===r?((g-b)/c)%6:mx===g?(b-r)/c+2:(r-g)/c+4;h=(h*60+360)%360;for(let k=0;k<3;k++){const dh=Math.min(Math.abs(h-HUE[k]),360-Math.abs(h-HUE[k]));if(dh<22){n[k]++;break;}}}
+  return{red:n[0],green:n[1],blue:n[2],ratio:(n[0]+n[1])/n[2]};}
+function run(){document.getElementById('seedlbl').textContent='quilt '+seed;document.getElementById('perma').href='?seed='+seed;PL=plan();draw();const r=read(),ok=Math.abs(r.ratio-1)<=.01;
+  window.quilt={seed,red:r.red,green:r.green,blue:r.blue,ratio:+r.ratio.toFixed(5),ok};
+  document.getElementById('chk').innerHTML=`<b>counting the fabric:</b> red ${r.red.toLocaleString()} + green ${r.green.toLocaleString()} = ${(r.red+r.green).toLocaleString()} pixels; blue ${r.blue.toLocaleString()}; the two small squares are ${(r.ratio*100).toFixed(2)}% of the big one (bar 1%). ${ok?'a² + b² = c².':'MISMATCH.'}`;}
+window.knownBad95=()=>{draw({ang:95});const r=read();draw();return{ratio:r.ratio,caught:Math.abs(r.ratio-1)>.01};};
+document.getElementById('kb').onclick=()=>{const k=knownBad95();document.getElementById('chk').innerHTML+=`<br>known-bad (the corner at 95°): the small squares are ${(k.ratio*100).toFixed(2)}% of the big one: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

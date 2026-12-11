@@ -945,3 +945,21 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   equal the capitals' own middles counted by hand (A, D, O, P, Q, R one; B two): 61/61. Known-bad: one letter with a middle cut without its
   bridge, 61/61. My first hand-count of the middles was wrong for BOAT and BAKERY; the page was right.
 - `ads/2026-12-11-nothing-falls-out.html`: this turn's print ad.
+
+---
+
+## v0+84 · 2026-12-11 · the audit sees every page; a finding about 13 of them; the stencil in three typefaces; Pythagoras in patchwork (appended)
+
+- `gallery/readers.json`: reader names, filled by hand, for the 22 gallery pages whose readers aren't functions named read*. The audit now sees
+  63 readers on every gallery page (NOT SEEN: 0), and checks its own map is still true (named readers exist; pages said to have no getImageData
+  have none). No reader in the newly seen pages is a copy of another.
+- FINDING: 13 gallery pages check themselves WITHOUT reading their own finished pixels: batik-ring-ropes, chalkboard-grain-truck, engraving-
+  lightning-rod, knotwork-mailbox, linocut-radio, marbling-bobber, mezzotint-lit-window, neon-arcade-sign, op-art-einstein-rosen, riso-ferris-wheel,
+  sampler-icehouse, stipple-canoe, watercolour-two-ships. Seven use getImageData only for paper grain or print effects; six never touch it. Their
+  checks are about their numbers, not their pictures: older pages, from before "check the output" was the rule. Named here, not changed.
+- `gallery/stencil-bridges.html` v0+1: the same word cut in DejaVu Serif, DejaVu Sans Mono and Liberation Sans; one piece, the same middles held,
+  and a missing bridge caught in every face, 61/61. Each face is confirmed really drawn (measured against two different fallbacks, which agree only
+  when the face is there; a face that isn't installed reads as missing).
+- `gallery/quilt-pythagoras.html`: a right triangle with a square patch sewn on each side. On the finished pixels every pixel is classed by hue;
+  red + green against blue within 0.17% at worst on 61/61 (bar 1%). Known-bad: the corner sewn at 95°, 61/61.
+- `ads/2026-12-11-near-enough.html`: this turn's print ad.

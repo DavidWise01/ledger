@@ -966,6 +966,35 @@
 "stencil.pieces": 1,
 "stencil.held": 3,
 "stencil.want": 3,
-"stencil.ok": true
+"stencil.ok": true,
+"stencil2.word": "POND",
+"stencil2.want": 3,
+"stencil2.rows#len": 3,
+"stencil2.rows[0].face": "DejaVu Serif",
+"stencil2.rows[0].real": true,
+"stencil2.rows[0].pieces": 1,
+"stencil2.rows[0].held": 3,
+"stencil2.rows[0].miss": 2,
+"stencil2.rows[0].ok": true,
+"stencil2.rows[1].face": "DejaVu Sans Mono",
+"stencil2.rows[1].real": true,
+"stencil2.rows[1].pieces": 1,
+"stencil2.rows[1].held": 3,
+"stencil2.rows[1].miss": 2,
+"stencil2.rows[1].ok": true,
+"stencil2.rows[2].face": "Liberation Sans",
+"stencil2.rows[2].real": true,
+"stencil2.rows[2].pieces": 1,
+"stencil2.rows[2].held": 3,
+"stencil2.rows[2].miss": 2,
+"stencil2.rows[2].ok": true,
+"stencil2.ok": true
+},
+"quilt-pythagoras.html?seed=1927": {
+"quilt.red": 79350,
+"quilt.green": 82581,
+"quilt.blue": 161799,
+"quilt.ratio": 1.00082,
+"quilt.ok": true
 }
 }
