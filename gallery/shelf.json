@@ -263,5 +263,10 @@
   "page": "split-flap-four-lanes.html",
   "seed": 4,
   "label": "the stationmaster"
+ },
+ {
+  "page": "kintsugi-mended-bowl.html",
+  "seed": 1600,
+  "label": "the potter"
  }
 ]

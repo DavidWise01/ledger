@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kintsugi · the mended bowl · generative</title>
+<style>
+  body{margin:0;background:radial-gradient(ellipse at 50% 20%,#23201c,#070605 72%);color:#ece6da;font-family:"Garamond","EB Garamond",Georgia,serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c7bfb0}
+  button{font:inherit;background:#1c1813;color:#ece6da;border:1px solid #d4a640;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#e2c99c}
+  .eli5{border:2px solid #d4a640;border-radius:12px;padding:1rem 1.3rem;background:#171410;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#f0dcb8} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c7bfb0;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8a8273;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="900" height="900"></canvas>
+  <div class="bar"><button id="again">another bowl</button><button id="kb">known-bad: one crack stops short of the rim</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> kintsugi is a Japanese way of mending a broken bowl: instead of hiding the cracks, you glue the pieces back with lacquer mixed with gold, so the cracks shine. This bowl broke along a few straight cracks that each run all the way across from rim to rim. Here's a counting puzzle: if you know how many cracks there are, and how many times two cracks cross inside the bowl, can you say how many pieces it broke into, without counting them? Yes. Start with one whole bowl. Every crack that goes all the way across cuts one more piece in two, so it adds one. And every time a crack crosses another crack, it has to cut through one more piece, so every crossing adds one too. Pieces = 1 + cracks + crossings. The page breaks a bowl, mends it in gold, then looks at its own picture and counts the glazed pieces between the gold lines one by one, and checks the count matches the rule. If one crack stopped before it reached the rim, it wouldn't cut its last piece in two, so the count would come out one short, and the page would notice.
+    <p class="story">The potter's apprentice dropped the bowl on the second day of the new year, the tea bowl the old woman had been using every morning for forty years, and stood in the workshop doorway holding the pieces and not knowing how to say it. The potter took the pieces from her and laid them on a cloth on the bench, face up, and fitted them together without glue, the way you do a puzzle, until the bowl lay there in one piece with its cracks showing. Then he asked her to count the cracks, and she counted five. He asked her to count where the cracks crossed each other, and she counted six. He said, then there should be twelve pieces, and if there are fewer we have lost one in the yard. She counted the pieces on the cloth and there were twelve. It took him the rest of the winter, a layer of lacquer a week and the gold dusted on at the end. When he gave it back the old woman held it up to the window and turned it, and the gold lines caught the light in a pattern she said was like the river from the bridge in the morning. She used it every morning after that. The apprentice never found out how he had known the number before she counted.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the glaze and its crackle, the clay foot, the rim's shine, the tea stain, the potter's seal. The cracks are chords, rim to rim, kept apart (crossings at least 22 px from each other and from the rim, crossing angles at least 14°). On the finished pixels: the glazed pieces counted as patches between the gold seams inside the dark rim; against 1 + cracks + crossings (the plan's cracks; their crossings found from the plan's lines), are the instrument. The rule is Euler's for an arrangement of chords: each chord adds a piece, and each crossing one more.</div>
+</div>
+<script>
+'use strict';
+const qs=new URLSearchParams(location.search);
+let seed=+(qs.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const cv=document.getElementById('c'),x=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height,CX=W/2,CY=H/2,R0=330;
+let PL;
+function chord(a,b){return[[CX+R0*Math.cos(a),CY+R0*Math.sin(a)],[CX+R0*Math.cos(b),CY+R0*Math.sin(b)]];}
+function cross(L1,L2){const[[x1,y1],[x2,y2]]=L1,[[x3,y3],[x4,y4]]=L2,d=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4);if(Math.abs(d)<1e-9)return null;const t=((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/d,u=-((x1-x2)*(y1-y3)-(y1-y2)*(x1-x3))/d;if(t<=0||t>=1||u<=0||u>=1)return null;return[x1+t*(x2-x1),y1+t*(y2-y1)];}
+function plan(){const R=rng(seed);for(let tr=0;tr<500;tr++){const n=4+Math.floor(R()*4),L=[];for(let i=0;i<n;i++){const a=R()*2*Math.PI,b=a+Math.PI*(.45+R()*1.1);L.push(chord(a,b));}
+    const P=[];let ok=true;for(let i=0;i<n&&ok;i++)for(let j=i+1;j<n&&ok;j++){const p=cross(L[i],L[j]);if(!p)continue;const di=[L[i][1][0]-L[i][0][0],L[i][1][1]-L[i][0][1]],dj=[L[j][1][0]-L[j][0][0],L[j][1][1]-L[j][0][1]],ang=Math.acos(Math.abs(di[0]*dj[0]+di[1]*dj[1])/Math.hypot(...di)/Math.hypot(...dj))*180/Math.PI;
+        if(ang<14||Math.hypot(p[0]-CX,p[1]-CY)>R0-22)ok=false;for(const q of P)if(Math.hypot(p[0]-q[0],p[1]-q[1])<22)ok=false;P.push(p);}
+    for(let i=0;i<n&&ok;i++)for(let j=i+1;j<n;j++){const ei=L[i],ej=L[j];for(const e of ei)for(const f of ej)if(Math.hypot(e[0]-f[0],e[1]-f[1])<22)ok=false;}
+    if(ok)return{L,k:P.length,n};}return null;}
+function draw(o){o=o||{};const R=rng(seed^0x7c1d);
+  x.fillStyle='#15120f';x.fillRect(0,0,W,H);const tb=x.createRadialGradient(CX-60,CY-80,40,CX,CY,R0+70);tb.addColorStop(0,'#2e2923');tb.addColorStop(1,'#15120f');x.fillStyle=tb;x.fillRect(0,0,W,H);   // the table (ornament)
+  x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.ellipse(CX+18,CY+24,R0+22,R0+18,0,0,7);x.fill();   // shadow (ornament)
+  x.fillStyle='#3b2a1d';x.beginPath();x.arc(CX,CY,R0+16,0,7);x.fill();   // the dark rim (it closes the inside off)
+  const gz=x.createRadialGradient(CX-70,CY-90,20,CX,CY,R0);gz.addColorStop(0,'#c9d3cf');gz.addColorStop(.6,'#8fa3a6');gz.addColorStop(1,'#5f7479');x.fillStyle=gz;x.beginPath();x.arc(CX,CY,R0,0,7);x.fill();   // the glaze
+  x.save();x.beginPath();x.arc(CX,CY,R0,0,7);x.clip();x.strokeStyle='rgba(60,72,76,.22)';x.lineWidth=.7;for(let i=0;i<160;i++){let u=CX+(R()-.5)*2*R0,v=CY+(R()-.5)*2*R0;x.beginPath();x.moveTo(u,v);for(let s=0;s<4;s++){u+=(R()-.5)*40;v+=(R()-.5)*40;x.lineTo(u,v);}x.stroke();}   // crackle in the glaze (ornament, faint: not a seam)
+  x.fillStyle='rgba(120,90,60,.16)';x.beginPath();x.ellipse(CX+40,CY+60,120,90,.4,0,7);x.fill();x.restore();   // tea stain (ornament)
+  const L=PL.L.map(l=>l.slice());if(o.short){const[a,b]=L[0];L[0]=[a,[a[0]+(b[0]-a[0])*.5,a[1]+(b[1]-a[1])*.5]];
+    /* stop at the middle of its longest run past its last crossing: find crossings along L[0] and stop just short of the rim beyond them */
+    const ts=[];for(let j=1;j<PL.L.length;j++){const p=cross(PL.L[0],PL.L[j]);if(p)ts.push(Math.hypot(p[0]-a[0],p[1]-a[1])/Math.hypot(b[0]-a[0],b[1]-a[1]));}const tl=ts.length?Math.max(...ts):0,te=(tl+1)/2;L[0]=[a,[a[0]+(b[0]-a[0])*te,a[1]+(b[1]-a[1])*te]];}
+  x.save();x.beginPath();x.arc(CX,CY,R0+2,0,7);x.clip();x.lineCap='round';for(const[a,b]of L){x.strokeStyle='#d8a93c';x.lineWidth=5;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke();x.strokeStyle='rgba(255,236,170,.7)';x.lineWidth=1.4;x.beginPath();x.moveTo(a[0]-1,a[1]-1);x.lineTo(b[0]-1,b[1]-1);x.stroke();}x.restore();   // the gold seams
+  x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=3;x.beginPath();x.arc(CX,CY,R0+8,-2.6,-1.2);x.stroke();   // rim shine (ornament)
+  x.fillStyle='#8a2f22';x.fillRect(W-70,H-70,34,34);x.fillStyle='#f3e6c8';x.font='bold 20px serif';x.fillText('金',W-63,H-46);}   // the potter's seal (ornament)
+/* READER: inside the dark rim, patches of glaze between gold seams */
+function read(){const d=x.getImageData(0,0,W,H).data,L=new Uint8Array(W*H);for(let i=0;i<W*H;i++){const q=i*4,r=d[q],g=d[q+1],b=d[q+2];const gold=r>150&&g>110&&b<120&&r-b>60;const glaze=!gold&&(r+g+b)/3>70&&b>=r-12;L[i]=glaze?1:0;}
+  const st=new Int32Array(W*H);let n=0,small=0;for(let i=0;i<W*H;i++){if(L[i]!==1)continue;let sp=0,c=0,edge=false;st[sp++]=i;L[i]=2;while(sp){const j=st[--sp],jx=j%W,jy=(j-jx)/W;c++;if(jx===0||jy===0||jx===W-1||jy===H-1)edge=true;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const ux=jx+dx,uy=jy+dy;if(ux<0||uy<0||ux>=W||uy>=H)continue;const u=uy*W+ux;if(L[u]===1){L[u]=2;st[sp++]=u;}}}
+    if(edge)continue;if(c>=40)n++;else small++;}return{n,small};}
+function run(){document.getElementById('seedlbl').textContent='bowl '+seed;document.getElementById('perma').href='?seed='+seed;PL=plan();draw();const r=read(),want=1+PL.n+PL.k;
+  window.kintsugi={seed,cracks:PL.n,crossings:PL.k,want,pieces:r.n,small:r.small,ok:r.n===want};
+  document.getElementById('chk').innerHTML=`<b>counting the mended bowl:</b> ${PL.n} cracks, ${PL.k} crossings, so 1 + ${PL.n} + ${PL.k} = ${want} pieces by the rule; ${r.n} glazed pieces counted between the gold. ${r.n===want?'Every piece is there.':'MISMATCH.'}`;}
+window.knownBadShort=()=>{draw({short:true});const r=read();draw();return{pieces:r.n,want:1+PL.n+PL.k,caught:r.n!==1+PL.n+PL.k};};
+document.getElementById('kb').onclick=()=>{const k=knownBadShort();document.getElementById('chk').innerHTML+=`<br>known-bad (one crack stops short of the rim): ${k.pieces} pieces against ${k.want}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

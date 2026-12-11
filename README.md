@@ -872,3 +872,18 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   289 s). Known-bad: one flap dropped, caught 61/61. First reader died on the test names, which crossed the read line in narrow lanes (no stone: the
   probe caught it in one run, the line moved 5 px).
 - `ads/2026-12-11-every-train.html`: this turn's print ad.
+
+---
+
+## v0+80 · 2026-12-11 · CI measured, then moved to 6 shards; the mended bowl (appended)
+
+- Measured before building last turn's row 1 and it died (graveyard/038.md): pinning garden and smoke at 4 shards would have made CI slower
+  (about 11.6 min). The real cause of the uneven shards (4.1 to 8.5 min) was stale listed times.
+- Row 2 built: each shard writes the seconds every test took (`tests/out/ci_times_K.tsv`, uploaded as artifact ci-times-K), and
+  `python tests/ci_shard.py refresh <files>` folds them into `tests/ci_steps.txt`; a test missing from the times keeps its listed time and is
+  named (known-bad in `check`). Refreshed from the last run's log: 82 of 82. With real times: 4 shards 6.7 min, 5 shards 5.3, 6 shards 4.6, which
+  is the smoke test alone, the floor. CI now runs 6 shards.
+- `gallery/kintsugi-mended-bowl.html`: a bowl broken along 4–7 rim-to-rim cracks, mended in gold. On the finished pixels the glazed pieces
+  between the seams are counted and must equal 1 + cracks + crossings (Euler's count for an arrangement of chords): 61/61. Known-bad: one crack
+  stopping short of the rim, which leaves its last piece uncut, caught 61/61.
+- `ads/2026-12-11-every-piece.html`: this turn's print ad.

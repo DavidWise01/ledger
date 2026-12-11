@@ -4,6 +4,7 @@
   python tests/ci_shard.py run K N    run shard K of N (0-based); every test runs even if one fails; exit 1 if any failed
   python tests/ci_shard.py check N    every test is in exactly one shard, no shard empty; plus a KNOWN-BAD: a dealer that drops a test is caught
   python tests/ci_shard.py plan N     print each shard's tests and expected seconds
+  python tests/ci_shard.py refresh F...  replace listed times with real ones from shard time files (tests/out/ci_times_K.tsv)
 
 Dealing: heaviest test first, each to the shard with the least expected time so far (greedy longest-processing-time).
 Ties break on shard number, so every runner computes the same deal from the same file."""
@@ -26,17 +27,33 @@ def deal(st, n):
         shards[k].append((i, s, cmd)); load[k] += s
     return [[(s, c) for i, s, c in sorted(sh)] for sh in shards], load   # within a shard, keep the file's order
 
+def refresh(st, got):
+    """Real times replace listed ones; a test with no real time keeps its listed time and is NAMED, never silently zeroed."""
+    new = [(got.get(c, s), c) for s, c in st]
+    return new, [c for _, c in st if c not in got]
+
 def check(st, shards):
     seen = [c for sh in shards for _, c in sh]
     return sorted(seen) == sorted(c for _, c in st) and len(seen) == len(set(seen)) and all(shards)
 
 def main():
-    mode, args = sys.argv[1], [int(a) for a in sys.argv[2:]]
+    mode = sys.argv[1]; args = [] if mode == 'refresh' else [int(a) for a in sys.argv[2:]]
     st = steps()
     if mode == 'plan':
         shards, load = deal(st, args[0])
         for k, sh in enumerate(shards):
             print(f'shard {k}: {len(sh)} tests, {load[k]/60:.1f} min expected'); [print(f'   {s:5.0f}s  {c}') for s, c in sh]
+        return 0
+    if mode == 'refresh':                                                 # refresh FILE... : real times replace listed times
+        got = {}
+        for path in sys.argv[2:]:
+            for ln in open(path):
+                if '\t' in ln: sec, cmd = ln.rstrip('\n').split('\t', 1); got[cmd] = float(sec)
+        new, missing = refresh(st, got)
+        lines = [ln for ln in open(os.path.join(HERE, 'ci_steps.txt')) if ln.startswith('#')]
+        with open(os.path.join(HERE, 'ci_steps.txt'), 'w') as f:
+            f.writelines(lines); [f.write(f'{s:.0f}\t{c}\n') for s, c in new]
+        print(f'  refreshed {len(st) - len(missing)} of {len(st)} times; kept the listed time for {len(missing)}: {", ".join(missing) or "none"}')
         return 0
     if mode == 'check':
         n = args[0]; shards, load = deal(st, n); good = check(st, shards)
@@ -48,15 +65,23 @@ def main():
         print(f'  {"LIT " if not orphans else "DEAD"} every tests/*_test.py file ({len(files)}) is in ci_steps.txt{"" if not orphans else ": MISSING " + ", ".join(orphans)}')
         print(f'  {"LIT " if caught2 else "DEAD"} KNOWN-BAD: a new test file left out of ci_steps.txt is caught')
         good = good and not orphans and caught2
+        new, miss = refresh(st, {c: s + 1 for s, c in st[1:]})              # KNOWN-BAD: a times file missing one test
+        caught3 = miss == [st[0][1]] and new[0][0] == st[0][0]
+        print(f'  {"LIT " if caught3 else "DEAD"} KNOWN-BAD: refresh from a times file missing one test keeps its listed time and names it')
+        good = good and caught3
         print(f'  {"LIT " if good else "DEAD"} {len(st)} tests dealt into {n} shards, each exactly once; expected minutes per shard: {", ".join(f"{l/60:.1f}" for l in load)}')
         print(f'  {"LIT " if caught else "DEAD"} KNOWN-BAD: a deal with one test dropped is caught')
         return 0 if good and caught else 1
-    k, n = args; shards, _ = deal(st, n); failed = []
+    k, n = args; shards, _ = deal(st, n); failed = []; times = []
     for s, cmd in shards[k]:
         t0 = time.time(); print(f'\n::group::{cmd}  (expected {s:.0f}s)', flush=True)
         rc = subprocess.call(cmd, shell=True)
         print(f'::endgroup::\n{"ok  " if rc == 0 else "FAIL"} {time.time()-t0:5.0f}s  {cmd}', flush=True)
+        times.append((cmd, time.time() - t0))
         if rc: failed.append(cmd)
+    os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
+    with open(os.path.join(HERE, 'out', f'ci_times_{k}.tsv'), 'w') as f:   # real seconds, for `refresh` (uploaded as a CI artifact)
+        for c, secs in times: f.write(f'{secs:.0f}\t{c}\n')
     print(f'\nshard {k}/{n}: {len(shards[k]) - len(failed)}/{len(shards[k])} passed')
     for c in failed: print('  FAILED:', c)
     return 1 if failed else 0

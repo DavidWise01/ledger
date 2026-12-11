@@ -920,5 +920,13 @@
 "flaps.lanes[4]": 16,
 "flaps.lanes[5]": 16,
 "flaps.ok": true
+},
+"kintsugi-mended-bowl.html?seed=1600": {
+"kintsugi.cracks": 4,
+"kintsugi.crossings": 4,
+"kintsugi.want": 9,
+"kintsugi.pieces": 9,
+"kintsugi.small": 2,
+"kintsugi.ok": true
 }
 }

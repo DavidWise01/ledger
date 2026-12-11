@@ -10,8 +10,10 @@ jobs:
       - run: node tools/check_scripts.js
       - run: make test
       - run: node tests/purple_verify.js && node tests/mimzy_verify.js
-      - run: python3 tests/ci_shard.py check 4
+      - run: python3 tests/ci_shard.py check 6
   pages:
+    # 6 shards from 2026-12-11 (was 4): with real times the longest single test (the smoke test, 4.6 min) is the floor, and 6 reaches it.
+    # Each shard uploads its real times (ci-times-K); `python tests/ci_shard.py refresh <files>` folds them back into tests/ci_steps.txt.
     # split 2026-12-11: one job had reached 31 of its 35 minutes. tests/ci_steps.txt lists every browser test with its last time;
     # tests/ci_shard.py deals them into 4 shards of about 8 minutes each, heaviest first, and the kernel job checks the deal drops nothing.
     # A new test goes in tests/ci_steps.txt (the kernel job fails if a tests/*_test.py file is missing from it).
@@ -20,14 +22,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
-    name: pages (shard ${{ matrix.shard }} of 4)
+        shard: [0, 1, 2, 3, 4, 5]
+    name: pages (shard ${{ matrix.shard }} of 6)
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
       - run: pip install playwright==1.65.3 pillow && python -m playwright install --with-deps chromium
-      - run: python tests/ci_shard.py run ${{ matrix.shard }} 4
+      - run: python tests/ci_shard.py run ${{ matrix.shard }} 6
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: 'smoke-report-${{ matrix.shard }}', path: tests/out/smoke_report.txt, if-no-files-found: ignore }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'ci-times-${{ matrix.shard }}', path: 'tests/out/ci_times_*.tsv', if-no-files-found: ignore }
