@@ -23,6 +23,15 @@ a{color:#7ae8ff}
 <div class="story"><b>The story.</b> The arcade on Front Street had the same sign for forty years, and for thirty-nine of them one letter was out. Nobody agreed which. The owner said it changed by itself, a different letter every night, and that the sign was telling you which game to play: dark A, the boxing cabinet; dark R, the racers; dark E, the one in the back that ate quarters. Kids wrote it down in a notebook by the change machine. When the building was sold they found the notebook under the counter, eleven years of nights, one letter each, and not one night with every letter lit.</div>
 <div class="orn">ornament: bricks, colours, glow and the broken letter are drawn from the seed at runtime; the same seed always gives the same night</div>
 </div>
+<!-- ═══ v0+1 · 2026-12-11 · appended: the sign read off its own glow ═══ -->
+<div style="max-width:1100px;margin:1rem auto;padding:0 1rem;border-top:2px solid #ff5aa8">
+  <p style="font:13px Georgia,serif;color:#cbb;margin-top:1rem">v0+1 · appended · which letter is out, read from the light</p>
+  <p id="chk2" style="font:14px Georgia,serif;color:#eee">reading the sign…</p>
+  <p><button id="kbrelit">known-bad: the dead letter lit up again</button></p>
+  <div id="eli5b" style="font:14px/1.6 Georgia,serif;color:#ddd;background:#1d1620;padding:1rem;border-radius:8px"><b>Explain it like I'm five:</b> a neon sign with one letter burnt out is a classic sight: the glass tube is still there, but no light comes out of it. This page always draws its sign with one letter dead, and until now it only reported which letter it had meant to kill. It never looked at the sign to see. Now it does. For each letter it counts the pixels that are white-hot, the bright core you see in the middle of a lit neon tube. A lit letter has thousands of them; a dead letter, just grey glass, has none. The page finds the one letter with no hot core and checks it's the letter it meant to leave dark. To prove it really looks, there's a button that lights the dead letter back up: then no letter is dark, and the page must say something is wrong.</div>
+  <p style="font:12px Georgia,serif;color:#998">ornament · labelled as ornament: none new. On v0's finished pixels: for each of the six letters, the pixels within its column (the plan's letter boxes) and within 140 px of its row whose three channels are all above 225 (the white-hot core) are counted; a letter with fewer than 40 is dark. Exactly one letter must be dark, and it must be the letter v0 reports as out.</p>
+</div>
+
 <script>
 'use strict';
 const c=document.getElementById('c'), g=c.getContext('2d'), W=c.width, H=c.height;
@@ -59,4 +68,22 @@ function draw(seed){ const R=lcg(mix(seed));
 const q=new URLSearchParams(location.search); let seed=parseInt(q.get('seed'),10); if(!Number.isFinite(seed)) seed=1979;
 draw(seed);
 document.getElementById('again').onclick=()=>{ seed=(Math.imul(seed,48271)>>>0)%100000+1; history.replaceState(null,'','?seed='+seed); draw(seed); };
-</script></body></html>
+</script><script>
+'use strict';
+/* v0+1 · the dead letter found from the pixels, not taken from the plan */
+(()=>{
+const L=150,GAP=26,x0=(W-(WORD.length*L+(WORD.length-1)*GAP))/2;
+function readLetters(){const d=g.getImageData(0,0,W,H).data,cy=window.neon.centres[0][1],hot=[];
+  for(let i=0;i<WORD.length;i++){let n=0;const xa=Math.floor(x0+i*(L+GAP))-6,xb=Math.ceil(x0+i*(L+GAP)+L)+6;for(let y=Math.max(0,Math.floor(cy-140));y<Math.min(H,cy+140);y++)for(let x=Math.max(0,xa);x<Math.min(W,xb);x++){const q=(y*W+x)*4;if(d[q]>225&&d[q+1]>225&&d[q+2]>225)n++;}hot.push(n);}
+  return hot;}
+function report1(){const hot=readLetters(),dark=hot.map((n,i)=>n<40?i:-1).filter(i=>i>=0),ok=dark.length===1&&dark[0]===window.neon.dead;
+  window.neon2={seed,hot,dark,planned:window.neon.dead,ok};
+  document.getElementById('chk2').innerHTML=`<b>reading the sign's own light:</b> white-hot pixels per letter ${hot.join(' · ')}; dark: ${dark.length?dark.map(i=>WORD[i]+' (letter '+(i+1)+')').join(', '):'none'}; meant to be out: ${WORD[window.neon.dead]} (letter ${window.neon.dead+1}). ${ok?'The sign shows what it says.':'MISMATCH.'}`;}
+const draw0=draw;draw=function(sd){draw0(sd);report1();};report1();
+window.knownBadRelit=()=>{const i=window.neon.dead,cy=window.neon.centres[i][1],ch=WORD[i],first=GLYPH[ch][0],vm=(first[0][1]+first[1][1])/2,y0=cy-vm*L*1.45;
+  g.lineWidth=3;g.strokeStyle='rgba(255,250,255,.95)';g.lineJoin='round';g.lineCap='round';for(const path of GLYPH[ch]){g.beginPath();path.forEach(([u,v],k)=>{const X=x0+i*(L+GAP)+u*L,Y=y0+v*L*1.45;k?g.lineTo(X,Y):g.moveTo(X,Y);});g.stroke();}
+  const hot=readLetters(),dark=hot.filter(n=>n<40).length;draw0(seed);report1();return{dark,caught:dark!==1};};
+document.getElementById('kbrelit').onclick=()=>{const k=knownBadRelit();document.getElementById('chk2').innerHTML+=`<br>known-bad (the dead letter lit again): ${k.dark} dark letters: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+})();
+</script>
+</body></html>

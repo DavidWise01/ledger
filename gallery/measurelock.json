@@ -178,7 +178,18 @@
 "neon.centres[4][1]": 366.75,
 "neon.centres[5]#len": 2,
 "neon.centres[5][0]": 1040,
-"neon.centres[5][1]": 258
+"neon.centres[5][1]": 258,
+"neon2.hot#len": 6,
+"neon2.hot[0]": 2248,
+"neon2.hot[1]": 1929,
+"neon2.hot[2]": 0,
+"neon2.hot[3]": 1866,
+"neon2.hot[4]": 1568,
+"neon2.hot[5]": 1944,
+"neon2.dark#len": 1,
+"neon2.dark[0]": 2,
+"neon2.planned": 2,
+"neon2.ok": true
 },
 "papercut-lighthouse.html?seed=1850": {
 "papercut.sheets": 7,
@@ -996,5 +1007,13 @@
 "quilt.blue": 161799,
 "quilt.ratio": 1.00082,
 "quilt.ok": true
+},
+"rain-neon-puddle.html?seed=1947": {
+"puddle.word": "DINER",
+"puddle.flip": 0.983,
+"puddle.upright": 0.131,
+"puddle.slope": 0.458,
+"puddle.refl": 0.42,
+"puddle.ok": true
 }
 }

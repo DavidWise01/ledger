@@ -46,6 +46,11 @@ print(f'  {"LIT " if known else "DEAD"} KNOWN CASE: the kintsugi page\'s read an
 print(f'  {len(R)} readers on {len(pages)} gallery pages; {len(pairs)} likely copies (text ≥ 70% alike), {sum(p[5] for p in pairs)} with a changed pixel rule')
 blind = [os.path.basename(p) for p in pages if os.path.basename(p) not in MAP and not readers(open(p).read()) and not p.endswith('index.html')]
 print(f'  NOT SEEN: {len(blind)} gallery pages have no reader the audit can find (no read* function and no entry in gallery/readers.json)' + (': ' + ', '.join(blind) if blind else ''))
+fake = 'gallery/new-page-with-a-check-card.html'                                # KNOWN-BAD: a new page whose script has no reader, not in readers.json
+fake_blind = fake not in MAP and not readers('<script>function draw(){x.fillRect(0,0,9,9)}</script>')
+print(f'  {"LIT " if not blind else "DEAD"} every gallery page has a reader the audit can find, or an entry in gallery/readers.json saying why not')
+print(f'  {"LIT " if fake_blind else "DEAD"} KNOWN-BAD: a new page with no reader and no entry would be caught')
+known = known and not blind and fake_blind
 noread = sorted(k for k, v in MAP.items() if not v['readers'])
 stale = [k for k, v in MAP.items() if v.get('note', '').startswith('no getImageData') and 'getImageData' in open(os.path.join(ROOT, 'gallery', k)).read()]
 stale += [f'{k}:{n}' for k, v in MAP.items() for n in v['readers'] if not readers(open(os.path.join(ROOT, 'gallery', k)).read(), [n])]

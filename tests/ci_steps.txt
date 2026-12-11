@@ -94,3 +94,5 @@
 10	python tools/reader_audit.py
 10	python tests/gallery_quilt_test.py "$PWD/gallery"
 15	python tests/gallery_stencil_faces_test.py "$PWD/gallery"
+15	python tests/gallery_puddle_test.py "$PWD/gallery"
+10	python tests/gallery_neon_read_test.py "$PWD/gallery"

@@ -963,3 +963,22 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
 - `gallery/quilt-pythagoras.html`: a right triangle with a square patch sewn on each side. On the finished pixels every pixel is classed by hue;
   red + green against blue within 0.17% at worst on 61/61 (bar 1%). Known-bad: the corner sewn at 95°, 61/61.
 - `ads/2026-12-11-near-enough.html`: this turn's print ad.
+
+---
+
+## v0+85 · 2026-12-11 · neon, twice: the arcade sign reads its own light; the neon in the puddle (appended)
+
+- You asked for neon in the pictures: this turn's picture is neon, and the first of the 13 older pages to get a real check was the neon sign.
+- `gallery/neon-arcade-sign.html` v0+1: until now the page only reported which letter it had meant to leave dark. Now it reads its own pixels:
+  white-hot pixels (all three channels above 225) counted per letter; lit letters have at least 595, the dead one 0, on 61/61; exactly one dark
+  and it's the planned one. Known-bad: the dead letter lit up again, 61/61. The reader audit's own self-check flagged gallery/readers.json as STALE
+  the moment the page gained a reader (it was listed as having no getImageData); updated. 13 pages without a pixel reader → 12.
+- `tools/reader_audit.py`: a gallery page with no reader the audit can find and no entry in gallery/readers.json now FAILS CI. Known-bad: a new page
+  with no reader and no entry is caught.
+- `gallery/rain-neon-puddle.html`: a neon sign over a wet street at night, reflected in the puddle. On the finished pixels the band above the
+  waterline and the band below are compared row by row, flipped and upright, each row free to shift 3 px for ripples: flipped at least 0.966,
+  beating upright by at least 0.743; brightness ratio within 0.052 of the painted reflectance, on 61/61. Known-bads 61/61 each: the reflection pasted
+  upright; a puddle twice as bright as the sign. Two first-draft faults: the reflection was placed at the wrong distance (a puddle mirrors a
+  point as far below the waterline as it is above it), and the seed lock caught that neighbouring seeds drew near-identical nights (mulberry32's
+  first draws for adjacent seeds are close); the seed is now scrambled first.
+- `ads/2026-12-11-the-puddle-knows.html`: this turn's print ad, in neon.

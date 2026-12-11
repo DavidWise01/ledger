@@ -89,8 +89,10 @@
    "note": "no getImageData: its check never reads the picture"
   },
   "neon-arcade-sign.html": {
-   "readers": [],
-   "note": "no getImageData: its check never reads the picture"
+   "readers": [
+    "readLetters"
+   ],
+   "note": "since v0+1 (2026-12-11): the dead letter read from the white-hot pixels"
   },
   "op-art-einstein-rosen.html": {
    "readers": [],

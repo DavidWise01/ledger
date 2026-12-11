@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rain at night · the neon in the puddle · generative</title>
+<style>
+  body{margin:0;background:radial-gradient(ellipse at 50% 20%,#1a1424,#050308 72%);color:#ece6da;font-family:"Garamond","EB Garamond",Georgia,serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c7bfb0}
+  button{font:inherit;background:#17121e;color:#ece6da;border:1px solid #ff5aa8;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#e2c99c}
+  .eli5{border:2px solid #ff5aa8;border-radius:12px;padding:1rem 1.3rem;background:#120e18;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#f0dcb8} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c7bfb0;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8a8273;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="900" height="820"></canvas>
+  <div class="bar"><button id="again">another night</button><button id="kb">known-bad: the reflection pasted upright</button><button id="kb2">known-bad: the puddle twice as bright as the sign</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> after rain, a street at night turns into a mirror. A neon sign over a doorway shines down into the puddle below it, and you see it twice: once in the air, once in the water. But the one in the water is upside down, because a puddle is a flat mirror lying on the ground: the top of the sign is reflected furthest down, and the bottom of the sign is reflected just under the waterline. It's also dimmer, because a puddle only sends back part of the light, and it wobbles a little where raindrops ripple the water. This page paints a rainy street with a neon sign and its reflection. Then it looks at its own picture and compares the sign with the puddle: it flips the sign upside down and slides each row a tiny bit left and right to allow for the ripples, and checks the puddle matches it much better that way than the right way up. It also measures how much dimmer the puddle is. If somebody had pasted the reflection the right way up, or made the puddle brighter than the sign itself, the page would catch it.
+    <p class="story">The photographer had been trying to get the hotel sign for three winters. It hung over a side street by the old market, red letters on a black iron frame, and on dry nights it was nothing much: a sign, a door, a closed bakery next to it. On wet nights it was something else, because the street dipped there and a long puddle formed right under it, and the whole sign lay in the water upside down, shivering every time a drop hit. The trouble was that by the time the rain stopped long enough to use the camera, the puddle had drained, or a taxi had driven through it, or the bar on the corner had turned its own sign on and drowned the red in blue. The night she finally got it, she had been standing in a doorway for two hours with the tripod folded under her coat. The rain eased, the street went still, and for about a minute the sign and its reflection lay there together, one right way up and one upside down, joined at the kerb. She took eleven pictures. The hotel closed the next spring and the sign went to a scrapyard. She still has the eleven pictures, and in every one of them the letters in the water are upside down and a little dimmer, the way they should be.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the wall and its bricks, the doorway and its light, the rain streaks, the ripple rings, the kerb, the wet sheen, the photographer's mark. The neon sign is drawn on its own (tubes, glow, hot cores), then reflected in the puddle below the waterline: flipped top to bottom, dimmed by the puddle's reflectance (0.38 to 0.55), each row shifted a little by ripples. On the finished pixels: the band from the sign's top down to the waterline and the band of the same height under it (plan geometry) read for brightness; the puddle compared row by row with the sign flipped and with it upright, each row allowed a shift of up to 3 px; the flipped match must be at least 0.8 and beat the upright one by 0.15, and the puddle's brightness against the sign's (the slope of one on the other) must be between 0.3 and 0.65.</div>
+</div>
+<script>
+'use strict';
+const qs=new URLSearchParams(location.search);
+let seed=+(qs.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const cv=document.getElementById('c'),x=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height;
+const WORDS=['HOTEL','BAR','JAZZ','CAFE','TAXI','DINER','LOUNGE','PAWN','RADIO','EAT'],HUES=[[255,60,120],[255,70,60],[80,220,255],[255,150,50],[170,110,255],[90,255,160]];
+let PL;
+function mix(h){h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);return(h^h>>>16)>>>0;}   /* neighbouring seeds gave near-identical first draws (the seed lock caught it): scramble the seed first */
+function plan(){const R=rng(mix(seed)),word=WORDS[Math.floor(R()*WORDS.length)];const y=Math.round(170+R()*60);return{word,hue:HUES[Math.floor(R()*HUES.length)],y,wl:Math.round(y+120+30+R()*40),refl:.38+R()*.17,rip:R()*100};}   /* the sign hangs just above the wet street; its reflection lies as far below the waterline as the sign is above it */
+function sign(){const c=document.createElement('canvas');c.width=W;c.height=240;const g=c.getContext('2d'),[r,gg,b]=PL.hue;
+  g.font='bold 150px "DejaVu Sans",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';const fs=Math.min(150,150*(W*.8)/g.measureText(PL.word).width);g.font=`bold ${fs}px "DejaVu Sans",Arial,sans-serif`;
+  g.globalCompositeOperation='lighter';for(const[w,a]of[[34,.05],[22,.09],[12,.18]]){g.lineWidth=w;g.strokeStyle=`rgba(${r},${gg},${b},${a})`;g.strokeText(PL.word,W/2,120);}   // glow
+  g.lineWidth=6;g.strokeStyle=`rgba(${r},${gg},${b},.95)`;g.strokeText(PL.word,W/2,120);g.globalCompositeOperation='source-over';g.lineWidth=2;g.strokeStyle='rgba(255,248,250,.95)';g.strokeText(PL.word,W/2,120);   // the tube and its hot core
+  return c;}
+function draw(o){o=o||{};const R=rng(seed^0x2468);
+  x.fillStyle='#0b0910';x.fillRect(0,0,W,H);for(let j=0;j<PL.wl;j+=30)for(let i=-((j/30)%2)*36;i<W;i+=72){const v=14+R()*10;x.fillStyle=`rgb(${v+6},${v},${v+8})`;x.fillRect(i+2,j+2,68,26);}   // brick wall (ornament, dark)
+  x.fillStyle='#14100c';x.fillRect(40,PL.wl-150,70,150);x.fillStyle='rgba(255,200,120,.10)';x.fillRect(46,PL.wl-144,58,144);   // a side doorway (ornament, dim, clear of the sign)
+  x.fillStyle='#08070b';x.fillRect(0,PL.wl,W,H-PL.wl);x.fillStyle='#16131b';x.fillRect(0,PL.wl,W,6);   // street and kerb (ornament)
+  const S=sign();x.drawImage(S,0,PL.y-120);   // the sign
+  const dim=o.bright?PL.refl*2:PL.refl,top=PL.y-120,h=PL.wl-top;   // the sign canvas's row 0 sits at y = top
+  x.save();x.globalCompositeOperation='lighter';x.globalAlpha=Math.min(1,dim);
+  for(let k=0;k<h&&PL.wl+k<H;k++){   /* the reflection: the row k below the waterline shows the row k above it (flipped); upright, it shows the rows in their own order */
+    const row=o.upright?(PL.wl-h+k-top):(PL.wl-1-k-top);if(row<0||row>=240)continue;
+    const sh=1.6*Math.sin(k*.31+PL.rip)+1.0*Math.sin(k*.83+PL.rip*1.7);x.drawImage(S,0,row,W,1,sh,PL.wl+k,W,1);}   // ripples shift each row a little
+  x.restore();
+  x.strokeStyle='rgba(200,200,230,.10)';x.lineWidth=1;for(let i=0;i<260;i++){const u=R()*W,v=R()*H;x.beginPath();x.moveTo(u,v);x.lineTo(u-3,v+18);x.stroke();}   // rain (ornament, faint)
+  x.strokeStyle='rgba(220,220,255,.12)';for(let i=0;i<14;i++){const u=R()*W,v=PL.wl+20+R()*(H-PL.wl-30);x.beginPath();x.ellipse(u,v,8+R()*20,2+R()*4,0,0,7);x.stroke();}   // ripple rings (ornament, faint)
+  x.fillStyle='rgba(255,255,255,.18)';x.font='italic 14px Georgia,serif';x.fillText('after rain · one minute · eleven frames',24,H-20);}
+/* READER: the sign's box against the box under the waterline, flipped and upright, each row free to shift 3 px */
+function lumRows(y0,n){const d=x.getImageData(0,y0,W,n).data,rows=[];for(let j=0;j<n;j++){const r=new Float32Array(W);for(let i=0;i<W;i++){const q=(j*W+i)*4;r[i]=(d[q]+d[q+1]+d[q+2])/3;}rows.push(r);}return rows;}
+function read(){const top=PL.y-120,h=PL.wl-top,A=lumRows(PL.wl-h,h),B=lumRows(PL.wl,Math.min(h,H-PL.wl));
+  function match(flip){let sxy=0,sxx=0,syy=0,sx=0,sy=0,n=0;const XS=[],YS=[];for(let k=0;k<B.length;k++){const a=A[flip?h-1-k:k],b=B[k];let best=-1e9,bs=0;
+      for(let s=-3;s<=3;s++){let t=0;for(let i=8;i<W-8;i+=2)t+=a[i]*b[i+s];if(t>best){best=t;bs=s;}}for(let i=8;i<W-8;i+=2){XS.push(a[i]);YS.push(b[i+bs]);}}
+    const N=XS.length;let mx=0,my=0;for(let i=0;i<N;i++){mx+=XS[i];my+=YS[i];}mx/=N;my/=N;let cxy=0,cxx=0,cyy=0;for(let i=0;i<N;i++){cxy+=(XS[i]-mx)*(YS[i]-my);cxx+=(XS[i]-mx)**2;cyy+=(YS[i]-my)**2;}
+    return{r:cxy/Math.sqrt(cxx*cyy),slope:cxy/cxx};}
+  const f=match(true),u=match(false);return{flip:f.r,upright:u.r,slope:f.slope};}
+function judge(r){return{...r,ok:r.flip>=.8&&r.flip-r.upright>=.15&&r.slope>=.3&&r.slope<=.65};}
+function run(){document.getElementById('seedlbl').textContent='night '+seed;document.getElementById('perma').href='?seed='+seed;PL=plan();draw();const j=judge(read());
+  window.puddle={seed,word:PL.word,flip:+j.flip.toFixed(3),upright:+j.upright.toFixed(3),slope:+j.slope.toFixed(3),refl:+PL.refl.toFixed(3),ok:j.ok};
+  document.getElementById('chk').innerHTML=`<b>reading the wet street:</b> the puddle matches the sign flipped upside down at ${j.flip.toFixed(3)}, the right way up at ${j.upright.toFixed(3)} (flipped must be at least 0.8 and win by 0.15); it shines ${j.slope.toFixed(2)} times as bright as the sign (painted at ${PL.refl.toFixed(2)}; a puddle sends back between 0.3 and 0.65 here). ${j.ok?'A true reflection.':'MISMATCH.'}`;}
+window.knownBadUpright=()=>{draw({upright:true});const j=judge(read());draw();return{flip:j.flip,upright:j.upright,caught:!j.ok};};
+window.knownBadBright=()=>{draw({bright:true});const j=judge(read());draw();return{slope:j.slope,caught:!j.ok};};
+document.getElementById('kb').onclick=()=>{const k=knownBadUpright();document.getElementById('chk').innerHTML+=`<br>known-bad (reflection pasted upright): flipped ${k.flip.toFixed(3)}, upright ${k.upright.toFixed(3)}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('kb2').onclick=()=>{const k=knownBadBright();document.getElementById('chk').innerHTML+=`<br>known-bad (puddle twice as bright): it shines ${k.slope.toFixed(2)} times the sign: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

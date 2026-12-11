@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"The puddle knows which way is up." · a print ad</title>
+<style>
+  body{margin:0;background:#2b2722;font-family:Georgia,"Times New Roman",serif;color:#1d1914}
+  .page{max-width:820px;margin:2rem auto 3rem;background:#f3ecdc;box-shadow:0 24px 60px rgba(0,0,0,.55);padding:3.2rem 3.6rem 2.6rem;position:relative}
+  .page:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.25),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(120,90,50,.12),transparent 55%)}
+  .tag{font:11px "Courier New",monospace;letter-spacing:.24em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+  h1{font-weight:normal;font-size:clamp(34px,6vw,58px);line-height:1.04;text-align:center;margin:1.1rem 0 .4rem;letter-spacing:-.01em}
+  h1 i{color:#a8322a}
+  .sub{text-align:center;font-style:italic;font-size:19px;color:#4a4033;margin-bottom:1.6rem}
+  canvas{display:block;width:100%;height:auto;margin:0 auto 1.6rem;background:#f3ecdc}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem;font-size:16px;line-height:1.62}
+  @media(max-width:640px){.page{padding:2rem 1.4rem}.cols{grid-template-columns:1fr}}
+  .cols p:first-child:first-letter{float:left;font-size:58px;line-height:.85;padding:.3rem .4rem 0 0;color:#a8322a}
+  .sig{margin-top:2rem;border-top:2px solid #1d1914;padding-top:.9rem;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem}
+  .brand{font-size:26px;letter-spacing:.08em;text-transform:uppercase}
+  .brand small{display:block;font-size:11px;letter-spacing:.3em;color:#7b6a4f}
+  .links{font:12px "Courier New",monospace;line-height:1.7}
+  .links a{color:#a8322a}
+  .eli5{margin-top:1.6rem;border:2px solid #1d1914;padding:.9rem 1.1rem;font-size:15.5px;line-height:1.6;background:#ece2cc}
+  .eli5 b{color:#a8322a}
+  .orn{margin-top:1.2rem;font:10.5px "Courier New",monospace;letter-spacing:.14em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="tag">ornament · labelled as ornament · an advertisement, in the manner of 1968</div>
+  <h1>The puddle knows<br><i>which way is up.</i></h1>
+  <div class="sub">Neon over wet stone. Read off the street, upside down and dimmer, every time.</div>
+  <canvas id="ad" width="1400" height="660"></canvas>
+  <div class="cols">
+    <p>After rain the street is a mirror, and a mirror lying on the ground turns a neon sign upside down and dims it. Our rainy street paints a sign and its puddle, then compares them: the water matches the sign flipped, row for row, ripples and all, and shines about half as bright. Paste the reflection the right way up, or make the puddle brighter than the sign, and the street says so.</p>
+    <p>And our old arcade sign finally looks at itself. For years it reported which letter it meant to leave dark without ever checking. Now it counts the white-hot glass in every letter and finds the dead one by its darkness. Light the dead letter back up and it notices nothing is out.</p>
+  </div>
+  <div class="sig">
+    <div class="brand">The Ledger<small>instruments that check themselves</small></div>
+    <div class="links">see it working:<br>
+      <a href="../gallery/rain-neon-puddle.html">the neon in the puddle</a> · <a href="../gallery/neon-arcade-sign.html">the arcade sign</a><br>
+      <a href="../graveyard/">the graveyard</a> · <a href="index.html">all the ads</a></div>
+  </div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this is a pretend old magazine advert about this turn's work, drawn in glowing neon. On the left, a neon word over a wet street, and the same word upside down in the puddle below. On the right, a neon sign with one letter burnt out. The words say both pictures check themselves: the street checks its reflection is upside down and dimmer, and the sign finds its dark letter by looking.</div>
+  <div class="orn">the headline, the copy, the drawing and the brand are ornament · every claim in the copy is a test on the linked pages</div>
+</div>
+<script>
+'use strict';
+/* the product shot, in neon: a word and its puddle; ARCADE with one letter dark (drawn once, deterministic) */
+const c=document.getElementById('ad'),x=c.getContext('2d'),W=c.width,H=c.height;
+x.fillStyle='#f3ecdc';x.fillRect(0,0,W,H);x.fillStyle='#0b0910';x.fillRect(40,40,620,560);x.fillRect(740,40,620,560);
+function neon(t,cx,cy,fs,col,alpha,flip){x.save();x.translate(cx,cy);if(flip)x.scale(1,-1);x.globalAlpha=alpha;x.font=`bold ${fs}px "DejaVu Sans",Arial,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.globalCompositeOperation='lighter';
+  for(const[w,a]of[[26,.06],[16,.12],[8,.25]]){x.lineWidth=w;x.strokeStyle=`rgba(${col},${a})`;x.strokeText(t,0,0);}x.lineWidth=4;x.strokeStyle=`rgba(${col},.95)`;x.strokeText(t,0,0);x.globalCompositeOperation='source-over';x.lineWidth=1.5;x.strokeStyle='rgba(255,250,250,.9)';x.strokeText(t,0,0);x.restore();}
+neon('HOTEL',350,190,96,'255,60,120',1,false);x.fillStyle='#16131b';x.fillRect(40,300,620,5);neon('HOTEL',350,410,96,'255,60,120',.45,true);
+const word='ARCADE';x.font='bold 70px "DejaVu Sans",Arial,sans-serif';let tw=x.measureText(word).width,xc=1050-tw/2;
+for(let i=0;i<word.length;i++){const ch=word[i],w=x.measureText(ch).width;if(i===3){x.save();x.font='bold 70px "DejaVu Sans",Arial,sans-serif';x.textBaseline='middle';x.lineWidth=4;x.strokeStyle='#3a3440';x.strokeText(ch,xc,300);x.restore();}else neon(ch,xc+w/2,300,70,'122,232,255',1,false);xc+=w;}
+x.font='italic 24px Georgia';x.fillStyle='#7b3a20';x.textAlign='center';x.fillText('upside down and dimmer in the water · one letter dark, found by looking',W/2,H-22);
+</script>
+</body>
+</html>
