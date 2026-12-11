@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Deal the browser tests in tests/ci_steps.txt into N shards and run one.
+
+  python tests/ci_shard.py run K N    run shard K of N (0-based); every test runs even if one fails; exit 1 if any failed
+  python tests/ci_shard.py check N    every test is in exactly one shard, no shard empty; plus a KNOWN-BAD: a dealer that drops a test is caught
+  python tests/ci_shard.py plan N     print each shard's tests and expected seconds
+
+Dealing: heaviest test first, each to the shard with the least expected time so far (greedy longest-processing-time).
+Ties break on shard number, so every runner computes the same deal from the same file."""
+import os, subprocess, sys, time
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+def steps(path=os.path.join(HERE, 'ci_steps.txt')):
+    out = []
+    for ln in open(path):
+        ln = ln.rstrip('\n')
+        if not ln.strip() or ln.startswith('#'): continue
+        s, cmd = ln.split('\t', 1)
+        out.append((float(s), cmd))
+    return out
+
+def deal(st, n):
+    load, shards = [0.0] * n, [[] for _ in range(n)]
+    for i, (s, cmd) in sorted(enumerate(st), key=lambda t: (-t[1][0], t[0])):
+        k = min(range(n), key=lambda j: (load[j], j))
+        shards[k].append((i, s, cmd)); load[k] += s
+    return [[(s, c) for i, s, c in sorted(sh)] for sh in shards], load   # within a shard, keep the file's order
+
+def check(st, shards):
+    seen = [c for sh in shards for _, c in sh]
+    return sorted(seen) == sorted(c for _, c in st) and len(seen) == len(set(seen)) and all(shards)
+
+def main():
+    mode, args = sys.argv[1], [int(a) for a in sys.argv[2:]]
+    st = steps()
+    if mode == 'plan':
+        shards, load = deal(st, args[0])
+        for k, sh in enumerate(shards):
+            print(f'shard {k}: {len(sh)} tests, {load[k]/60:.1f} min expected'); [print(f'   {s:5.0f}s  {c}') for s, c in sh]
+        return 0
+    if mode == 'check':
+        n = args[0]; shards, load = deal(st, n); good = check(st, shards)
+        bad = [sh[:] for sh in shards]; bad[-1] = bad[-1][:-1]            # KNOWN-BAD: a dealer that loses the last test of one shard
+        caught = not check(st, bad)
+        files = sorted(os.path.relpath(os.path.join(HERE, f), os.path.dirname(HERE)) for f in os.listdir(HERE) if f.endswith('_test.py'))
+        listed = lambda fs: [f for f in fs if not any(f in c for _, c in st)]
+        orphans = listed(files); caught2 = listed(files + ['tests/gallery_not_listed_test.py']) == orphans + ['tests/gallery_not_listed_test.py']
+        print(f'  {"LIT " if not orphans else "DEAD"} every tests/*_test.py file ({len(files)}) is in ci_steps.txt{"" if not orphans else ": MISSING " + ", ".join(orphans)}')
+        print(f'  {"LIT " if caught2 else "DEAD"} KNOWN-BAD: a new test file left out of ci_steps.txt is caught')
+        good = good and not orphans and caught2
+        print(f'  {"LIT " if good else "DEAD"} {len(st)} tests dealt into {n} shards, each exactly once; expected minutes per shard: {", ".join(f"{l/60:.1f}" for l in load)}')
+        print(f'  {"LIT " if caught else "DEAD"} KNOWN-BAD: a deal with one test dropped is caught')
+        return 0 if good and caught else 1
+    k, n = args; shards, _ = deal(st, n); failed = []
+    for s, cmd in shards[k]:
+        t0 = time.time(); print(f'\n::group::{cmd}  (expected {s:.0f}s)', flush=True)
+        rc = subprocess.call(cmd, shell=True)
+        print(f'::endgroup::\n{"ok  " if rc == 0 else "FAIL"} {time.time()-t0:5.0f}s  {cmd}', flush=True)
+        if rc: failed.append(cmd)
+    print(f'\nshard {k}/{n}: {len(shards[k]) - len(failed)}/{len(shards[k])} passed')
+    for c in failed: print('  FAILED:', c)
+    return 1 if failed else 0
+
+if __name__ == '__main__': sys.exit(main())
