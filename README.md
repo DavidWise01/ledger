@@ -857,3 +857,18 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   within 0.33% of φ (bar 0.5%), and the spread within each shape at most 0.47° (bar 0.7°). Known-bads 61/61: directions turned by 8/5 (spread
   1.03° or more: its fat tiles come in 72.5° and 69.8°, which averaging had hidden; graveyard/037.md); thin tiles cut at 40°.
 - `ads/2026-12-11-it-closed-round.html`: this turn's print ad.
+
+---
+
+## v0+79 · 2026-12-11 · CI in four lanes; the gloss proposed upstream; the board (appended)
+
+- CI split, on your yes: `tests/ci_steps.txt` lists every browser test with its last time; `tests/ci_shard.py` deals them longest first to the least
+  loaded of 4 shards, and the kernel job checks the deal (every test exactly once; every tests/*_test.py file listed; known-bads: a dropped test, an
+  unlisted file). First sharded run: 19 + 19 + 21 + 22 = 81 tests, all passed; the slowest shard took 8.8 min where the single job had taken 21–31.
+- The HJC-040/041 gloss, on your yes: appended below a rule in both notes in toph-cortex, sealed text unchanged, two ledger.jsonl entries; on a branch
+  with a pull request (DavidWise01/toph-cortex#1) for you to merge.
+- `gallery/split-flap-four-lanes.html`: the same 81 tests (as of this deal) dealt by the same rule into 2–6 lanes on a departure board. On the finished
+  pixels every flap counted (81, each lane as dealt, 61/61), the lanes finish within the longest single test of each other (worst spread 10 s against
+  289 s). Known-bad: one flap dropped, caught 61/61. First reader died on the test names, which crossed the read line in narrow lanes (no stone: the
+  probe caught it in one run, the line moved 5 px).
+- `ads/2026-12-11-every-train.html`: this turn's print ad.

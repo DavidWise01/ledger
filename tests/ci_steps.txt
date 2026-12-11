@@ -81,3 +81,4 @@
 16	python tests/measurelock_test.py
 60	python tests/gallery_wayang_test.py "$PWD/gallery"
 60	python tests/gallery_marquetry_test.py "$PWD/gallery"
+45	python tests/gallery_splitflap_test.py "$PWD/gallery"

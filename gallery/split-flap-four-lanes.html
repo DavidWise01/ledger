@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>split-flap board · the four lanes · generative</title>
+<style>
+  body{margin:0;background:radial-gradient(ellipse at 50% 20%,#1c1c1e,#050506 72%);color:#ece6da;font-family:"Garamond","EB Garamond",Georgia,serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c7bfb0}
+  button{font:inherit;background:#18181b;color:#ece6da;border:1px solid #e3b341;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#e2c99c}
+  .eli5{border:2px solid #e3b341;border-radius:12px;padding:1rem 1.3rem;background:#141416;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#f0dcb8} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c7bfb0;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8a8273;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1000" height="900"></canvas>
+  <div class="bar"><button id="again">another board</button><button id="kb">known-bad: one flap dropped from the deal</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> every time the book changes, a robot checks it by running 81 little tests, one after another, like 81 trains leaving from one platform. Some tests take a few seconds and some take almost five minutes. With everything on one platform the whole timetable took more than half an hour, and the station only stays open for 35 minutes, so one day a train would have been left behind. So we opened more platforms. The trick is how you share the trains out: you take the longest train first and give it to whichever platform is emptiest, then the next longest, and so on, until every train has a platform. That way all the platforms finish at nearly the same time, and no platform finishes later than the others by more than one train's worth. This picture is a departure board with flaps that flip, like an old railway station. Each column is a platform and each flap is a test, taller if it takes longer. Each load picks a different number of platforms, from two to six, and shares the same 81 trains out. Then the page reads its own board: it counts the flaps in each column, adds up how tall each column is, and checks that all 81 trains are there, each on exactly one platform, and that no platform ends more than one train later than the emptiest. If one train had been dropped on the way, it would notice the board only had 80.
+    <p class="story">The board at the junction was the last split-flap board on the line, and the stationmaster who kept it running had been told twice that it would be replaced with a screen. Every morning at five he stood under it while it woke up, the flaps rattling down from blank through the alphabet to the names of the towns, and he could tell from the sound alone whether one was sticking. That winter the junction got a second platform back, the one that had been closed since before he started, and with it a problem nobody at head office had thought through: which trains to send where. The new man from the planning office brought a laptop and a long argument. The stationmaster listened, then went home and did it with a pencil on the back of a timetable. He wrote the trains out longest first, and gave each one to whichever platform would be free soonest, and when he was done both platforms finished within a few minutes of each other. In the morning he set the board by hand, flap by flap, two columns instead of one. The planning man came in at seven, looked up at it, looked at his laptop, and said they had got the same answer. The stationmaster said that was the nice thing about trains, they did not care who had worked it out.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the board's frame and hinges, the flap lettering and its colours, the station clock, the headline. The 81 tests and the seconds each took come from tests/ci_steps.txt, dealt by the same rule tests/ci_shard.py uses (longest first, to the least-loaded lane, ties to the lower lane). On the finished pixels: in each column, flaps counted as light runs between dark hinge lines, each flap's height read back as seconds (height − 6 px, ÷ the scale); the count per lane against the deal, the total against 81, and the finishing times of the lanes, which by this rule differ by no more than the longest single test, are the instrument.</div>
+</div>
+<script>
+'use strict';
+const qs=new URLSearchParams(location.search);
+let seed=+(qs.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const STEPS=[[4, "browser"], [2, "porphyra"], [2, "mimzy"], [1, "mimzy_tropes"], [0, "shelf"], [3, "gallery"], [6, "gallery_knot"], [3, "gallery_stipple"], [4, "gallery_glass"], [2, "gallery_linocut"], [2, "gallery_ebru"], [7, "gallery_riso"], [1, "gallery_opart"], [3, "gallery_ships"], [11, "gallery_ur"], [7, "gallery_seal"], [9, "gallery_cyan"], [2, "gallery_deco"], [18, "gallery_h1_pixels"], [6, "gallery_h1_riso"], [4, "gallery_mosaic"], [4, "gallery_engraving"], [10, "gallery_h1_ships"], [16, "gallery_h1_riso_print"], [9, "gallery_survey"], [9, "gallery_h1_opart"], [4, "gallery_papercut"], [2, "gallery_neon"], [3, "gallery_batik"], [5, "gallery_h1_ebru"], [3, "gallery_pixel"], [7, "gallery_h1_last3"], [2, "gallery_ukiyoe"], [4, "gallery_mezzo"], [4, "gallery_jacquard"], [2, "gallery_sky"], [2, "engine_hymns"], [4, "gallery_score"], [2, "gallery_benday"], [15, "gallery_string"], [8, "gallery_bauhaus"], [9, "gallery_anaglyph"], [15, "gallery_zellige"], [39, "gallery_tangram"], [12, "gallery_origami"], [19, "gallery_spiro"], [289, "gallery_garden"], [5, "gallery_stamps"], [1, "graveyard"], [28, "gallery_chamber"], [13, "gallery_chamber_spiral"], [47, "gallery_chladni"], [46, "gallery_chladni_cols"], [12, "gallery_sundial"], [12, "gallery_sundial_len"], [47, "gallery_chladni_bow2"], [21, "gallery_scope"], [77, "gallery_scope_roll"], [9, "gallery_blueprint"], [11, "gallery_blueprint_mesh"], [27, "gallery_trails"], [20, "gallery_trails_pole"], [49, "gallery_snowflake"], [43, "gallery_snowflake_mirror"], [16, "gallery_ripple"], [9, "gallery_ripple_strobe"], [67, "gallery_snowflake_broken"], [36, "gallery_rings"], [12, "gallery_rings_xdate"], [53, "gallery_chain"], [145, "gallery_rainbow"], [59, "gallery_chain_weight"], [4, "gallery_foucault"], [3, "gallery_foucault_recount"], [7, "gallery_sunflower"], [276, "pages_smoke"], [3, "gallery_cloisonne"], [64, "seedlock"], [16, "measurelock"], [60, "gallery_wayang"], [60, "gallery_marquetry"]];
+const cv=document.getElementById('c'),x=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height,TOP=110,BOT=870,GAP=3,BASEH=6;
+let PL;
+function deal(st,n){const load=new Array(n).fill(0),lanes=[...Array(n)].map(()=>[]);st.map((s,i)=>[s[0],i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).forEach(([s,i])=>{let k=0;for(let j=1;j<n;j++)if(load[j]<load[k])k=j;lanes[k].push(i);load[k]+=s;});return{lanes:lanes.map(l=>l.sort((a,b)=>a-b)),load};}
+function plan(){const R=rng(seed),n=2+Math.floor(R()*5),d=deal(STEPS,n),maxl=Math.max(...d.lanes.map(l=>l.length*(BASEH+GAP))),maxs=Math.max(...d.load);return{n,d,k:(BOT-TOP-maxl)/maxs,hue:R()*40};}
+function draw(o){o=o||{};const R=rng(seed^0x51ab),n=PL.n,cw=(W-80)/n;
+  x.fillStyle='#0b0b0d';x.fillRect(0,0,W,H);x.fillStyle='#16161a';x.fillRect(30,30,W-60,H-50);   // the board's frame (ornament)
+  x.fillStyle='#e3b341';x.font='bold 28px "Helvetica Neue",Arial,sans-serif';x.fillText('DEPARTURES  ·  '+n+' PLATFORMS  ·  81 TESTS',50,78);   // headline (ornament)
+  const lanes=PL.d.lanes.map(l=>l.slice());if(o.drop)lanes[0].splice(Math.floor(R()*lanes[0].length),1);
+  lanes.forEach((ln,c)=>{const x0=40+c*cw+8,w=cw-16;let y=TOP;for(const i of ln){const h=BASEH+STEPS[i][0]*PL.k,lum=200+R()*40;x.fillStyle=`hsl(${PL.hue+R()*30},14%,${82+R()*10}%)`;x.fillRect(x0,y,w,h);   // a flap
+      x.fillStyle='rgba(0,0,0,.08)';x.fillRect(x0,y+h/2,w,h/2);   // the flap's lower half, a shade darker (ornament)
+      if(h>15){x.fillStyle='rgba(30,30,34,.55)';x.font=`${Math.min(12,h-4)}px "Helvetica Neue",Arial,sans-serif`;x.fillText(STEPS[i][1].toUpperCase().slice(0,Math.floor((w-24)/8)),x0+6,y+Math.min(h-3,13));}   // its name (ornament, grey on pale)
+      y+=h;x.fillStyle='#0b0b0d';x.fillRect(x0,y,w,GAP);y+=GAP;}});   // the dark hinge between flaps
+  return lanes;}
+/* READER: down the middle-right of each column (clear of the names), light runs are flaps; their heights give seconds */
+function read(){const d=x.getImageData(0,0,W,H).data,n=PL.n,cw=(W-80)/n,out=[];
+  for(let c=0;c<n;c++){const X=Math.round(40+c*cw+cw-11);   /* 3 px in from the flap's right edge: clear of the names */let Y=TOP,flaps=[];while(Y<BOT+4){const q=(Y*W+X)*4,v=(d[q]+d[q+1]+d[q+2])/3;if(v>120){let a=Y;while(Y<H&&((d[(Y*W+X)*4]+d[(Y*W+X)*4+1]+d[(Y*W+X)*4+2])/3)>120)Y++;flaps.push(Y-a);}else Y++;}
+    out.push({n:flaps.length,sec:flaps.reduce((p,h)=>p+(h-BASEH)/PL.k,0)});}
+  return out;}
+function judge(r,lanes){const tot=r.reduce((p,l)=>p+l.n,0),each=r.every((l,c)=>l.n===PL.d.lanes[c].length),secs=r.map(l=>l.sec),spread=Math.max(...secs)-Math.min(...secs),longest=Math.max(...STEPS.map(s=>s[0])),tol=Math.max(...r.map(l=>l.n))*.5/PL.k;
+  return{tot,each,spread,longest,ok:tot===81&&each&&spread<=longest+tol};}
+function run(){document.getElementById('seedlbl').textContent='board '+seed;document.getElementById('perma').href='?seed='+seed;PL=plan();const L=draw();const r=read(),j=judge(r,L);
+  window.flaps={seed,n:PL.n,total:j.tot,each:j.each,spread:+j.spread.toFixed(1),longest:j.longest,lanes:r.map(l=>l.n),ok:j.ok};
+  document.getElementById('chk').innerHTML=`<b>reading the finished board:</b> ${PL.n} platforms, flaps counted ${r.map(l=>l.n).join(' + ')} = ${j.tot} (81 tests; each platform ${j.each?'matches':'does NOT match'} the deal); platforms finish ${r.map(l=>(l.sec/60).toFixed(1)).join(', ')} min, spread ${j.spread.toFixed(0)} s against the longest single test ${j.longest} s. ${j.ok?'Every train has a platform.':'MISMATCH.'}`;}
+window.knownBadDrop=()=>{const L=draw({drop:true});const j=judge(read(),L);draw();return{total:j.tot,caught:!j.ok};};
+document.getElementById('kb').onclick=()=>{const k=knownBadDrop();document.getElementById('chk').innerHTML+=`<br>known-bad (one flap dropped): the board counts ${k.total}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

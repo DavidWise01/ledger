@@ -905,5 +905,20 @@
 "marquetry.sdf": 0.155,
 "marquetry.sdt": 0.128,
 "marquetry.ok": true
+},
+"split-flap-four-lanes.html?seed=4": {
+"flaps.n": 6,
+"flaps.total": 81,
+"flaps.each": true,
+"flaps.spread": 2.1,
+"flaps.longest": 289,
+"flaps.lanes#len": 6,
+"flaps.lanes[0]": 9,
+"flaps.lanes[1]": 10,
+"flaps.lanes[2]": 15,
+"flaps.lanes[3]": 15,
+"flaps.lanes[4]": 16,
+"flaps.lanes[5]": 16,
+"flaps.ok": true
 }
 }
