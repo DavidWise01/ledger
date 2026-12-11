@@ -7,7 +7,7 @@
 # Every visible checkbox is ticked and then unticked, and every slider dragged to its minimum, its maximum and back, so switch- and slider-only
 # code paths run too. A fifth known-bad: a slider whose handler throws only near its far end.
 # usage: python tests/pages_smoke_test.py
-import os, re, sys, glob, tempfile
+import time, os, re, sys, glob, tempfile
 from playwright.sync_api import sync_playwright
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 KB = {'late throw': """<script>setTimeout(()=>{throw new Error('late: the audio decode failed')},3500);setTimeout(()=>{window.done=1},4000);</script>""",
@@ -50,11 +50,11 @@ with sync_playwright() as p:
         pg = b.new_page(); f = os.path.join(tempfile.gettempdir(), 'smoke_kb.html'); open(f, 'w').write('<!DOCTYPE html><html><body>' + html + '</body></html>')
         e, _, _ = run(pg, 'file://' + f, html); pg.close(); ok_kb += bool(e); kb_lines.append(f"{'DEAD' if e else 'LIT '} known-bad:{name}" + ('  ' + e[0] if e else ''))
         print(f"  {'LIT ' if e else 'DEAD'} known-bad ({name}) caught: {e[0] if e else 'NOT CAUGHT'}")
-    bad = 0; total_sig = 0; total_btn = 0; report = list(kb_lines)
+    bad = 0; total_sig = 0; total_btn = 0; report = list(kb_lines); secs = []
     for f in pages:
-        pg = b.new_page(viewport={'width': 1400, 'height': 1000}); e, sig, n = run(pg, 'file://' + f, open(f).read()); pg.close()
-        total_sig += len(sig); total_btn += n
-        report.append(f"{'DEAD' if e else 'LIT '} {os.path.relpath(f, ROOT)}  signals {len(sig)}  buttons {n}" + ('  ' + ' | '.join(e) if e else ''))
+        t0 = time.time(); pg = b.new_page(viewport={'width': 1400, 'height': 1000}); e, sig, n = run(pg, 'file://' + f, open(f).read()); pg.close(); dt = time.time() - t0
+        total_sig += len(sig); total_btn += n; secs.append((dt, os.path.relpath(f, ROOT), n))
+        report.append(f"{'DEAD' if e else 'LIT '} {os.path.relpath(f, ROOT)}  signals {len(sig)}  buttons {n}  {dt:.1f}s" + ('  ' + ' | '.join(e) if e else ''))
         if e: bad += 1; print(f'  DEAD {os.path.relpath(f, ROOT)}: {e[0]}')
     b.close()
 OUT = os.path.join(ROOT, 'tests', 'out'); os.makedirs(OUT, exist_ok=True)
@@ -62,5 +62,6 @@ open(os.path.join(OUT, 'smoke_report.txt'), 'w').write('\n'.join(report) + '\n')
 rep = open(os.path.join(OUT, 'smoke_report.txt')).read()
 rep_ok = all(f'DEAD known-bad:{k}' in rep for k in KB) and rep.count('\n') == len(KB) + len(pages)                # KNOWN-BAD: every broken page must be named DEAD in the saved report
 print(f"  {'LIT ' if rep_ok else 'DEAD'} report saved: tests/out/smoke_report.txt names all {len(KB)} known-bad pages DEAD and lists all {len(pages)} pages")
+secs.sort(reverse=True); print(f'  time: {sum(t for t, _, _ in secs):.0f}s over {len(secs)} pages; slowest: ' + ', '.join(f'{n} {t:.0f}s ({k} buttons)' for t, n, k in secs[:6]))   # where the smoke test's time goes
 print(f'  {len(pages) - bad}/{len(pages)} pages run clean · {total_sig} page signals waited for · {total_btn} buttons pressed · {ticked[0]} checkboxes ticked and unticked · {slid[0]} sliders dragged end to end')
 sys.exit(0 if ok_kb == len(KB) and not bad and rep_ok else 1)

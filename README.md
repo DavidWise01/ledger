@@ -887,3 +887,20 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   between the seams are counted and must equal 1 + cracks + crossings (Euler's count for an arrangement of chords): 61/61. Known-bad: one crack
   stopping short of the rim, which leaves its last piece uncut, caught 61/61.
 - `ads/2026-12-11-every-piece.html`: this turn's print ad.
+
+---
+
+## v0+81 · 2026-12-11 · the smoke test timed; times refreshed; the bowl's cracks wander; sashiko (appended)
+
+- Times refreshed from the last run's six `ci-times-*` artifacts: 83 of 83. Two moved by 15 s or more.
+- The smoke test now times every page (in its saved report, and the slowest six printed). Measured locally: 190 s over 90 pages, of which about
+  137 s (72%) is its own fixed waits (300 ms after load, 250 ms after each of 153 button presses, 800 ms at the end), not the pages. The slowest page
+  is 10 s (the raked garden); the top six together are 20%. Splitting the smoke test in two would lower the floor from 4.7 min to the garden test's
+  3.7, but six shards already average 4.4, so it would save about 0.3 min. Measured, not worth building.
+- `gallery/kintsugi-mended-bowl.html` v0+1 (v0 frozen): a second bowl with wandering rim-to-rim cracks. Pieces = 1 + cracks + crossings, 61/61 and
+  240 more; known-bads 61/61 each: a crack that curls and crosses itself (an extra piece the rule doesn't know), a crack stopping short. The first
+  reader counted the seams' own highlight as glaze (graveyard/039.md); v0 has the same latent fault and keeps it, frozen.
+- `gallery/sashiko-hitomezashi.html`: hitomezashi stitching from one random bit per row and per column. On the finished pixels all 1300 grid
+  segments read for thread; every line alternates with no slip; the 52 bits read back equal the bits sewn: 61/61. Known-bad: one stitch where a gap
+  should be, 61/61.
+- `ads/2026-12-11-one-coin-per-row.html`: this turn's print ad.

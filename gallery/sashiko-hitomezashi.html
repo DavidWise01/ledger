@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sashiko · hitomezashi · generative</title>
+<style>
+  body{margin:0;background:radial-gradient(ellipse at 50% 20%,#18223a,#05070d 72%);color:#ece6da;font-family:"Garamond","EB Garamond",Georgia,serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c7bfb0}
+  button{font:inherit;background:#141c2e;color:#ece6da;border:1px solid #e8e2d0;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#e2c99c}
+  .eli5{border:2px solid #e8e2d0;border-radius:12px;padding:1rem 1.3rem;background:#111827;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#f0dcb8} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c7bfb0;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8a8273;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="900" height="900"></canvas>
+  <div class="bar"><button id="again">another cloth</button><button id="kb">known-bad: one stitch sewn where a gap should be</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> sashiko is a Japanese way of stitching cloth with white thread on indigo, and hitomezashi means "one stitch". You sew straight rows of running stitch: stitch, gap, stitch, gap, along every line of a grid. The only choice you make for each row is whether it starts with a stitch or a gap, and the same for each column. That's one yes-or-no per line, like a row of coins showing heads or tails. Out of nothing but those coin flips, the cloth fills with a maze of little steps and crosses that look carefully designed. The page sews a cloth from a fresh row of coin flips, then looks at its own picture: along every line it checks each spot for thread, makes sure every line really goes stitch, gap, stitch, gap without a slip, and reads the coin flips back out of where each line starts. They must match the flips it sewed from. If one stitch had been sewn where a gap should be, that line would go stitch, stitch, and the page would catch it.
+    <p class="story">The mending circle met on Thursday afternoons in the back room of the fire station, because the fire station had the best light and the firemen did not mind. Mrs. Okada had taught most of them, and she taught hitomezashi the same way every time: she gave each new woman a strip of paper with a row of ones and noughts on it and a strip with a column of them, and said that was the whole pattern, and that was all they would get. The new women always looked at the paper and then at the finished cloths on the wall, with their stars and steps and little crosses, and did not believe her. Then they sewed, one row at a time, starting with a stitch where the paper said one and a gap where it said nought, never deciding anything else, and the stars came out of the cloth on their own. One winter a fireman's daughter brought her own strip of paper: the ones and noughts were the dots and dashes of her mother's name in Morse code, across and down. It came out as a pattern nobody in the circle had seen before, all long steps, like a staircase. They hung it in the station by the pole. The firemen called it the stairs.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the indigo and its uneven dye, the cloth's weave, the thread's twist and sheen, the knot at each line's end, the selvedge, the maker's mark. The grid's spacing and origin come from the plan. On the finished pixels: at the middle of every grid segment, thread or not (the mean brightness within 2 px); along every row and every column the run must alternate thread, gap, thread with no slip; and the bit read from where each line starts must equal the bit it was sewn from. A cloth of 26 rows and 26 columns: 52 lines, 1300 segments read.</div>
+</div>
+<script>
+'use strict';
+const qs=new URLSearchParams(location.search);
+let seed=+(qs.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const cv=document.getElementById('c'),x=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height,N=25,G=30,O=75;
+let PL;
+function plan(){const R=rng(seed),r=[],c=[];for(let i=0;i<=N;i++){r.push(R()<.5?1:0);c.push(R()<.5?1:0);}return{r,c};}
+function draw(o){o=o||{};const R=rng(seed^0x1d1d);
+  x.fillStyle='#1b2a4e';x.fillRect(0,0,W,H);for(let i=0;i<220;i++){const u=R()*W,v=R()*H,rr=40+R()*140,g=x.createRadialGradient(u,v,0,u,v,rr);g.addColorStop(0,R()<.5?'rgba(10,18,40,.35)':'rgba(46,66,110,.25)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(u-rr,v-rr,2*rr,2*rr);}   // indigo, unevenly dyed (ornament)
+  x.globalAlpha=.07;x.strokeStyle='#000';for(let i=0;i<W;i+=2){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke();}x.globalAlpha=1;   // weave (ornament)
+  x.lineCap='round';const st=(x1,y1,x2,y2)=>{x.strokeStyle='#ece6d6';x.lineWidth=4.2;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=1.2;x.beginPath();x.moveTo(x1,y1-1);x.lineTo(x2,y2-1);x.stroke();};
+  const flip=o.flip?[Math.floor(R()*(N+1)),3+Math.floor(R()*(N-6))]:null;
+  for(let j=0;j<=N;j++)for(let i=0;i<N;i++){let on=(i+PL.r[j])%2===0;if(flip&&flip[0]===j&&flip[1]===i)on=!on;if(on)st(O+i*G+4,O+j*G,O+(i+1)*G-4,O+j*G);}   // rows
+  for(let i=0;i<=N;i++)for(let j=0;j<N;j++){if((j+PL.c[i])%2===0)st(O+i*G,O+j*G+4,O+i*G,O+(j+1)*G-4);}   // columns
+  x.fillStyle='rgba(236,230,214,.35)';x.font='italic 16px Georgia,serif';x.fillText('hitomezashi · one stitch · the stairs',W-280,H-24);}
+function seg(d,X,Y){let s=0,n=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const q=((Math.round(Y)+dy)*W+Math.round(X)+dx)*4;s+=(d[q]+d[q+1]+d[q+2])/3;n++;}return s/n>130;}
+function read(){const d=x.getImageData(0,0,W,H).data;let slips=0,wrong=0,segs=0;const rows=[],cols=[];
+  for(let j=0;j<=N;j++){const v=[];for(let i=0;i<N;i++){v.push(seg(d,O+(i+.5)*G,O+j*G));segs++;}for(let i=1;i<N;i++)if(v[i]===v[i-1])slips++;const bit=v[0]?0:1;rows.push(bit);if(bit!==PL.r[j])wrong++;}
+  for(let i=0;i<=N;i++){const v=[];for(let j=0;j<N;j++){v.push(seg(d,O+i*G,O+(j+.5)*G));segs++;}for(let j=1;j<N;j++)if(v[j]===v[j-1])slips++;const bit=v[0]?0:1;cols.push(bit);if(bit!==PL.c[i])wrong++;}
+  return{slips,wrong,segs,rows,cols};}
+function run(){document.getElementById('seedlbl').textContent='cloth '+seed;document.getElementById('perma').href='?seed='+seed;PL=plan();draw();const r=read(),ok=r.slips===0&&r.wrong===0;
+  window.sashiko={seed,segs:r.segs,slips:r.slips,wrong:r.wrong,ok};
+  document.getElementById('chk').innerHTML=`<b>reading the finished cloth:</b> ${r.segs} segments checked for thread; ${r.slips} slips in the stitch-gap rhythm; the bits read from where each line starts: rows ${r.rows.join('')}, columns ${r.cols.join('')}; ${r.wrong} differ from the bits it was sewn from. ${ok?'Sewn as written.':'MISMATCH.'}`;}
+window.knownBadFlip=()=>{draw({flip:true});const r=read();draw();return{slips:r.slips,caught:r.slips>0||r.wrong>0};};
+document.getElementById('kb').onclick=()=>{const k=knownBadFlip();document.getElementById('chk').innerHTML+=`<br>known-bad (one stitch where a gap should be): ${k.slips} slips: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

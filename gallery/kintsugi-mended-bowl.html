@@ -27,6 +27,16 @@
   <div class="check" id="chk">checking…</div>
   <div class="orn">ornament · labelled as ornament: the glaze and its crackle, the clay foot, the rim's shine, the tea stain, the potter's seal. The cracks are chords, rim to rim, kept apart (crossings at least 22 px from each other and from the rim, crossing angles at least 14°). On the finished pixels: the glazed pieces counted as patches between the gold seams inside the dark rim; against 1 + cracks + crossings (the plan's cracks; their crossings found from the plan's lines), are the instrument. The rule is Euler's for an arrangement of chords: each chord adds a piece, and each crossing one more.</div>
 </div>
+<!-- ═══ v0+1 · 2026-12-11 · appended: cracks that wander ═══ -->
+<div class="wrap" style="border-top:2px solid #d4a640;margin-top:1rem">
+  <div class="orn" style="margin-top:1.2rem">v0+1 · appended · the cracks wander</div>
+  <canvas id="c2" width="900" height="900"></canvas>
+  <div class="bar"><button id="kbcurl">known-bad: one crack curls round and crosses itself</button><button id="kbshort2">known-bad: one crack stops short of the rim</button></div>
+  <div class="check" id="chk2">counting the second bowl…</div>
+  <div class="eli5" id="eli5b"><b>Explain it like I'm five:</b> real cracks don't run in straight lines, they wander. Does the counting rule still work? Yes, as long as every crack runs from rim to rim and never crosses itself. Two wandering cracks could even cross each other twice and the rule would still hold, because each crossing adds exactly one piece. (This page keeps its cracks far enough apart that a double crossing never actually happens here, so that case is not tested.) So pieces = 1 + cracks + crossings, the same as before. This second bowl breaks with wiggly cracks, counts its own pieces, and checks the rule. The rule needs each crack to never cross itself, so the page tests that too: if one crack curled round in a little loop, the loop would make an extra piece the rule doesn't know about, and the count would come out one too many.</div>
+  <div class="orn">ornament · labelled as ornament: as above. Each crack is a rim-to-rim path wandering either side of its chord (the wander fades to nothing at the rim, and a path that strays outside the rim and back is refused, since it would cut off a sliver of its own); crossings counted exactly from the drawn paths, every one (crossings kept at least 22 px apart and from the rim; away from its ends a crack keeps 12 px off the rim, and away from their crossings two cracks keep 14 px apart, so no piece is thinner than the gold). On the finished pixels the glazed pieces are counted between the gold, against 1 + cracks + crossings. Checked in Node first: 200 of 200 wandering plans found, 7 with a pair of cracks crossing twice; but once the page keeps cracks 14 px apart, no bowl in 301 had a double crossing, so that case is NOT exercised here.</div>
+</div>
+
 <script>
 'use strict';
 const qs=new URLSearchParams(location.search);
@@ -65,6 +75,40 @@ window.knownBadShort=()=>{draw({short:true});const r=read();draw();return{pieces
 document.getElementById('kb').onclick=()=>{const k=knownBadShort();document.getElementById('chk').innerHTML+=`<br>known-bad (one crack stops short of the rim): ${k.pieces} pieces against ${k.want}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
 run();
+</script>
+<script>
+'use strict';
+/* v0+1 · wandering cracks; Euler's count holds for rim-to-rim paths that never cross themselves, however often two of them cross */
+(()=>{
+const c2=document.getElementById('c2'),z=c2.getContext('2d',{willReadFrequently:true});let Q;
+function path(R,a,b){const p=[CX+R0*Math.cos(a),CY+R0*Math.sin(a)],q=[CX+R0*Math.cos(b),CY+R0*Math.sin(b)],dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,A=10+R()*18,f1=1+R()*2,f2=3+R()*3,ph=R()*6,pts=[];
+  for(let i=0;i<=120;i++){const t=i/120,w=A*Math.sin(Math.PI*t)*(Math.sin(f1*Math.PI*t+ph)+.35*Math.sin(f2*Math.PI*t));pts.push([p[0]+dx*t+nx*w,p[1]+dy*t+ny*w]);}return pts;}
+function segx(a,b,c,d){const r=[b[0]-a[0],b[1]-a[1]],s=[d[0]-c[0],d[1]-c[1]],den=r[0]*s[1]-r[1]*s[0];if(Math.abs(den)<1e-12)return null;const t=((c[0]-a[0])*s[1]-(c[1]-a[1])*s[0])/den,u=((c[0]-a[0])*r[1]-(c[1]-a[1])*r[0])/den;if(t<0||t>=1||u<0||u>=1)return null;return[a[0]+t*r[0],a[1]+t*r[1]];}
+function xs(P,Q2,self){const o=[];for(let i=0;i<P.length-1;i++)for(let j=self?i+2:0;j<Q2.length-1;j++){const v=segx(P[i],P[i+1],Q2[j],Q2[j+1]);if(v)o.push(v);}return o;}
+function plan2(){const R=rng(seed+911);for(let tr=0;tr<300;tr++){const n=4+Math.floor(R()*4),C=[];for(let i=0;i<n;i++){const a=R()*2*Math.PI;C.push(path(R,a,a+Math.PI*(.45+R()*1.1)));}
+    let ok=true,P=[],twice=0;for(const P2 of C)for(let i=2;i<P2.length-2;i++)if(Math.hypot(P2[i][0]-CX,P2[i][1]-CY)>R0-4)ok=false;   /* a crack that wanders out past the rim and back would cut off a sliver of its own */
+    for(let i=0;i<n&&ok;i++){if(xs(C[i],C[i],true).length)ok=false;for(let j=i+1;j<n;j++){const v=xs(C[i],C[j]);if(v.length>1)twice++;for(const p of v){if(Math.hypot(p[0]-CX,p[1]-CY)>R0-22)ok=false;for(const q of P)if(Math.hypot(p[0]-q[0],p[1]-q[1])<22)ok=false;P.push(p);}}}
+    for(const P2 of C)for(let i=8;i<P2.length-8&&ok;i++)if(Math.hypot(P2[i][0]-CX,P2[i][1]-CY)>R0-12)ok=false;   /* away from its ends, a crack keeps 12 px off the rim: no pinched slivers */
+    for(let i=0;i<n&&ok;i++)for(let j=i+1;j<n&&ok;j++)for(const p of C[i]){if(P.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<26))continue;for(const q of C[j])if(Math.hypot(p[0]-q[0],p[1]-q[1])<14){ok=false;break;}if(!ok)break;}   /* away from their crossings, two cracks keep 14 px apart: no thin pieces lost under the gold */
+    if(ok)return{C,n,k:P.length,twice};}return null;}
+function curl(C){/* a loop of radius 16 at the clearest point of crack 0: it crosses itself once and encloses a piece of its own */let best=null,bd=-1;for(let i=20;i<100;i+=2){const[px,py]=C[0][i];if(Math.hypot(px-CX,py-CY)>R0-60)continue;let d=1e9;for(let j=1;j<C.length;j++)for(const q of C[j])d=Math.min(d,Math.hypot(q[0]-px,q[1]-py));if(d>bd){bd=d;best=i;}}
+  const i=best,[px,py]=C[0][i],[qx,qy]=C[0][i+1],L=Math.hypot(qx-px,qy-py),nx=-(qy-py)/L,ny=(qx-px)/L,cx=px+nx*16,cy=py+ny*16,a0=Math.atan2(py-cy,px-cx),loop=[];for(let k=0;k<=48;k++){const a=a0+k/48*2*Math.PI*1.08;loop.push([cx+16*Math.cos(a),cy+16*Math.sin(a)]);}
+  const out=C.map(p=>p.slice());out[0]=C[0].slice(0,i+1).concat(loop).concat(C[0].slice(i+1));return out;}
+function draw2(o){o=o||{};const R=rng(seed^0x2e2e);let C=Q.C;if(o.curl)C=curl(C);if(o.short)C=[C[0].slice(0,Math.floor(C[0].length*.94))].concat(C.slice(1));
+  z.fillStyle='#15120f';z.fillRect(0,0,W,H);z.fillStyle='rgba(0,0,0,.45)';z.beginPath();z.ellipse(CX+18,CY+24,R0+22,R0+18,0,0,7);z.fill();
+  z.fillStyle='#3b2a1d';z.beginPath();z.arc(CX,CY,R0+16,0,7);z.fill();const gz=z.createRadialGradient(CX-70,CY-90,20,CX,CY,R0);gz.addColorStop(0,'#d6cdb8');gz.addColorStop(.6,'#a99f88');gz.addColorStop(1,'#7d735e');z.fillStyle=gz;z.beginPath();z.arc(CX,CY,R0,0,7);z.fill();   // a pale ash glaze this time (ornament)
+  z.save();z.beginPath();z.arc(CX,CY,R0+2,0,7);z.clip();z.lineCap='round';z.lineJoin='round';for(const P of C){z.strokeStyle='#d8a93c';z.lineWidth=5;z.beginPath();z.moveTo(...P[0]);for(const q of P)z.lineTo(...q);z.stroke();z.strokeStyle='rgba(255,236,170,.65)';z.lineWidth=1.3;z.beginPath();z.moveTo(P[0][0]-1,P[0][1]-1);for(const q of P)z.lineTo(q[0]-1,q[1]-1);z.stroke();}z.restore();}
+function read2(){const d=z.getImageData(0,0,W,H).data,L=new Uint8Array(W*H);for(let i=0;i<W*H;i++){const q=i*4,r=d[q],g=d[q+1],b=d[q+2];const gold=r>150&&g>110&&r-b>60;   /* gold by its warmth (red well above blue), so the pale highlight along each seam counts as seam, not as a sliver of glaze */L[i]=(!gold&&(r+g+b)/3>70)?1:0;}
+  const st=new Int32Array(W*H);let n=0;for(let i=0;i<W*H;i++){if(L[i]!==1)continue;let sp=0,c=0,edge=false;st[sp++]=i;L[i]=2;while(sp){const j=st[--sp],jx=j%W,jy=(j-jx)/W;c++;if(jx===0||jy===0||jx===W-1||jy===H-1)edge=true;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const ux=jx+dx,uy=jy+dy;if(ux<0||uy<0||ux>=W||uy>=H)continue;const u=uy*W+ux;if(L[u]===1){L[u]=2;st[sp++]=u;}}}if(!edge&&c>=40)n++;}return n;}
+function report1(){Q=plan2();draw2();const got=read2(),want=1+Q.n+Q.k;
+  window.kintsugi2={seed,cracks:Q.n,crossings:Q.k,twice:Q.twice,want,pieces:got,ok:got===want};
+  document.getElementById('chk2').innerHTML=`<b>counting the second bowl:</b> ${Q.n} wandering cracks, ${Q.k} crossings${Q.twice?` (${Q.twice} pair${Q.twice>1?'s':''} crossing twice)`:''}, so 1 + ${Q.n} + ${Q.k} = ${want}; ${got} pieces counted between the gold. ${got===want?'Every piece is there.':'MISMATCH.'}`;}
+const run1=run;run=function(){run1();report1();};report1();
+window.knownBadCurl=()=>{draw2({curl:true});const g=read2(),w=1+Q.n+Q.k;draw2();return{pieces:g,want:w,caught:g!==w};};
+window.knownBadShort2=()=>{draw2({short:true});const g=read2(),w=1+Q.n+Q.k;draw2();return{pieces:g,want:w,caught:g!==w};};
+document.getElementById('kbcurl').onclick=()=>{const k=knownBadCurl();document.getElementById('chk2').innerHTML+=`<br>known-bad (a crack curls and crosses itself): ${k.pieces} pieces against ${k.want}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('kbshort2').onclick=()=>{const k=knownBadShort2();document.getElementById('chk2').innerHTML+=`<br>known-bad (a crack stops short): ${k.pieces} pieces against ${k.want}: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+})();
 </script>
 </body>
 </html>
