@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>marquetry · the flat shadow · generative</title>
+<style>
+  body{margin:0;background:radial-gradient(ellipse at 50% 20%,#2b1d12,#0a0604 72%);color:#ece6da;font-family:"Garamond","EB Garamond",Georgia,serif}
+  .wrap{max-width:900px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  canvas{width:100%;height:auto;display:block;box-shadow:0 18px 50px rgba(0,0,0,.7)}
+  .bar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.9rem 0;font:13px ui-monospace,Menlo,monospace;color:#c7bfb0}
+  button{font:inherit;background:#22170d;color:#ece6da;border:1px solid #c79a5b;border-radius:6px;padding:7px 14px;cursor:pointer}
+  a{color:#e2c99c}
+  .eli5{border:2px solid #c79a5b;border-radius:12px;padding:1rem 1.3rem;background:#1b130b;font-size:16.5px;line-height:1.65}
+  .eli5 b{color:#f0dcb8} .story{font-style:italic;line-height:1.75;margin-top:1.2rem}
+  .check{font:13px ui-monospace,Menlo,monospace;color:#c7bfb0;margin-top:1rem;line-height:1.6}
+  .orn{font:11px ui-monospace,Menlo,monospace;color:#8a8273;letter-spacing:.12em;text-transform:uppercase;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="900" height="900"></canvas>
+  <div class="bar"><button id="again">another table</button><button id="kb">known-bad: the five directions turned by 8/5, not φ</button><button id="kb2">known-bad: the thin tiles cut at 40°, not 36°</button><span id="seedlbl"></span><a id="perma" href="#">link to this one</a><a href="index.html">gallery</a></div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this table top is covered in diamond-shaped pieces of wood, fitted together with no gaps, and there are only two shapes: a fat diamond and a skinny one. You can cover a floor forever with just those two and the pattern never repeats, like the row of long and short shadows, but now spread flat in every direction. It's called a Penrose tiling. Here's the shadow part. Imagine a grid of points in five directions at once, which nobody can picture, and a flat sheet slicing through it at just the right tilt. The points near the sheet, squashed flat onto it, become the corners of these diamonds. So the tiling is a shadow of a five-direction grid, the same way the shadow play was a shadow of a flat grid. The golden number hides in the shapes: the fat diamond's corner is 72 degrees and the skinny one's is 36, and the fat one is 1.618 times the size of the skinny one. The page makes a table top, then looks at its own picture: it finds every piece of wood, measures each one's shape from how its pixels spread out, sorts them into fat and skinny, and works out the golden number from their corners. If the pieces had been made from a grid turned by a fraction like 8/5 instead of the golden number, the five directions wouldn't quite close up, so each shape would come in two slightly different versions, and the page would see the spread. If the skinny pieces were cut at 40 degrees, it would see that too. A program in I-13 checks the five-direction part on its own, by working out the corners of every diamond near the middle and making sure each one really comes from the slice.
+    <p class="story">The cabinetmaker's widow kept his last commission under a dust sheet in the workshop for two years, because she couldn't bring herself to finish it and couldn't bring herself to sell it half done. It was a round table top, walnut at the rim, and inside the rim he had been laying a floor of diamonds in seven woods, sycamore and pear and holly and yew, all from offcuts he had saved, cut to two shapes only. He had drawn the pattern on graph paper with five sets of ruled lines crossing each other at a slant, and he had written in the margin, in pencil, that the ratio had to be exact or it would not close round. Their daughter was a maths teacher, and one Easter she took the drawings home and sat up with them, and when she came back she said she understood it now, the five sets of lines, and she could finish it. The two of them laid the last third together that summer, the daughter cutting the skinny diamonds on his old fretsaw and the mother fitting them, one at a time, with the hide glue warming on the stove. When the last piece went in, at the middle, they sanded it down and oiled it, and the grain came up in all seven woods at once. The daughter counted the fat diamonds and the skinny ones to show her mother where the golden number was. Her mother said she didn't need counting to see it had closed round.</p>
+  </div>
+  <div class="check" id="chk">checking…</div>
+  <div class="orn">ornament · labelled as ornament: the seven woods and their grain, the walnut rim, the oil sheen, the marquetry cutter's mark. The tiles come from de Bruijn's pentagrid (five families of lines 72° apart, shifts summing to 0; each crossing one rhombus). On the finished pixels: each tile found as a patch of wood between the dark stringing, its shape from the spread of its pixels (a rhombus inset by stringing keeps its angles, so the stringing cannot bias them), its corner angle 2·atan(√(λ small ÷ λ large)), fat and thin sorted by angle, and sin(fat) ÷ sin(thin) against φ (bar 0.5%), every tile within 2° of 72° or 36°, the spread of corners within each shape at most 0.7° (a grid turned by a fraction does not close, so its five pair-angles differ and each shape comes in two corners: 8/5 spreads them by 1.03° or more, the golden grid by 0.47° at most, over 61 tables), and the count of tiles read against the count drawn, are the instrument. The I-13 companion (penrose.i13, run in the H1.1 VM): every rhombus within radius 8 has its corners inside the window 1..4; with 8/5 for φ, 12 do not; with 13/8, 3 do not; Node agrees on all three counts.</div>
+</div>
+<script>
+'use strict';
+const qs=new URLSearchParams(location.search);
+let seed=+(qs.get('seed')||Math.floor(Math.random()*1e9));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const cv=document.getElementById('c'),x=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height,PHI=(1+Math.sqrt(5))/2,CX=W/2,CY=H/2,RD=380,D=Math.PI/180;
+const WOODS=[[226,203,160],[214,178,128],[238,226,196],[200,150,100],[230,190,150],[206,170,120],[242,214,168]];
+let PL;
+function plan(){const R=rng(seed);const g=[];let sm=0;for(let i=0;i<4;i++){g.push(R()-.5);sm+=g[i];}g.push(-sm);return{a:46+R()*6,g,rot:R()*72};}
+function tiles(o){o=o||{};const P=o.P??PHI,c=(P-1)/2,s=Math.sqrt(1-c*c),E=[];let ex=1,ey=0;for(let j=0;j<5;j++){E.push([ex,ey]);[ex,ey]=[ex*c-ey*s,ex*s+ey*c];}
+  const g=PL.g,out=[],N=Math.ceil(RD/PL.a)+3,rr=PL.rot*D;
+  for(let j=0;j<5;j++)for(let k=j+1;k<5;k++){const A=E[j],B=E[k],det=A[0]*B[1]-A[1]*B[0];
+    for(let n=-N;n<=N;n++)for(let m=-N;m<=N;m++){const p=n-g[j],q=m-g[k],zx=(p*B[1]-q*A[1])/det,zy=(A[0]*q-B[0]*p)/det;
+      const K=[0,0,0,0,0];for(let i=0;i<5;i++)K[i]=(i===j||i===k)?0:Math.ceil(zx*E[i][0]+zy*E[i][1]+g[i]);
+      const V=[[n,m],[n+1,m],[n+1,m+1],[n,m+1]].map(([u,v])=>{let X=0,Y=0;for(let i=0;i<5;i++){const kk=i===j?u:i===k?v:K[i];X+=kk*E[i][0];Y+=kk*E[i][1];}return[X*PL.a,Y*PL.a];});
+      let pts=V.map(([X,Y])=>[CX+X*Math.cos(rr)-Y*Math.sin(rr),CY+X*Math.sin(rr)+Y*Math.cos(rr)]);
+      const thin=(k-j===2||k-j===3);
+      if(o.thin40&&thin){const mx=pts.reduce((a,p)=>a+p[0],0)/4,my=pts.reduce((a,p)=>a+p[1],0)/4,d1=Math.hypot(pts[0][0]-pts[2][0],pts[0][1]-pts[2][1]),d2=Math.hypot(pts[1][0]-pts[3][0],pts[1][1]-pts[3][1]),f=Math.tan(20*D)/Math.tan(18*D);   /* widen the short diagonal: a 40° thin tile */
+        const [si,li]=d1<d2?[[0,2],[1,3]]:[[1,3],[0,2]];for(const i of si){pts[i]=[mx+(pts[i][0]-mx)*f,my+(pts[i][1]-my)*f];}}
+      if(pts.every(([X,Y])=>Math.hypot(X-CX,Y-CY)<RD-6))out.push({pts,thin});}}
+  return out;}
+function draw(o){o=o||{};const R=rng(seed^0x3a3a),T=tiles(o);
+  x.fillStyle='#120a05';x.fillRect(0,0,W,H);
+  const rim=x.createRadialGradient(CX,CY,RD-30,CX,CY,RD+60);rim.addColorStop(0,'#3a2412');rim.addColorStop(1,'#1a0e06');x.fillStyle=rim;x.beginPath();x.arc(CX,CY,RD+50,0,7);x.fill();   // walnut rim (ornament, dark)
+  x.fillStyle='#2a1a0d';x.beginPath();x.arc(CX,CY,RD,0,7);x.fill();   // the ground under the veneer (dark)
+  for(const t of T){const w=WOODS[Math.floor(R()*WOODS.length)],ang=R()*Math.PI;x.save();x.beginPath();x.moveTo(...t.pts[0]);for(let i=1;i<4;i++)x.lineTo(...t.pts[i]);x.closePath();x.fillStyle=`rgb(${w[0]},${w[1]},${w[2]})`;x.fill();x.clip();
+      x.strokeStyle=`rgba(${w[0]-35},${w[1]-35},${w[2]-35},.28)`;x.lineWidth=1;const mx=t.pts.reduce((a,p)=>a+p[0],0)/4,my=t.pts.reduce((a,p)=>a+p[1],0)/4;for(let k=-60;k<=60;k+=3+R()*3){x.beginPath();x.moveTo(mx+Math.cos(ang)*-60-Math.sin(ang)*k,my+Math.sin(ang)*-60+Math.cos(ang)*k);x.lineTo(mx+Math.cos(ang)*60-Math.sin(ang)*k,my+Math.sin(ang)*60+Math.cos(ang)*k);x.stroke();}x.restore();   // grain (ornament, kept light)
+    x.strokeStyle='#24150a';x.lineWidth=2.6;x.beginPath();x.moveTo(...t.pts[0]);for(let i=1;i<4;i++)x.lineTo(...t.pts[i]);x.closePath();x.stroke();}   // stringing
+  const sh=x.createRadialGradient(CX-120,CY-160,20,CX-120,CY-160,420);sh.addColorStop(0,'rgba(255,240,210,.10)');sh.addColorStop(1,'rgba(255,240,210,0)');x.fillStyle=sh;x.beginPath();x.arc(CX,CY,RD,0,7);x.fill();   // oil sheen (ornament)
+  x.fillStyle='rgba(230,200,150,.22)';x.font='italic 16px Georgia,serif';x.fillText('seven woods · two shapes · it closed round',W-300,H-18);
+  return T;}
+/* READER: wood patches between the stringing; each patch's pixel spread gives its corner angle */
+function read(){const d=x.getImageData(0,0,W,H).data,L=new Uint8Array(W*H);for(let i=0;i<W*H;i++){const q=i*4;L[i]=(d[q]+d[q+1]+d[q+2])/3>110?1:0;}
+  const st=new Int32Array(W*H),out=[];for(let i=0;i<W*H;i++){if(L[i]!==1)continue;let sp=0,n=0,sx=0,sy=0,sxx=0,syy=0,sxy=0,edge=false;st[sp++]=i;L[i]=2;
+    while(sp){const j=st[--sp],jx=j%W,jy=(j-jx)/W;n++;sx+=jx;sy+=jy;sxx+=jx*jx;syy+=jy*jy;sxy+=jx*jy;if(jx===0||jy===0||jx===W-1||jy===H-1)edge=true;
+      for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const ux=jx+dx,uy=jy+dy;if(ux<0||uy<0||ux>=W||uy>=H)continue;const u=uy*W+ux;if(L[u]===1){L[u]=2;st[sp++]=u;}}}
+    if(edge||n<80)continue;const mx=sx/n,my=sy/n,a=sxx/n-mx*mx+1/12,b=syy/n-my*my+1/12,c=sxy/n-mx*my,tr=(a+b)/2,df=Math.sqrt(((a-b)/2)**2+c*c),l1=tr+df,l2=tr-df;
+    out.push({n,ang:2*Math.atan(Math.sqrt(l2/l1))/D});}
+  const fat=out.filter(t=>t.ang>54),thin=out.filter(t=>t.ang<=54),mean=a=>a.reduce((p,t)=>p+t.ang,0)/a.length;
+  const af=mean(fat),at=mean(thin),worst=Math.max(...fat.map(t=>Math.abs(t.ang-72)),...thin.map(t=>Math.abs(t.ang-36)));
+  const sd=(a,m)=>Math.sqrt(a.reduce((p,t)=>p+(t.ang-m)**2,0)/a.length);
+  return{n:out.length,nf:fat.length,nt:thin.length,af,at,phi:Math.sin(af*D)/Math.sin(at*D),worst,sdf:sd(fat,af),sdt:sd(thin,at)};}
+function judge(r,T){return{...r,ok:Math.abs(r.phi/PHI-1)<=.005&&r.worst<=2&&r.sdf<=.7&&r.sdt<=.7&&r.n===T.length};}   /* spread: a grid turned by a fraction does not close, so each shape comes in two corners */
+function run(){document.getElementById('seedlbl').textContent='table '+seed;document.getElementById('perma').href='?seed='+seed;PL=plan();const T=draw();const j=judge(read(),T);
+  window.marquetry={seed,n:j.n,drawn:T.length,fat:j.nf,thin:j.nt,af:+j.af.toFixed(3),at:+j.at.toFixed(3),phi:+j.phi.toFixed(5),err:+Math.abs(j.phi/PHI-1).toFixed(5),worst:+j.worst.toFixed(2),sdf:+j.sdf.toFixed(3),sdt:+j.sdt.toFixed(3),ok:j.ok};
+  document.getElementById('chk').innerHTML=`<b>reading the finished table:</b> ${j.n} pieces of wood found (${T.length} laid), ${j.nf} fat and ${j.nt} thin; mean corners ${j.af.toFixed(2)}° and ${j.at.toFixed(2)}° (72° and 36°; worst single piece ${j.worst.toFixed(2)}° off, bar 2°; spread within each shape ${j.sdf.toFixed(2)}° and ${j.sdt.toFixed(2)}°, bar 0.7°); sin(fat) ÷ sin(thin) = ${j.phi.toFixed(4)} (φ = ${PHI.toFixed(4)}, ${(Math.abs(j.phi/PHI-1)*100).toFixed(3)}% off, bar 0.5%). ${j.ok?'It closed round.':'MISMATCH.'}`;}
+window.knownBad85=()=>{const T=draw({P:1.6});const j=judge(read(),T);draw();return{phi:j.phi,sdf:j.sdf,sdt:j.sdt,caught:!j.ok};};
+window.knownBad40=()=>{const T=draw({thin40:true});const j=judge(read(),T);draw();return{at:j.at,caught:!j.ok};};
+document.getElementById('kb').onclick=()=>{const k=knownBad85();document.getElementById('chk').innerHTML+=`<br>known-bad (directions turned by 8/5): the five directions no longer close, so each shape comes in two corners: spread ${k.sdf.toFixed(2)}° and ${k.sdt.toFixed(2)}° (bar 0.7°): ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('kb2').onclick=()=>{const k=knownBad40();document.getElementById('chk').innerHTML+=`<br>known-bad (thin tiles cut at 40°): the thin corners read ${k.at.toFixed(2)}°: ${k.caught?'caught':'NOT CAUGHT'}.`;};
+document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);history.replaceState(null,'','?seed='+seed);run();};
+run();
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>"It closes round." · a print ad</title>
+<style>
+  body{margin:0;background:#2b2722;font-family:Georgia,"Times New Roman",serif;color:#1d1914}
+  .page{max-width:820px;margin:2rem auto 3rem;background:#f3ecdc;box-shadow:0 24px 60px rgba(0,0,0,.55);padding:3.2rem 3.6rem 2.6rem;position:relative}
+  .page:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.25),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(120,90,50,.12),transparent 55%)}
+  .tag{font:11px "Courier New",monospace;letter-spacing:.24em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+  h1{font-weight:normal;font-size:clamp(34px,6vw,58px);line-height:1.04;text-align:center;margin:1.1rem 0 .4rem;letter-spacing:-.01em}
+  h1 i{color:#a8322a}
+  .sub{text-align:center;font-style:italic;font-size:19px;color:#4a4033;margin-bottom:1.6rem}
+  canvas{display:block;width:100%;height:auto;margin:0 auto 1.6rem;background:#f3ecdc}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem;font-size:16px;line-height:1.62}
+  @media(max-width:640px){.page{padding:2rem 1.4rem}.cols{grid-template-columns:1fr}}
+  .cols p:first-child:first-letter{float:left;font-size:58px;line-height:.85;padding:.3rem .4rem 0 0;color:#a8322a}
+  .sig{margin-top:2rem;border-top:2px solid #1d1914;padding-top:.9rem;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem}
+  .brand{font-size:26px;letter-spacing:.08em;text-transform:uppercase}
+  .brand small{display:block;font-size:11px;letter-spacing:.3em;color:#7b6a4f}
+  .links{font:12px "Courier New",monospace;line-height:1.7}
+  .links a{color:#a8322a}
+  .eli5{margin-top:1.6rem;border:2px solid #1d1914;padding:.9rem 1.1rem;font-size:15.5px;line-height:1.6;background:#ece2cc}
+  .eli5 b{color:#a8322a}
+  .orn{margin-top:1.2rem;font:10.5px "Courier New",monospace;letter-spacing:.14em;text-transform:uppercase;color:#7b6a4f;text-align:center}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="tag">ornament · labelled as ornament · an advertisement, in the manner of 1968</div>
+  <h1>Two shapes. Seven woods.<br><i>It closes round.</i></h1>
+  <div class="sub">A shadow of five dimensions, glued down by hand.</div>
+  <canvas id="ad" width="1400" height="660"></canvas>
+  <div class="cols">
+    <p>Lay five sets of ruled lines across a table, each turned a fifth of a circle from the last, and put a diamond wherever two lines cross. Only two shapes come out, fat and thin, and they cover the table without a gap and without ever repeating. Our marquetry table lays it in seven woods, then looks at itself: every piece found, every corner measured, the golden number read back off the angles. Turn the lines by 8/5 instead and the shapes come out in two slightly different cuts; it sees the spread.</p>
+    <p>Underneath, the same pattern written in I-13 and run on the real machine. Every diamond near the middle is checked to come from the slice through the five-dimensional grid. A fraction for the golden number passes close in and fails further out: 8/5 at radius 6, 13/8 at 7, 1.618 not until 145.</p>
+  </div>
+  <div class="sig">
+    <div class="brand">The Ledger<small>instruments that check themselves</small></div>
+    <div class="links">see it working:<br>
+      <a href="../gallery/marquetry-penrose-table.html">the table</a> · <a href="https://github.com/DavidWise01/ledger/blob/main/i13/penrose.i13">the I-13 pentagrid</a><br>
+      <a href="../graveyard/">the graveyard</a> · <a href="index.html">all the ads</a></div>
+  </div>
+  <div class="eli5"><b>Explain it like I'm five:</b> this is a pretend old magazine advert about this turn's work. On the left, five sets of straight lines crossing each other, each set turned a little from the last. On the right, the wooden diamonds those crossings turn into, fat ones and thin ones fitted together. The words say the table checks its own pieces, and a little program in I-13 checks that every diamond really comes from the five-direction grid.</div>
+  <div class="orn">the headline, the copy, the drawing and the brand are ornament · every claim in the copy is a test on the linked pages</div>
+</div>
+<script>
+'use strict';
+/* the product shot: a pentagrid on the left; on the right the rhombi it makes (drawn once, deterministic) */
+const c=document.getElementById('ad'),x=c.getContext('2d'),W=c.width,H=c.height,P=(1+Math.sqrt(5))/2,g=[.1,.2,-.15,.33,-.48],E=[];for(let j=0;j<5;j++)E.push([Math.cos(j*2*Math.PI/5),Math.sin(j*2*Math.PI/5)]);
+x.fillStyle='#f3ecdc';x.fillRect(0,0,W,H);x.fillStyle='#2a1a0d';x.fillRect(40,40,620,560);x.save();x.beginPath();x.rect(40,40,620,560);x.clip();
+const cols=['#e0533a','#e9a04a','#d8c27a','#8fb3a0','#9aa7d8'],s1=36;for(let j=0;j<5;j++){x.strokeStyle=cols[j];x.lineWidth=1.6;for(let n=-12;n<=12;n++){const d=(n-g[j])*s1,cx=350+E[j][0]*d,cy=320+E[j][1]*d;x.beginPath();x.moveTo(cx-E[j][1]*600,cy+E[j][0]*600);x.lineTo(cx+E[j][1]*600,cy-E[j][0]*600);x.stroke();}}x.restore();
+x.fillStyle='#2a1a0d';x.fillRect(720,40,640,560);x.save();x.beginPath();x.rect(720,40,640,560);x.clip();const a=40,woods=['#e2cba0','#d6b280','#eee2c4','#c89664','#e6be96'];let t=0;
+for(let j=0;j<5;j++)for(let k=j+1;k<5;k++){const A=E[j],B=E[k],det=A[0]*B[1]-A[1]*B[0];for(let n=-8;n<=8;n++)for(let m=-8;m<=8;m++){const p=n-g[j],q=m-g[k],zx=(p*B[1]-q*A[1])/det,zy=(A[0]*q-B[0]*p)/det;if(zx*zx+zy*zy>49)continue;const K=[];for(let i=0;i<5;i++)K.push(Math.ceil(zx*E[i][0]+zy*E[i][1]+g[i]));
+  const V=[[n,m],[n+1,m],[n+1,m+1],[n,m+1]].map(([u,v])=>{let X=0,Y=0;for(let i=0;i<5;i++){const kk=i===j?u:i===k?v:K[i];X+=kk*E[i][0];Y+=kk*E[i][1];}return[1040+X*a,320+Y*a];});
+  x.fillStyle=woods[(t++)%5];x.strokeStyle='#24150a';x.lineWidth=2.4;x.beginPath();x.moveTo(...V[0]);for(let i=1;i<4;i++)x.lineTo(...V[i]);x.closePath();x.fill();x.stroke();}}x.restore();
+x.font='italic 24px Georgia';x.fillStyle='#7b3a20';x.textAlign='center';x.fillText('five sets of lines · two shapes of wood · the golden number in the corners',W/2,H-22);
+</script>
+</body>
+</html>

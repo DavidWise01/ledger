@@ -891,5 +891,19 @@
 "shadow.bal": true,
 "shadow.match": true,
 "shadow.ok": true
+},
+"marquetry-penrose-table.html?seed=1974": {
+"marquetry.n": 204,
+"marquetry.drawn": 204,
+"marquetry.fat": 123,
+"marquetry.thin": 81,
+"marquetry.af": 71.986,
+"marquetry.at": 36.068,
+"marquetry.phi": 1.61528,
+"marquetry.err": 0.0017,
+"marquetry.worst": 0.62,
+"marquetry.sdf": 0.155,
+"marquetry.sdt": 0.128,
+"marquetry.ok": true
 }
 }

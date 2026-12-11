@@ -55,3 +55,23 @@ I BAD_0618 <- golden(0.618)
 I BAD_062 <- golden(0.62)
 I KNOWN_BAD_CAUGHT <- (BAD_060 == 0) * (BAD_0618 == 0) * (BAD_062 == 0)
 I RIVER_OUT <- GOLDEN_OK * KNOWN_BAD_CAUGHT
+
+// ═══ v0+1 · 2026-12-11 · appended: which part failed? ═══
+// v0 says golden or not golden. If the walk itself were broken it would also say not golden, and nothing would
+// say the walk was to blame. So the walk is now checked on its own, on slopes whose answers need no golden
+// number: slope 0 must take every step right (30 of 30), slope 1/2 must take two rights per up (20 of 30).
+// Known-bad for the walk: a walk that always steps right. It must fail its own check, and say so.
+
+def walk_right(I s, I x, I y, I k) {
+    if k == 0 {
+        -> x
+    }
+    -> walk_right(s, x + 1, y, k - 1)
+}
+
+I WALK_OK <- (walk(0, 0, 0, 30) == 30) * (walk(0.5, 0, 0, 30) == 20)
+I WALK_RIGHT_OK <- (walk_right(0, 0, 0, 30) == 30) * (walk_right(0.5, 0, 0, 30) == 20)
+I BROKEN_WALK_NAMED <- WALK_RIGHT_OK == 0
+// a fake slant leaves the walk passing and the golden check failing: the fault is the slant
+I FAKE_SLANT_NAMED <- WALK_OK * (BAD_060 == 0)
+I RIVER_OUT_V1 <- RIVER_OUT * WALK_OK * BROKEN_WALK_NAMED * FAKE_SLANT_NAMED

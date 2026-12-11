@@ -836,3 +836,24 @@ on every load, and a `?seed=` link brings back any one exactly. Each has a `.jpg
   drawn on 61/61 nights, long ÷ short within 0.215% of φ (bar 0.5%). Known-bads 61/61 each: the line at 3/5; the same gaps shuffled (balance fails).
   graveyard/036.md.
 - `ads/2026-12-10-the-golden-slant.html`: this turn's print ad.
+
+---
+
+## v0+77 · 2026-12-11 · which part failed: the walk checked on its own (appended to shadow.i13)
+
+- `i13/shadow.i13` v0+1 (v0 untouched): the walk is checked on slopes whose answers need no golden number (slope 0: 30 rights of 30; slope 1/2:
+  20 of 30). Known-bad: a walk that always steps right fails its own check and is named as the fault; a fake slant (3/5) leaves the walk passing and
+  the golden check failing, so the slant is named. All four come out as they should (RIVER_OUT_V1 = 1). Run in the H1.1 VM, `i13/shadow.run.txt`.
+
+## v0+78 · 2026-12-11 · the flat shadow: Penrose, in I-13 first, then in wood (appended)
+
+- `i13/penrose.i13`: de Bruijn's pentagrid in I-13, five line families 72° apart from P·P = P + 1 by Newton and a square root by Newton, no trig.
+  Every rhombus within radius 8 has the index of its corners (the sum of its five coordinates) inside 1..4: the window, the cut through the 5D grid.
+  The five directions close to 3e−16. Known-bads: with 8/5 for φ, 12 rhombi fall outside the window; with 13/8, 3. Node gives the same three counts.
+  Node also: 8/5 first leaves the window at radius 6.0, 13/8 at 7.2, 1.618 only at 145. As in 1D, the nearer the fake, the further out you must look.
+  5,783,013 steps of the 8,000,000 ceiling.
+- `gallery/marquetry-penrose-table.html`: the tiling in seven woods. On the finished pixels every piece found (count read = count laid, 61/61), each
+  piece's corner angle from the spread of its pixels (stringing insets a rhombus to a similar one, so it can't bias the angle), sin(fat) ÷ sin(thin)
+  within 0.33% of φ (bar 0.5%), and the spread within each shape at most 0.47° (bar 0.7°). Known-bads 61/61: directions turned by 8/5 (spread
+  1.03° or more: its fat tiles come in 72.5° and 69.8°, which averaging had hidden; graveyard/037.md); thin tiles cut at 40°.
+- `ads/2026-12-11-it-closed-round.html`: this turn's print ad.
