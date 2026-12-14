@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>045 · The Ring Cut in Half</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#e9e5dc;color:#2e2a26;font:16px Georgia,serif}canvas{display:block;width:100%;max-width:1000px;margin:0 auto;touch-action:none}
+h1{text-align:center;font-size:30px;margin:18px 0 0}.k{text-align:center;color:#7a3f6e;font-size:14px;letter-spacing:2px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.55}.o{font-size:12px;color:#777;border-top:1px dashed #bbb;padding-top:8px}</style></head><body>
+<h1>The Ring Cut in Half</h1><div class="k">045 · QUILLING PAPER · GENERATIVE · DRAG TO TILT</div>
+<canvas id="c" width="1000" height="660"></canvas>
+<div class="s"><p><b>The story.</b> A paper-quilling teacher was asked by a student what a smoke ring looks like on the inside. She had no
+smoke, so she took a knife to an imaginary one, straight down through the middle, and quilled the cut face: two tight coils where the ring's
+cores had been, one teal and one coral, wound in opposite directions because the two sides of a ring roll against each other. Around each
+core she laid looser scrolls, the paths the air takes as it is carried round. Up the middle she ran a purple rod for the axis and threaded
+teardrops on it, because that is where the ring shoves the air through, the way your breath goes through a doughnut you blow.
+The strips stand on edge, so the picture is mostly shadows and light along paper an eighth of an inch wide.</p>
+<p><b>Generative.</b> Each load winds new coils (tightness, turns, scroll count) and lets the whole board tilt in 3D; the strips are
+drawn as true edge-on ribbons, so their lit faces change as you tilt.</p>
+<p class="o">Ornament, labelled as ornament: the coils are a picture of a cross-section, not data. Nothing here is computed from the flow.</p></div>
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=1000,H=660;const R=Math.random;
+const T=6+R()*5|0,scrolls=2+R()*3|0,cols=[['#2e9eb3','#ea6b5c'],['#3b8f6a','#e0a035'],['#5368c9','#d4566e']][R()*3|0];let rx=-.35,ry=.25,drag=null,spin=0;
+c.onpointerdown=e=>drag=[e.clientX,e.clientY,rx,ry];addEventListener('pointerup',()=>drag=null);addEventListener('pointermove',e=>{if(drag){ry=drag[3]+(e.clientX-drag[0])/250;rx=Math.max(-1.1,Math.min(1.1,drag[2]+(e.clientY-drag[1])/250))}});
+function pr(x,y,z){let c1=Math.cos(ry),s1=Math.sin(ry);[x,z]=[x*c1+z*s1,-x*s1+z*c1];c1=Math.cos(rx);s1=Math.sin(rx);[y,z]=[y*c1-z*s1,y*s1+z*c1];const q=900/(900+z);return[W/2+x*q,H/2+y*q,z]}
+function ribbon(pts,col){const ht=10;g.lineJoin='round';const lo=pts.map(([x,y])=>pr(x,y,0)),hi=pts.map(([x,y])=>pr(x,y,-ht));
+ g.strokeStyle='rgba(0,0,0,.13)';g.lineWidth=5;g.beginPath();lo.forEach(([x,y],i)=>i?g.lineTo(x+4,y+5):g.moveTo(x+4,y+5));g.stroke();
+ for(let i=1;i<pts.length;i++){const a=lo[i-1],b=lo[i],c2=hi[i],d=hi[i-1];const nx=pts[i][1]-pts[i-1][1],ny=-(pts[i][0]-pts[i-1][0]),L=Math.hypot(nx,ny)||1,lit=.55+.45*Math.max(0,(nx*Math.cos(ry+1)+ny*Math.sin(rx+1))/L);
+  g.fillStyle=shade(col,lit);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c2[0],c2[1]);g.lineTo(d[0],d[1]);g.closePath();g.fill()}
+ g.strokeStyle=shade(col,1.25);g.lineWidth=1.3;g.beginPath();hi.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}
+function shade(h,k){const n=parseInt(h.slice(1),16),r=Math.min(255,(n>>16)*k),gg=Math.min(255,(n>>8&255)*k),b=Math.min(255,(n&255)*k);return`rgb(${r|0},${gg|0},${b|0})`}
+function spiral(cx,cy,Rm,turns,sense){const p=[];for(let k=0;k<=turns*90;k++){const t=k/(turns*90),a=sense*t*turns*6.2832+spin*sense;p.push([cx+Rm*t*Math.cos(a),cy+Rm*t*Math.sin(a)])}return p}
+function arc(cx,cy,Rm,sense,ph){const p=[];for(let k=0;k<=130;k++){const a=(k/130*5.4+ph)*sense;p.push([cx+Rm*Math.cos(a),cy+Rm*.92*Math.sin(a)])}return p}
+function draw(){if(!drag)ry=.25*Math.sin(performance.now()/5000);spin+=.003;g.fillStyle='#e9e5dc';g.fillRect(0,0,W,H);
+ const shapes=[];for(const[cx,s,col]of[[-200,1,cols[0]],[200,-1,cols[1]]]){shapes.push([spiral(cx,0,95,T,s),col]);for(let k=0;k<scrolls;k++)shapes.push([arc(cx,0,120+k*28,s,k*.9),['#79b8e6','#eec04e','#f4ecd6','#9a6fb0'][k%4]])}
+ shapes.push([[[0,-300],[0,300]],'#7a4a8c']);for(let k=0;k<4;k++){const y=230-k*150,p=[];for(let i=0;i<=60;i++){const a=i/60*6.2832;p.push([28*Math.cos(a)*(1-Math.sin(a))*.9,y-38*Math.sin(a)])}shapes.push([p,k%2?'#eec04e':'#79b8e6'])}
+ shapes.forEach(([p,c2])=>ribbon(p,c2));requestAnimationFrame(draw)}requestAnimationFrame(draw)})();</script></body></html>
