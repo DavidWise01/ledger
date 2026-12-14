@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>048 · Three Passes</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#2a221c;color:#eadfcf;font:16px Georgia,serif}.stage{perspective:1300px;max-width:760px;margin:10px auto}canvas{display:block;width:100%;transform-style:preserve-3d;touch-action:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.5))}
+h1{text-align:center;font-size:30px;margin:18px 0 0}.k{text-align:center;color:#d9a35a;font-size:14px;letter-spacing:2px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.55}.o{font-size:12px;color:#998;border-top:1px dashed #665;padding-top:8px}</style></head><body>
+<h1>Three Passes</h1><div class="k">048 · SATIN-STITCH EMBROIDERY · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="900" height="900"></canvas></div>
+<div class="s"><p><b>The story.</b> An embroiderer's first try at the ring kept puckering. Each band she laid pulled the linen a little
+tighter than the one before, and by the outer band the cloth had crept and the circles bulged. Her teacher told her the trouble
+wasn't the thread or the pattern. It was her rhythm: two quick passes per band, each one tugging past where it should stop.
+Work it in three passes, he said, and let each settle the last. Her second try is this one: two cores wound opposite ways,
+red and blue, a gold couched line up the middle where the ring pushes through, and two pale stem-stitch paths curving around.
+Nothing puckers. The cloth lies flatter after every band than before it.</p>
+<p><b>Generative.</b> Each load picks new thread colours and band widths and sews the piece live, stitch by stitch, from the
+centre of each core outward. Drag to tilt the hoop.</p>
+<p class="o">Ornament, labelled as ornament: the two cores are a picture of a ring's cross-section, not data.</p></div>
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=900,H=900,R=Math.random,cx=450,cy=450,HR=400;
+const warm=[[205,50,45],[235,115,60],[250,190,100],[252,235,190]],cool=[[30,75,140],[50,128,185],[115,185,220],[210,235,245]];
+const sh=R()*30-15,tone=a=>a.map(v=>Math.max(0,Math.min(255,v+sh)));const widths=[6,26+R()*14,30+R()*14,30+R()*14,28+R()*12];
+const jobs=[];for(const[px,s,pal]of[[cx-160,1,warm],[cx+160,-1,cool]]){let r=widths[0];for(let b=0;b<4;b++){const r0=r,r1=r+widths[b+1];r=r1;const n=Math.floor(2*Math.PI*r1/7);
+ for(let k=0;k<n;k++){const a=k/n*6.2832;jobs.push([px+r0*Math.cos(a),cy+r0*Math.sin(a),px+r1*Math.cos(a+.3*s),cy+r1*Math.sin(a+.3*s),tone(pal[3-b])])}}}
+for(let y=cy-300;y<cy+300;y+=14)jobs.push([cx,y,cx,y+11,[220,180,80]]);
+function linen(){g.fillStyle='#231b16';g.fillRect(0,0,W,H);g.save();g.beginPath();g.arc(cx,cy,HR,0,6.2832);g.clip();g.fillStyle='#e6dcc8';g.fillRect(0,0,W,H);
+ for(let x=0;x<W;x+=4){g.fillStyle=`rgba(150,135,110,${.1+R()*.08})`;g.fillRect(x,0,1.4,H)}for(let y=0;y<H;y+=4){g.fillStyle=`rgba(150,135,110,${.08+R()*.08})`;g.fillRect(0,y,W,1.3)}
+ g.strokeStyle='rgba(120,135,100,.9)';g.lineWidth=2.4;g.setLineDash([9,4]);for(const o of[-1,1]){g.beginPath();for(let i=0;i<=40;i++){const t=i/40*Math.PI,x=cx+o*(60+50*Math.cos(t)),y=cy-260+520*t/Math.PI;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}g.setLineDash([]);g.restore()}
+function stitch([x0,y0,x1,y1,col]){g.save();g.beginPath();g.arc(cx,cy,HR,0,6.2832);g.clip();const gr=g.createLinearGradient(x0,y0,x1,y1),d=col.map(v=>v*.6|0),l=col.map(v=>Math.min(255,v*1.25+15)|0);
+ gr.addColorStop(0,`rgb(${d})`);gr.addColorStop(.45,`rgb(${l})`);gr.addColorStop(.55,`rgb(${col})`);gr.addColorStop(1,`rgb(${d})`);g.strokeStyle=gr;g.lineWidth=5.2;g.lineCap='round';g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.restore()}
+function hoop(){for(const[w,col]of[[34,'#7f5530'],[20,'#b3824c'],[4,'#59381e']]){g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.arc(cx,cy,HR+(w===4?4:18),0,6.2832);g.stroke()}g.fillStyle='#9fa0a6';g.fillRect(cx-30,cy-HR-60,60,40)}
+linen();hoop();let i=0,rx=10,ry=-8,drag=null;c.onpointerdown=e=>drag=[e.clientX,e.clientY,rx,ry];addEventListener('pointerup',()=>drag=null);addEventListener('pointermove',e=>{if(drag){ry=drag[3]+(e.clientX-drag[0])/6;rx=Math.max(-40,Math.min(40,drag[2]-(e.clientY-drag[1])/6))}});
+function frame(t){for(let k=0;k<12&&i<jobs.length;k++)stitch(jobs[i++]);c.style.transform=`rotateX(${rx}deg) rotateY(${ry+(drag?0:5*Math.sin(t/2500))}deg)`;requestAnimationFrame(frame)}requestAnimationFrame(frame)})();</script></body></html>
