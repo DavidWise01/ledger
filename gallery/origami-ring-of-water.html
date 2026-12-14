@@ -1,0 +1,27 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>044 · Folding a Ring of Water</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f4efe2;color:#1f2433;font:16px Georgia,serif}canvas{display:block;width:100%;max-width:1000px;margin:0 auto;touch-action:none}
+.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.55}h1{text-align:center;font-size:30px;margin:18px 0 0}.k{text-align:center;color:#8a3a2c;font-size:14px;letter-spacing:2px}
+.o{font-size:12px;color:#777;border-top:1px dashed #bbb;padding-top:8px}</style></head><body>
+<h1>Folding a Ring of Water</h1><div class="k">044 · ORIGAMI FOLD DIAGRAM · GENERATIVE · DRAG TO TILT</div>
+<canvas id="c" width="1000" height="640"></canvas>
+<div class="s"><p><b>The story.</b> On a winter table somebody tried to fold a smoke ring. Paper can't spin, so she cheated: twelve little
+trapezoids, each folded from one square, each with a pocket that swallows the tip of the next. Pocket over pocket, the strip curled
+until its last unit slid into its first and the paper closed on itself with nowhere left to go. That is the whole trick of a vortex
+ring too: every piece is pushed along by the piece beside it, and the loop has no ends to leak from. The red arrows on the drawing are
+where she would have blown on it.</p>
+<p><b>Generative.</b> Each load picks a new number of units (8 to 20), a new paper pair from a folded-paper palette, and a slow
+"roll" so the colour bands travel around the tube the way the rolling motion travels around a real ring. Drag to tilt.</p>
+<p class="o">Ornament, labelled as ornament: the rolling bands are decoration. Nothing here is computed from the flow.</p></div>
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=1000,H=640;
+const PAL=[["#d9e9f6","#f8dbd6"],["#fbe7b5","#cfe3d2"],["#e6dcf2","#fde3c8"],["#d5ecea","#f6d6e1"]],pal=PAL[Math.random()*PAL.length|0];
+const U=8+(Math.random()*13|0),R=250,r=78;let tilt=.45+Math.random()*.2,spin=Math.random()*6,drag=null,roll=0;
+c.onpointerdown=e=>drag=[e.clientX,e.clientY,tilt,spin];addEventListener('pointerup',()=>drag=null);
+addEventListener('pointermove',e=>{if(drag){spin=drag[3]+(e.clientX-drag[0])/160;tilt=Math.max(.1,Math.min(1.4,drag[2]+(e.clientY-drag[1])/200))}});
+function P(t,p){let x=(R+r*Math.cos(p))*Math.cos(t+spin),y=(R+r*Math.cos(p))*Math.sin(t+spin),z=r*Math.sin(p);const ct=Math.cos(tilt),st=Math.sin(tilt),Y=y*ct-z*st,Z=y*st+z*ct,q=900/(900+Y*.4);return[W/2+x*q,H*.55-Z*q,Y]}
+function draw(){if(!drag)spin+=.002;roll+=.012;g.fillStyle='#f4efe2';g.fillRect(0,0,W,H);const T=U*4,Pn=18,Q=[];
+ for(let j=0;j<T;j++)for(let i=0;i<Pn;i++){const t=j/T*6.2832,p=i/Pn*6.2832,dt=6.2832/T,dp=6.2832/Pn,v=[P(t,p),P(t+dt,p),P(t+dt,p+dp),P(t,p+dp)];
+  const band=((Math.floor(j/4)+Math.floor((i+roll*Pn/6.2832)/3))%2),sh=.75+.25*Math.sin(p+dp/2);Q.push([(v[0][2]+v[2][2])/2,v,band,sh,j%4===0])}
+ Q.sort((a,b)=>b[0]-a[0]);for(const[,v,b,sh,seam]of Q){g.beginPath();v.forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=pal[b];g.globalAlpha=1;g.fill();
+  g.fillStyle='rgba(30,30,50,'+(0.18*(1-sh))+')';g.fill();g.strokeStyle=seam?'rgba(30,36,51,.85)':'rgba(30,36,51,.25)';g.lineWidth=seam?1.4:.6;g.stroke()}
+ g.setLineDash([12,7]);g.strokeStyle='#bf2e26';g.lineWidth=2;g.beginPath();for(let k=0;k<=120;k++){const[x,y]=P(k/120*6.2832,Math.PI/2);k?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();g.setLineDash([]);
+ g.fillStyle='#1f2433';g.font='14px Georgia';g.fillText(U+' units · valley fold along the crest (dashed)',20,28);requestAnimationFrame(draw)}requestAnimationFrame(draw)})();</script></body></html>
