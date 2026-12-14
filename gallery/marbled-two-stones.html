@@ -23,7 +23,7 @@ for(let d=0;d<18;d++){const cx=30+R()*(W-60),cy=30+R()*(H-60),r=15+R()*45,col=po
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=x-cx,dy=y-cy;if(dx*dx+dy*dy<r*r){const p=(y*W+x)*3;A[p]=col[0];A[p+1]=col[1];A[p+2]=col[2]}}}
 const pitch=4+R()*5,amp=10+R()*14;warp((x,y)=>[x,y-amp*Math.sin(x/W*6.2832*pitch)]);
 const img=g.createImageData(W,H),tw=.025+R()*.02;
-function stir(){for(const[cx,s]of[[W*.33,1],[W*.67,-1]]){const cy=H*.5;warp((x,y)=>{const dx=x-cx,dy=y-cy,r=Math.hypot(dx,dy),th=-s*tw*Math.exp(-(r/70)**2),c2=Math.cos(th),s2=Math.sin(th);return[cx+dx*c2-dy*s2,cy+dx*s2+dy*c2]})}}
+function stir(){for(const[cx,s]of[[W*.33,1],[W*.67,-1]]){const cy=H*.5;warp((x,y)=>{const dx=x-cx,dy=y-cy,r=Math.hypot(dx,dy),th=-s*tw*Math.exp(-((r/70)**2)),c2=Math.cos(th),s2=Math.sin(th);return[cx+dx*c2-dy*s2,cy+dx*s2+dy*c2]})}}
 let rx=8,ry=-6,drag=null;c.onpointerdown=e=>drag=[e.clientX,e.clientY,rx,ry];addEventListener('pointerup',()=>drag=null);addEventListener('pointermove',e=>{if(drag){ry=drag[3]+(e.clientX-drag[0])/8;rx=Math.max(-35,Math.min(35,drag[2]-(e.clientY-drag[1])/8))}});
 let n=0;function frame(){if(n<400){stir();n++}for(let i=0;i<W*H;i++){img.data[i*4]=A[i*3];img.data[i*4+1]=A[i*3+1];img.data[i*4+2]=A[i*3+2];img.data[i*4+3]=255}g.putImageData(img,0,0);
  c.style.transform=`rotateX(${rx}deg) rotateY(${ry+(drag?0:4*Math.sin(n/60))}deg)`;requestAnimationFrame(frame)}requestAnimationFrame(frame)})();</script></body></html>
