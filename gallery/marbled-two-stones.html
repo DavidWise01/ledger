@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>047 · Two Stones, Stirred</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#e8e0cf;color:#3a2f25;font:16px Georgia,serif}.stage{perspective:1200px;max-width:1000px;margin:10px auto}canvas{display:block;width:100%;image-rendering:auto;box-shadow:0 18px 40px rgba(60,40,20,.35);transform-style:preserve-3d;touch-action:none}
+h1{text-align:center;font-size:30px;margin:18px 0 0}.k{text-align:center;color:#8a4a2c;font-size:14px;letter-spacing:2px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.55}.o{font-size:12px;color:#887;border-top:1px dashed #bba;padding-top:8px}</style></head><body>
+<h1>Two Stones, Stirred</h1><div class="k">047 · MARBLED PAPER · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="480" height="330"></canvas></div>
+<div class="s"><p><b>The story.</b> A marbler floats ink on a thickened bath. Each drop she lets fall pushes the earlier rings outward, so the stones nest
+inside one another like tree rings. Then she combs the bath, and then, instead of the usual feather pattern, she does something her
+teacher never did: she sets two slow whirlpools turning in opposite directions, side by side. That is the cut face of a smoke
+ring, its two cores rolling against each other. She lays the paper on, lifts it, and the bath's whole history comes off in one
+sheet. Every swirl on the page is a record of where the water went. No ink was made or lost, only carried. The stirring
+moved colour around and never created any, which is what this turn's work was about.</p>
+<p><b>Generative.</b> Each load drops new stones in a new order from the pot, combs at a new pitch, and then keeps stirring the two
+whirlpools live, slower near the edges, so the sheet goes on folding while you watch. Drag to tilt the sheet.</p>
+<p class="o">Ornament, labelled as ornament: the whirlpools are a picture of a ring's two cores, not a computed flow.</p></div>
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=480,H=330,R=Math.random;
+const pots=[[40,52,92],[190,160,60],[170,70,45],[235,225,205],[60,110,120],[120,40,60],[215,180,120]].sort(()=>R()-.5);
+let A=new Float32Array(W*H*3),B=new Float32Array(W*H*3);for(let i=0;i<W*H;i++){A[i*3]=225;A[i*3+1]=215;A[i*3+2]=195}
+function samp(src,x,y,o,k){x=Math.max(0,Math.min(W-1.001,x));y=Math.max(0,Math.min(H-1.001,y));const i=x|0,j=y|0,fx=x-i,fy=y-j,p=(j*W+i)*3;
+ for(let ch=0;ch<3;ch++){const a=src[p+ch],b=src[p+3+ch],cc=src[p+W*3+ch],d=src[p+W*3+3+ch];o[k+ch]=a*(1-fx)*(1-fy)+b*fx*(1-fy)+cc*(1-fx)*fy+d*fx*fy}}
+function warp(fn){for(let y=0;y<H;y++)for(let x=0;x<W;x++){const[sx,sy]=fn(x,y);samp(A,sx,sy,B,(y*W+x)*3)}[A,B]=[B,A]}
+for(let d=0;d<18;d++){const cx=30+R()*(W-60),cy=30+R()*(H-60),r=15+R()*45,col=pots[d%pots.length];
+ warp((x,y)=>{const dx=x-cx,dy=y-cy,r2=dx*dx+dy*dy+1e-6;if(r2<r*r)return[x,y];const f=Math.sqrt(1-r*r/r2);return[cx+dx*f,cy+dy*f]});
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=x-cx,dy=y-cy;if(dx*dx+dy*dy<r*r){const p=(y*W+x)*3;A[p]=col[0];A[p+1]=col[1];A[p+2]=col[2]}}}
+const pitch=4+R()*5,amp=10+R()*14;warp((x,y)=>[x,y-amp*Math.sin(x/W*6.2832*pitch)]);
+const img=g.createImageData(W,H),tw=.025+R()*.02;
+function stir(){for(const[cx,s]of[[W*.33,1],[W*.67,-1]]){const cy=H*.5;warp((x,y)=>{const dx=x-cx,dy=y-cy,r=Math.hypot(dx,dy),th=-s*tw*Math.exp(-(r/70)**2),c2=Math.cos(th),s2=Math.sin(th);return[cx+dx*c2-dy*s2,cy+dx*s2+dy*c2]})}}
+let rx=8,ry=-6,drag=null;c.onpointerdown=e=>drag=[e.clientX,e.clientY,rx,ry];addEventListener('pointerup',()=>drag=null);addEventListener('pointermove',e=>{if(drag){ry=drag[3]+(e.clientX-drag[0])/8;rx=Math.max(-35,Math.min(35,drag[2]-(e.clientY-drag[1])/8))}});
+let n=0;function frame(){if(n<400){stir();n++}for(let i=0;i<W*H;i++){img.data[i*4]=A[i*3];img.data[i*4+1]=A[i*3+1];img.data[i*4+2]=A[i*3+2];img.data[i*4+3]=255}g.putImageData(img,0,0);
+ c.style.transform=`rotateX(${rx}deg) rotateY(${ry+(drag?0:4*Math.sin(n/60))}deg)`;requestAnimationFrame(frame)}requestAnimationFrame(frame)})();</script></body></html>
