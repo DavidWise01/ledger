@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>049 · Finer</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#05070d;color:#efe3c6;font:16px Georgia,serif}.stage{perspective:1400px;max-width:560px;margin:14px auto}canvas{display:block;width:100%;transform-style:preserve-3d;touch-action:none;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+h1{text-align:center;font-size:30px;margin:18px 0 0;letter-spacing:6px}.k{text-align:center;color:#d4a851;font-size:14px;letter-spacing:2px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.55}.o{font-size:12px;color:#998;border-top:1px dashed #554;padding-top:8px}</style></head><body>
+<h1>FINER</h1><div class="k">049 · ART DECO POSTER · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="1100" height="1600"></canvas></div>
+<div class="s"><p><b>The story.</b> A railway company commissioned a poster for its new line to the coast. The brief was one word, FINER.
+The artist drew the destination as a gold sun half-risen over the sea, and the line as three arches you pass through on the way:
+a wide teal one with coarse stepped stones, a rust one with stones half the size, and a cream one with stones half that again.
+Each arch stands nearer the sun than the last. Each is cut finer and lets more of the light through. She never drew the train.
+Her note in the margin said the trip is the arches: you don't reach the sun, you only get closer to it by whatever you can
+afford to carve.</p>
+<p><b>Generative.</b> Each load re-cuts the arches with a new number of steps and a new palette from the period, and slowly turns the
+sunburst. The rays brighten nearer the sun. Drag to tilt the poster.</p>
+<p class="o">Ornament, labelled as ornament: 48 · 96 · 192 are this turn's grid sizes; the poster is a picture of converging, not data.</p></div>
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=1100,H=1600,cx=550,cy=640,R=Math.random;
+const pals=[[['#0f1729','#d4a851','#f0e1bd','#2a6b70','#b34d2e']],[['#14101f','#c9a04a','#efe2c2','#3d5a80','#9a3b3b']],[['#0b1a17','#d8b25c','#f2e6c8','#2f6b52','#a0522d']]];
+const [NAVY,GOLD,CREAM,A1,A2]=pals[R()*pals.length|0][0],base=36+(R()*24|0);let rot=0,rx=6,ry=-8,drag=null;
+c.onpointerdown=e=>drag=[e.clientX,e.clientY,rx,ry];addEventListener('pointerup',()=>drag=null);addEventListener('pointermove',e=>{if(drag){ry=drag[3]+(e.clientX-drag[0])/6;rx=Math.max(-30,Math.min(30,drag[2]-(e.clientY-drag[1])/6))}});
+function draw(){rot+=.0015;g.fillStyle=NAVY;g.fillRect(0,0,W,H);
+ for(let k=0;k<48;k++){const a0=Math.PI+k/48*Math.PI+rot%(Math.PI/24),a1=a0+Math.PI/96;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+1500*Math.cos(a0),cy+1500*Math.sin(a0));g.lineTo(cx+1500*Math.cos(a1),cy+1500*Math.sin(a1));g.closePath();g.fillStyle=GOLD;g.globalAlpha=k%2?.13:.05;g.fill()}g.globalAlpha=1;
+ [[430,A1,base],[330,A2,base/2],[240,CREAM,base/4]].forEach(([r,col,st])=>{g.beginPath();g.arc(cx,cy,r,Math.PI,2*Math.PI);g.lineTo(cx+r,1180);g.lineTo(cx-r,1180);g.closePath();g.fillStyle=col;g.fill();
+  g.fillStyle=NAVY;for(let s=0;s<2*r;s+=st)if((s/st|0)%2==0)g.fillRect(cx-r+s,1180-st*.6,st/2,st*.6);g.beginPath();g.arc(cx,cy,r,Math.PI,2*Math.PI);g.strokeStyle=GOLD;g.lineWidth=5;g.stroke()});
+ const sg=g.createRadialGradient(cx,cy,0,cx,cy,150);sg.addColorStop(0,'#fff0b0');sg.addColorStop(1,GOLD);g.beginPath();g.arc(cx,cy,150,Math.PI,2*Math.PI);g.closePath();g.fillStyle=sg;g.fill();
+ g.fillStyle=GOLD;g.fillRect(80,1180,W-160,10);[[860,GOLD],[700,CREAM],[540,GOLD]].forEach(([w,col],k)=>{g.fillStyle=col;g.fillRect(cx-w/2,1200+k*34,w,24)});
+ g.textAlign='center';g.fillStyle=GOLD;g.font='bold 150px sans-serif';g.fillText('F I N E R',cx,1430);g.fillStyle=CREAM;g.font='bold 32px sans-serif';g.fillText('EACH GRID A STEP NEARER THE SUN',cx,1495);g.fillStyle=GOLD;g.font='26px sans-serif';g.fillText('48 · 96 · 192',cx,1545);
+ g.strokeStyle=GOLD;g.lineWidth=6;g.strokeRect(63,63,W-126,H-126);c.style.transform=`rotateX(${rx}deg) rotateY(${ry+(drag?0:4*Math.sin(rot*3))}deg)`;requestAnimationFrame(draw)}requestAnimationFrame(draw)})();</script></body></html>
