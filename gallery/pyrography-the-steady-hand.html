@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>066 · The Steady Hand</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#201812;color:#f1e3cc;font:16px Georgia,serif}.stage{perspective:1300px;max-width:620px;margin:12px auto}canvas{display:block;width:100%;touch-action:none;box-shadow:0 18px 40px rgba(0,0,0,.6);transition:transform .08s}
+h1{text-align:center;font-size:30px;margin:18px 0 0;font-weight:400}.k{text-align:center;color:#d79a5a;font-size:13px;letter-spacing:3px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.6}.o{font-size:12px;color:#a98;border-top:1px dashed #654;padding-top:8px}
+.b{text-align:center;font-size:14px}button{font:14px Georgia;background:#8a4a22;color:#fff;border:0;border-radius:3px;padding:6px 12px;margin:4px;cursor:pointer}</style></head><body>
+<h1>The Steady Hand</h1><div class="k">066 · PYROGRAPHY · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="800" height="1090"></canvas></div>
+<div class="b"><button id="go">burn it again</button> hand shake <input type="range" id="sh" min="0" max="40" value="6"></div>
+<div class="s"><p><b>The story.</b> The woodburner's hands had started to shake, and a hot pen remembers every tremble. Her apprentice told her to go faster so the shake wouldn't have time to show. She tried it, and the pen skated over the tight curves of the fox's ears, leaving them pale and unfinished. Then she tried going slowly everywhere, and every long, straight line of the fern stems came out wobbling. In the end she did both: quick along the straight runs, where nothing could go wrong, and slow and patient only where the line turned. The fox came out asleep and whole. "You don't fix a shaking hand," she said. "You decide where it's allowed to shake."</p>
+<p><b>Generative.</b> Each visit grows new ferns and burns the fox again, live. The pen slows down (and burns darker) at the curves and hurries along the straight runs. Drag the hand-shake slider and burn it again.</p>
+<p class="o">Ornament, labelled as ornament: the pen speed is the ramp. Slow at the curve stops the line from leaving the path; slow everywhere lets the shake in.</p></div>
+<script>
+const c=document.getElementById("c"),g=c.getContext("2d"),W=c.width,H=c.height,R=Math.random;let job=null;
+const wood=document.createElement("canvas");wood.width=W;wood.height=H;(function(){const w=wood.getContext("2d");w.fillStyle="#e7c99e";w.fillRect(0,0,W,H);
+ for(let y=0;y<H;y+=2){const a=.04+.05*Math.sin(y*.04+Math.sin(y*.007)*3);w.fillStyle=`rgba(150,100,55,${a})`;w.fillRect(0,y,W,2)}
+ for(let i=0;i<900;i++){w.fillStyle=`rgba(120,80,40,${R()*.06})`;w.fillRect(R()*W,R()*H,40+R()*120,1)}})();
+function paths(){const P=[];for(let k=0;k<5;k++){const cx=130+k*135,cy=1000,L=380+R()*80,a=-Math.PI/2+(R()-.5)*.8;const sp=[];for(let t=0;t<=1;t+=.025)sp.push([cx+t*L*Math.cos(a)+20*Math.sin(t*3),cy+t*L*Math.sin(a)]);P.push(sp);
+  for(let i=3;i<sp.length;i+=2){const s=(1-i/sp.length)*55+8;[-1,1].forEach(d=>P.push([sp[i],[sp[i][0]+d*s,sp[i][1]-s*.35]]))}}
+ const fox=[[250,770],[320,690],[430,650],[570,665],[650,730],[665,800],[580,860],[420,870],[300,845],[250,770]].map(([x,y])=>[x+R()*6,y+R()*6]);
+ const smooth=p=>{const o=[];for(let i=0;i<p.length-1;i++)for(let t=0;t<1;t+=.1)o.push([p[i][0]*(1-t)+p[i+1][0]*t,p[i][1]*(1-t)+p[i+1][1]*t]);return o};
+ P.push(smooth(fox));P.push(smooth([[420,870],[560,880],[690,850],[720,790],[690,750]]));P.push(smooth([[255,710],[280,660],[305,690],[335,650],[350,700]]));P.push([[300,745],[322,742]]);return P}
+function curvature(p,i){if(i<1||i>=p.length-1)return 0;const a=Math.atan2(p[i][1]-p[i-1][1],p[i][0]-p[i-1][0]),b=Math.atan2(p[i+1][1]-p[i][1],p[i+1][0]-p[i][0]);let d=Math.abs(b-a);if(d>Math.PI)d=2*Math.PI-d;return d}
+function burn(){cancelAnimationFrame(job);g.drawImage(wood,0,0);const P=paths(),sh=+document.getElementById("sh").value/10;let pi=0,i=1;
+ g.font="34px Georgia";g.textAlign="center";g.fillStyle="rgba(50,25,10,.85)";g.fillText("The Steady Hand",W/2,160);
+ for(let a=0;a<360;a+=4){const r=a*Math.PI/180;g.fillStyle="rgba(50,25,10,.7)";g.beginPath();g.arc(W/2+340*Math.cos(r),560+470*Math.sin(r),3.5,0,7);g.fill()}
+ (function step(){let budget=40;while(budget>0&&pi<P.length){const p=P[pi];if(i>=p.length){pi++;i=1;continue}
+  const k=curvature(p,i),slow=1+8*k;budget-=1/slow;const dark=Math.min(.95,.35+.6*k*3);
+  const j=()=>(R()-.5)*sh*(1/slow)*2;g.strokeStyle=`rgba(45,22,8,${dark})`;g.lineWidth=2.4+2*k;g.lineCap="round";g.beginPath();g.moveTo(p[i-1][0]+j(),p[i-1][1]+j());g.lineTo(p[i][0]+j(),p[i][1]+j());g.stroke();
+  g.fillStyle=`rgba(90,45,15,${.08*dark})`;g.beginPath();g.arc(p[i][0],p[i][1],6,0,7);g.fill();i++}
+  if(pi<P.length)job=requestAnimationFrame(step);else for(let n=0;n<1400;n++){const x=450+(R()+R()+R()-1.5)*260,y=860+(R()+R()-1)*40;g.fillStyle=`rgba(45,22,8,${R()*.6})`;g.fillRect(x,y,2,2)}})()}
+document.getElementById("go").onclick=burn;
+c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*10}deg)`};c.onpointerleave=()=>c.style.transform="";
+burn();
+</script></body></html>
