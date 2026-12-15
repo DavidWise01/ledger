@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>064 · Three Birds and One</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#1a2236;color:#f2e6cf;font:16px Georgia,serif}.stage{perspective:1300px;max-width:640px;margin:12px auto}canvas{display:block;width:100%;touch-action:none;box-shadow:0 18px 40px rgba(0,0,0,.6);transition:transform .08s}
+h1{text-align:center;font-size:30px;margin:18px 0 0;font-weight:400}.k{text-align:center;color:#d7af46;font-size:13px;letter-spacing:3px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.6}.o{font-size:12px;color:#aab;border-top:1px dashed #556;padding-top:8px}
+.b{text-align:center}button{font:14px Georgia;background:#d7af46;color:#1a2236;border:0;border-radius:3px;padding:6px 12px;margin:4px;cursor:pointer}</style></head><body>
+<h1>Three Birds and One</h1><div class="k">064 · PERSIAN MINIATURE · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="800" height="1090"></canvas></div>
+<div class="b"><button id="w1">the wind from the hills</button><button id="w2">the wind through the left gate only</button></div>
+<div class="s"><p><b>The story.</b> The gardener of the twin lamps kept four birds. Three perched together on one branch: a red one, a green one and a blue one. The fourth, white, sat alone on the other side of the pool. When the wind came down from the hills it blew across the whole garden at once, and two of the three swung on their branch, one up and one down. The green one and the white one did not move. Visitors thought the white bird was carved. The gardener knew better. He opened only the left gate, and a wind came through that touched one side of the garden and not the other. The white bird lifted, turned, and for a moment became the green one's twin. "Nothing that blows everywhere can find her," he said. "You have to blow unevenly."</p>
+<p><b>Generative.</b> Each visit plants a new scatter of flowers and new tile colours. Each lamp holds one flame. The first button blows a wind across the whole garden; the second blows through one gate only.</p>
+<p class="o">Ornament, labelled as ornament: red, green and blue are the three states that move together, the white bird is the singlet, the hills' wind is a uniform field, and the one-gate wind is a gradient.</p></div>
+<script>
+const c=document.getElementById("c"),g=c.getContext("2d"),W=c.width,H=c.height,R=Math.random;let wind=0,mode=0,t=0;
+const fl=[...Array(80)].map(()=>[70+R()*(W-140),250+R()*(H-330),["#f0e1c8","#c8303a","#e8c84a"][R()*3|0]]);
+const tiles=[...Array(20*6)].map(()=>R()<.5?"#2aa3a8":"#1f3f9a");
+function bird(x,y,col,flip,lift){g.save();g.translate(x,y-lift);g.rotate(-lift/120*flip);g.scale(flip,1);g.fillStyle=col;g.beginPath();g.ellipse(0,0,24,14,0,0,7);g.fill();g.beginPath();g.arc(20,-10,9,0,7);g.fill();g.beginPath();g.moveTo(-22,0);g.lineTo(-46,-14);g.lineTo(-42,8);g.fill();g.fillStyle="#d7af46";g.beginPath();g.moveTo(28,-12);g.lineTo(40,-8);g.lineTo(28,-5);g.fill();g.fillStyle="#111";g.beginPath();g.arc(23,-12,2,0,7);g.fill();g.restore()}
+function draw(){g.fillStyle="#d7af46";g.fillRect(0,0,W,H);g.fillStyle="#1f3f9a";g.fillRect(28,28,W-56,H-56);
+ for(let x=20;x<W;x+=32){[14,H-14].forEach(y=>{g.fillStyle="#1f3f9a";g.beginPath();g.arc(x,y,9,0,7);g.fill();g.fillStyle="#c8303a";g.beginPath();g.arc(x,y,4,0,7);g.fill()})}
+ g.fillStyle="#d7af46";g.fillRect(44,44,W-88,180);g.fillStyle="#6e9a5e";g.fillRect(44,224,W-88,H-268);
+ fl.forEach(([x,y,col])=>{g.fillStyle=col;for(let a=0;a<5;a++){g.beginPath();g.arc(x+5*Math.cos(a*1.26+t*.2),y+5*Math.sin(a*1.26+t*.2),2.6,0,7);g.fill()}});
+ [130,670].forEach(x=>{g.fillStyle="#265426";g.beginPath();g.ellipse(x+wind*6*Math.sin(t*3),400,36,180,wind*.05*Math.sin(t*3),0,7);g.fill()});
+ g.fillStyle="#efe0c6";g.fillRect(230,270,340,330);let k=0;for(let i=0;i<17;i++)for(let j=0;j<6;j++){g.fillStyle=tiles[k++%tiles.length];g.fillRect(234+i*20,274+j*18,16,14)}
+ g.fillStyle="#3b1e2a";g.beginPath();g.moveTo(290,600);g.lineTo(290,470);g.quadraticCurveTo(400,330,510,470);g.lineTo(510,600);g.fill();
+ [360,440].forEach(x=>{g.strokeStyle="#d7af46";g.beginPath();g.moveTo(x,390);g.lineTo(x,440);g.stroke();g.fillStyle="#d7af46";g.beginPath();g.ellipse(x,462,18,24,0,0,7);g.fill();g.fillStyle=`rgba(255,240,150,${.7+.3*Math.sin(t*7+x)})`;g.beginPath();g.arc(x,464,7,0,7);g.fill()});
+ g.fillStyle="#3b8bc8";g.fillRect(270,660,260,150);g.strokeStyle="#d7af46";g.lineWidth=4;g.strokeRect(270,660,260,150);g.lineWidth=1;g.strokeStyle="rgba(255,255,255,.5)";for(let r=1;r<6;r++){g.beginPath();g.ellipse(400,735,r*22+3*Math.sin(t*2+r),r*10,0,0,7);g.stroke()}
+ g.strokeStyle="#5a3d26";g.lineWidth=6;g.beginPath();g.moveTo(90,890);g.lineTo(360,870);g.stroke();g.beginPath();g.moveTo(500,930);g.lineTo(730,915);g.stroke();
+ const sw=Math.sin(t*4)*wind;
+ bird(140,870,"#c8303a",1,mode===1?18*sw:0);bird(225,864,"#3a9a46",1,0);bird(310,858,"#2a55c8",1,mode===1?-18*sw:0);
+ bird(620,905,"#f6f6f6",-1,mode===2?26*Math.abs(sw):0);
+ g.fillStyle="#efe0c6";g.fillRect(200,80,400,80);g.strokeStyle="#c8303a";g.lineWidth=3;g.strokeRect(200,80,400,80);g.fillStyle="#1a1410";g.font="30px Georgia";g.textAlign="center";g.fillText("Three Birds and One",400,132);
+ t+=.03;wind*=.995;requestAnimationFrame(draw)}
+document.getElementById("w1").onclick=()=>{mode=1;wind=1};document.getElementById("w2").onclick=()=>{mode=2;wind=1};
+c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*10}deg)`};c.onpointerleave=()=>c.style.transform="";
+draw();
+</script></body></html>
