@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>063 · Seven Reeds</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#1b1d22;color:#eef0f2;font:16px Georgia,serif}.stage{perspective:1300px;max-width:640px;margin:12px auto}canvas{display:block;width:100%;touch-action:none;box-shadow:0 18px 40px rgba(0,0,0,.6);transition:transform .08s;border-radius:4px}
+h1{text-align:center;font-size:30px;margin:18px 0 0;font-weight:400;letter-spacing:.08em}.k{text-align:center;color:#bcd3e6;font-size:13px;letter-spacing:3px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.6}.o{font-size:12px;color:#99a;border-top:1px dashed #556;padding-top:8px}</style></head><body>
+<h1>Seven Reeds</h1><div class="k">063 · ETCHED GLASS · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="800" height="1090"></canvas></div>
+<div class="s"><p><b>The story.</b> The surveyors' office had a glass door, and the glazier etched seven reeds on it with a heron standing among them. Under the reeds she cut a measuring rod into seven palms. The clerks called the door "the rule". One winter a stone hit it and cracked through one palm. Nobody replaced the door. You could still lay a rod against it and check its length, because the other six palms and the reeds above them showed where the broken one had been. The year a second stone cracked a second palm, they replaced the door the same week. "One break, the door still tells you the truth," the old clerk said. "Two breaks, it'll tell you something wrong and sound sure of it."</p>
+<p><b>Generative.</b> Each visit fills the room behind the glass with new light. The reeds grow a little differently, and the frost is stippled grain by grain. Click the glass to crack a palm. Crack one and the rod still holds. Crack two and the rod goes red.</p>
+<p class="o">Ornament, labelled as ornament: the seven palms are the seven qubits, the three reed groups the three checks.</p></div>
+<script>
+const c=document.getElementById("c"),g=c.getContext("2d"),W=c.width,H=c.height,R=Math.random;let cracks=[];
+const back=document.createElement("canvas");back.width=W;back.height=H;const b=back.getContext("2d");
+b.fillStyle="#22201e";b.fillRect(0,0,W,H);b.filter="blur(60px)";for(let i=0;i<16;i++){b.fillStyle=`hsl(${R()*360},${40+R()*40}%,${30+R()*35}%)`;b.beginPath();b.arc(R()*W,R()*H,60+R()*180,0,7);b.fill()}
+const mask=document.createElement("canvas");mask.width=W;mask.height=H;const m=mask.getContext("2d");
+m.strokeStyle=m.fillStyle="#fff";m.lineCap="round";m.lineWidth=20;m.strokeRect(50,50,W-100,H-100);
+const sway=R()*6;for(let k=0;k<7;k++){const x0=110+k*95,top=320-R()*120-(k%3)*25;m.lineWidth=7;m.beginPath();for(let y=960;y>top;y-=8){m.lineTo(x0+14*Math.sin(y/70+k+sway),y)}m.stroke();m.beginPath();m.ellipse(x0+14*Math.sin(top/70+k+sway),top+30,12,46,0,0,7);m.fill()}
+const hx=430+R()*80;m.beginPath();m.ellipse(hx,620,85,55,-.25,0,7);m.fill();m.lineWidth=16;m.beginPath();m.moveTo(hx+50,590);m.quadraticCurveTo(hx+10,480,hx+70,420);m.stroke();m.beginPath();m.arc(hx+76,414,20,0,7);m.fill();m.beginPath();m.moveTo(hx+90,408);m.lineTo(hx+170,422);m.lineTo(hx+92,424);m.fill();m.lineWidth=5;[hx-20,hx+15].forEach(x=>{m.beginPath();m.moveTo(x,670);m.lineTo(x-8,930);m.stroke()});
+m.fillRect(120,960,560,40);m.globalCompositeOperation="destination-out";m.lineWidth=3;for(let k=0;k<=7;k++){m.beginPath();m.moveTo(120+k*80,960);m.lineTo(120+k*80,1000);m.stroke()}m.beginPath();m.arc(hx+76,410,5,0,7);m.fill();m.globalCompositeOperation="source-over";
+// frost layer: stippled white grain clipped to the mask, poured in over a few frames
+const fr=document.createElement("canvas");fr.width=W;fr.height=H;const f=fr.getContext("2d");let poured=0;
+function pour(){for(let i=0;i<9000;i++){f.fillStyle=`rgba(235,240,245,${.25+R()*.5})`;f.fillRect(R()*W,R()*H,1.6,1.6)}poured++}
+function draw(){g.drawImage(back,0,0);g.fillStyle="rgba(0,0,0,.12)";g.fillRect(0,0,W,H);
+ const t=document.createElement("canvas");t.width=W;t.height=H;const tc=t.getContext("2d");tc.drawImage(fr,0,0);tc.globalCompositeOperation="destination-in";tc.drawImage(mask,0,0);
+ g.save();g.filter="blur(8px)";g.globalAlpha=.55;g.drawImage(back,0,0);g.restore();g.drawImage(t,0,0);
+ cracks.forEach(k=>{g.strokeStyle=cracks.length>1?"#ff5a4a":"rgba(255,255,255,.9)";g.lineWidth=1.4;g.beginPath();g.moveTo(140+k*80,940);for(let i=0;i<6;i++)g.lineTo(140+k*80+(R()-.5)*60,940+i*14);g.stroke()});
+ if(cracks.length>1){g.fillStyle="rgba(255,90,74,.28)";g.fillRect(120,960,560,40)}
+ const grd=g.createLinearGradient(0,0,W,H);grd.addColorStop(0,"rgba(255,255,255,.18)");grd.addColorStop(.5,"rgba(255,255,255,0)");grd.addColorStop(1,"rgba(180,220,255,.12)");g.fillStyle=grd;g.fillRect(0,0,W,H);
+ g.strokeStyle="rgba(255,255,255,.5)";g.lineWidth=10;g.strokeRect(5,5,W-10,H-10);
+ g.fillStyle="rgba(240,244,248,.9)";g.font="34px Georgia";g.textAlign="center";g.fillText("SEVEN  REEDS",W/2,140)}
+(function tick(){if(poured<14){pour();draw();requestAnimationFrame(tick)}})();
+c.onclick=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,k=Math.max(0,Math.min(6,Math.floor((x-120)/80)));if(!cracks.includes(k)&&cracks.length<2)cracks.push(k);draw()};
+c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*10}deg)`};c.onpointerleave=()=>c.style.transform="";
+</script></body></html>
