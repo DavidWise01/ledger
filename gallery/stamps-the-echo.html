@@ -19,7 +19,7 @@ function stamp(x,y,ink,flip,t,wind){g.fillStyle="#f2f4f6";g.fillRect(x,y,SW,SH);
  g.fillStyle=ink;g.beginPath();g.moveTo(ix,iy+ih);g.lineTo(ix,iy+80);g.lineTo(ix+50,iy+110);g.lineTo(ix+85,iy+ih);g.fill();g.globalAlpha=.8;g.beginPath();g.moveTo(ix+iw,iy+ih);g.lineTo(ix+iw,iy+65);g.lineTo(ix+iw-60,iy+100);g.lineTo(ix+iw-95,iy+ih);g.fill();g.globalAlpha=1;
  const fx=ix+44,fy=iy+100;g.fillStyle="#222";g.beginPath();g.arc(fx,fy-20,7,0,7);g.fill();g.fillRect(fx-2,fy-14,4,24);
  if(t>=0){const out=t<1,p=out?t:2-t,cx=fx+p*(iw-90),cy=fy-18+wind*p*40*(out?1:1);g.strokeStyle=ink;g.lineWidth=2;for(let k=0;k<3;k++){g.beginPath();g.arc(cx-k*10*(out?1:-1),cy,10+k*8,out?-.6:Math.PI-.6,out?.6:Math.PI+.6);g.stroke()}
-  if(t>=2){g.fillStyle=ink;g.font="13px Georgia";g.textAlign="left";g.fillText("home: off by "+Math.abs(0).toFixed(2),ix+10,iy+20)}}
+  if(t>=2){g.fillStyle=ink;g.font="13px Georgia";g.textAlign="left";g.fillText("home: off by "+Math.abs(wind*p*40).toFixed(2)+" px",ix+10,iy+20)}}
  g.restore();g.fillStyle=ink;g.font="bold 17px Georgia";g.textAlign="left";g.fillText("ECHO VALLEY POST",x+40,y+SH-40);g.font="12px Georgia";g.fillText("NO VALUE",x+SW-90,y+SH-18);g.font="bold 22px Georgia";g.fillText("·",x+24,y+SH-16)}
 function draw(t,wind){g.fillStyle="#dde4ea";g.fillRect(0,0,W,H);g.fillStyle="#3c3a52";g.font="bold 40px Georgia";g.textAlign="center";g.fillText("THE ECHO",W/2,70);
  let k=0;for(let j=0;j<2;j++)for(let i=0;i<2;i++){stamp(X0+i*(SW+GAP),Y0+j*(SH+GAP),inks[k],k===3,t,wind);k++}
