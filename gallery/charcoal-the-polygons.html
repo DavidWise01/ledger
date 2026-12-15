@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>061 · The Polygons</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#1d1c1b;color:#eae6e0;font:16px Georgia,serif}.stage{perspective:1300px;max-width:900px;margin:12px auto}canvas{display:block;width:100%;touch-action:none;box-shadow:0 18px 40px rgba(0,0,0,.6);transition:transform .08s}
+h1{text-align:center;font-size:30px;margin:18px 0 0}.k{text-align:center;color:#b9b2a6;font-size:14px;letter-spacing:2px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.55}.o{font-size:12px;color:#998;border-top:1px dashed #555;padding-top:8px}</style></head><body>
+<h1>The Polygons</h1><div class="k">061 · CHARCOAL SKETCH · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="1100" height="900"></canvas></div>
+<div class="s"><p><b>The story.</b> A geometry teacher had a student who kept asking, "but how close is close enough?" So she drew a circle in
+charcoal and put a hexagon inside it, and shaded the slivers the hexagon missed. Then twelve sides, and the slivers shrank. Then
+twenty-four, then forty-eight. "You never get to the circle this way," she said, "but you know exactly where you're going, so you
+can watch how fast you get there." The student wrote down the shaded area each time. Every doubling cut it by about four.</p>
+<p><b>Generative.</b> Each load draws the circle by hand in a new place and adds the polygons one after another, shading what each
+one still misses and writing down how much. Drag to tilt.</p>
+<p class="o">Ornament, labelled as ornament: the circle is the exact energy (all of it, 1), the polygons are the grid sizes, the
+shaded slivers are the loss. The teacher's slivers shrink about four times per doubling; ours shrank about two times per halving of
+the cell (first order). A metaphor, not data.</p></div>
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=1100,H=900,R=Math.random;
+g.fillStyle='#e6e1d8';g.fillRect(0,0,W,H);for(let i=0;i<40000;i++){g.fillStyle=`rgba(60,55,50,${R()*.05})`;g.fillRect(R()*W,R()*H,1.3,1.3)}
+const cx=520+R()*60,cy=430+R()*40,Rr=300+R()*40,rot=R()*Math.PI;
+function sk(x1,y1,x2,y2,w,a){for(let k=0;k<3;k++){g.strokeStyle=`rgba(30,28,26,${a*(.5+R()*.5)})`;g.lineWidth=w*(.6+R()*.6);g.beginPath();g.moveTo(x1+R()*2-1,y1+R()*2-1);g.lineTo(x2+R()*2-1,y2+R()*2-1);g.stroke()}}
+const jobs=[];for(let k=0;k<360;k++){const a=k/360*6.283,b=(k+1)/360*6.283;jobs.push(()=>sk(cx+Rr*Math.cos(a),cy+Rr*Math.sin(a),cx+Rr*Math.cos(b),cy+Rr*Math.sin(b),4,.8))}
+let row=0;for(const n of[6,12,24,48]){const al=.8-row*.15;for(let k=0;k<n;k++){const a=rot+k/n*6.283,b=rot+(k+1)/n*6.283;jobs.push(()=>{sk(cx+Rr*Math.cos(a),cy+Rr*Math.sin(a),cx+Rr*Math.cos(b),cy+Rr*Math.sin(b),2.4,al);
+  if(n<=12)for(let t=.1;t<.9;t+=.08){const m=a+(b-a)*t;sk(cx+Rr*Math.cos(m),cy+Rr*Math.sin(m),cx+Rr*((1-t)*Math.cos(a)+t*Math.cos(b)),cy+Rr*((1-t)*Math.sin(a)+t*Math.sin(b)),.8,.3)}})}
+ const gap=1-n*Math.sin(2*Math.PI/n)/(2*Math.PI),y=640+row*46+0;jobs.push(()=>{g.fillStyle='rgba(30,28,26,.85)';g.font='italic 26px Georgia';g.fillText(`${n} sides — misses ${(gap*100).toFixed(2)}%`,cx>550?70:W-420,120+row*42)});row++}
+let k=0;(function run(){for(let j=0;j<6&&k<jobs.length;j++,k++)jobs[k]();if(k<jobs.length)requestAnimationFrame(run);else{const s=document.createElement('canvas');s.width=W/4;s.height=H/4;const q=s.getContext('2d');q.filter='blur(4px)';q.drawImage(c,0,0,W/4,H/4);g.globalAlpha=.25;g.drawImage(s,0,0,W,H);g.globalAlpha=1}})();
+let d=null;c.onpointerdown=e=>d=[e.clientX,e.clientY];addEventListener('pointerup',()=>{d=null;c.style.transform=''});
+addEventListener('pointermove',e=>{if(d)c.style.transform=`rotateY(${(e.clientX-d[0])/8}deg) rotateX(${-(e.clientY-d[1])/8}deg)`})})();</script>
+</body></html>
