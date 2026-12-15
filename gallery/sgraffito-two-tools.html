@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>053 · Two Tools</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#1d1714;color:#ecdcc6;font:16px Georgia,serif}.stage{perspective:1300px;max-width:960px;margin:12px auto}canvas{display:block;width:100%;transform-style:preserve-3d;touch-action:none;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+h1{text-align:center;font-size:30px;margin:18px 0 0}.k{text-align:center;color:#e0915a;font-size:14px;letter-spacing:2px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.55}.o{font-size:12px;color:#998;border-top:1px dashed #665;padding-top:8px}</style></head><body>
+<h1>Two Tools</h1><div class="k">053 · SGRAFFITO · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="1200" height="820"></canvas></div>
+<div class="s"><p><b>The story.</b> A potter coated a tile with dark slip over red clay, and cut the same design twice, once on
+each side of a line: the cross-section of a smoke ring, a spiral for each core and a couple of loops of the flow around it. On
+the left she used a blunt wooden tool. The spiral came out with four fat turns, wobbling where the tool skipped. On the right
+she used a steel stylus: nine thin, steady turns in the same space. Same clay, same slip, same amount of tile. The fine tool
+shows far more of the spiral. Neither of them puts back the clay that each cut scraped away; that's gone either way.</p>
+<p><b>Generative.</b> Each load picks new turn counts for the two tools and cuts them live, both at once, until the tile is done.
+Drag to tilt the tile.</p>
+<p class="o">Ornament, labelled as ornament: blunt = the 2nd-order rebuild, fine = the 5th-order one; the clay that stays scraped off is the
+energy neither recovers. A metaphor, not data.</p></div>
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=1200,H=820,R=Math.random;
+const clay=document.createElement('canvas');clay.width=W;clay.height=H;const k=clay.getContext('2d');const gr=k.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#d98c5f');gr.addColorStop(1,'#b8653d');k.fillStyle=gr;k.fillRect(0,0,W,H);
+for(let i=0;i<30000;i++){k.fillStyle=`rgba(${R()<.5?255:90},${R()<.5?200:60},120,${R()*.08})`;k.fillRect(R()*W,R()*H,1.5,1.5)}const pat=g.createPattern(clay,'no-repeat');
+g.fillStyle='#2a2320';g.fillRect(0,0,W,H);for(let i=0;i<20000;i++){g.fillStyle=`rgba(255,255,255,${R()*.03})`;g.fillRect(R()*W,R()*H,1.2,1.2)}
+const T1=3+(R()*2|0),T2=8+(R()*3|0);function path(cx,turns,sense,wob){const pts=[],n=turns*220;for(let k2=0;k2<n;k2++){const t=k2/n,a=sense*t*turns*6.2832,r=170*t+wob*Math.sin(k2*.9);pts.push([cx+r*Math.cos(a),410+r*Math.sin(a)*.85])}return pts}
+const A=path(350,T1,1,2.5),B=path(850,T2,-1,.3);let ia=1,ib=1;
+function cut(pts,i0,i1,w){g.save();g.strokeStyle=pat;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(...pts[i0]);for(let q=i0+1;q<=i1;q++)g.lineTo(...pts[q]);g.stroke();
+ g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1.2;g.beginPath();g.moveTo(pts[i0][0],pts[i0][1]-w/2);for(let q=i0+1;q<=i1;q++)g.lineTo(pts[q][0],pts[q][1]-w/2);g.stroke();g.restore()}
+g.save();g.strokeStyle=pat;g.lineWidth=4;g.beginPath();g.moveTo(600,90);g.lineTo(600,730);g.stroke();g.restore();
+let rx=10,ry=-8,drag=null,t=0;c.onpointerdown=e=>drag=[e.clientX,e.clientY,rx,ry];addEventListener('pointerup',()=>drag=null);addEventListener('pointermove',e=>{if(drag){ry=drag[3]+(e.clientX-drag[0])/7;rx=Math.max(-40,Math.min(40,drag[2]-(e.clientY-drag[1])/7))}});
+(function f(){t++;const sa=Math.max(1,A.length/400|0),sb=Math.max(1,B.length/400|0);if(ia<A.length-1){const j=Math.min(A.length-1,ia+sa);cut(A,ia-1,j,11);ia=j}if(ib<B.length-1){const j=Math.min(B.length-1,ib+sb);cut(B,ib-1,j,3);ib=j}
+ c.style.transform=`rotateX(${rx}deg) rotateY(${ry+(drag?0:4*Math.sin(t/160))}deg)`;requestAnimationFrame(f)})()})();</script></body></html>
