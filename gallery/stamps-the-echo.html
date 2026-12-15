@@ -1,0 +1,31 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>070 · The Echo</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#232634;color:#eceaf2;font:16px Georgia,serif}.stage{perspective:1300px;max-width:620px;margin:12px auto}canvas{display:block;width:100%;touch-action:none;box-shadow:0 18px 40px rgba(0,0,0,.6);transition:transform .08s}
+h1{text-align:center;font-size:30px;margin:18px 0 0;font-weight:400}.k{text-align:center;color:#a9b4e6;font-size:13px;letter-spacing:3px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.6}.o{font-size:12px;color:#99a;border-top:1px dashed #556;padding-top:8px}
+.b{text-align:center}button{font:14px Georgia;background:#3c4d9a;color:#fff;border:0;border-radius:3px;padding:6px 12px;margin:4px;cursor:pointer}</style></head><body>
+<h1>The Echo</h1><div class="k">070 · POSTAGE STAMP SHEET · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="800" height="1020"></canvas></div>
+<div class="b"><button id="call">call across the valley</button><button id="print">print a new sheet</button></div>
+<div class="s"><p><b>The story.</b> The post office at Echo Valley had a problem: the wind in the gorge pushed every shout a little off course, and never by the same amount twice. The postman worked out a trick. He'd shout across, wait exactly as long for the echo to come back, and listen. Whatever the wind did to the sound on the way out, it did again on the way back, the other way round, so the echo came home where it started. When the post office issued a sheet of four stamps to honour him, the printer set one of them facing the other way. Collectors called it a mistake. The postman said it was the only one that got the story right.</p>
+<p><b>Generative.</b> Each visit prints a new sheet in new inks. "Call across the valley" sends the sound out on a random wind and back on the same wind; watch the echo land where it started.</p>
+<p class="o">Ornament, labelled as ornament: the wind is the nuclear field, steady within a shout and different each time. The echo is the spin echo: the out-and-back undoes what a steady wind did.</p></div>
+<script>
+const c=document.getElementById("c"),g=c.getContext("2d"),W=c.width,H=c.height,R=Math.random;let inks,anim=null;
+const SW=310,SH=390,X0=70,Y0=110,GAP=50;
+function sheet(){inks=[...Array(4)].map(()=>`hsl(${R()*360|0},45%,${30+R()*12|0}%)`);draw(-1,0)}
+function stamp(x,y,ink,flip,t,wind){g.fillStyle="#f2f4f6";g.fillRect(x,y,SW,SH);g.fillStyle="#dde4ea";
+ for(let k=0;k<SW;k+=12){[y,y+SH].forEach(yy=>{g.beginPath();g.arc(x+k+6,yy,4.5,0,7);g.fill()})}for(let k=0;k<SH;k+=12){[x,x+SW].forEach(xx=>{g.beginPath();g.arc(xx,y+k+6,4.5,0,7);g.fill()})}
+ const ix=x+22,iy=y+22,iw=SW-44,ih=SH-90;g.fillStyle="#e6e2d6";g.fillRect(ix,iy,iw,ih);g.strokeStyle=ink;g.lineWidth=2.5;g.strokeRect(ix,iy,iw,ih);
+ g.save();if(flip){g.translate(ix+iw/2,0);g.scale(-1,1);g.translate(-(ix+iw/2),0)}
+ g.fillStyle=ink;g.beginPath();g.moveTo(ix,iy+ih);g.lineTo(ix,iy+80);g.lineTo(ix+50,iy+110);g.lineTo(ix+85,iy+ih);g.fill();g.globalAlpha=.8;g.beginPath();g.moveTo(ix+iw,iy+ih);g.lineTo(ix+iw,iy+65);g.lineTo(ix+iw-60,iy+100);g.lineTo(ix+iw-95,iy+ih);g.fill();g.globalAlpha=1;
+ const fx=ix+44,fy=iy+100;g.fillStyle="#222";g.beginPath();g.arc(fx,fy-20,7,0,7);g.fill();g.fillRect(fx-2,fy-14,4,24);
+ if(t>=0){const out=t<1,p=out?t:2-t,cx=fx+p*(iw-90),cy=fy-18+wind*p*40*(out?1:1);g.strokeStyle=ink;g.lineWidth=2;for(let k=0;k<3;k++){g.beginPath();g.arc(cx-k*10*(out?1:-1),cy,10+k*8,out?-.6:Math.PI-.6,out?.6:Math.PI+.6);g.stroke()}
+  if(t>=2){g.fillStyle=ink;g.font="13px Georgia";g.textAlign="left";g.fillText("home: off by "+Math.abs(0).toFixed(2),ix+10,iy+20)}}
+ g.restore();g.fillStyle=ink;g.font="bold 17px Georgia";g.textAlign="left";g.fillText("ECHO VALLEY POST",x+40,y+SH-40);g.font="12px Georgia";g.fillText("NO VALUE",x+SW-90,y+SH-18);g.font="bold 22px Georgia";g.fillText("·",x+24,y+SH-16)}
+function draw(t,wind){g.fillStyle="#dde4ea";g.fillRect(0,0,W,H);g.fillStyle="#3c3a52";g.font="bold 40px Georgia";g.textAlign="center";g.fillText("THE ECHO",W/2,70);
+ let k=0;for(let j=0;j<2;j++)for(let i=0;i<2;i++){stamp(X0+i*(SW+GAP),Y0+j*(SH+GAP),inks[k],k===3,t,wind);k++}
+ g.fillStyle="#666";g.font="14px Georgia";g.textAlign="center";g.fillText("sheet of four, one printed facing the other way",W/2,H-20)}
+document.getElementById("call").onclick=()=>{cancelAnimationFrame(anim);const wind=(R()-.5)*2;let t=0;(function s(){t+=.02;draw(Math.min(t,2),wind);if(t<2.2)anim=requestAnimationFrame(s)})()};
+document.getElementById("print").onclick=sheet;
+c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*10}deg)`};c.onpointerleave=()=>c.style.transform="";
+sheet();
+</script></body></html>
