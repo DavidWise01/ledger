@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>054 · Four Grits</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#22201d;color:#eee6da;font:16px Georgia,serif}.stage{perspective:1300px;max-width:960px;margin:12px auto}canvas{display:block;width:100%;touch-action:none;border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.6);transition:transform .08s}
+h1{text-align:center;font-size:30px;margin:18px 0 0}.k{text-align:center;color:#d9a441;font-size:14px;letter-spacing:2px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.55}.o{font-size:12px;color:#998;border-top:1px dashed #665;padding-top:8px}</style></head><body>
+<h1>Four Grits</h1><div class="k">054 · TERRAZZO · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="1200" height="820"></canvas></div>
+<div class="s"><p><b>The story.</b> A floor setter laid brass strips in the shape of a smoke ring cut in half: two cores, a loop around
+each, a line down the middle. Then he poured the floor in four grits of marble chip. The big chips went down first and left gaps
+between them; the next size filled those gaps, then the next, then the dust. When it came to grinding he did the same in order: the
+coarse stone took off the big humps in a few passes, the medium stone the smaller ones, the fine stone the last scratches. His
+apprentice once tried to flatten a whole floor with the fine stone alone. It worked, eventually, after days, because a fine stone
+only feels bumps its own size, and a big hump just looks flat to it.</p>
+<p><b>Generative.</b> Each load lays a new floor, grit by grit, coarse to fine, while you watch, with a new palette shift and new
+chip shapes. Drag to tilt the slab.</p>
+<p class="o">Ornament, labelled as ornament: the four grits are the four grid levels of this turn's multigrid; the fine stone alone
+is the old one-grid solve (SOR), which needs a number of passes that grows with the floor. A metaphor, not data.</p></div>
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=1200,H=820,R=Math.random;
+const hue=R()*360,pal=[...Array(8)].map((_,i)=>`hsl(${(hue+i*47)%360},${40+R()*40}%,${30+R()*45}%)`);
+g.fillStyle='#d4cec4';g.fillRect(0,0,W,H);for(let i=0;i<40000;i++){g.fillStyle=`rgba(0,0,0,${R()*.05})`;g.fillRect(R()*W,R()*H,1.5,1.5)}
+const grits=[[34,60],[17,260],[8,1200],[3,6000]];let gi=0,k=0;
+function chip(r){const x=R()*W,y=R()*H,n=5+(R()*5|0),a0=R()*6.28;g.beginPath();for(let i=0;i<n;i++){const a=a0+i*6.283/n,q=r*(.55+.45*R());i?g.lineTo(x+q*Math.cos(a),y+q*Math.sin(a)):g.moveTo(x+q*Math.cos(a),y+q*Math.sin(a))}
+ g.closePath();g.fillStyle=pal[R()*8|0];g.fill();g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=.7;g.stroke()}
+function brass(){g.strokeStyle='#d9a441';g.lineWidth=5;for(const cx of[420,780])for(const r of[70,130,190]){g.beginPath();g.ellipse(cx,410,r,r*.9,0,0,6.283);g.stroke()}
+ g.beginPath();g.moveTo(600,60);g.lineTo(600,760);g.stroke();g.lineWidth=7;g.strokeRect(28,28,W-56,H-56)}
+function step(){if(gi<grits.length){const[r,cnt]=grits[gi],per=Math.max(4,cnt/40|0);for(let i=0;i<per&&k<cnt;i++,k++)chip(r);if(k>=cnt){gi++;k=0}brass();requestAnimationFrame(step)}
+ else{const s=g.createLinearGradient(0,H,W,0);s.addColorStop(.35,'rgba(255,255,255,0)');s.addColorStop(.5,'rgba(255,255,255,.22)');s.addColorStop(.65,'rgba(255,255,255,0)');g.fillStyle=s;g.fillRect(0,0,W,H);brass()}}
+step();let d=null;c.onpointerdown=e=>d=[e.clientX,e.clientY];addEventListener('pointerup',()=>{d=null;c.style.transform=''});
+addEventListener('pointermove',e=>{if(d)c.style.transform=`rotateY(${(e.clientX-d[0])/8}deg) rotateX(${-(e.clientY-d[1])/8}deg)`})})();</script>
+</body></html>
