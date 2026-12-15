@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>058 · The Floor Seam</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#1b2440;color:#eef1f6;font:16px Georgia,serif}.stage{perspective:1300px;max-width:960px;margin:12px auto}canvas{display:block;width:100%;touch-action:none;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.6);transition:transform .08s}
+h1{text-align:center;font-size:30px;margin:18px 0 0}.k{text-align:center;color:#9fc0ff;font-size:14px;letter-spacing:2px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.55}.o{font-size:12px;color:#aab;border-top:1px dashed #556;padding-top:8px}</style></head><body>
+<h1>The Floor Seam</h1><div class="k">058 · DELFTWARE TILE · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="1200" height="840"></canvas></div>
+<div class="s"><p><b>The story.</b> A miller on the polder was losing flour, a little every week. He was a careful man: he put a gauge on every
+sail, a scale under every sack, a counter on the hopper. Every gauge read true. Every week the flour was short. He blamed the new
+sails, the ones cut finer than the old, because the shortage started when he hung them. One night he went down with a lantern and
+found it: a thin line of flour on the floor under the millstone, running out through a seam in the boards to the canal. No gauge
+had ever been put there. The new sails just turned faster, so more came through the seam.</p>
+<p><b>Generative.</b> Each load paints a new tile panel in cobalt: the mill, the canal, the sky, and the trail of flour from under the
+floor, brush stroke by brush stroke. Drag to tilt.</p>
+<p class="o">Ornament, labelled as ornament: the gauges are the energy-loss map, the new sails are the exact candidates, and the floor seam
+is the flux-form carrying of η on stretched cells, which the map never measured. A metaphor, not data.</p></div>
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=1200,H=840,R=Math.random,T=400,B='#1f3f8f',Lb='#7f9fd6';
+g.fillStyle='#f1f2ef';g.fillRect(0,0,W,H);for(let i=0;i<20000;i++){g.fillStyle=`rgba(120,120,110,${R()*.04})`;g.fillRect(R()*W,R()*H,1.2,1.2)}
+const jobs=[],st=(pts,w,col)=>jobs.push(()=>{g.strokeStyle=col||B;g.lineWidth=w;g.lineCap='round';g.beginPath();pts.forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.stroke()});
+for(let i=0;i<=3;i++)for(let j=0;j<=2;j++)for(let a=0;a<4;a++){const an=a*Math.PI/2+Math.PI/4;st([[i*T,j*T],[i*T+30*Math.cos(an),j*T+30*Math.sin(an)]],4,Lb)}
+const hy=500+R()*40;st([...Array(61)].map((_,k)=>[k*20,hy+5*Math.sin(k/4+R())]),3.5);for(let k=0;k<8;k++)st([...Array(49)].map((_,m)=>[m*25,hy+34+k*20+3*Math.sin(m/2+k)]),2,Lb);
+const mx=220+R()*500,ang0=R()*6;jobs.push(()=>{g.fillStyle='#b9cbec';g.strokeStyle=B;g.lineWidth=3.5;g.beginPath();g.moveTo(mx-55,hy);g.lineTo(mx-36,hy-210);g.lineTo(mx+36,hy-210);g.lineTo(mx+55,hy);g.closePath();g.fill();g.stroke();g.fillStyle=B;g.beginPath();g.ellipse(mx,hy-212,44,24,0,Math.PI,0);g.fill();g.fillRect(mx-11,hy-48,22,48)});
+for(let a=0;a<4;a++){const an=ang0+a*Math.PI/2,hx=mx,hy2=hy-200,px=-Math.sin(an),py=Math.cos(an);st([[hx,hy2],[hx+185*Math.cos(an),hy2+185*Math.sin(an)]],5);
+ for(let t=.3;t<=1;t+=.1)st([[hx+185*t*Math.cos(an),hy2+185*t*Math.sin(an)],[hx+185*t*Math.cos(an)+22*px,hy2+185*t*Math.sin(an)+22*py]],2)}
+for(let k=0;k<24;k++)jobs.push(()=>{g.fillStyle='#9fb6e0';g.beginPath();g.arc(mx+25+k*10,hy+7+3*Math.sin(k),2.5,0,6.283);g.fill()});
+const fx=mx+260+R()*200;st([[fx,hy-6],[fx,hy-60]],6);jobs.push(()=>{g.fillStyle=B;g.beginPath();g.arc(fx,hy-72,12,0,6.283);g.fill();g.fillStyle='#ffe58a';g.beginPath();g.arc(fx+38,hy-76,10,0,6.283);g.fill();g.strokeStyle=B;g.lineWidth=2;g.stroke()});st([[fx,hy-46],[fx+32,hy-68]],4);
+for(let q=0;q<3;q++){const cx=R()*W,cy=80+R()*180;for(let k=0;k<5;k++)jobs.push(()=>{g.strokeStyle=Lb;g.lineWidth=3;g.beginPath();g.ellipse(cx+k*26-52,cy,32,14,0,Math.PI,0);g.stroke()})}
+let k=0;(function run(){for(let j=0;j<3&&k<jobs.length;j++,k++)jobs[k]();if(k<jobs.length)setTimeout(run,40)})();
+let d=null;c.onpointerdown=e=>d=[e.clientX,e.clientY];addEventListener('pointerup',()=>{d=null;c.style.transform=''});
+addEventListener('pointermove',e=>{if(d)c.style.transform=`rotateY(${(e.clientX-d[0])/8}deg) rotateX(${-(e.clientY-d[1])/8}deg)`})})();</script>
+</body></html>
