@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>051 · The Inlaid Gauge</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#2b2018;color:#ecdcc0;font:16px Georgia,serif}.stage{perspective:1300px;max-width:960px;margin:12px auto}canvas{display:block;width:100%;transform-style:preserve-3d;touch-action:none;box-shadow:0 20px 44px rgba(0,0,0,.55)}
+h1{text-align:center;font-size:30px;margin:18px 0 0}.k{text-align:center;color:#d4a55a;font-size:14px;letter-spacing:2px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.55}.o{font-size:12px;color:#998;border-top:1px dashed #665;padding-top:8px}</style></head><body>
+<h1>The Inlaid Gauge</h1><div class="k">051 · WOOD MARQUETRY · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="1200" height="820"></canvas></div>
+<div class="s"><p><b>The story.</b> A cabinetmaker was asked for a tabletop to sit beside a flow lab. He laid a maple field inside a
+chequered holly-and-wenge border and inlaid the two cores of a ring as nested veneers: padauk on one side, blue-dyed sycamore
+on the other, holly between every band. Along the bottom he set a dark wenge strip with a row of holly dots. Each dot was cut
+the day a new measurement came in, placed by how much of the real ring's strength the small model managed to show. The first
+dot sits at the top. The rest step down. He said a table should tell the truth about the work done on it, even when the truth
+slopes.</p>
+<p><b>Generative.</b> Each load picks a new set of species, re-cuts the grain, and sets the dots from the lab's own published
+toy-to-record ratios. The table tilts in 3D; drag to turn it.</p>
+<p class="o">Ornament, labelled as ornament: the dots follow this turn's measured toy/record ratios (t = 0.30 to 0.80); the rest is decoration.</p></div>
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=1200,H=820,R=Math.random;
+const sp={maple:['#e8c896','#c8955a'],walnut:['#7a5a3c','#4b3422'],padauk:['#be5032','#8c321e'],holly:['#f0e8d8','#dccdb4'],wenge:['#3a3028','#201a14'],blue:['#3c6e96','#234b6e'],cherry:['#b8744a','#8a4f2e'],ebony:['#2a2420','#141110']};
+const pick=a=>a[R()*a.length|0],cA=pick(['padauk','cherry']),cB='blue',fieldS=pick(['maple','maple','walnut']),dark=pick(['wenge','ebony']);
+function grain(x0,y0,w,h,s,ang,clipFn){g.save();g.beginPath();clipFn();g.clip();g.fillStyle=sp[s][0];g.fillRect(x0,y0,w,h);g.translate(x0+w/2,y0+h/2);g.rotate(ang);
+ for(let k=-900;k<900;k+=3+R()*4){g.strokeStyle=sp[s][1];g.globalAlpha=.15+R()*.35;g.lineWidth=.6+R()*1.6;g.beginPath();for(let x=-900;x<=900;x+=30){const y=k+Math.sin(x*.01+k*.05)*6+Math.sin(x*.003)*14;x===-900?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}g.restore();g.globalAlpha=1}
+const rect=(x,y,w,h)=>()=>g.rect(x,y,w,h),ell=(x,y,rx,ry)=>()=>g.ellipse(x,y,rx,ry,0,0,6.2832);
+function knife(f){g.save();g.beginPath();f();g.strokeStyle='rgba(20,12,6,.85)';g.lineWidth=1.6;g.stroke();g.restore()}
+grain(0,0,W,H,'walnut',.05,rect(0,0,W,H));
+for(let x=30;x<W-30;x+=30)for(const y of[30,H-60]){const s=((x/30)|0)%2?'holly':dark;grain(x,y,30,30,s,0,rect(x,y,30,30));knife(rect(x,y,30,30))}
+for(let y=60;y<H-60;y+=30)for(const x of[30,W-60]){const s=((y/30)|0)%2?'holly':dark;grain(x,y,30,30,s,1.57,rect(x,y,30,30));knife(rect(x,y,30,30))}
+grain(85,85,W-170,H-300,fieldS,.12,rect(85,85,W-170,H-300));knife(rect(85,85,W-170,H-300));
+const cx=W/2,cy=85+(H-300)/2;for(const[sx,s]of[[-1,cA],[1,cB]]){const px=cx+sx*175;[[150,'holly'],[128,s],[98,'holly'],[78,s],[52,'holly'],[36,s]].forEach(([r,v],i)=>{grain(px-r,cy-r,2*r,2*r,v,i*.7+R(),ell(px,cy,r,r*.85));knife(ell(px,cy,r,r*.85))})}
+grain(cx-4,85,8,H-300,dark,1.57,rect(cx-4,85,8,H-300));
+grain(85,H-195,W-170,100,dark,0,rect(85,H-195,W-170,100));knife(rect(85,H-195,W-170,100));
+[[.30,1.00],[.35,.96],[.40,.88],[.45,.74],[.50,.58],[.55,.46],[.60,.38],[.65,.31],[.70,.25],[.75,.21],[.80,.18]].forEach(([t,r])=>{const x=110+(t-.28)/.55*(W-240),y=H-110-(r-.18)/.82*65;grain(x-9,y-9,18,18,'holly',R(),ell(x,y,9,9));knife(ell(x,y,9,9))});
+const sh=g.createRadialGradient(W*.35,H*.25,0,W*.35,H*.25,500);sh.addColorStop(0,'rgba(255,245,220,.16)');sh.addColorStop(1,'rgba(255,245,220,0)');g.fillStyle=sh;g.fillRect(0,0,W,H);
+let rx=12,ry=-8,drag=null,t=0;c.onpointerdown=e=>drag=[e.clientX,e.clientY,rx,ry];addEventListener('pointerup',()=>drag=null);addEventListener('pointermove',e=>{if(drag){ry=drag[3]+(e.clientX-drag[0])/7;rx=Math.max(-40,Math.min(40,drag[2]-(e.clientY-drag[1])/7))}});
+(function f(){t++;c.style.transform=`rotateX(${rx}deg) rotateY(${ry+(drag?0:5*Math.sin(t/160))}deg)`;requestAnimationFrame(f)})()})();</script></body></html>
