@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>057 · The Seam</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#0b0f1e;color:#efe6d4;font:16px Georgia,serif}.stage{perspective:1300px;max-width:960px;margin:12px auto}canvas{display:block;width:100%;touch-action:none;border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.7);transition:transform .08s}
+h1{text-align:center;font-size:30px;margin:18px 0 0}.k{text-align:center;color:#e8b84a;font-size:14px;letter-spacing:2px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.55}.o{font-size:12px;color:#99a;border-top:1px dashed #556;padding-top:8px}</style></head><body>
+<h1>The Seam</h1><div class="k">057 · KINTSUGI · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="1200" height="825"></canvas></div>
+<div class="s"><p><b>The story.</b> A tea bowl broke into four pieces. The apprentice mixed new clay to the exact colour and shape of the
+missing edge, fired it, and set it in so perfectly you couldn't see the join. Every winter it cracked again, along the same line.
+The new clay was right in every way you could measure on the bench. It just didn't move the way the old clay did when the bowl
+went from cold to hot. The master pulled it out, kept the old pieces, and joined them with lacquer and a line of gold. It looks like
+a repair. It hasn't cracked since.</p>
+<p><b>Generative.</b> Each load breaks the bowl along new lines and lays the gold in while you watch, seam by seam. Drag to tilt.</p>
+<p class="o">Ornament, labelled as ornament: the perfect new clay is the exact width-aware candidate formulas, right on paper but
+energy-raising on stretched grids; the gold seam is this turn's default, the old candidates joined with the new weights. A
+metaphor, not data.</p></div>
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=1200,H=825,R=Math.random;
+const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#0e1530');bg.addColorStop(1,'#05070f');g.fillStyle=bg;g.fillRect(0,0,W,H);
+for(let i=0;i<14;i++){g.strokeStyle='rgba(60,80,150,.12)';g.lineWidth=30+R()*40;g.beginPath();g.moveTo(-50,R()*H);g.bezierCurveTo(W*.3,R()*H,W*.7,R()*H,W+50,R()*H);g.stroke()}
+const cx=600,ry=330,rw=310+R()*40,rh=85,dp=320,hue=20+R()*20;
+const body=new Path2D();body.moveTo(cx-rw,ry);body.bezierCurveTo(cx-rw*.9,ry+dp*.8,cx-rw*.3,ry+dp,cx,ry+dp);body.bezierCurveTo(cx+rw*.3,ry+dp,cx+rw*.9,ry+dp*.8,cx+rw,ry);body.ellipse(cx,ry,rw,rh,0,0,Math.PI,false);
+const gl=g.createLinearGradient(cx-rw,0,cx+rw,0);gl.addColorStop(0,`hsl(${hue},35%,30%)`);gl.addColorStop(.35,`hsl(${hue},45%,62%)`);gl.addColorStop(1,`hsl(${hue},30%,25%)`);g.fillStyle=gl;g.fill(body);
+g.fillStyle=`hsl(${hue},30%,28%)`;g.beginPath();g.ellipse(cx,ry,rw*.96,rh*.86,0,0,6.283);g.fill();g.strokeStyle=`hsl(${hue},25%,75%)`;g.lineWidth=4;g.beginPath();g.ellipse(cx,ry,rw,rh,0,0,6.283);g.stroke();
+for(let i=0;i<9000;i++){g.fillStyle=`rgba(0,0,0,${R()*.06})`;const x=cx-rw+R()*2*rw,y=ry-rh+R()*(dp+rh);if(g.isPointInPath(body,x,y))g.fillRect(x,y,2,2)}
+const segs=[];function crack(x,y,a,n,w){for(let k=0;k<n;k++){a+=R()-.5;const nx=x+12*Math.cos(a),ny=y+12*Math.sin(a);if(!g.isPointInPath(body,nx,ny))break;segs.push([x,y,nx,ny,w]);x=nx;y=ny;if(R()<.08)crack(x,y,a+(R()<.5?-.8:.8),n/2|0,Math.max(1.5,w-1))}}
+for(let i=0;i<3+(R()*3|0);i++){const t=R()*Math.PI;crack(cx+rw*Math.cos(t)*.98,ry+rh*Math.sin(t)*.98,Math.PI/2+R()*.8-.4,40,4.5)}
+let k=0;(function run(){for(let j=0;j<3&&k<segs.length;j++,k++){const[x,y,nx,ny,w]=segs[k];g.shadowColor='rgba(255,190,60,.8)';g.shadowBlur=10;g.strokeStyle='#f2c450';g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(nx,ny);g.stroke()}g.shadowBlur=0;if(k<segs.length)requestAnimationFrame(run)})();
+let d=null;c.onpointerdown=e=>d=[e.clientX,e.clientY];addEventListener('pointerup',()=>{d=null;c.style.transform=''});
+addEventListener('pointermove',e=>{if(d)c.style.transform=`rotateY(${(e.clientX-d[0])/8}deg) rotateX(${-(e.clientY-d[1])/8}deg)`})})();</script>
+</body></html>
