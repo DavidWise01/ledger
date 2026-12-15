@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>062 · The Narrows</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#2b2226;color:#f3ead8;font:16px Georgia,serif}.stage{perspective:1300px;max-width:700px;margin:12px auto}canvas{display:block;width:100%;touch-action:none;box-shadow:0 18px 40px rgba(0,0,0,.6);transition:transform .08s}
+h1{text-align:center;font-size:30px;margin:18px 0 0}.k{text-align:center;color:#f6c76a;font-size:14px;letter-spacing:2px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.55}.o{font-size:12px;color:#a99;border-top:1px dashed #665;padding-top:8px}</style></head><body>
+<h1>The Narrows</h1><div class="k">062 · GOUACHE TRAVEL POSTER · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="880" height="1200"></canvas></div>
+<div class="s"><p><b>The story.</b> Every map of the canyon showed the river at the bottom of the Narrows a different width. The old
+county map drew it as a fat blue stroke, as wide as its pen. The next map, with a finer pen, drew it thinner. Then thinner again.
+People started saying the river would turn out to be a thread. Then two mapmakers with the two finest pens in the state went down
+separately, and their rivers came back the same width. That was the river, finally, and not the pen. One of them had drawn it with a
+second line running beside it. "A gravel bar," she said. "Or my pen skipped. I'm going back."</p>
+<p><b>Generative.</b> Each load paints the poster in new evening colours, pours the river down the slot, and draws the two maps at the
+bottom with a coarse and a fine pen. Drag to tilt.</p>
+<p class="o">Ornament, labelled as ornament: the pens are the grid sizes, the river is the sheet, the two agreeing maps are the finest
+runs on the two grids (width ≈ 0.011), and the second line is the double layer this turn found. A metaphor, not data.</p></div>
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=880,H=1200,R=Math.random,h=R()*40;
+const sky=[`hsl(${20+h},90%,62%)`,`hsl(${30+h},92%,70%)`,`hsl(${38+h},90%,78%)`,`hsl(${44+h},85%,84%)`];sky.forEach((c_,k)=>{g.fillStyle=c_;g.fillRect(0,120+k*80,W,80)});g.fillStyle=sky[3];g.fillRect(0,440,W,H);
+g.fillStyle=`hsl(${50+h},100%,75%)`;g.beginPath();g.arc(620+R()*80,260,70,0,6.283);g.fill();
+const wl=[`hsl(${10+h},35%,42%)`,`hsl(${10+h},38%,32%)`,`hsl(${8+h},40%,24%)`];wl.forEach((col,k)=>{g.fillStyle=col;const o=k*32;
+ g.beginPath();g.moveTo(0,420+o);g.lineTo(210,380+o);g.lineTo(345,450+o);g.lineTo(400,H);g.lineTo(0,H);g.fill();g.beginPath();g.moveTo(W,400+o);g.lineTo(660,385+o);g.lineTo(510,455+o);g.lineTo(450,H);g.lineTo(W,H);g.fill()});
+g.strokeStyle=`hsl(${8+h},40%,18%)`;g.lineWidth=3;for(let y=500;y<H;y+=44){g.beginPath();g.moveTo(0,y);g.lineTo(376+24*(y-500)/700,y+8);g.stroke();g.beginPath();g.moveTo(W,y-4);g.lineTo(480-24*(y-500)/700,y+6);g.stroke()}
+let yy=480;(function pour(){g.fillStyle='hsl(205,65%,50%)';g.beginPath();const w=4+14*(yy-480)/720;g.moveTo(436-w/2,yy);g.lineTo(436+w/2,yy);g.lineTo(436+w/2+1,yy+12);g.lineTo(436-w/2-1,yy+12);g.fill();
+ g.strokeStyle='hsl(205,70%,75%)';g.lineWidth=1.5;if((yy/12|0)%3==0){g.beginPath();g.moveTo(430,yy);g.lineTo(442,yy+8);g.stroke()}yy+=12;if(yy<H)requestAnimationFrame(pour);else maps()})();
+function maps(){for(const[x,pen,two]of[[60,22,false],[620,9,true]]){g.fillStyle='#eef0ee';g.fillRect(x,940,200,190);g.strokeStyle='#222';g.lineWidth=4;g.strokeRect(x,940,200,190);
+ g.strokeStyle='hsl(205,65%,42%)';g.lineCap='round';g.lineWidth=pen;g.beginPath();g.moveTo(x+100,958);g.lineTo(x+100,1112);g.stroke();if(two){g.beginPath();g.moveTo(x+60,958);g.lineTo(x+60,1112);g.stroke()}}
+ g.fillStyle='#3b2c2c';g.fillRect(0,0,W,118);g.fillStyle=`hsl(${44+h},95%,72%)`;g.font='bold 74px Impact,Arial Black,sans-serif';g.fillText('THE NARROWS',90,86);
+ g.fillStyle='#f4f4f4';g.font='italic 28px Georgia';g.fillText('where two maps agree',290,1180)}
+let d=null;c.onpointerdown=e=>d=[e.clientX,e.clientY];addEventListener('pointerup',()=>{d=null;c.style.transform=''});
+addEventListener('pointermove',e=>{if(d)c.style.transform=`rotateY(${(e.clientX-d[0])/8}deg) rotateX(${-(e.clientY-d[1])/8}deg)`})})();</script>
+</body></html>
