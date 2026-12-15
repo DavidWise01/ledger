@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>067 · The Soft Landing</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#18201d;color:#eef0e6;font:16px Georgia,serif}.stage{perspective:1300px;max-width:620px;margin:12px auto}canvas{display:block;width:100%;touch-action:none;box-shadow:0 18px 40px rgba(0,0,0,.6);transition:transform .08s}
+h1{text-align:center;font-size:30px;margin:18px 0 0;font-weight:400}.k{text-align:center;color:#8fc4a8;font-size:13px;letter-spacing:3px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.6}.o{font-size:12px;color:#9ab;border-top:1px dashed #456;padding-top:8px}
+.b{text-align:center}button{font:14px Georgia;background:#2f5a46;color:#fff;border:0;border-radius:3px;padding:6px 12px;margin:4px;cursor:pointer}</style></head><body>
+<h1>The Soft Landing</h1><div class="k">067 · GUILLOCHÉ ENGRAVING · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="800" height="1090"></canvas></div>
+<div class="b"><button id="soft">land softly</button><button id="hard">land hard</button><button id="lathe">turn a new rosette</button></div>
+<div class="s"><p><b>The story.</b> The engraver at the certificate works had a rose engine, a lathe that wobbles as it turns so the cutter draws loops inside loops, finer than any hand could. His apprentice wanted a heron coming in to land. The first plate went wrong: the heron hit the ground line at full speed, and the engraved lines of the water rippled for a finger's width all around its feet. "You stopped the cutter dead," the old man said. "The plate remembers." On the next plate the apprentice slowed the cutter for the last few lines, easing it to a stop exactly at the ground. The water lay flat. The heron looked as if it had always been standing there.</p>
+<p><b>Generative.</b> Each visit turns a new rosette on the lathe, with different loops and harmonics, and engraves the heron line by line. "Land softly" eases the bird down and the water stays flat; "land hard" stops it dead and the lines ripple.</p>
+<p class="o">Ornament, labelled as ornament: the landing is the ramp. How you stop matters more than how fast you go.</p></div>
+<script>
+const c=document.getElementById("c"),g=c.getContext("2d"),W=c.width,H=c.height,R=Math.random;let ros=null,birdY=0,ripple=0,anim=null;
+const INK="#2e5a46",INK2="#2b3f8a",PAPER="#f0e8d6";
+function newRosette(){ros={k1:5+(R()*8|0),k2:15+(R()*20|0),a1:20+R()*25,a2:6+R()*10,n:24+(R()*16|0)}}
+function frame(){g.fillStyle=PAPER;g.fillRect(0,0,W,H);
+ for(let b=0;b<2;b++){const inset=30+b*24,amp=b?5:9,fr=b?200:130;for(let i=0;i<7;i++){g.beginPath();const N=1600;for(let k=0;k<=N;k++){const t=k/N*4,side=Math.min(3,t|0),f=t-side;const x0=inset,y0=inset,x1=W-inset,y1=H-inset;
+  const p=[[x0+(x1-x0)*f,y0],[x1,y0+(y1-y0)*f],[x1-(x1-x0)*f,y1],[x0,y1-(y1-y0)*f]][side],nr=[[0,1],[-1,0],[0,-1],[1,0]][side],a=amp*Math.sin(2*Math.PI*fr*k/N+i*Math.PI/3.5);k?g.lineTo(p[0]+nr[0]*a,p[1]+nr[1]*a):g.moveTo(p[0]+nr[0]*a,p[1]+nr[1]*a)}g.strokeStyle=b?INK2:INK;g.lineWidth=.7;g.stroke()}}
+ const cx=W/2,cy=230;for(let k=0;k<ros.n;k++){const ph=k*2*Math.PI/ros.n;g.beginPath();for(let i=0;i<=900;i++){const t=i/900*2*Math.PI,r=105+ros.a1*Math.cos(ros.k1*t+ph)+ros.a2*Math.cos(ros.k2*t-ph);const x=cx+r*Math.cos(t),y=cy+r*.6*Math.sin(t);i?g.lineTo(x,y):g.moveTo(x,y)}g.strokeStyle=k%2?INK:INK2;g.lineWidth=.6;g.stroke()}}
+function birdMask(dy){const m=document.createElement("canvas");m.width=W;m.height=H;const b=m.getContext("2d");b.fillStyle="#000";b.translate(0,dy);
+ b.beginPath();b.ellipse(400,680,90,45,-.3,0,7);b.fill();b.beginPath();b.moveTo(380,650);b.lineTo(300,520);b.lineTo(230,470);b.lineTo(250,530);b.lineTo(350,650);b.fill();
+ b.beginPath();b.moveTo(440,650);b.lineTo(470,520);b.lineTo(540,460);b.lineTo(525,530);b.lineTo(465,650);b.fill();b.lineWidth=12;b.beginPath();b.moveTo(460,650);b.lineTo(505,600);b.stroke();b.beginPath();b.arc(512,592,15,0,7);b.fill();
+ b.beginPath();b.moveTo(524,588);b.lineTo(580,578);b.lineTo(526,600);b.fill();b.lineWidth=5;b.beginPath();b.moveTo(380,715);b.lineTo(368,800);b.moveTo(410,715);b.lineTo(412,805);b.stroke();return b.getImageData(0,0,W,H).data}
+function engrave(dy,rip){frame();const cx=W/2,cy=640,rx=230,ry=270,mask=birdMask(dy),ground=812;
+ for(let y=cy-ry;y<=cy+ry;y+=4){const half=rx*Math.sqrt(Math.max(0,1-((y-cy)/ry)**2));let prev=null;
+  for(let x=cx-half;x<=cx+half;x+=2){const inB=mask[((y|0)*W+(x|0))*4+3]>0;const wob=1.2*Math.sin(x*.05+y*.02)+(y>ground-30?rip*Math.exp(-Math.abs(y-ground)/18)*Math.sin(x*.18+y*.5):0);
+   if(prev&&prev[2]===inB){g.strokeStyle=inB?INK2:INK;g.lineWidth=inB?1.6:.7;g.beginPath();g.moveTo(prev[0],prev[1]);g.lineTo(x,y+wob);g.stroke()}prev=[x,y+wob,inB]}}
+ g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,7);g.stroke();g.strokeStyle=INK2;g.beginPath();g.moveTo(cx-170,ground);g.lineTo(cx+170,ground);g.stroke();
+ g.fillStyle=INK2;g.font="bold 34px Georgia";g.textAlign="center";g.fillText("THE SOFT LANDING",W/2,990);g.fillStyle=INK;g.font="15px Georgia";g.fillText("ENGRAVED · MACHINE TURNED · NO VALUE",W/2,1022)}
+function land(soft){cancelAnimationFrame(anim);let t=0;const N=50;ripple=0;(function step(){t++;const x=Math.min(1,t/N);const y=soft?(1-Math.sin(Math.PI*x/2)):(1-x);birdY=-160*y;
+ if(x>=1&&!soft&&ripple===0)ripple=10;engrave(birdY,ripple);ripple*=soft?0:.93;if(t<N+40)anim=requestAnimationFrame(step)})()}
+document.getElementById("soft").onclick=()=>land(true);document.getElementById("hard").onclick=()=>land(false);document.getElementById("lathe").onclick=()=>{newRosette();engrave(birdY,0)};
+c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*10}deg)`};c.onpointerleave=()=>c.style.transform="";
+newRosette();engrave(0,0);
+</script></body></html>
