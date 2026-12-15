@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>059 · The Graft</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#2a2620;color:#f0e8d8;font:16px Georgia,serif}.stage{perspective:1300px;max-width:720px;margin:12px auto}canvas{display:block;width:100%;touch-action:none;border-radius:4px;box-shadow:0 18px 40px rgba(0,0,0,.6);transition:transform .08s}
+h1{text-align:center;font-size:30px;margin:18px 0 0}.k{text-align:center;color:#c9b27a;font-size:14px;letter-spacing:2px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.55}.o{font-size:12px;color:#a99;border-top:1px dashed #665;padding-top:8px}</style></head><body>
+<h1>The Graft</h1><div class="k">059 · VICTORIAN BOTANICAL PLATE · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="900" height="1230"></canvas></div>
+<div class="s"><p><b>The story.</b> A nursery had a flowering vine that bloomed beautifully and died every few years. Its own roots were
+the trouble: in wet ground they rotted, and the plant pulled up water it couldn't hold. A hardy wild vine grew in the same ditch
+and never failed, but its flowers were small and dull. The nurseryman cut the flowering vine at the knee and bound it onto the
+wild vine's root. The root does the drinking now, and it never takes more than it can hold; the flowering stem only has to do the
+flowering. The plate shows the binding at the union. The vine has bloomed every year since.</p>
+<p><b>Generative.</b> Each load grows a new specimen from the root up, inks it, washes it in watercolour, and letters the key.
+Drag to tilt.</p>
+<p class="o">Ornament, labelled as ornament: the hardy rootstock is Arakawa's energy-exact carrying; the flowering scion is the
+limited correction that gives WENO5 its sharpness; the union is this turn's "Arakawa + limited correction". A metaphor, not data.</p></div>
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=900,H=1230,R=Math.random,ink='#3a3630';
+g.fillStyle='#efe3c8';g.fillRect(0,0,W,H);for(let i=0;i<18000;i++){g.fillStyle=`rgba(120,90,50,${R()*.05})`;g.fillRect(R()*W,R()*H,1.5,1.5)}
+g.strokeStyle=ink;g.lineWidth=2;g.strokeRect(40,40,W-80,H-80);g.lineWidth=1;g.strokeRect(50,50,W-100,H-100);
+const sway=R()*30+20,hue=330+R()*60,stem=[...Array(110)].map((_,k)=>{const t=k/109;return[440+sway*Math.sin(t*4+R()*.05)+30*t,1010-800*t]});
+const jobs=[],U=36;const wash=(path,col)=>{g.globalAlpha=.55;g.fillStyle=col;g.fill(path);g.globalAlpha=1};
+for(let k=1;k<stem.length;k++)jobs.push(()=>{const[a,b]=stem[k-1],[x,y]=stem[k];g.strokeStyle=k<U?'#7a5a3a':'#4f8a4f';g.lineWidth=k<U?14:6;g.lineCap='round';g.beginPath();g.moveTo(a,b);g.lineTo(x,y);g.stroke();g.strokeStyle=ink;g.lineWidth=1.2;g.stroke()});
+for(let r=0;r<7;r++)jobs.push(()=>{let[x,y]=stem[0],a=Math.PI/2+(R()-.5)*1.8;g.strokeStyle='#6a5a48';g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);for(let s=0;s<6;s++){a+=(R()-.5)*.6;x+=14*Math.cos(a);y+=14*Math.sin(a);g.lineTo(x,y)}g.stroke()});
+const[ux,uy]=stem[U];jobs.push(()=>{g.strokeStyle=ink;g.lineWidth=2;g.beginPath();g.ellipse(ux,uy,14,8,0,0,6.283);g.stroke();for(let s=0;s<3;s++){g.beginPath();g.moveTo(ux-16,uy-5+s*5);g.lineTo(ux+16,uy-9+s*5);g.stroke()}});
+for(let k=U+6;k<108;k+=8+(R()*3|0)){const[x,y]=stem[k],sg=(k%2?1:-1),an=-Math.PI/2+sg*(1+R()*.3),L=70+R()*25;jobs.push(()=>{const P=new Path2D();P.moveTo(x,y);
+ P.quadraticCurveTo(x+L*.5*Math.cos(an)-L*.35*Math.sin(an),y+L*.5*Math.sin(an)+L*.35*Math.cos(an),x+L*Math.cos(an),y+L*Math.sin(an));P.quadraticCurveTo(x+L*.5*Math.cos(an)+L*.35*Math.sin(an),y+L*.5*Math.sin(an)-L*.35*Math.cos(an),x,y);
+ wash(P,'#6ea36a');g.strokeStyle=ink;g.lineWidth=1;g.stroke(P);g.beginPath();g.moveTo(x,y);g.lineTo(x+L*Math.cos(an),y+L*Math.sin(an));g.stroke()})}
+for(const k of[70,92,108]){const[x,y]=stem[k],fx=x+50,fy=y-15;jobs.push(()=>{for(let a=0;a<5;a++){const an=a*1.2566+.3,P=new Path2D();P.ellipse(fx+20*Math.cos(an),fy+20*Math.sin(an),22,13,an,0,6.283);wash(P,`hsl(${hue},65%,70%)`);g.strokeStyle=ink;g.lineWidth=1;g.stroke(P)}g.fillStyle='#e6b23a';g.beginPath();g.arc(fx,fy,7,0,6.283);g.fill()})}
+jobs.push(()=>{g.fillStyle=ink;g.font='bold 30px Georgia';g.fillText('Pl. LIX',80,110);g.font='italic 20px Georgia';g.fillText('a. rootstock    b. union    c. scion in flower',80,H-80);g.font='italic 22px Georgia';
+ const lab=(t,[x,y])=>g.fillText(t,x-60,y);lab('a',stem[12]);lab('b',stem[U]);lab('c',stem[86])});
+let k=0;(function run(){for(let j=0;j<4&&k<jobs.length;j++,k++)jobs[k]();if(k<jobs.length)setTimeout(run,25)})();
+let d=null;c.onpointerdown=e=>d=[e.clientX,e.clientY];addEventListener('pointerup',()=>{d=null;c.style.transform=''});
+addEventListener('pointermove',e=>{if(d)c.style.transform=`rotateY(${(e.clientX-d[0])/8}deg) rotateX(${-(e.clientY-d[1])/8}deg)`})})();</script>
+</body></html>
