@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>069 · The Pulled Thread</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#2a2220;color:#f3e9dc;font:16px Georgia,serif}.stage{perspective:1300px;max-width:600px;margin:12px auto}canvas{display:block;width:100%;touch-action:none;box-shadow:0 18px 40px rgba(0,0,0,.6);transition:transform .08s}
+h1{text-align:center;font-size:30px;margin:18px 0 0;font-weight:400}.k{text-align:center;color:#d9a48f;font-size:13px;letter-spacing:3px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.6}.o{font-size:12px;color:#ba9;border-top:1px dashed #654;padding-top:8px}
+.b{text-align:center}button{font:14px Georgia;background:#8a3a2e;color:#fff;border:0;border-radius:3px;padding:6px 12px;margin:4px;cursor:pointer}</style></head><body>
+<h1>The Pulled Thread</h1><div class="k">069 · PATCHWORK QUILT · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="720" height="960"></canvas></div>
+<div class="b"><button id="pull">pull a thread</button><button id="sew">sew a new quilt</button></div>
+<div class="s"><p><b>The story.</b> Every block in the quilt had the same red centre, cut from one bolt of cloth, and around it four points in whatever scraps were left that winter. The quilter's rule was that the centres never touch. Each sits inside its own block, and the points and the background keep them apart. Years later her granddaughter found one red thread that had worked loose from a centre, slipped out through a point and stitched itself into the neighbouring block. It wasn't a tear. It was the one way through the rule: a thread that turned sideways at exactly the wrong moment. She didn't cut it. She tied it off where it was, so that anyone could see how it got out.</p>
+<p><b>Generative.</b> Each visit sews a new quilt from new scraps, but the centres are always the same red. "Pull a thread" lets one centre leak into its neighbour.</p>
+<p class="o">Ornament, labelled as ornament: the identical red centres are the room. The rule that they never touch is the symmetry. The thread that turns sideways is spin–orbit.</p></div>
+<script>
+const c=document.getElementById("c"),g=c.getContext("2d"),W=c.width,H=c.height,BS=120,NX=6,NY=8,R=Math.random;let quilt,threads=[];
+function pat(col,kind){const p=document.createElement("canvas");p.width=p.height=20;const x=p.getContext("2d");x.fillStyle=col;x.fillRect(0,0,20,20);x.fillStyle="rgba(255,255,255,.25)";x.strokeStyle="rgba(0,0,0,.2)";
+ if(kind===0)for(let i=0;i<6;i++){x.beginPath();x.arc(R()*20,R()*20,1.3,0,7);x.fill()}else if(kind===1){for(let y=0;y<20;y+=4){x.beginPath();x.moveTo(0,y);x.lineTo(20,y);x.stroke()}}else{x.beginPath();x.arc(10,10,5,0,7);x.stroke()}return g.createPattern(p,"repeat")}
+function sew(){threads=[];const hue=()=>`hsl(${R()*360|0},${35+R()*25|0}%,${38+R()*15|0}%)`;const scraps=[...Array(7)].map(()=>pat(hue(),R()*3|0));const bg=pat("#e8dcc6",2),centre=pat("#a8323a",0);
+ quilt=document.createElement("canvas");quilt.width=W;quilt.height=H;const q=quilt.getContext("2d");
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=i*BS,y=j*BS,cc=BS/3;q.fillStyle=bg;q.fillRect(x,y,BS,BS);const sc=scraps[R()*scraps.length|0];q.fillStyle=sc;
+  [[x+cc,y,x+2*cc,y,x+1.5*cc,y+cc],[x+cc,y+3*cc,x+2*cc,y+3*cc,x+1.5*cc,y+2*cc],[x,y+cc,x,y+2*cc,x+cc,y+1.5*cc],[x+3*cc,y+cc,x+3*cc,y+2*cc,x+2*cc,y+1.5*cc]].forEach(t=>{q.beginPath();q.moveTo(t[0],t[1]);q.lineTo(t[2],t[3]);q.lineTo(t[4],t[5]);q.fill()});
+  q.beginPath();q.moveTo(x+1.5*cc,y+.35*cc);q.lineTo(x+2.65*cc,y+1.5*cc);q.lineTo(x+1.5*cc,y+2.65*cc);q.lineTo(x+.35*cc,y+1.5*cc);q.fill();
+  q.fillStyle=centre;q.fillRect(x+cc,y+cc,cc,cc);
+  q.strokeStyle="rgba(255,255,255,.55)";q.setLineDash([4,4]);q.strokeRect(x+cc,y+cc,cc,cc);q.setLineDash([]);q.strokeStyle="#3a2c26";q.lineWidth=2;q.strokeRect(x,y,BS,BS)}
+ draw()}
+function draw(){g.drawImage(quilt,0,0);const sh=g.createLinearGradient(0,0,W,H);sh.addColorStop(0,"rgba(255,255,255,.08)");sh.addColorStop(.5,"rgba(0,0,0,.06)");sh.addColorStop(1,"rgba(255,255,255,.05)");g.fillStyle=sh;g.fillRect(0,0,W,H);
+ threads.forEach(t=>{g.strokeStyle="#c8202c";g.lineWidth=2.5;g.beginPath();t.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();const e=t[t.length-1];g.fillStyle="#c8202c";g.beginPath();g.arc(e[0],e[1],4,0,7);g.fill()});
+ g.fillStyle="#efe3cf";g.fillRect(W/2-170,H-52,340,40);g.strokeStyle="#3a2c26";g.strokeRect(W/2-170,H-52,340,40);g.fillStyle="#6a1e20";g.font="bold 24px Georgia";g.textAlign="center";g.fillText("THE PULLED THREAD",W/2,H-24)}
+document.getElementById("pull").onclick=()=>{const i=R()*(NX-1)|0,j=R()*NY|0,x=i*BS+BS/2,y=j*BS+BS/2,t=[[x,y]];for(let k=1;k<=24;k++)t.push([x+k*5,y-18*Math.sin(k/4)*(R()*.3+.85)-k]);threads.push(t);draw()};
+document.getElementById("sew").onclick=sew;
+c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*10}deg)`};c.onpointerleave=()=>c.style.transform="";
+sew();
+</script></body></html>
