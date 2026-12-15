@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>052 · Whose Gap?</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#2a2724;color:#ece6d8;font:16px Georgia,serif}.stage{perspective:1400px;max-width:620px;margin:12px auto}canvas{display:block;width:100%;transform-style:preserve-3d;touch-action:none;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+h1{text-align:center;font-size:30px;margin:18px 0 0}.k{text-align:center;color:#d98a6a;font-size:14px;letter-spacing:2px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.55}.o{font-size:12px;color:#998;border-top:1px dashed #665;padding-top:8px}</style></head><body>
+<h1>Whose Gap?</h1><div class="k">052 · LETTERPRESS SPECIMEN · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="1100" height="1500"></canvas></div>
+<div class="s"><p><b>The story.</b> An old printer kept a drawer of specimen sheets: one sheet per typeface, each set with whatever
+numbers mattered that week. This week's came from a lab across the street. They had been blaming a little toy model for
+falling short of their careful answer, and someone had finally asked whether the careful answer could be wrong. They checked it
+against itself on finer and finer grids. It moved one and a half percent at most, and less than a twentieth of a percent at
+the finest. He set the 1.5 in red and in the biggest type he had, because it was the number that answered the question: the gap
+belonged to the toy. He pulled one impression and filed it.</p>
+<p><b>Generative.</b> Each load mixes a new pair of inks and "pulls" the sheet live: the platen comes down, the bite deepens into
+the paper, and the ink lands a little unevenly, as from a hand-fed press. Drag to tilt the sheet.</p>
+<p class="o">Ornament, labelled as ornament: the numbers are this turn's measured record spreads; the press is decoration.</p></div>
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=1100,H=1500,R=Math.random;
+const inks=[['#1f2450','#b3261e'],['#1d3a2e','#a8551a'],['#2b1f3d','#a81e4a']][R()*3|0];
+const L=[['bold 48px Georgia','SPECIMEN · No. 052',120,0],['bold 300px Georgia','±1.5',470,1],['40px Georgia','PERCENT, AT MOST',540,0],['italic 30px Georgia','how far the careful run moves when its own grid is made finer',620,0],
+ ['bold 140px Helvetica, Arial, sans-serif','0.045',820,0],['32px Georgia','percent, finer again, at t = 0.805',880,0],['bold 64px Georgia','WHOSE GAP?',1020,1],['italic 30px Georgia',"not the answer key’s",1075,0],['22px Georgia','set in the house text face · printed by hand · one impression per sheet',1380,0]];
+const paper=document.createElement('canvas');paper.width=W;paper.height=H;const p=paper.getContext('2d');p.fillStyle='#f2eee4';p.fillRect(0,0,W,H);for(let i=0;i<40000;i++){p.fillStyle=`rgba(110,100,80,${R()*.06})`;p.fillRect(R()*W,R()*H,1.2,1.2)}
+let press=0,rx=10,ry=-6,drag=null,t=0;c.onpointerdown=e=>drag=[e.clientX,e.clientY,rx,ry];addEventListener('pointerup',()=>drag=null);addEventListener('pointermove',e=>{if(drag){ry=drag[3]+(e.clientX-drag[0])/7;rx=Math.max(-40,Math.min(40,drag[2]-(e.clientY-drag[1])/7))}});
+const speck=[...Array(3000)].map(()=>[R()*W,R()*H,R()]);
+function draw(){t++;press=Math.min(1,press+.012);g.drawImage(paper,0,0);g.textAlign='center';
+ for(const[f,s,y,red]of L){g.font=f;g.fillStyle=`rgba(0,0,0,${.18*press})`;g.fillText(s,W/2+1.6*press,y+2.2*press);g.fillStyle=`rgba(255,255,255,${.5*press})`;g.fillText(s,W/2-press,y-1.2*press);g.fillStyle=red?inks[1]:inks[0];g.globalAlpha=Math.min(1,press*1.4);g.fillText(s,W/2,y);g.globalAlpha=1}
+ g.fillStyle=inks[1];g.fillRect(140,1140,W-280,4);g.fillRect(140,160,W-280,2);
+ g.globalCompositeOperation='lighter';for(const[x,y,a]of speck){g.fillStyle=`rgba(40,36,30,${a*.35})`;g.fillRect(x,y,1.5,1.5)}g.globalCompositeOperation='source-over';
+ c.style.transform=`rotateX(${rx}deg) rotateY(${ry+(drag?0:4*Math.sin(t/150))}deg)`;requestAnimationFrame(draw)}requestAnimationFrame(draw)})();</script></body></html>
