@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>060 · Balanced!</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#141414;color:#f4f4f4;font:16px Georgia,serif}.stage{perspective:1300px;max-width:960px;margin:12px auto}canvas{display:block;width:100%;touch-action:none;box-shadow:0 18px 40px rgba(0,0,0,.6);transition:transform .08s}
+h1{text-align:center;font-size:30px;margin:18px 0 0}.k{text-align:center;color:#ffd23c;font-size:14px;letter-spacing:2px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.55}.o{font-size:12px;color:#aaa;border-top:1px dashed #555;padding-top:8px}</style></head><body>
+<h1>Balanced!</h1><div class="k">060 · HALFTONE POP ART · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="1200" height="840"></canvas></div>
+<div class="s"><p><b>The story.</b> Two corner shops on the same street sent each other money every day: change, deliveries, the odd loan.
+Each kept its own book. At the end of the month both books were off, by exactly the same amount, one up and one down. They spent
+an evening accusing each other. The bookkeeper they finally called in found no theft at all: one shop wrote each payment down when
+it left the till, the other when it arrived the next morning, so every transfer sat in one book a day before it reached the other.
+Wrote them both on the same day, and the books balanced to the penny.</p>
+<p><b>Generative.</b> Each load paints a new halftone panel in new colours, and the coin keeps flying between the two banks. Drag to tilt.</p>
+<p class="o">Ornament, labelled as ornament: the two piggy banks are the swirl and rolling energies, the coin is the exchange between
+them, and "a day late" is the one-ended time sum that made the two ledgers look off in opposite directions. A metaphor, not data.</p></div>
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=1200,H=840,R=Math.random,h0=R()*360;
+const bg=`hsl(${h0},90%,60%)`,dot=`hsl(${(h0+25)%360},90%,48%)`,c1=`hsl(${(h0+150)%360},80%,70%)`,c2=`hsl(${(h0+230)%360},80%,70%)`;
+const base=document.createElement('canvas');base.width=W;base.height=H;const b=base.getContext('2d');b.fillStyle=bg;b.fillRect(0,0,W,H);b.fillStyle=dot;
+for(let y=8;y<H;y+=18)for(let x=8+(y/18%2)*9;x<W;x+=18){const r=1.5+6*Math.hypot(x-W/2,y-H/2)/720;b.beginPath();b.arc(x,y,r,0,6.283);b.fill()}
+function pig(x,y,col,f){b.lineWidth=7;b.strokeStyle='#000';b.fillStyle=col;b.beginPath();b.ellipse(x,y,150,110,0,0,6.283);b.fill();b.stroke();
+ b.beginPath();b.ellipse(x+f*140,y-8,36,44,0,0,6.283);b.fill();b.stroke();b.fillStyle='#000';for(const d of[-11,11]){b.beginPath();b.arc(x+f*145,y-8+d,6,0,6.283);b.fill()}
+ b.beginPath();b.arc(x+f*72,y-48,9,0,6.283);b.fill();for(const lx of[-90,-32,32,90]){b.fillRect(x+lx-15,y+88,30,64);b.fillStyle=col;b.fillRect(x+lx-9,y+88,18,58);b.fillStyle='#000'}
+ b.fillStyle=col;b.beginPath();b.moveTo(x+f*45,y-95);b.lineTo(x+f*75,y-160);b.lineTo(x+f*96,y-92);b.closePath();b.fill();b.stroke();b.lineWidth=10;b.beginPath();b.moveTo(x-45,y-110);b.lineTo(x+45,y-110);b.stroke()}
+pig(270,560,c1,1);pig(930,560,c2,-1);b.lineWidth=12;b.strokeRect(6,6,W-12,H-12);
+let t=R(),dir=1,d=null;function frame(){g.drawImage(base,0,0);t+=.006*dir;if(t>1||t<0){dir*=-1;t=Math.max(0,Math.min(1,t))}
+ const x=270+(930-270)*t,y=440-380*4*t*(1-t);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=6;g.beginPath();for(let k=0;k<24;k++){const r=k%2?70:130,a=k*Math.PI/12;g.lineTo(x+r*Math.cos(a),y+r*.85*Math.sin(a))}g.closePath();g.fill();g.stroke();
+ g.fillStyle='#ffcf33';g.beginPath();g.arc(x,y,52,0,6.283);g.fill();g.stroke();g.fillStyle='#000';g.font='bold 60px Georgia';g.textAlign='center';g.fillText('$',x,y+20);
+ if(t<.08||t>.92){g.fillStyle='#fff';g.beginPath();g.ellipse(940,130,200,76,0,0,6.283);g.fill();g.stroke();g.fillStyle='#000';g.font='bold 54px Impact,Arial Black,sans-serif';g.fillText('BALANCED!',940,148)}
+ requestAnimationFrame(frame)}frame();
+c.onpointerdown=e=>d=[e.clientX,e.clientY];addEventListener('pointerup',()=>{d=null;c.style.transform=''});
+addEventListener('pointermove',e=>{if(d)c.style.transform=`rotateY(${(e.clientX-d[0])/8}deg) rotateX(${-(e.clientY-d[1])/8}deg)`})})();</script>
+</body></html>
