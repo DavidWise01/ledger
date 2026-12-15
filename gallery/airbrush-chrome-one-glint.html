@@ -1,0 +1,31 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>055 · One Glint</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#1a1330;color:#e8e4f2;font:16px Georgia,serif}.stage{perspective:1300px;max-width:960px;margin:12px auto}canvas{display:block;width:100%;touch-action:none;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.6);transition:transform .08s}
+h1{text-align:center;font-size:30px;margin:18px 0 0}.k{text-align:center;color:#9fd0ff;font-size:14px;letter-spacing:2px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.55}.o{font-size:12px;color:#99a;border-top:1px dashed #556;padding-top:8px}</style></head><body>
+<h1>One Glint</h1><div class="k">055 · AIRBRUSH CHROME · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="720" height="495"></canvas></div>
+<div class="s"><p><b>The story.</b> A sign painter airbrushed a chrome ring for a garage door: sky-blue on top, brown earth underneath,
+and the hard white horizon line where the two meet, the way chrome always shows them. She had a rule for every chrome job: one
+star glint, at the brightest point, and no more. Her apprentice painted a second one, smaller, low on the left. It looked fine. She
+painted it out anyway. "One glint is a reflection. Two is a decoration." The ring was better than last year's. It still has
+one star.</p>
+<p><b>Generative.</b> Each load turns the ring to a new angle and lights it from a new sky, finds the brightest point, and puts the one
+glint there. Drag to tilt.</p>
+<p class="o">Ornament, labelled as ornament: the second glint is the one extra energy step-up this turn's change made; the rule is the
+stop rule; the better ring is the energy kept. A metaphor, not data.</p></div>
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=c.width,H=c.height,R=Math.random;
+const tilt=.2+R()*.35,sk=R()*60-30,Rr=1,rr=.32+R()*.1,img=g.createImageData(W,H),px=img.data;
+const ro=[0,1.15,3.4],sdf=(x,y,z)=>{const q=Math.hypot(x,z)-Rr;return Math.hypot(q,y)-rr};let best=-1,bx=0,by=0;
+for(let j=0;j<H;j++)for(let i=0;i<W;i++){const t0=j/H;let b=90+120*t0+sk,gg=40+60*t0,rd=60+30*(1-t0);
+ let dx=(i-W/2)/(H*.42),dy=(H*.52-j)/(H*.42)-tilt,dz=-1.6;const dl=Math.hypot(dx,dy,dz);dx/=dl;dy/=dl;dz/=dl;let t=0,hit=false;
+ for(let k=0;k<70;k++){const s=sdf(ro[0]+dx*t,ro[1]+dy*t,ro[2]+dz*t);if(s<1e-3){hit=true;break}t+=s*.9;if(t>20)break}
+ if(hit){const x=ro[0]+dx*t,y=ro[1]+dy*t,z=ro[2]+dz*t,e=1e-3;let nx=sdf(x+e,y,z)-sdf(x-e,y,z),ny=sdf(x,y+e,z)-sdf(x,y-e,z),nz=sdf(x,y,z+e)-sdf(x,y,z-e);const nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
+  const dn=dx*nx+dy*ny+dz*nz,ry=dy-2*dn*ny,f=.8+.3*(1-Math.abs(dn))**3,h=120*Math.exp(-(ry/.03)**2);
+  if(ry>0){const a=Math.min(1,ry);b=(255-96*a)*f+h;gg=(200-90*a)*f+h;rd=(150-80*a)*f+h}else{const a=Math.min(1,-ry);b=(40+30*a)*f+h;gg=(70+40*a)*f+h;rd=(110+60*a)*f+h}
+  if(b+gg+rd>best){best=b+gg+rd;bx=i;by=j}}
+ const o=(j*W+i)*4;px[o]=rd;px[o+1]=gg;px[o+2]=b;px[o+3]=255}
+g.putImageData(img,0,0);g.globalCompositeOperation='lighter';
+for(const[w,a]of[[18,.15],[2,.9]]){g.strokeStyle=`rgba(255,255,255,${a})`;g.lineWidth=w;g.beginPath();g.moveTo(bx-90,by);g.lineTo(bx+90,by);g.moveTo(bx,by-66);g.lineTo(bx,by+66);g.stroke()}
+const rg=g.createRadialGradient(bx,by,0,bx,by,22);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(bx-22,by-22,44,44);
+let d=null;c.onpointerdown=e=>d=[e.clientX,e.clientY];addEventListener('pointerup',()=>{d=null;c.style.transform=''});
+addEventListener('pointermove',e=>{if(d)c.style.transform=`rotateY(${(e.clientX-d[0])/8}deg) rotateX(${-(e.clientY-d[1])/8}deg)`})})();</script>
+</body></html>
