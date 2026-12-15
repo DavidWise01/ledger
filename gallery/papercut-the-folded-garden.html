@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>065 · The Folded Garden</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#1d1414;color:#f2e4dc;font:16px Georgia,serif}.stage{perspective:1300px;max-width:620px;margin:12px auto}canvas{display:block;width:100%;touch-action:none;box-shadow:0 18px 40px rgba(0,0,0,.6);transition:transform .08s}
+h1{text-align:center;font-size:30px;margin:18px 0 0;font-weight:400}.k{text-align:center;color:#e07a6a;font-size:13px;letter-spacing:3px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.6}.o{font-size:12px;color:#a99;border-top:1px dashed #644;padding-top:8px}
+.b{text-align:center}button{font:14px Georgia;background:#b83a2e;color:#fff;border:0;border-radius:3px;padding:6px 12px;margin:4px;cursor:pointer}</style></head><body>
+<h1>The Folded Garden</h1><div class="k">065 · SCHERENSCHNITT PAPERCUT · GENERATIVE · CLICK TO CUT</div>
+<div class="stage"><canvas id="c" width="800" height="1090"></canvas></div>
+<div class="b"><button id="u">fold and unfold again</button></div>
+<div class="s"><p><b>The story.</b> The paper-cutter's granddaughter asked why every garden her grandmother cut had the same tree with the same four birds and the lantern at the top. "Because I only cut half," the old woman said. She folded the black paper once and cut one bird, one branch, half a lantern, then opened it. Two birds, two branches, one whole lantern. "The fold makes the other side. And whatever sits right on the fold, I can only cut once, so there is always exactly one of it." The girl tried to cut a third bird on the fold line. It came out with a head on each side. She kept that one.</p>
+<p><b>Generative.</b> Each visit cuts a new half: the branches, leaves and birds land differently. Then the paper unfolds. Click anywhere to cut a hole, and watch it appear in its mirror place.</p>
+<p class="o">Ornament, labelled as ornament: whatever sits on the fold is the singleton. Everything off the fold comes in mirror pairs.</p></div>
+<script>
+const c=document.getElementById("c"),g=c.getContext("2d"),W=c.width,H=c.height,HW=W/2,R=Math.random;let holes=[],half,open=0;
+function cutHalf(){const h=document.createElement("canvas");h.width=HW;h.height=H;const m=h.getContext("2d");m.fillStyle="#141414";m.strokeStyle="#141414";m.lineCap="round";
+ m.fillRect(40,40,HW,H-80);m.globalCompositeOperation="destination-out";m.fillRect(70,70,HW,H-140);for(let y=86;y<H-80;y+=34){m.beginPath();m.arc(55,y,8,0,7);m.fill()}m.globalCompositeOperation="source-over";
+ m.fillRect(HW-24,380+R()*60,24,H-480);
+ const nb=3+(R()*3|0),tips=[];for(let k=0;k<nb;k++){const y=900-k*(420/nb)-R()*30,L=170+R()*130;m.lineWidth=16-k*2;m.beginPath();m.moveTo(HW-20,y);const cx=HW-20-L/2,cy=y-60-R()*40,ex=HW-20-L,ey=y-L/5;m.quadraticCurveTo(cx,cy,ex,ey);m.stroke();tips.push([ex,ey]);
+  for(let a=0;a<5;a++){m.beginPath();m.ellipse(ex-20+a*12,ey-8+(a%2)*14,20,10,a*.6,0,7);m.fill()}}
+ [tips[0],tips[tips.length-1]].forEach(([x,y])=>{const bx=x+30,by=y-40;m.beginPath();m.ellipse(bx,by,30,16,0,0,7);m.fill();m.beginPath();m.arc(bx-27,by-12,12,0,7);m.fill();m.beginPath();m.moveTo(bx+22,by);m.lineTo(bx+58,by-20);m.lineTo(bx+50,by+8);m.fill();m.beginPath();m.moveTo(bx-38,by-14);m.lineTo(bx-56,by-10);m.lineTo(bx-38,by-6);m.fill();
+  m.globalCompositeOperation="destination-out";m.beginPath();m.arc(bx-30,by-14,3,0,7);m.fill();m.globalCompositeOperation="source-over"});
+ const ly=230+R()*60;m.beginPath();m.ellipse(HW,ly,70,96,0,Math.PI/2,3*Math.PI/2);m.fill();m.globalCompositeOperation="destination-out";m.beginPath();m.ellipse(HW,ly,44,70,0,Math.PI/2,3*Math.PI/2);m.fill();m.globalCompositeOperation="source-over";m.beginPath();m.ellipse(HW,ly,18,30,0,Math.PI/2,3*Math.PI/2);m.fill();m.fillRect(HW-30,ly-110,30,16);m.lineWidth=5;m.beginPath();m.moveTo(HW-4,60);m.lineTo(HW-4,ly-104);m.stroke();
+ m.fillRect(70,H-160,HW,70);m.globalCompositeOperation="destination-out";for(let x=100;x<HW;x+=64){m.beginPath();m.arc(x-9,H-130,10,0,7);m.arc(x+9,H-130,10,0,7);m.fill();m.beginPath();m.moveTo(x-19,H-126);m.lineTo(x,H-104);m.lineTo(x+19,H-126);m.fill()}m.globalCompositeOperation="source-over";return h}
+function draw(){g.fillStyle="#a8291f";g.fillRect(0,0,W,H);for(let i=0;i<3000;i++){g.fillStyle=`rgba(0,0,0,${R()*.06})`;g.fillRect(R()*W,R()*H,2,2)}
+ const sh=(x,img,flip,sx)=>{g.save();g.translate(x,0);g.scale(flip*sx,1);g.globalAlpha=.35;g.filter="blur(5px)";g.drawImage(img,8,10);g.globalAlpha=1;g.filter="none";g.drawImage(img,0,0);g.restore()};
+ const cut=document.createElement("canvas");cut.width=HW;cut.height=H;const cc=cut.getContext("2d");cc.drawImage(half,0,0);cc.globalCompositeOperation="destination-out";holes.forEach(([x,y,r])=>{cc.beginPath();cc.arc(x,y,r,0,7);cc.fill()});
+ sh(0,cut,1,1);sh(W,cut,-1,1);
+ if(open<1){g.save();g.fillStyle="#141414";g.translate(HW,0);g.scale(1-open,1);g.drawImage(cut,0,0,HW,H,-HW,0,HW,H);g.restore()}
+ g.strokeStyle="rgba(255,255,255,.12)";g.setLineDash([6,6]);g.beginPath();g.moveTo(HW,0);g.lineTo(HW,H);g.stroke();g.setLineDash([])}
+function unfold(){open=0;(function t(){open=Math.min(1,open+.03);draw();if(open<1)requestAnimationFrame(t)})()}
+c.onclick=e=>{const r=c.getBoundingClientRect();let x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;if(x>HW)x=W-x;holes.push([x,y,10+R()*14]);draw()};
+c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*10}deg)`};c.onpointerleave=()=>c.style.transform="";
+document.getElementById("u").onclick=()=>{half=cutHalf();holes=[];unfold()};
+half=cutHalf();unfold();
+</script></body></html>
