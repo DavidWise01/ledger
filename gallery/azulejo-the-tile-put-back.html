@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>068 · The Tile Put Back</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#0f1a2c;color:#eef2f8;font:16px Georgia,serif}.stage{perspective:1300px;max-width:620px;margin:12px auto}canvas{display:block;width:100%;touch-action:none;box-shadow:0 18px 40px rgba(0,0,0,.6);transition:transform .08s;cursor:pointer}
+h1{text-align:center;font-size:30px;margin:18px 0 0;font-weight:400}.k{text-align:center;color:#8fb0e6;font-size:13px;letter-spacing:3px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.6}.o{font-size:12px;color:#9ab;border-top:1px dashed #456;padding-top:8px}
+.b{text-align:center}button{font:14px Georgia;background:#1f4ea0;color:#fff;border:0;border-radius:3px;padding:6px 12px;margin:4px;cursor:pointer}#msg{text-align:center;color:#bcd;font-size:14px;min-height:20px}</style></head><body>
+<h1>The Tile Put Back</h1><div class="k">068 · AZULEJO · GENERATIVE · CLICK A TILE TO TURN IT</div>
+<div class="stage"><canvas id="c" width="816" height="1122"></canvas></div><div id="msg"></div>
+<div class="b"><button id="new">paint a new panel</button></div>
+<div class="s"><p><b>The story.</b> The harbour master's wall had a tile panel of a fishing boat beside a lighthouse, and for years it was famous for how calm its sea looked. During a repair one tile came off and was put back a quarter-turn wrong. Nobody noticed. Then a schoolboy stood in front of it and asked why the boat's stern went sideways into the water. The restorer came, looked, and agreed. She didn't paint over the mistake or pretend the panel had always been right. She lifted the tile, turned it, and set it back. On the back she wrote the date and the words "put back wrong, turned right". "The sea was never that calm anyway," she said.</p>
+<p><b>Generative.</b> Each visit paints the panel fresh: the boat, the waves and the clouds land differently. Then one tile is set back wrong. Find it and click it to turn it until the picture runs true.</p>
+<p class="o">Ornament, labelled as ornament: the wrong tile is the retracted stamp. It isn't hidden. It's turned right, and the turning is written down.</p></div>
+<script>
+const c=document.getElementById("c"),g=c.getContext("2d"),TS=102,NX=8,NY=11,W=c.width,H=c.height,R=Math.random;let art,rot,bad;
+function paint(){art=document.createElement("canvas");art.width=W;art.height=H;const a=art.getContext("2d");a.fillStyle="#f0f4f6";a.fillRect(0,0,W,H);
+ const B=(al)=>`rgba(28,70,165,${al})`;a.lineCap="round";
+ for(let k=0;k<5;k++){a.strokeStyle=B(.15);a.lineWidth=5;a.beginPath();for(let x=30;x<W-30;x+=6)a.lineTo(x,120+k*30+8*Math.sin(x/50+k));a.stroke()}
+ for(let n=0;n<2+(R()*2|0);n++){const cx=100+R()*(W-200),cy=150+R()*60;a.fillStyle=B(.2);for(let j=0;j<6;j++){a.beginPath();a.arc(cx+j*22-55,cy+8*Math.sin(j),26,0,7);a.fill()}}
+ const sea=520+R()*40;for(let k=0;k<14;k++){a.strokeStyle=B(.5+.02*k);a.lineWidth=3+R()*1.5;a.beginPath();for(let x=16;x<W-16;x+=5)a.lineTo(x,sea+k*28+7*Math.sin(x/30+k*1.3+R()*.2));a.stroke()}
+ const bx=180+R()*200,bw=300;a.fillStyle=B(.85);a.beginPath();a.moveTo(bx,sea-6);a.lineTo(bx+bw,sea-6);a.lineTo(bx+bw-45,sea+55);a.lineTo(bx+45,sea+55);a.fill();
+ a.fillStyle="#f0f4f6";for(let x=bx+60;x<bx+bw-50;x+=30){a.beginPath();a.arc(x,sea+25,7,0,7);a.fill()}
+ const mx=bx+bw/2;a.strokeStyle=B(.95);a.lineWidth=6;a.beginPath();a.moveTo(mx,sea-6);a.lineTo(mx,sea-260);a.stroke();
+ a.fillStyle=B(.4);a.beginPath();a.moveTo(mx+8,sea-250);a.lineTo(mx+8,sea-20);a.lineTo(mx+150,sea-28);a.fill();a.beginPath();a.moveTo(mx-8,sea-235);a.lineTo(mx-8,sea-20);a.lineTo(mx-120,sea-28);a.fill();
+ a.lineWidth=3;a.strokeStyle=B(.9);[[mx+8,sea-250,mx+150,sea-28],[mx-8,sea-235,mx-120,sea-28]].forEach(([x1,y1,x2,y2])=>{a.beginPath();a.moveTo(x1,y1);a.lineTo(x2,y2);a.stroke()});
+ const lx=W-150;a.fillStyle=B(.6);a.beginPath();a.moveTo(lx-45,sea-4);a.lineTo(lx-18,sea-210);a.lineTo(lx+18,sea-210);a.lineTo(lx+45,sea-4);a.fill();a.fillStyle=B(.9);a.fillRect(lx-24,sea-245,48,36);
+ a.strokeStyle=B(.9);a.lineWidth=5;for(let y=0;y<2;y++)[18,H-18].forEach(yy=>{a.beginPath();for(let x=8;x<W-8;x+=3)a.lineTo(x,yy+5*Math.sin(x/7));a.stroke()});[18,W-18].forEach(xx=>{a.beginPath();for(let y=8;y<H-8;y+=3)a.lineTo(xx+5*Math.sin(y/7),y);a.stroke()});
+ a.fillStyle="#f0f4f6";a.fillRect(220,52,376,44);a.fillStyle=B(.95);a.font="bold 30px Georgia";a.textAlign="center";a.fillText("THE TILE PUT BACK",W/2,85);
+ rot=new Array(NX*NY).fill(0);const cand=[];for(let j=4;j<9;j++)for(let i=1;i<7;i++)cand.push(j*NX+i);bad=cand[R()*cand.length|0];rot[bad]=1+(R()*3|0);draw();document.getElementById("msg").textContent="one tile is set back wrong"}
+function draw(){g.fillStyle="#b4bcc2";g.fillRect(0,0,W,H);
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=j*NX+i,x=i*TS,y=j*TS;g.save();g.translate(x+TS/2,y+TS/2);g.rotate(rot[k]*Math.PI/2);g.drawImage(art,x,y,TS,TS,-TS/2+1.5,-TS/2+1.5,TS-3,TS-3);g.restore();
+  const s=g.createRadialGradient(x+25,y+22,2,x+25,y+22,60);s.addColorStop(0,"rgba(255,255,255,.35)");s.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=s;g.fillRect(x+1.5,y+1.5,TS-3,TS-3)}}
+c.onclick=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height,k=(y/TS|0)*NX+(x/TS|0);rot[k]=(rot[k]+1)%4;draw();
+ const wrong=rot.filter(v=>v).length;document.getElementById("msg").textContent=wrong===0?"turned right. (Written on the back: put back wrong, turned right.)":`${wrong} tile${wrong>1?"s":""} not true yet`};
+c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*10}deg)`};c.onpointerleave=()=>c.style.transform="";
+document.getElementById("new").onclick=paint;paint();
+</script></body></html>
