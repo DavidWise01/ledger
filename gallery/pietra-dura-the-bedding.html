@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>056 · The Bedding</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#0c0b0b;color:#ece6dc;font:16px Georgia,serif}.stage{perspective:1300px;max-width:960px;margin:12px auto}canvas{display:block;width:100%;touch-action:none;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.7);transition:transform .08s}
+h1{text-align:center;font-size:30px;margin:18px 0 0}.k{text-align:center;color:#d3a24a;font-size:14px;letter-spacing:2px}.s{max-width:760px;margin:10px auto 40px;padding:0 18px;line-height:1.55}.o{font-size:12px;color:#998;border-top:1px dashed #554;padding-top:8px}</style></head><body>
+<h1>The Bedding</h1><div class="k">056 · PIETRA DURA · GENERATIVE · DRAG TO TILT</div>
+<div class="stage"><canvas id="c" width="1200" height="825"></canvas></div>
+<div class="s"><p><b>The story.</b> A Florentine workshop inlaid a tabletop in black marble: a malachite vine, five flowers in carnelian,
+lapis and jasper, and in the middle one plain white stone. A year later a hairline crack showed up under the white stone, and
+everyone blamed it: it was the newest piece, cut thinner than the rest. The master had it lifted. The stone was sound. The crack
+ran up out of the bedding, the mortar underneath, laid too fast on the day the white stone went in. They re-bedded the table and
+put the same white stone back.</p>
+<p><b>Generative.</b> Each load grows a new vine and sets new flowers, stone by stone, with fresh banding in every petal. The white
+stone and the hairline beneath it are always there. Drag to tilt.</p>
+<p class="o">Ornament, labelled as ornament: the white stone is the sharper face rebuild blamed for v0+35's extra energy step-up; the
+bedding is the old fixed-sweep solver that actually caused it. A metaphor, not data.</p></div>
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=1200,H=825,R=Math.random;
+g.fillStyle='#121112';g.fillRect(0,0,W,H);for(let i=0;i<30;i++){g.strokeStyle=`rgba(200,200,205,${.03+R()*.05})`;g.lineWidth=.6+R();g.beginPath();let x=R()*W,y=R()*H;g.moveTo(x,y);for(let k=0;k<40;k++){x+=R()*30-10;y+=R()*20-10;g.lineTo(x,y)}g.stroke()}
+for(let i=0;i<25000;i++){g.fillStyle=`rgba(255,255,255,${R()*.03})`;g.fillRect(R()*W,R()*H,1.3,1.3)}
+const amp=150+R()*90,ph=R()*6,pts=[...Array(200)].map((_,k)=>{const t=k/199;return[110+980*t,470-amp*Math.sin(t*3+ph*.1)+40*Math.sin(t*9+ph)]});
+const banded=(path,c1,c2,cx,cy)=>{const gr=g.createRadialGradient(cx,cy,0,cx,cy,60);for(let s=0;s<=1;s+=.125)gr.addColorStop(s,(s*8|0)%2?c1:c2);g.fillStyle=gr;g.fill(path)};
+const jobs=[];jobs.push(()=>{g.lineCap='round';for(const[w,col]of[[16,'#2f7d3a'],[10,'#55b866'],[4,'#7fd88a']]){g.strokeStyle=col;g.lineWidth=w;g.beginPath();pts.forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}});
+const pal=[['#c4482f','#e8805a'],['#2a4fa8','#5b86d8'],['#d8a62a','#f2d06a'],['#b84a3a','#e48a70'],['#7a2f68','#b866a0']];
+[.12,.3,.5,.7,.88].forEach((t,f)=>{const[x0,y0]=pts[t*199|0],up=f%2?1:-1,cx=x0+R()*20-10,cy=y0+up*(60+R()*25),p=pal[(f+(R()*5|0))%5],rot=R()*6;
+ jobs.push(()=>{g.strokeStyle='#55b866';g.lineWidth=6;g.beginPath();g.moveTo(x0,y0);g.lineTo(cx,cy);g.stroke()});
+ for(let a=0;a<6;a++)jobs.push(()=>{const ang=rot+a*Math.PI/3,P=new Path2D();P.moveTo(cx,cy);P.quadraticCurveTo(cx+70*Math.cos(ang-.4),cy+70*Math.sin(ang-.4),cx+72*Math.cos(ang),cy+72*Math.sin(ang));P.quadraticCurveTo(cx+70*Math.cos(ang+.4),cy+70*Math.sin(ang+.4),cx,cy);banded(P,p[0],p[1],cx+40*Math.cos(ang),cy+40*Math.sin(ang))});
+ jobs.push(()=>{g.fillStyle='#f0c43a';g.beginPath();g.arc(cx,cy,14,0,6.283);g.fill()})});
+const[wx,wy0]=pts[100];const wy=wy0+120;
+jobs.push(()=>{const P=new Path2D();P.ellipse(wx,wy,52,34,.35,0,6.283);banded(P,'#e7e9ec','#c8ccd4',wx,wy)});
+jobs.push(()=>{g.strokeStyle='rgba(150,150,150,.9)';g.lineWidth=1;g.beginPath();let x=wx+25,y=wy+150;g.moveTo(x,y);for(let k=0;k<12;k++){x+=R()*16-8;y-=8+R()*8;g.lineTo(x,y)}g.stroke()});
+let k=0;(function run(){if(k<jobs.length){jobs[k++]();setTimeout(run,90)}else{const s=g.createLinearGradient(0,0,W,H*.6);s.addColorStop(.3,'rgba(255,255,255,0)');s.addColorStop(.45,'rgba(255,255,255,.08)');s.addColorStop(.6,'rgba(255,255,255,0)');g.fillStyle=s;g.fillRect(0,0,W,H)}})();
+let d=null;c.onpointerdown=e=>d=[e.clientX,e.clientY];addEventListener('pointerup',()=>{d=null;c.style.transform=''});
+addEventListener('pointermove',e=>{if(d)c.style.transform=`rotateY(${(e.clientX-d[0])/8}deg) rotateX(${-(e.clientY-d[1])/8}deg)`})})();</script>
+</body></html>
