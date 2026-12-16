@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Odd Mould · lithophane</title>
+<style>body{margin:0;background:#140e0a;color:#f3e4cc;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}
+h1{font:700 30px Georgia,serif;color:#ffcf8a;margin:.2em 0}canvas{width:100%;display:block}.k{font:12px monospace;color:#b89f80}
+button{font:14px Georgia;background:#ffcf8a;color:#140e0a;border:0;padding:6px 14px;cursor:pointer}
+.eli{border:2px solid #ffcf8a;padding:14px 18px;margin:16px 0;background:#241a12;font-size:18px}.eli b{color:#ffe0aa}.orn{font:11px monospace;color:#b89f80}</style></head><body><main>
+<h1>The Odd Mould</h1><div class="k">lithophane · picture 085 · four porcelain panels cast and backlit in your browser: thickness becomes shade · seed <span id="sd"></span> <button id="again">cast again</button></div>
+<canvas id="cv" width="1400" height="1000"></canvas>
+<section class="eli"><p><b>The story.</b> A potter made lantern panels: thin porcelain that shows a picture only when a candle burns behind it, darker where the clay is thicker. She cast them from four moulds, and when the lantern was lit, one panel never quite matched. The hills were a shade sharper and the windows a hair brighter. Her first guess was that porcelain can only be made so thin, a limit of the clay itself, and she nearly accepted it. Then she held the three other panels side by side. They matched each other almost perfectly. It wasn't the clay. It was one mould, the fancy new one, cut with a finer tool than the rest. From then on she cast every panel from the common mould, and kept the odd one on the shelf, unlit.</p>
+<p><b>How it's made (like you're five):</b> a lithophane is a thin sheet of porcelain carved thick and thin. Hold it to the light and the thin parts glow and the thick parts stay dark, so a picture appears. Here the computer makes a "thickness map" of a village by a river, turns thickness into darkness, and lights it warmly from behind. Three panels use the same map. The second panel uses a slightly sharper copy of it.</p></section>
+<div class="orn">ORNAMENT: all of it. The village, the hills and the candle's flicker are drawn by chance each time. Add #seed to the link to bring one back.</div>
+</main><script>
+"use strict";
+const cv=document.getElementById("cv"),c=cv.getContext("2d"),W=1400,H=1000;
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let R;
+function thick(x,y,P,sharp){ // thickness 0..1 at panel coords x,y in [0,1]
+ let t=.18;const hill=.42+.08*Math.sin(x*6+P[0])+.05*Math.sin(x*13+P[1]);if(y>hill)t+=.35;
+ const hill2=.58+.06*Math.sin(x*9+P[2]);if(y>hill2)t+=.15;
+ if(y>.78&&y<.83+.01*Math.sin(x*40))t-=.12;
+ P[3].forEach(([hx,hw,hh])=>{if(Math.abs(x-hx)<hw&&y>.72-hh&&y<.8){t+=.3;const wx=Math.abs(x-hx);if(wx<hw*.3&&y>.74-hh*.5&&y<.76)t-=.35;if(y<.72-hh+.04&&Math.abs(x-hx)<hw*(1-(.72-y-hh+.04)/0.04+.2))t+=.0}});
+ t+=.022*Math.sin(x*90+y*40)*(sharp?1.4:1)+(sharp?.014:0)*Math.sign(Math.sin(y*80));
+ return Math.max(0,Math.min(1,t))}
+function panel(px,py,pw,ph,P,sharp){const img=c.createImageData(pw,ph),d=img.data;
+ for(let j=0;j<ph;j++)for(let i=0;i<pw;i++){const x=i/pw,y=j/ph,t=thick(x,y,P,sharp),g=Math.exp(-((x-.5)**2*2+(y-.45)**2*1.6)),L=Math.pow(1-t,1.6)*(.55+.45*g),k=4*(j*pw+i);
+  d[k]=Math.min(255,255*L*1.05+18);d[k+1]=Math.min(255,215*L+10);d[k+2]=Math.min(255,150*L+4);d[k+3]=255}
+ c.putImageData(img,px,py);c.strokeStyle="#3a2414";c.lineWidth=14;c.strokeRect(px-7,py-7,pw+14,ph+14);c.strokeStyle="#6b4527";c.lineWidth=3;c.strokeRect(px-12,py-12,pw+24,ph+24)}
+function draw(seed){R=rng(seed);document.getElementById("sd").textContent=seed;
+ const g=c.createRadialGradient(W/2,H/2,50,W/2,H/2,800);g.addColorStop(0,"#3a2616");g.addColorStop(1,"#0e0906");c.fillStyle=g;c.fillRect(0,0,W,H);
+ const houses=[];for(let i=0;i<7;i++)houses.push([.1+i*.13+(R()-.5)*.04,.035+R()*.02,.06+R()*.06]);
+ const P=[R()*6,R()*6,R()*6,houses];const pw=270,ph=520,gap=50,x0=(W-4*pw-3*gap)/2,y0=200;
+ for(let k=0;k<4;k++)panel(x0+k*(pw+gap),y0,pw,ph,P,k===1);
+ c.fillStyle="#ffcf8a";c.font="bold 36px Georgia";c.fillText("THE ODD MOULD",x0,120);c.fillStyle="#b89f80";c.font="italic 20px Georgia";c.fillText("four panels, one candle, one mould that didn't match",x0+330,120);
+ c.font="italic 18px Georgia";["common mould","the new mould","common mould","common mould"].forEach((t,k)=>{c.fillStyle=k===1?"#ff9a6a":"#d8c3a2";c.fillText(t,x0+k*(pw+gap)+60,y0+ph+50)});
+ c.strokeStyle="#ff9a6a";c.lineWidth=2;c.setLineDash([6,6]);c.strokeRect(x0+pw+gap-22,y0-22,pw+44,ph+44);c.setLineDash([]);
+ c.fillStyle="#b89f80";c.font="italic 17px Georgia";c.fillText("the three common panels match each other; the odd one is a shade sharper",x0,y0+ph+100)}
+function seed0(){const h=parseInt(location.hash.slice(1));return isNaN(h)?(Math.random()*1e9|0):h}
+draw(seed0());document.getElementById("again").onclick=()=>draw(Math.random()*1e9|0);
+</script></body></html>
