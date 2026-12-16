@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Under Two Bridges · maki-e lacquer</title>
+<style>body{margin:0;background:#0b0606;color:#f2dfb0;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}
+h1{font:700 30px Georgia,serif;color:#f3cf6e;margin:.2em 0}canvas{width:100%;display:block}.k{font:12px monospace;color:#b89a6a}
+button{font:14px Georgia;background:#b3231a;color:#f6e3b4;border:0;padding:6px 14px;cursor:pointer}
+.eli{border:2px solid #b3231a;padding:14px 18px;margin:16px 0;background:#160b0a;font-size:18px}.eli b{color:#f3cf6e}.orn{font:11px monospace;color:#b89a6a}</style></head><body><main>
+<h1>Under Two Bridges</h1><div class="k">maki-e lacquer · picture 077 · sprinkled fresh in your browser each time, flake by flake · seed <span id="sd"></span> <button id="again">lacquer another box lid</button></div>
+<canvas id="cv" width="1400" height="1000"></canvas>
+<section class="eli"><p><b>The story.</b> A boy fishing on a stream counted the fish that jumped. "Every time I shorten my line," he said, "the splashes come faster, but only half as fast as I expected." His grandmother laughed. "That's because the carp doesn't jump over one bridge. It jumps before the first and lands after the second. It's in the air for two bridges' worth of stream, so anything you change about the stream, it feels twice." He shortened only the stretch under the first bridge, and the splashes slowed to exactly the pace he'd first guessed. He changed only the water beyond both bridges, and the carp didn't notice at all.</p>
+<p><b>How it's made (like you're five):</b> maki-e is lacquer, a glossy black coating painted on wood, with pictures made by sprinkling gold powder onto wet lacquer so the powder sticks only where the picture is. Here the computer sprinkles thousands of tiny gold flakes into the shapes of the stream, the bridges, the moon and the leaping carp, and paints the red parts as red lacquer.</p></section>
+<div class="orn">ORNAMENT: all of it. Every flake's place, size and shine is chosen by chance each time. Add #seed to the link to bring one back.</div>
+</main><script>
+"use strict";
+const cv=document.getElementById("cv"),c=cv.getContext("2d"),W=1400,H=1000;
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let job=0;
+function draw(seed){const my=++job,R=rng(seed),U=(a,b)=>a+(b-a)*R();document.getElementById("sd").textContent=seed;location.hash=seed;
+ const g=c.createRadialGradient(620,380,80,700,500,900);g.addColorStop(0,"#120d0d");g.addColorStop(1,"#040202");c.fillStyle=g;c.fillRect(0,0,W,H);c.strokeStyle="#731210";c.lineWidth=14;c.strokeRect(24,24,W-48,H-48);
+ const flakes=[],inS=(x,y)=>y>600+30*Math.sin(x/160)&&y<760+30*Math.sin(x/160+1);
+ for(let i=0;i<5200;i++){const x=U(0,W),y=U(560,800);if(inS(x,y))flakes.push([x,y,U(.4,1.2),U(.15,.55)])}
+ for(const bx of[470,930])for(let i=0;i<3000;i++){const a=U(Math.PI,2*Math.PI),r=U(128,150);flakes.push([bx+r*Math.cos(a),720+r*Math.sin(a),U(.6,1.6),U(.6,1)])}
+ const cp=t=>[300+900*t,660-470*Math.sin(Math.PI*t)];for(let i=0;i<120;i++){const[x,y]=cp(i/119);for(let k=0,n=6+14*Math.sin(Math.PI*i/119);k<n;k++)flakes.push([x+U(-6,6),y+U(-6,6),U(.4,1.3),U(.3,.8)])}
+ for(let i=0;i<6000;i++){const a=U(0,6.283),r=80*Math.sqrt(R());flakes.push([1130+r*Math.cos(a),200+r*Math.sin(a),U(.5,1.3),U(.5,1)])}
+ for(let i=0;i<220;i++)flakes.push([U(40,W-40),U(40,560),U(.8,2.4),U(.15,.5)]);
+ const lines=()=>{for(let k=0;k<9;k++){c.beginPath();for(let x=0;x<=W;x+=8){const y=620+k*16+30*Math.sin(x/160+k*.12)+4*Math.sin(x/23+k);x?c.lineTo(x,y):c.moveTo(x,y)}c.strokeStyle="rgba(250,209,102,.35)";c.lineWidth=1.2;c.stroke()}
+  for(const bx of[470,930]){c.beginPath();c.arc(bx,720,150,Math.PI,2*Math.PI);c.strokeStyle="rgba(250,214,115,.95)";c.lineWidth=3;c.stroke();for(let k=0;k<7;k++){const px=bx-130+k*43.3,py=720-Math.sqrt(Math.max(0,150**2-(px-bx)**2));c.beginPath();c.moveTo(px,py);c.lineTo(px,py-36);c.lineWidth=2.2;c.stroke();c.fillStyle="#bf1f14";c.beginPath();c.arc(px,py-38,4,0,7);c.fill()}}
+  for(const sx of[300,1200])for(const r of[14,26,40]){c.beginPath();c.ellipse(sx,660,r,r*.35,0,0,7);c.strokeStyle="rgba(250,214,115,.6)";c.lineWidth=1.6;c.stroke()}
+  const[fx,fy]=cp(.62),[gx,gy]=cp(.63);c.save();c.translate(fx,fy);c.rotate(Math.atan2(gy-fy,gx-fx));c.scale(1.7,1.7);
+  c.fillStyle="#bf1f14";c.beginPath();c.moveTo(-68,0);c.lineTo(-100,-26);c.lineTo(-92,0);c.lineTo(-100,26);c.fill();c.beginPath();c.moveTo(-10,-26);c.bezierCurveTo(0,-52,20,-48,24,-24);c.fill();c.beginPath();c.moveTo(10,24);c.bezierCurveTo(14,40,26,40,30,22);c.fill();
+  c.beginPath();c.moveTo(-70,0);c.bezierCurveTo(-40,-34,40,-30,70,0);c.bezierCurveTo(40,30,-40,34,-70,0);c.fillStyle="rgba(214,170,70,.85)";c.fill();c.strokeStyle="#fbdc80";c.lineWidth=2.4;c.stroke();
+  for(let k=0;k<5;k++)for(const j of[-1,0,1]){c.beginPath();c.arc(-30+k*16,j*11,7,-Math.PI/2,Math.PI/2);c.strokeStyle="rgba(128,84,20,.8)";c.lineWidth=1.2;c.stroke()}c.fillStyle="#0d0707";c.beginPath();c.arc(50,-6,4.5,0,7);c.fill();c.restore();
+  c.fillStyle="#bf1f14";c.fillRect(1250,860,70,70);c.fillStyle="rgba(13,5,5,.9)";c.font="bold 12px Georgia";c.fillText("TWO",1256,893);c.fillText("BRIDGES",1256,913)};
+ let n=0;(function step(){if(my!==job)return;for(let q=0;q<900&&n<flakes.length;q++,n++){const[x,y,r,a]=flakes[n],t=U(.75,1);c.fillStyle=`rgba(${242*t|0},${194*t|0},${82*t|0},${a})`;c.beginPath();c.arc(x,y,r,0,7);c.fill()}if(n<flakes.length)requestAnimationFrame(step);else lines()})()}
+const h=parseInt(location.hash.slice(1));draw(Number.isFinite(h)?h:crypto.getRandomValues(new Uint32Array(1))[0]);
+document.getElementById("again").onclick=()=>draw(crypto.getRandomValues(new Uint32Array(1))[0]);
+</script></body></html>
