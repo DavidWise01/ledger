@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Just Right · tangram</title>
+<style>body{margin:0;background:#efe8d8;color:#2b2218;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}
+h1{font:700 30px Georgia,serif;margin:.2em 0}canvas{width:100%;display:block;background:#f2ebd9}.k{font:12px monospace;color:#7a6a55}
+button{font:14px Georgia;background:#2b2218;color:#f2ebd9;border:0;padding:6px 14px;cursor:pointer}
+.eli{border:2px solid #2b2218;padding:14px 18px;margin:16px 0;background:#f7f1e3;font-size:18px}.eli b{color:#a8321f}.orn{font:11px monospace;color:#7a6a55}</style></head><body><main>
+<h1>Just Right</h1><div class="k">tangram · picture 078 · seven pieces placed one at a time, then the swing moves · seed <span id="sd"></span> <button id="again">new colours, new swing</button></div>
+<canvas id="cv" width="1400" height="1000"></canvas>
+<section class="eli"><p><b>The story.</b> A girl on a swing wanted to go higher, so she pumped her legs as fast as she could. The swing jerked and wobbled and threw her sideways. Then she tried pumping very slowly, and the swing hardly moved at all. So she counted. Too fast was three, too slow was eighteen. At <b>nine</b>, every push landed at just the right moment: the swing went high and smooth, and the wobble was almost gone. Her grandfather cut seven pieces from one square of card and arranged them into a girl on a swing, so she'd remember that the best answer is often in the middle, and that you find it by counting, not by guessing.</p>
+<p><b>How it's made (like you're five):</b> a tangram is one square cut into seven pieces: two big triangles, one middle triangle, two small triangles, a square and a slanted parallelogram. You can only slide and turn the pieces, never stretch them, and you make pictures by arranging all seven. In the corner the same seven are put back into their square, so you can see nothing was added or lost. The beam and ropes are drawn extra; they aren't pieces.</p></section>
+<div class="orn">ORNAMENT: the colours and the swing's angle are chosen by chance each time, and the swing's motion is decoration. The seven pieces' shapes are exact: their areas add up to the square's.</div>
+</main><script>
+"use strict";
+const cv=document.getElementById("cv"),c=cv.getContext("2d"),W=1400,H=1000;
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const SEVEN={PA:[[3,1],[4,0],[4,2],[3,3]],L1:[[0,0],[4,0],[2,2]],SQ:[[2,2],[3,3],[2,4],[1,3]],S1:[[2,2],[3,1],[3,3]],S2:[[0,4],[1,3],[2,4]],L2:[[0,0],[2,2],[0,4]],M:[[4,2],[4,4],[2,4]]};
+const area=p=>Math.abs(p.reduce((a,q,i)=>a+q[0]*p[(i+1)%p.length][1]-p[(i+1)%p.length][0]*q[1],0))/2;
+console.assert(Math.abs(Object.values(SEVEN).reduce((a,p)=>a+area(p),0)-16)<1e-9,"seven pieces must tile the 4×4 square");
+const POSE=[["PA",45,.2,.45],["L1",0,0,-1.7],["SQ",0,0,-3.55],["S1",135,-1.85,-2.45],["S2",-45,1.85,-2.45],["L2",-45,1.9,1.25],["M",0,3.4,2.6]];
+let job=0;
+function draw(seed){const my=++job,R=rng(seed);document.getElementById("sd").textContent=seed;location.hash=seed;
+ const base=["#d1453a","#f2a32a","#33809a","#5c9a55","#8c4c8c","#263e6e","#e27272"];for(let i=base.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[base[i],base[j]]=[base[j],base[i]]}
+ const amp=.2+R()*.1,t0=performance.now();let shown=0;
+ const poly=(pts,col)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fillStyle=col;c.fill();c.strokeStyle="rgba(38,30,24,.8)";c.lineWidth=2;c.stroke()};
+ (function frame(now){if(my!==job)return;const t=(now-t0)/1000,sw=amp*Math.sin(t*1.3),px=640,py=90,U=52,L=560,sx=px+L*Math.sin(sw),sy=py+L*Math.cos(sw);
+  c.fillStyle="#f2ebd9";c.fillRect(0,0,W,H);c.fillStyle="#593f26";c.fillRect(300,83,700,14);
+  for(const u of[-1.55,1.85]){c.beginPath();c.moveTo(px+U*u,py);c.lineTo(sx+U*u,sy+U*.15);c.strokeStyle="rgba(77,56,38,.9)";c.lineWidth=3;c.stroke()}
+  shown=Math.min(7,Math.floor(t/.35)+1);
+  POSE.slice(0,shown).forEach(([k,deg,u,v],i)=>{const pts=SEVEN[k],cx=pts.reduce((a,p)=>a+p[0],0)/pts.length,cy=pts.reduce((a,p)=>a+p[1],0)/pts.length,a=deg*Math.PI/180;
+   poly(pts.map(([x,y])=>{const X=(x-cx)*Math.cos(a)-(y-cy)*Math.sin(a)+u,Y=(x-cx)*Math.sin(a)+(y-cy)*Math.cos(a)+v;return[sx+U*X,sy+U*Y]}),base[i])});
+  POSE.forEach(([k],i)=>poly(SEVEN[k].map(([x,y])=>[1130+40*x,700+40*y]),base[i]));
+  c.fillStyle="#3d3226";c.font="italic 18px Georgia";c.fillText("the same seven, solved",1110,890);c.font="bold 44px Georgia";c.fillStyle="#33291e";c.fillText("JUST RIGHT",110,900);
+  c.font="italic 20px Georgia";c.fillText("not too fast, not too slow: nine",112,935);requestAnimationFrame(frame)})(performance.now())}
+const h=parseInt(location.hash.slice(1));draw(Number.isFinite(h)?h:crypto.getRandomValues(new Uint32Array(1))[0]);
+document.getElementById("again").onclick=()=>draw(crypto.getRandomValues(new Uint32Array(1))[0]);
+</script></body></html>
