@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two Summits · encaustic</title>
+<style>body{margin:0;background:#2a1d16;color:#f3e3c6;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}
+h1{font:700 30px Georgia,serif;color:#f2c98a;margin:.2em 0}canvas{width:100%;display:block}.k{font:12px monospace;color:#b89f80}
+button{font:14px Georgia;background:#f2c98a;color:#2a1d16;border:0;padding:6px 14px;cursor:pointer}
+.eli{border:2px solid #f2c98a;padding:14px 18px;margin:16px 0;background:#3a2a20;font-size:18px}.eli b{color:#ffd99a}.orn{font:11px monospace;color:#b89f80}</style></head><body><main>
+<h1>Two Summits</h1><div class="k">encaustic · picture 080 · wax laid in your browser one layer at a time, each layer fused before the next · seed <span id="sd"></span> <button id="again">melt and paint again</button></div>
+<canvas id="cv" width="1400" height="1000"></canvas>
+<section class="eli"><p><b>The story.</b> Two climbers reached a fork with two peaks. The left one was higher, but the lake beneath it was choppy and the wind on top was rough. The right one was lower, and its lake lay flat as glass. They argued all evening about which was "the best summit" until one of them pointed out they'd never said what "best" meant. That night they wrote it down: <b>best means highest</b>. In the morning they climbed the left one, and they noted the wind in their logbook instead of pretending it wasn't there. A painter who heard the story melted wax and painted both peaks, scratching the wind into the high one and still lines into the calm water.</p>
+<p><b>How it's made (like you're five):</b> encaustic painting uses melted beeswax mixed with colour. You brush on thin, see-through layers one at a time and warm each one so it melts into the layer below, which gives that soft, glowing look. Then you can scratch lines into the wax to show the colour underneath. Here the computer lays the sky, then the hills, then the water, then the sun, softening each layer before the next, and finally scratches the wind and the water lines.</p></section>
+<div class="orn">ORNAMENT: all of it. Every stroke's place, colour and see-through-ness is chosen by chance each time. Add #seed to the link to bring one back.</div>
+</main><script>
+"use strict";
+const cv=document.getElementById("cv"),c=cv.getContext("2d"),W=1400,H=1000;
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let job=0;
+function draw(seed){const my=++job,R=rng(seed),U=(a,b)=>a+(b-a)*R(),pick=a=>a[Math.floor(R()*a.length)];document.getElementById("sd").textContent=seed;location.hash=seed;
+ c.filter="none";c.fillStyle="rgb(236,214,170)";c.fillRect(0,0,W,H);
+ const L=document.createElement("canvas");L.width=W;L.height=H;const l=L.getContext("2d");l.lineCap="round";
+ const fuse=(px,paint)=>{l.clearRect(0,0,W,H);paint();c.filter=`blur(${px}px)`;c.drawImage(L,0,0);c.filter="none"};
+ const sky=["250,199,115","245,153,89","217,115,102","252,224,153"],hc=[["115,64,77","140,77,82","97,51,71"],["77,97,115","89,115,128","64,82,102"]];
+ const layers=[
+  ()=>fuse(6,()=>{for(let i=0;i<900;i++){const x=U(-100,W),y=U(-20,520),Ln=U(60,260),a=R()*.24-.12;l.beginPath();l.moveTo(x,y);l.bezierCurveTo(x+Ln*.3,y+U(-10,10),x+Ln*.7,y+Ln*.7*a+U(-10,10),x+Ln,y+Ln*a);l.strokeStyle=`rgba(${pick(sky)},${U(.08,.22)})`;l.lineWidth=U(18,60);l.stroke()}}),
+  ()=>fuse(3,()=>{[[430,200,380,hc[0]],[1000,330,340,hc[1]]].forEach(([cx,top,w,cols])=>{l.beginPath();l.moveTo(cx-w,640);for(let k=0;k<=80;k++){const x=cx-w+2*w*k/80;l.lineTo(x,top+Math.pow(Math.abs(x-cx)/w,1.6)*(600-top))}l.lineTo(cx+w,640);l.fillStyle=`rgba(${cols[0]},.55)`;l.fill();
+   for(let i=0;i<1400;i++){const x=U(cx-w,cx+w),yt=top+Math.pow(Math.abs(x-cx)/w,1.6)*(600-top),y=U(yt,640);l.beginPath();l.moveTo(x,y);l.lineTo(x+U(-40,40),y+U(-6,6));l.strokeStyle=`rgba(${pick(cols)},${U(.12,.3)})`;l.lineWidth=U(8,26);l.stroke()}})}),
+  ()=>fuse(2,()=>{for(let i=0;i<700;i++){const x=U(0,W),y=U(640,H),ch=x<700?1:.15;l.beginPath();l.moveTo(x,y);l.lineTo(x+U(30,120),y+U(-8,8)*ch);l.strokeStyle=`rgba(${pick(["64,89,115","89,128,140","153,179,179","230,191,140"])},${U(.1,.25)})`;l.lineWidth=U(4,14)*(x<700?1.6:.7);l.stroke()}}),
+  ()=>fuse(8,()=>{for(let k=0;k<30;k++){l.beginPath();l.arc(1150,170,70-k*2,0,7);l.fillStyle="rgba(255,242,191,.06)";l.fill()}}),
+  ()=>{c.strokeStyle="rgba(247,230,191,.6)";c.lineWidth=1.6;for(let i=0,n=10+Math.floor(R()*7);i<n;i++){const x=U(250,620),y=U(150,330);c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+40,y-8,x+90,y+6,x+140,y-2);c.stroke()}
+   c.lineWidth=1.2;c.strokeStyle="rgba(247,230,191,.45)";for(let k=0;k<6;k++){const y=700+k*38;c.beginPath();c.moveTo(760,y);c.lineTo(1360,y+U(-1,1));c.stroke()}
+   for(let k=0;k<9;k++){const y=690+k*32;c.beginPath();for(let x=30;x<=680;x+=8)x===30?c.moveTo(x,y):c.lineTo(x,y+6*Math.sin(x/18+k));c.stroke()}
+   c.fillStyle="rgba(247,230,191,.85)";c.font="italic 20px Georgia";c.fillText("higher",300,975);c.fillText("calmer",960,975)}];
+ let n=0;(function next(){if(my!==job||n>=layers.length)return;layers[n++]();setTimeout(next,500)})()}
+const h=parseInt(location.hash.slice(1));draw(Number.isFinite(h)?h:crypto.getRandomValues(new Uint32Array(1))[0]);
+document.getElementById("again").onclick=()=>draw(crypto.getRandomValues(new Uint32Array(1))[0]);
+</script></body></html>
