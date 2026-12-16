@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Coarse Loom · bead loom</title>
+<style>body{margin:0;background:#2b1d14;color:#f2e6d2;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}
+h1{font:700 30px Georgia,serif;color:#ffd38a;margin:.2em 0}canvas{width:100%;display:block}.k{font:12px monospace;color:#c0a888}
+button{font:14px Georgia;background:#ffd38a;color:#2b1d14;border:0;padding:6px 14px;cursor:pointer}
+.eli{border:2px solid #ffd38a;padding:14px 18px;margin:16px 0;background:#3a291c;font-size:18px}.eli b{color:#ffe2a8}.orn{font:11px monospace;color:#c0a888}</style></head><body><main>
+<h1>The Coarse Loom</h1><div class="k">bead loom · picture 084 · every bead strung in your browser: its colour read off the same smooth wave, sampled at the loom's own count · seed <span id="sd"></span> <button id="again">restring</button></div>
+<canvas id="cv" width="1400" height="1000"></canvas>
+<section class="eli"><p><b>The story.</b> A beadworker was asked to weave a river: one long, smooth wave running across a belt. She had two looms. The old loom had wide-spaced threads, so it took few beads per span, and it was quick. When she wove the river on it, the belt came out with a second, slow wave rolling through the first one, and the river looked twice as rough as it should. The buyer said the river was choppy, and she nearly believed him. Then she wove the same river on the fine loom, four times the beads per span. The second wave was gone and the river was smooth. "It wasn't the river," she said. "It was my loom counting too slowly to keep up with it." She hung both belts side by side, and stitched one coarse bead in a corner of the fine one as a reminder.</p>
+<p><b>How it's made (like you're five):</b> on a bead loom you stretch threads, then lay a row of beads across them and sew it in, one row after another, so the beads make a picture like pixels. Here the computer reads the colour of a smooth wave at every bead's spot. The river has 17 crests. The top belt has only 20 big beads across, too few to catch 17 crests, so it catches them at the wrong moments and a fake slow wave of 3 crests shows up (20 − 17 = 3). The bottom belt has 160 small beads and shows all 17 truly.</p></section>
+<div class="orn">ORNAMENT: all of it. Bead glints, thread wobble and the river's phase are drawn by chance each time; the counts (coarse and fine) are fixed. Add #seed to the link to bring one back.</div>
+</main><script>
+"use strict";
+const cv=document.getElementById("cv"),c=cv.getContext("2d"),W=1400,H=1000;
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let R;
+const PAL=["#1b3a5c","#24557d","#2f74a0","#4a98bf","#7cbcd6","#bfe0e8","#f4efe1","#e8c98a","#d29a4a"];
+function belt(y0,rows,cols,bead,phase,title){const x0=(W-cols*bead)/2,h=rows*bead;
+ c.fillStyle="#1a120c";c.fillRect(x0-14,y0-14,cols*bead+28,h+28);
+ const freq=17;
+ for(let r=0;r<rows;r++)for(let k=0;k<cols;k++){const x=(k+.5)/cols,y=(r+.5)/rows,crest=.5+.32*Math.sin(2*Math.PI*freq*x+phase);
+  const d=y-crest,v=Math.max(0,Math.min(PAL.length-1,Math.round((d+.5)*(PAL.length-1)*1.15)));
+  const bx=x0+k*bead,by=y0+r*bead,col=PAL[v];c.fillStyle=col;c.beginPath();c.roundRect?c.roundRect(bx+1,by+1,bead-2,bead-2,bead*.3):c.rect(bx+1,by+1,bead-2,bead-2);c.fill();
+  c.fillStyle=`rgba(255,255,255,${.18+R()*.25})`;c.beginPath();c.arc(bx+bead*.35,by+bead*.32,bead*.14,0,7);c.fill();c.fillStyle="rgba(0,0,0,.18)";c.fillRect(bx+1,by+bead-3,bead-2,2)}
+ c.strokeStyle="rgba(240,225,200,.35)";c.lineWidth=1;for(let k=0;k<=cols;k++){const x=x0+k*bead+(R()-.5)*.8;c.beginPath();c.moveTo(x,y0-30);c.lineTo(x,y0+h+30);c.stroke()}
+ c.fillStyle="#ffd38a";c.font="italic 22px Georgia";c.fillText(title,x0,y0-28)}
+function draw(seed){R=rng(seed);document.getElementById("sd").textContent=seed;
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"#3a281b");g.addColorStop(1,"#22170f");c.fillStyle=g;c.fillRect(0,0,W,H);
+ for(let i=0;i<4000;i++){c.fillStyle=`rgba(255,220,170,${R()*.03})`;c.fillRect(R()*W,R()*H,R()*30,1)}
+ const ph=R()*6.28;
+ belt(150,5,20,60,ph,"the old loom: 20 beads a span, and a slow wave nobody wove");
+ belt(600,36,160,7.5,ph,"the fine loom: 160 beads a span, the river as it is (17 crests)");
+ // the reminder bead: one coarse bead stitched into the fine belt's corner
+ c.fillStyle=PAL[3];c.beginPath();c.arc(1270,935,20,0,7);c.fill();c.strokeStyle="#ffd38a";c.lineWidth=2;c.beginPath();c.arc(1270,935,26,0,7);c.stroke();
+ c.fillStyle="#ffd38a";c.font="italic 17px Georgia";c.fillText("one coarse bead, kept",1060,942);
+ c.fillStyle="#f2e6d2";c.font="bold 34px Georgia";c.fillText("THE COARSE LOOM",100,70);c.font="italic 19px Georgia";c.fillStyle="#c0a888";c.fillText("the same river, sampled twice",440,70)}
+function seed0(){const h=parseInt(location.hash.slice(1));return isNaN(h)?(Math.random()*1e9|0):h}
+draw(seed0());document.getElementById("again").onclick=()=>draw(Math.random()*1e9|0);
+</script></body></html>
