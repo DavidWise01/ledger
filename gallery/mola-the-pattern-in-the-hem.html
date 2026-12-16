@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Pattern in the Hem · mola</title>
+<style>body{margin:0;background:#1a0d0d;color:#f6e6d6;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}
+h1{font:700 30px Georgia,serif;color:#ff8a4a;margin:.2em 0}canvas{width:100%;display:block}.k{font:12px monospace;color:#c9a690}
+button{font:14px Georgia;background:#ff8a4a;color:#1a0d0d;border:0;padding:6px 14px;cursor:pointer}
+.eli{border:2px solid #ff8a4a;padding:14px 18px;margin:16px 0;background:#2a1515;font-size:18px}.eli b{color:#ffb27a}.orn{font:11px monospace;color:#c9a690}</style></head><body><main>
+<h1>The Pattern in the Hem</h1><div class="k">mola appliqué · picture 087 · layers of cloth cut back in your browser, each shape outlined by channels into the colours beneath · seed <span id="sd"></span> <button id="again">cut again</button></div>
+<canvas id="cv" width="1400" height="1000"></canvas>
+<section class="eli"><p><b>The story.</b> A seamstress was famous for her turtle mola: three panels, always the same, always perfect. One day a niece asked to make one, and the seamstress went to fetch the pattern. It was gone. She had kept it on a scrap of paper tucked in a basket, and the basket had been emptied for the market. For years the panels had matched only because she cut them from memory each time. She sat down and cut the turtle once more, slowly, and traced every channel onto good cloth. Then she stitched that tracing into the hem of the panel itself. "Now the pattern travels with the work," she said. "Anyone who has the cloth has the recipe."</p>
+<p><b>How it's made (like you're five):</b> a mola is a Guna textile from Panama, made by stacking layers of coloured cloth and cutting through the top layers so the colours underneath show. The cut edges are folded under and sewn, so each shape ends up outlined by thin channels of other colours, like ripples. Here the computer draws each shape again and again, a little thinner each time and in a different colour, so the channels appear.</p></section>
+<div class="orn">ORNAMENT: all of it. The channel colours, the filler slits and the fish are placed by chance each time. Add #seed to the link to bring one back.</div>
+</main><script>
+"use strict";
+const cv=document.getElementById("cv"),c=cv.getContext("2d"),W=1400,H=1000;
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let R;
+const COL=["#c8102e","#111111","#ff7a1a","#1d7a46","#f3c623","#1f4fa3","#f2ece0"];
+function channels(path,layers,start){for(let i=0;i<layers;i++){c.lineWidth=(layers-i)*9;c.strokeStyle=COL[(start+i)%COL.length];c.lineJoin="round";path();c.stroke()}}
+function draw(seed){R=rng(seed);document.getElementById("sd").textContent=seed;
+ c.fillStyle="#c8102e";c.fillRect(0,0,W,H);
+ // filler slits (the background "tas" of a mola)
+ for(let i=0;i<520;i++){const x=R()*W,y=R()*H,a=R()<.5?0:Math.PI/2,l=18+R()*26;c.save();c.translate(x,y);c.rotate(a);c.fillStyle="#111";c.fillRect(-l/2-3,-6,l+6,12);c.fillStyle=COL[2+((R()*4)|0)];c.fillRect(-l/2,-3,l,6);c.restore()}
+ // turtle: shell, head, four flippers, each with channels
+ const tx=700,ty=500;
+ const shell=()=>{c.beginPath();c.ellipse(tx,ty,250,180,0,0,7)};
+ const head=()=>{c.beginPath();c.ellipse(tx+310,ty-10,70,55,0,0,7)};
+ const fl=(x,y,r)=>()=>{c.beginPath();c.ellipse(x,y,110,46,r,0,7)};
+ [fl(tx-200,ty-190,-.6),fl(tx+170,ty-200,.6),fl(tx-200,ty+190,.6),fl(tx+170,ty+200,-.6),head].forEach((p,i)=>{channels(p,5,(i+(R()*3|0))%COL.length);c.fillStyle=COL[(i+3)%COL.length];p();c.fill()});
+ channels(shell,7,1);c.fillStyle="#1d7a46";shell();c.fill();
+ // shell plates
+ for(let k=0;k<6;k++){const a=k*Math.PI/3,x=tx+Math.cos(a)*125,y=ty+Math.sin(a)*85;const p=()=>{c.beginPath();for(let j=0;j<6;j++){const b=j*Math.PI/3;j?c.lineTo(x+Math.cos(b)*52,y+Math.sin(b)*42):c.moveTo(x+Math.cos(b)*52,y+Math.sin(b)*42)}c.closePath()};channels(p,3,k);c.fillStyle=COL[(k+4)%COL.length];p();c.fill()}
+ // the folded pattern on its back
+ const pp=()=>{c.beginPath();c.rect(tx-55,ty-45,110,90)};channels(pp,3,0);c.fillStyle="#f2ece0";pp();c.fill();c.strokeStyle="#111";c.lineWidth=2;for(let l=0;l<5;l++){c.beginPath();c.moveTo(tx-40,ty-28+l*15);c.lineTo(tx+40,ty-28+l*15);c.stroke()}
+ c.fillStyle="#111";c.beginPath();c.arc(tx+335,ty-22,9,0,7);c.fill();
+ // little fish
+ for(let i=0;i<5;i++){const x=150+R()*1100,y=R()<.5?90+R()*80:840+R()*80,f=()=>{c.beginPath();c.ellipse(x,y,46,22,0,0,7);c.moveTo(x-44,y);c.lineTo(x-76,y-20);c.lineTo(x-76,y+20);c.closePath()};channels(f,3,i+2);c.fillStyle=COL[(i+5)%COL.length];f();c.fill()}
+ // the hem, with the pattern stitched in
+ c.fillStyle="#111";c.fillRect(0,H-64,W,64);c.strokeStyle="#f3c623";c.lineWidth=3;c.setLineDash([14,9]);c.beginPath();c.moveTo(20,H-52);c.lineTo(W-20,H-52);c.stroke();c.setLineDash([]);
+ c.fillStyle="#f2ece0";c.font="italic 20px Georgia";c.fillText("the pattern, stitched into the hem: anyone who has the cloth has the recipe",330,H-14)}
+function seed0(){const h=parseInt(location.hash.slice(1));return isNaN(h)?(Math.random()*1e9|0):h}
+draw(seed0());document.getElementById("again").onclick=()=>draw(Math.random()*1e9|0);
+</script></body></html>
