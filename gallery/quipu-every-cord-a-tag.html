@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Every Cord a Tag · quipu</title>
+<style>body{margin:0;background:#2a2118;color:#f1e6d0;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}
+h1{font:700 30px Georgia,serif;color:#f2c66d;margin:.2em 0}canvas{width:100%;display:block}.k{font:12px monospace;color:#bda983}
+button{font:14px Georgia;background:#f2c66d;color:#2a2118;border:0;padding:6px 14px;cursor:pointer}
+.eli{border:2px solid #f2c66d;padding:14px 18px;margin:16px 0;background:#382c20;font-size:18px}.eli b{color:#ffdc94}.orn{font:11px monospace;color:#bda983}</style></head><body><main>
+<h1>Every Cord a Tag</h1><div class="k">quipu knot record · picture 086 · cords knotted in your browser: each number tied in knots by place, each cord with a small tag cord saying how it was counted · seed <span id="sd"></span> <button id="again">retie</button></div>
+<canvas id="cv" width="1400" height="1000"></canvas>
+<section class="eli"><p><b>The story.</b> A record-keeper kept the village's counts on a quipu: one cord per count, numbers tied in knots. Over the years the counting changed. First the herders counted by eye from the ridge, later they walked the pastures, and later still they counted twice. When a new keeper took over, she found two counts that disagreed and couldn't tell which to trust. So she went down the whole quipu and tied a small coloured tag cord to the top of every pendant, saying how its number had been counted. Red meant from the ridge, ochre walked, green counted twice. Then she re-counted the six biggest herds the careful way. Forty-five of the forty-seven old tallies still said the same thing. One cord she couldn't place at all, so she tied a bare white tag to it: <i>not known</i>.</p>
+<p><b>How it's made (like you're five):</b> a quipu is the Andean way of keeping records with knotted strings. A thick main cord has many thinner cords hanging from it. Knots near the bottom count ones, knots higher up count tens, higher still hundreds, so you can read a number down each cord. Here the computer ties a number on each cord, and adds a short tag cord at the top in the colour of how it was counted.</p></section>
+<div class="orn">ORNAMENT: all of it. The numbers, cord colours and the twist of the strings are drawn by chance each time; the tag colours follow the story. Add #seed to the link to bring one back.</div>
+</main><script>
+"use strict";
+const cv=document.getElementById("cv"),c=cv.getContext("2d"),W=1400,H=1000;
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let R;
+const CORD=["#c9a56a","#8a5a3a","#d9c9a3","#6b4a2e","#b07d4a","#9c8a6a"],TAG={ridge:"#c0392b",walked:"#d49a2a",twice:"#3f8f5a",unknown:"#f4efe4"};
+function cordPath(x0,y0,len,wob){c.beginPath();c.moveTo(x0,y0);for(let y=0;y<=len;y+=8)c.lineTo(x0+Math.sin(y/37+wob)*3,y0+y);}
+function knot(x,y,col,long){c.fillStyle=col;c.strokeStyle="rgba(0,0,0,.45)";c.lineWidth=1.2;c.beginPath();c.ellipse(x,y,long?7:6,long?13:6,0,0,7);c.fill();c.stroke();if(long){for(let k=-2;k<=2;k++){c.beginPath();c.moveTo(x-6,y+k*4);c.lineTo(x+6,y+k*4+2);c.stroke()}}}
+function draw(seed){R=rng(seed);document.getElementById("sd").textContent=seed;
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"#3a2d20");g.addColorStop(1,"#1e1711");c.fillStyle=g;c.fillRect(0,0,W,H);
+ for(let i=0;i<3000;i++){c.fillStyle=`rgba(255,230,190,${R()*.03})`;c.fillRect(R()*W,R()*H,R()*24,1)}
+ // main cord
+ c.strokeStyle="#7a5432";c.lineWidth=16;c.lineCap="round";c.beginPath();c.moveTo(80,170);c.quadraticCurveTo(W/2,210,W-80,170);c.stroke();
+ c.strokeStyle="rgba(255,220,170,.25)";c.lineWidth=2;for(let x=90;x<W-90;x+=14){const y=170+40*(1-((x-W/2)/(W/2-80))**2)*.5;c.beginPath();c.moveTo(x,y-6);c.lineTo(x+8,y+6);c.stroke()}
+ const N=22,kinds=[];for(let i=0;i<N;i++)kinds.push(i===13?"unknown":(i<6?"ridge":(i<16?"walked":"twice")));
+ for(let i=0;i<N;i++){const x=120+i*(W-240)/(N-1),y0=170+40*(1-((x-W/2)/(W/2-80))**2)*.5+4,len=560+R()*120,col=CORD[(R()*CORD.length)|0],wob=R()*6;
+  c.strokeStyle=col;c.lineWidth=5;cordPath(x,y0,len,wob);c.stroke();
+  const n=(R()*900+20)|0,d=[n%10,((n/10)|0)%10,((n/100)|0)%10];
+  [[2,y0+150],[1,y0+330],[0,y0+520]].forEach(([p,yy])=>{const k=d[p];if(p===0&&k>1){knot(x+Math.sin(yy/37+wob)*3,yy,col,true)}else for(let j=0;j<k;j++){const y=yy-j*16;knot(x+Math.sin((y-y0)/37+wob)*3,y,col,false)}});
+  // tag cord: short and coloured, tied at the top
+  const tc=TAG[kinds[i]];c.strokeStyle=tc;c.lineWidth=4;c.beginPath();c.moveTo(x,y0+10);c.quadraticCurveTo(x+18,y0+40,x+10,y0+78);c.stroke();c.fillStyle=tc;c.beginPath();c.arc(x+10,y0+80,5,0,7);c.fill();
+  if(kinds[i]==="unknown"){c.strokeStyle="#f4efe4";c.lineWidth=1.5;c.setLineDash([4,4]);c.beginPath();c.arc(x+10,y0+60,34,0,7);c.stroke();c.setLineDash([]);c.fillStyle="#f4efe4";c.font="italic 16px Georgia";c.fillText("not known",x-24,y0+112)}}
+ c.fillStyle="#f2c66d";c.font="bold 36px Georgia";c.fillText("EVERY CORD A TAG",80,90);c.fillStyle="#bda983";c.font="italic 19px Georgia";c.fillText("forty-seven tallies re-counted · forty-five unchanged",475,90);
+ [["ridge","counted from the ridge"],["walked","walked the pastures"],["twice","counted twice"],["unknown","not known"]].forEach(([k,t],i)=>{c.fillStyle=TAG[k];c.fillRect(80+i*300,930,26,10);c.fillStyle="#e8dcc4";c.font="17px Georgia";c.fillText(t,116+i*300,941)})}
+function seed0(){const h=parseInt(location.hash.slice(1));return isNaN(h)?(Math.random()*1e9|0):h}
+draw(seed0());document.getElementById("again").onclick=()=>draw(Math.random()*1e9|0);
+</script></body></html>
