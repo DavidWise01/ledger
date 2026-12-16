@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Fish Itself · gyotaku</title>
+<style>body{margin:0;background:#1c1915;color:#efe7d6;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}
+h1{font:700 30px Georgia,serif;color:#e9dcc0;margin:.2em 0}canvas{width:100%;display:block}.k{font:12px monospace;color:#a89c84}
+button{font:14px Georgia;background:#e9dcc0;color:#1c1915;border:0;padding:6px 14px;cursor:pointer}
+.eli{border:2px solid #e9dcc0;padding:14px 18px;margin:16px 0;background:#28241e;font-size:18px}.eli b{color:#fff1d2}.orn{font:11px monospace;color:#a89c84}</style></head><body><main>
+<h1>The Fish Itself</h1><div class="k">gyotaku · picture 089 · a fish inked and pressed onto paper in your browser: every scale is where the ink touched · seed <span id="sd"></span> <button id="again">ink another</button></div>
+<canvas id="cv" width="1400" height="1000"></canvas>
+<section class="eli"><p><b>The story.</b> In a harbour town the fishermen argued every evening about whose catch was biggest. Each told it his own way: "longer than my arm", "nearly as heavy as my boy". Nobody could check a story. Then an old fisherman started inking his fish and pressing paper onto them, so the paper carried the fish itself: its length, its fins, every scale. You could lay a ruler on the print a year later. The arguments stopped, not because the stories got better, but because the prints didn't need anyone to believe them. One fish in his book had no print, only a story. He marked it with a hollow seal: "told, not printed".</p>
+<p><b>How it's made (like you're five):</b> gyotaku is the Japanese art of fish printing. You brush ink onto a real fish, lay thin rice paper over it, and press gently, so the paper picks up the exact shape, the fins and the pattern of the scales. Here the computer makes a fish shape, covers it in overlapping scales, and "presses" each one so the ink comes out darker where it touched hard and lighter at the edges. Then it adds a red seal and a note beside it.</p></section>
+<div class="orn">ORNAMENT: all of it. The fish's shape, the scale pressure and the paper's fibres are drawn by chance each time. Add #seed to the link to bring one back.</div>
+</main><script>
+"use strict";
+const cv=document.getElementById("cv"),c=cv.getContext("2d"),W=1400,H=1000;
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let R;
+function body(cx,cy,L,Hh){const p=new Path2D();p.moveTo(cx-L/2,cy);p.bezierCurveTo(cx-L/3,cy-Hh*1.05,cx+L/5,cy-Hh*1.1,cx+L/2.3,cy-Hh*.25);p.lineTo(cx+L/2+70,cy-Hh*.75);p.quadraticCurveTo(cx+L/2+35,cy,cx+L/2+70,cy+Hh*.75);p.lineTo(cx+L/2.3,cy+Hh*.25);p.bezierCurveTo(cx+L/5,cy+Hh*1.05,cx-L/3,cy+Hh*.95,cx-L/2,cy);p.closePath();return p}
+function draw(seed){R=rng(seed);document.getElementById("sd").textContent=seed;
+ c.fillStyle="#efe6d2";c.fillRect(0,0,W,H);for(let i=0;i<9000;i++){c.strokeStyle=`rgba(150,130,100,${R()*.08})`;c.lineWidth=.6;const x=R()*W,y=R()*H,a=R()*6.3,l=8+R()*30;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);c.stroke()}
+ const cx=650,cy=470,L=760+R()*80,Hh=170+R()*30,B=body(cx,cy,L,Hh);
+ // fins
+ const fins=[[cx-60,cy-Hh*.95,cx+120,cy-Hh*1.45,cx+200,cy-Hh*.9],[cx-20,cy+Hh*.9,cx+80,cy+Hh*1.35,cx+170,cy+Hh*.85],[cx-L/4,cy+Hh*.55,cx-L/4+30,cy+Hh*1.05,cx-L/4+110,cy+Hh*.6]];
+ fins.forEach(([x0,y0,x1,y1,x2,y2])=>{for(let k=0;k<26;k++){const t=k/25,ax=x0+(x2-x0)*t,ay=y0+(y2-y0)*t;c.strokeStyle=`rgba(20,22,26,${.35+R()*.4})`;c.lineWidth=2+R()*2;c.beginPath();c.moveTo(ax,ay);c.lineTo(x1+(ax-x0)*.25+(R()-.5)*8,y1+(R()-.5)*8);c.stroke()}});
+ // tail rays
+ for(let k=0;k<30;k++){const t=k/29,y=cy-Hh*.75+t*Hh*1.5;c.strokeStyle=`rgba(20,22,26,${.3+R()*.45})`;c.lineWidth=2;c.beginPath();c.moveTo(cx+L/2.3,cy+(y-cy)*.3);c.lineTo(cx+L/2+66,y);c.stroke()}
+ // body ink, then scales pressed in rows
+ c.save();c.clip(B);c.fillStyle="rgba(28,30,36,.18)";c.fillRect(0,0,W,H);
+ for(let row=-12;row<=12;row++)for(let col=0;col<46;col++){const x=cx-L/2+col*20+(row%2?10:0),y=cy+row*15,pr=.25+R()*.6*(1-Math.abs(row)/14);c.strokeStyle=`rgba(15,17,22,${pr})`;c.lineWidth=2.2;c.beginPath();c.arc(x,y,13,-1.2,1.2);c.stroke();c.fillStyle=`rgba(15,17,22,${pr*.25})`;c.beginPath();c.arc(x-4,y,9,-1.4,1.4);c.fill()}
+ for(let i=0;i<2500;i++){c.fillStyle=`rgba(239,230,210,${R()*.5})`;c.fillRect(cx-L/2+R()*L,cy-Hh+R()*2*Hh,1+R()*2,1+R()*2)}
+ c.restore();c.strokeStyle="rgba(12,14,18,.75)";c.lineWidth=3;c.stroke(B);
+ // eye (painted in afterwards, as gyotaku printers do), gill, lateral line
+ c.fillStyle="#efe6d2";c.beginPath();c.arc(cx-L/2+95,cy-28,22,0,7);c.fill();c.fillStyle="#111";c.beginPath();c.arc(cx-L/2+97,cy-27,12,0,7);c.fill();
+ c.strokeStyle="rgba(12,14,18,.6)";c.lineWidth=4;c.beginPath();c.arc(cx-L/2+170,cy,Hh*.8,-1,1);c.stroke();
+ c.setLineDash([3,6]);c.lineWidth=2;c.beginPath();c.moveTo(cx-L/2+170,cy-30);c.quadraticCurveTo(cx,cy-60,cx+L/2.3,cy-10);c.stroke();c.setLineDash([]);
+ // ruler laid on the print
+ c.strokeStyle="#7a5a2a";c.lineWidth=2;const ry=cy+Hh+120;c.beginPath();c.moveTo(cx-L/2,ry);c.lineTo(cx+L/2+70,ry);c.stroke();for(let k=0;k<=Math.floor((L+70)/40);k++){c.beginPath();c.moveTo(cx-L/2+k*40,ry);c.lineTo(cx-L/2+k*40,ry-(k%5?8:16));c.stroke()}
+ c.fillStyle="#7a5a2a";c.font="italic 18px Georgia";c.fillText("lay a ruler on it: the print needs no one to believe it",cx-L/2,ry+34);
+ // seals: one solid (printed), one hollow (told, not printed)
+ c.fillStyle="#b3261e";c.fillRect(1160,120,110,110);c.fillStyle="#efe6d2";c.font="bold 22px Georgia";c.fillText("INKED",1180,185);
+ c.strokeStyle="#b3261e";c.lineWidth=5;c.strokeRect(1160,260,110,110);c.fillStyle="#b3261e";c.font="italic 16px Georgia";c.fillText("told,",1192,305);c.fillText("not printed",1170,330);
+ c.fillStyle="#2a2620";c.font="bold 32px Georgia";c.fillText("THE FISH ITSELF",80,90)}
+function seed0(){const h=parseInt(location.hash.slice(1));return isNaN(h)?(Math.random()*1e9|0):h}
+draw(seed0());document.getElementById("again").onclick=()=>draw(Math.random()*1e9|0);
+</script></body></html>
