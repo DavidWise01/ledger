@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Lamp Moved · shadow puppets</title>
+<style>body{margin:0;background:#120b06;color:#f5e3c6;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}
+h1{font:700 30px Georgia,serif;color:#ffb347;margin:.2em 0}canvas{width:100%;display:block}.k{font:12px monospace;color:#bf9f78}
+button{font:14px Georgia;background:#ffb347;color:#120b06;border:0;padding:6px 14px;cursor:pointer}
+.eli{border:2px solid #ffb347;padding:14px 18px;margin:16px 0;background:#22160c;font-size:18px}.eli b{color:#ffd08a}.orn{font:11px monospace;color:#bf9f78}</style></head><body><main>
+<h1>The Lamp Moved</h1><div class="k">shadow-puppet theatre · picture 088 · flat cut-out figures cast on a lit screen in your browser, twice: the lamp far, then near · seed <span id="sd"></span> <button id="again">play again</button></div>
+<canvas id="cv" width="1400" height="1000"></canvas>
+<section class="eli"><p><b>The story.</b> An old puppeteer had played the same story for years: a traveller, a gate and a tall guard, and every night the traveller got through. Her apprentice asked whether the story only worked because of where the lamp hung. So one night they played every scene twice, once with the lamp far back and once with it close. Close up, the shadows grew huge and soft-edged, and the guard loomed over the whole screen. But scene by scene, every ending stayed the same. In most scenes the traveller had plenty of room, and the bigger shadows couldn't have closed the gap. In one, the gate scene, it was close: the guard's spear-shadow swung within a hand's width of the traveller, and the scene still ended the same way. The puppeteer marked that scene in her book. "It held, but not by much. That's the one to watch."</p>
+<p><b>How it's made (like you're five):</b> in shadow-puppet theatre, flat leather figures with cut-out patterns are held between a lamp and a cloth screen, and the audience watches their shadows. The closer the lamp, the bigger and blurrier the shadows. Here the computer cuts the figures out of shapes with little holes punched in them, then casts their shadows on a glowing screen twice: the top half with the lamp far away, the bottom half with it close.</p></section>
+<div class="orn">ORNAMENT: all of it. The figures are original; the punched patterns and the lamp's flicker are drawn by chance each time. Add #seed to the link to bring one back.</div>
+</main><script>
+"use strict";
+const cv=document.getElementById("cv"),c=cv.getContext("2d"),W=1400,H=1000;
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let R;
+function figure(kind){const p=new Path2D();
+ if(kind==="traveller"){p.ellipse(0,-120,22,26,0,0,7);p.moveTo(-30,-92);p.lineTo(30,-92);p.lineTo(40,20);p.lineTo(16,20);p.lineTo(10,110);p.lineTo(-10,110);p.lineTo(-16,20);p.lineTo(-40,20);p.closePath();p.moveTo(36,-80);p.lineTo(80,-150);p.lineTo(86,-146);p.lineTo(44,-74);p.closePath()}
+ else if(kind==="guard"){p.ellipse(0,-200,30,36,0,0,7);p.moveTo(-40,-200);p.quadraticCurveTo(0,-280,40,-200);p.closePath();p.moveTo(-50,-160);p.lineTo(50,-160);p.lineTo(64,40);p.lineTo(26,40);p.lineTo(18,170);p.lineTo(-18,170);p.lineTo(-26,40);p.lineTo(-64,40);p.closePath();p.moveTo(56,-150);p.lineTo(64,-150);p.lineTo(64,170);p.lineTo(56,170);p.closePath();p.moveTo(60,-150);p.lineTo(36,-210);p.lineTo(60,-250);p.lineTo(84,-210);p.closePath()}
+ else{p.rect(-120,-200,30,360);p.rect(90,-200,30,360);p.moveTo(-140,-200);p.quadraticCurveTo(0,-300,140,-200);p.lineTo(140,-176);p.quadraticCurveTo(0,-270,-140,-176);p.closePath()}
+ return p}
+function holes(kind,n){const h=[];for(let i=0;i<n;i++)h.push([(R()-.5)*(kind==="gate"?220:60),(R()-.3)*(kind==="guard"?260:150),2+R()*4]);return h}
+function cast(kind,x,y,s,blur,H0){const o=document.createElement("canvas");o.width=W;o.height=H;const q=o.getContext("2d");q.translate(x,y);q.scale(s,s);
+ q.fillStyle="rgba(25,12,4,.92)";const f=figure(kind);q.fill(f);q.globalCompositeOperation="destination-out";q.save();q.clip(f);H0.forEach(([hx,hy,r])=>{q.beginPath();q.arc(hx,hy,r,0,7);q.fill()});q.restore();
+ c.save();c.filter=`blur(${blur}px)`;c.drawImage(o,0,0);c.restore();c.filter="none"}
+function screen(y0,h,lampNear){const g=c.createRadialGradient(W/2,y0+h/2,30,W/2,y0+h/2,lampNear?520:760);g.addColorStop(0,lampNear?"#ffe7a8":"#ffd88a");g.addColorStop(1,lampNear?"#a8521c":"#c46a24");c.fillStyle=g;c.fillRect(80,y0,W-160,h);
+ c.strokeStyle="#5a3416";c.lineWidth=10;c.strokeRect(80,y0,W-160,h)}
+function draw(seed){R=rng(seed);document.getElementById("sd").textContent=seed;c.fillStyle="#120b06";c.fillRect(0,0,W,H);
+ const HT=holes("traveller",26),HG=holes("guard",36),HA=holes("gate",30);
+ [[60,420,false,1,1.2,"lamp far: the traveller passes, with room to spare"],[520,420,true,1.45,6,"lamp near: shadows grow and blur, and the ending is the same"]].forEach(([y0,h,near,s,bl,cap])=>{
+  c.save();c.beginPath();c.rect(80,y0,W-160,h);c.clip();screen(y0,h,near);
+  const cy=y0+h*.62,gap=near?.12:.0;cast("gate",W/2,cy,s*.9,bl,HA);cast("guard",W/2+260*s*.6,cy,s*.8,bl,HG);cast("traveller",W/2-90-(near?10:60),cy+20,s*.8,bl,HT);c.restore();
+  c.fillStyle="#f5e3c6";c.font="italic 20px Georgia";c.fillText(cap,100,y0+h+30)});
+ // the mark in the book: the close scene
+ c.strokeStyle="#ffb347";c.lineWidth=3;c.setLineDash([8,6]);c.beginPath();c.ellipse(W/2-30,520+420*.45,150,120,0,0,7);c.stroke();c.setLineDash([]);
+ c.fillStyle="#ffb347";c.font="italic 18px Georgia";c.fillText("held, but not by much",W/2-420,520+70);
+ c.fillStyle="#ffb347";c.font="bold 30px Georgia";c.fillText("THE LAMP MOVED",100,40)}
+function seed0(){const h=parseInt(location.hash.slice(1));return isNaN(h)?(Math.random()*1e9|0):h}
+draw(seed0());document.getElementById("again").onclick=()=>draw(Math.random()*1e9|0);
+</script></body></html>
