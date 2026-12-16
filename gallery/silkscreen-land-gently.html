@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Land Gently · silkscreen</title>
+<style>body{margin:0;background:#e9e3d4;color:#211c18;font:16px/1.55 Helvetica,Arial,sans-serif}main{max-width:1100px;margin:auto;padding:22px}
+h1{font:700 32px Helvetica,Arial,sans-serif;margin:.2em 0;letter-spacing:.02em}canvas{width:100%;display:block}.k{font:12px monospace;color:#6d6252}
+button{font:14px Helvetica;background:#211c18;color:#f5eedc;border:0;padding:6px 14px;cursor:pointer}
+.eli{border:3px solid #211c18;padding:14px 18px;margin:16px 0;background:#f5eedc;font:17px/1.6 Georgia,serif}.eli b{color:#c23a2a}.orn{font:11px monospace;color:#6d6252}</style></head><body><main>
+<h1>LAND GENTLY</h1><div class="k">silkscreen · picture 079 · printed in your browser one ink at a time, each screen landing a little off · seed <span id="sd"></span> <button id="again">pull another print</button></div>
+<canvas id="cv" width="1400" height="1000"></canvas>
+<section class="eli"><p><b>The story.</b> A new pilot thought the hard part of landing was the start of the descent, so she practised smoothing the moment she left cruising height. Her landings stayed bumpy. Her instructor pointed at the runway: "Nobody feels the top of the descent. They feel the last few seconds, when you're close to the ground. That's where you need to be slow." She stopped fussing over the beginning and eased the very end instead, flattening out longer just above the tarmac. The bumps vanished. Someone in the hangar printed this poster and pinned it by the door.</p>
+<p><b>How it's made (like you're five):</b> a silkscreen print is made by pushing ink through a fine mesh, one colour at a time, onto paper. Each colour needs its own screen, and they never line up perfectly, so the colours sit a little off from each other. That's part of the look. Here the computer "prints" the sun and horizon first, then the runway and the dotted glide path, then the plane, then the dots in the shadows, then the words, each one nudged a few pixels by chance.</p></section>
+<div class="orn">ORNAMENT: all of it. The three inks and every screen's offset are chosen by chance each print. The glide path's shape is the gentle landing curve itself, (1 − sin(πx/2))^1.5.</div>
+</main><script>
+"use strict";
+const cv=document.getElementById("cv"),c=cv.getContext("2d"),W=1400,H=1000;
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let job=0;
+function draw(seed){const my=++job,R=rng(seed),U=(a,b)=>a+(b-a)*R();document.getElementById("sd").textContent=seed;location.hash=seed;
+ const sets=[["#f98c29","#148c9e","#e64059"],["#f9c733","#3359b3","#eb6142"],["#f2738c","#1f8073","#f9b333"]],I=sets[Math.floor(R()*3)],off=()=>[U(-7,7),U(-7,7)];
+ c.globalCompositeOperation="source-over";c.fillStyle="#f5eedc";c.fillRect(0,0,W,H);
+ const gx=x=>Math.pow(1-Math.sin(Math.PI*x/2),1.5),pts=[...Array(120)].map((_,i)=>{const x=i/119;return[120+580*x,120+460*(1-gx(x))]});
+ const screens=[
+  ()=>{const[dx,dy]=off();c.fillStyle=I[0];c.beginPath();c.arc(1050+dx,260+dy,170,0,7);c.fill();c.fillRect(dx,560+dy,W,26)},
+  ()=>{const[dx,dy]=off();c.fillStyle=I[1];c.beginPath();c.moveTo(560+dx,600+dy);c.lineTo(840+dx,600+dy);c.lineTo(1300+dx,1000+dy);c.lineTo(100+dx,1000+dy);c.fill();
+   c.globalCompositeOperation="source-over";c.fillStyle="#f5eedc";for(let k=0;k<9;k++){const t0=k/9,t1=k/9+.05,y0=600+400*t0**1.6,y1=600+400*t1**1.6,w0=4+10*t0,w1=4+10*t1;c.beginPath();c.moveTo(700-w0,y0);c.lineTo(700+w0,y0);c.lineTo(700+w1,y1);c.lineTo(700-w1,y1);c.fill()}
+   c.globalCompositeOperation="multiply";c.strokeStyle=I[1];c.lineWidth=5;for(let i=0;i<119;i+=3){c.beginPath();c.moveTo(pts[i][0]+dx,pts[i][1]+dy);c.lineTo(pts[i+1][0]+dx,pts[i+1][1]+dy);c.stroke()}},
+  ()=>{const[dx,dy]=off(),[px,py]=pts[96];c.save();c.translate(px+dx,py+dy-18);c.rotate(-4*Math.PI/180);c.fillStyle=I[2];
+   c.beginPath();c.moveTo(-120,0);c.bezierCurveTo(-90,-18,90,-18,130,-4);c.bezierCurveTo(140,2,130,10,110,12);c.lineTo(-120,12);c.fill();
+   c.beginPath();c.moveTo(-20,0);c.lineTo(40,0);c.lineTo(-60,70);c.lineTo(-90,70);c.fill();c.beginPath();c.moveTo(-110,0);c.lineTo(-90,0);c.lineTo(-130,-50);c.lineTo(-145,-50);c.fill();c.restore()},
+  ()=>{c.fillStyle=I[2];c.globalAlpha=.35;for(let yy=600;yy<1000;yy+=14)for(let xx=0;xx<W;xx+=14){const r=6.5*Math.max(0,1-Math.abs(xx-700)/(200+(yy-600)*1.6))*(1-(yy-600)/500);if(r>.6){c.beginPath();c.arc(xx+((yy/14|0)%2?7:0),yy,r,0,7);c.fill()}}c.globalAlpha=1},
+  ()=>{const[dx,dy]=off();c.globalCompositeOperation="source-over";c.fillStyle="rgba(31,26,26,.92)";c.font="bold 64px Helvetica,Arial,sans-serif";c.fillText("LAND GENTLY",880+dx,500+dy);c.font="bold 20px Helvetica,Arial,sans-serif";c.fillText("the ripple lives where the gap is small",884+dx,532+dy)}];
+ let n=0;(function next(){if(my!==job||n>=screens.length)return;c.globalCompositeOperation="multiply";screens[n++]();setTimeout(next,450)})()}
+const h=parseInt(location.hash.slice(1));draw(Number.isFinite(h)?h:crypto.getRandomValues(new Uint32Array(1))[0]);
+document.getElementById("again").onclick=()=>draw(crypto.getRandomValues(new Uint32Array(1))[0]);
+</script></body></html>
