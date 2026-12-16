@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Measure the Basin · petroglyph</title>
+<style>body{margin:0;background:#1d0f0a;color:#f0dcc0;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}
+h1{font:700 30px Georgia,serif;color:#e8c69a;margin:.2em 0}canvas{width:100%;display:block}.k{font:12px monospace;color:#b89c80}
+button{font:14px Georgia;background:#e8c69a;color:#1d0f0a;border:0;padding:6px 14px;cursor:pointer}
+.eli{border:2px solid #e8c69a;padding:14px 18px;margin:16px 0;background:#2b1710;font-size:18px}.eli b{color:#ffd08a}.orn{font:11px monospace;color:#b89c80}</style></head><body><main>
+<h1>Measure the Basin</h1><div class="k">petroglyph · picture 076 · pecked fresh in your browser each time, dent by dent · seed <span id="sd"></span> <button id="again">peck another rock</button></div>
+<canvas id="cv" width="1400" height="1000"></canvas>
+<section class="eli"><p><b>The story.</b> Long ago, the people who watered their animals at a desert lake argued every spring about how full it was. Some said "high!" when a gust pushed a wave up the bank, and others said "low!" when the wave pulled back. An old woman planted a notched staff at the very bottom of the basin. "Don't read the waves," she said. "They come and go. Read where the whole bowl's water sits." So they pecked it into the rock: the big bowl, the little waves along its rim, the staff at the lowest point, and the woman holding it. The spirals mean the water comes back every year. The animals are walking to drink. The handprints are the people saying <b>we agreed</b>.</p>
+<p><b>How it's made (like you're five):</b> a petroglyph is a picture made by tapping a hard stone against a rock again and again. Each tap knocks off a little of the dark coat on the rock and shows the pale stone underneath. Here the computer makes each line out of hundreds of little pale dents, a few at a time, so you can watch it being pecked.</p></section>
+<div class="orn">ORNAMENT: all of it. The cracks, the grain, every dent and the number of animals are chosen by chance each time. Add #seed to the link to bring one back.</div>
+</main><script>
+"use strict";
+const cv=document.getElementById("cv"),c=cv.getContext("2d"),W=1400,H=1000;
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let job=0;
+function draw(seed){const my=++job,R=rng(seed),U=(a,b)=>a+(b-a)*R();document.getElementById("sd").textContent=seed;location.hash=seed;
+ const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,"#4d2919");g.addColorStop(.5,"#3d1f14");g.addColorStop(1,"#2e170f");c.fillStyle=g;c.fillRect(0,0,W,H);
+ for(let i=0;i<9000;i++){const v=U(-.06,.08);c.fillStyle=`rgba(${(.5+v)*255|0},${(.3+v)*255|0},${(.2+v)*255|0},${U(.05,.2)})`;c.beginPath();c.arc(U(0,W),U(0,H),U(.5,2.2),0,7);c.fill()}
+ for(let i=0;i<14;i++){let x=U(0,W),y=U(0,H);c.beginPath();c.moveTo(x,y);for(let k=0,n=5+Math.floor(R()*8);k<n;k++){x+=U(-60,60);y+=U(10,50);c.lineTo(x,y)}c.strokeStyle="rgba(20,10,8,.7)";c.lineWidth=U(1.5,3.5);c.stroke()}
+ const dents=[],peck=(pts,dn=2.2,r=[2.2,4])=>{for(let i=0;i<pts.length-1;i++){const[x0,y0]=pts[i],[x1,y1]=pts[i+1],n=Math.max(1,Math.floor(Math.hypot(x1-x0,y1-y0)/dn));for(let k=0;k<n;k++){const t=k/n;dents.push([x0+(x1-x0)*t+U(-2,2),y0+(y1-y0)*t+U(-2,2),U(r[0],r[1]),U(.45,.85)])}}},
+  disc=(x,y,r,n)=>{for(let i=0;i<n;i++){const a=U(0,6.283),q=r*Math.sqrt(R());dents.push([x+q*Math.cos(a),y+q*Math.sin(a),U(2,3.4),U(.45,.85)])}};
+ const cx=700,cy=520,lin=(a,b,n)=>[...Array(n)].map((_,i)=>a+(b-a)*i/(n-1));
+ peck(lin(.08,Math.PI-.08,80).map(a=>[cx+380*Math.cos(a),cy-60+260*Math.sin(a)]),2,[3,5]);
+ peck([...Array(121)].map((_,i)=>{const x=cx-360+i*6;return[x,cy-60+10*Math.sin(x/9)+U(-1,1)]}),2.6,[1.6,2.6]);
+ const fx=cx,fy=cy+200;peck([[fx,fy-330],[fx,fy+40]],2,[2.6,3.6]);peck([[fx+70,fy-250],[fx+70,fy-140]]);disc(fx+70,fy-275,20,90);
+ peck([[fx+70,fy-220],[fx+5,fy-240]]);peck([[fx+70,fy-220],[fx+120,fy-180]]);peck([[fx+70,fy-140],[fx+45,fy-80]]);peck([[fx+70,fy-140],[fx+95,fy-80]]);
+ for(let k=0;k<5;k++)peck([[fx-14,fy-300+k*60],[fx+14,fy-300+k*60]],2.2,[1.8,2.8]);
+ [[230,260,1],[1170,260,-1]].forEach(([sx,sy,d])=>peck(lin(0,5*Math.PI,160).map(a=>[sx+d*(6+a*7)*Math.cos(a),sy+(6+a*7)*Math.sin(a)]),2.2,[1.8,3]));
+ for(let k=0,n=4+Math.floor(R()*3);k<n;k++){const ax=140+k*95,ay=820+U(-8,8);peck([[ax,ay],[ax+50,ay]]);peck([[ax+8,ay],[ax+4,ay+32]]);peck([[ax+42,ay],[ax+46,ay+32]]);peck([[ax+50,ay],[ax+62,ay-18]]);peck([[ax+62,ay-18],[ax+50,ay-34],[ax+44,ay-22]],2.2,[1.6,2.6])}
+ [[1100,820],[1220,760]].forEach(([hx,hy])=>{disc(hx,hy,22,110);for(let k=0;k<5;k++){const a=-Math.PI/2+(k-2)*.38;peck([[hx+18*Math.cos(a),hy+18*Math.sin(a)],[hx+52*Math.cos(a),hy+52*Math.sin(a)]],2.2,[3,4.4])}});
+ let n=0;(function step(){if(my!==job)return;for(let q=0;q<70&&n<dents.length;q++,n++){const[x,y,r,a]=dents[n];c.fillStyle=`rgba(219,179,133,${a})`;c.beginPath();c.arc(x,y,r,0,7);c.fill()}if(n<dents.length)requestAnimationFrame(step)})()}
+const h=parseInt(location.hash.slice(1));draw(Number.isFinite(h)?h:crypto.getRandomValues(new Uint32Array(1))[0]);
+document.getElementById("again").onclick=()=>draw(crypto.getRandomValues(new Uint32Array(1))[0]);
+</script></body></html>
