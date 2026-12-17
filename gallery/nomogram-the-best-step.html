@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Best Step · nomogram</title>
+<style>body{margin:0;background:#f3eedf;color:#1f2a2e;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}
+h1{font:700 30px Georgia,serif;color:#1f3a44;margin:.2em 0}canvas{width:100%;display:block}.k{font:12px monospace;color:#5d6a6e}
+button{font:14px Georgia;background:#1f3a44;color:#f3eedf;border:0;padding:6px 14px;cursor:pointer}
+.eli{border:2px solid #1f3a44;padding:14px 18px;margin:16px 0;background:#faf7ee;font-size:18px}.eli b{color:#000}.orn{font:11px monospace;color:#5d6a6e}</style></head><body><main>
+<h1>The Best Step</h1><div class="k">nomogram · picture 097 · an alignment chart drawn in your browser for a new pair of errors every load · seed <span id="sd"></span> <button id="again">draw another chart</button></div>
+<canvas id="cv" width="1400" height="1000"></canvas>
+<section class="eli"><p><b>The story.</b> Before calculators, engineers carried nomograms: printed charts of parallel scales where a straight ruler laid across them did the arithmetic. This one adds two errors. The left scale is the error from taking big steps, which falls as the steps get finer. The right scale is the rounding drift, which grows with every extra step. Lay a ruler from a step count on the left to the same step count on the right, and where it crosses the middle scale you read off the total.</p>
+<p>An old draughtsman laid down every ruler, one per step count, and they fan out like a bow tie. The lowest crossing on the middle scale is the best step count. Take fewer steps and the step error is too big. Take more and the drift takes over. He marked it in red. At that point the step error isn't equal to the drift; it's exactly half of it.</p>
+<p><b>Like I'm five:</b> taking smaller and smaller steps helps, until the little wobble in every step starts to add up. The best place to stop is just before the wobble wins.</p></section>
+<p class="orn">ORNAMENT: the paper, the ruler and the colours. The scales are real: X = a/N² on the left, Y = b·N on the right, X + Y on the middle scale, placed and graduated as a sum nomogram requires. a and b change with the seed.</p>
+</main><script>
+const nm_cv=document.getElementById("cv"),nm_x=nm_cv.getContext("2d");let nm_seed=(Math.random()*1e9)|0;
+function nm_rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function nm_draw(){const r=nm_rng(nm_seed),x=nm_x,W=1400,H=1000;document.getElementById("sd").textContent=nm_seed;
+ const a=16+Math.floor(r()*48),b=1,N0=Math.cbrt(2*a/b),Nmax=12,Xmax=a,Ymax=b*Nmax;
+ x.fillStyle="#f3eedf";x.fillRect(0,0,W,H);for(let i=0;i<3000;i++){x.fillStyle=`rgba(120,100,60,${r()*.05})`;x.fillRect(r()*W,r()*H,1,1)}
+ const top=120,bot=860,L=250,R=1150,mX=(bot-top)/Xmax,mY=(bot-top)/Ymax,M=L+(R-L)*mX/(mX+mY),mZ=mX*mY/(mX+mY);
+ const yX=v=>bot-v*mX,yY=v=>bot-v*mY,yZ=v=>bot-v*mZ;
+ x.strokeStyle="#1f2a2e";x.lineWidth=2;[[L],[R],[M]].forEach(([p])=>{x.beginPath();x.moveTo(p,top-20);x.lineTo(p,bot+10);x.stroke()});
+ x.font="13px Georgia";x.fillStyle="#1f2a2e";
+ for(let N=1;N<=Nmax;N++){const X=a/(N*N);if(X<=Xmax){x.beginPath();x.moveTo(L-14,yX(X));x.lineTo(L,yX(X));x.stroke();x.textAlign="right";x.fillText("N="+N,L-18,yX(X)+4)}
+  const Y=b*N;x.beginPath();x.moveTo(R,yY(Y));x.lineTo(R+14,yY(Y));x.stroke();x.textAlign="left";x.fillText("N="+N,R+18,yY(Y)+4)}
+ for(let z=0;z<=Xmax+Ymax;z+=Math.max(2,Math.round((Xmax+Ymax)/20))){x.beginPath();x.moveTo(M-8,yZ(z));x.lineTo(M+8,yZ(z));x.stroke();x.textAlign="left";x.fillText(z,M+12,yZ(z)+4)}
+ let best=null;for(let N=1;N<=Nmax;N++){const X=a/(N*N),Y=b*N;if(X>Xmax)continue;const T=X+Y;if(!best||T<best.T)best={N,T};
+  x.strokeStyle=`rgba(31,58,68,${.25+.04*N})`;x.lineWidth=1.2;x.beginPath();x.moveTo(L,yX(X));x.lineTo(R,yY(Y));x.stroke()}
+ const B=best;x.strokeStyle="#b3261e";x.lineWidth=3;x.beginPath();x.moveTo(L,yX(a/(B.N*B.N)));x.lineTo(R,yY(b*B.N));x.stroke();
+ x.fillStyle="#b3261e";x.beginPath();x.arc(M,yZ(B.T),8,0,7);x.fill();x.font="bold 16px Georgia";x.textAlign="left";x.fillText(`best: N = ${B.N}, total ${B.T.toFixed(2)}`,M+20,yZ(B.T)-12);
+ x.fillStyle="#1f3a44";x.font="italic 20px Georgia";x.textAlign="center";x.fillText("step error a/N²",L,top-40);x.fillText("rounding drift b·N",R,top-40);x.fillText("total",M,top-40);
+ x.font="15px Georgia";x.fillText(`a = ${a}, b = ${b}: the balance 2a/N³ = b puts the best N at ${N0.toFixed(2)}`,W/2,bot+60);
+ x.save();x.translate(980,480);x.rotate(-.6);x.fillStyle="rgba(200,170,110,.35)";x.fillRect(-260,-16,520,32);x.strokeStyle="rgba(120,90,40,.6)";x.strokeRect(-260,-16,520,32);for(let i=-250;i<=250;i+=10){x.beginPath();x.moveTo(i,-16);x.lineTo(i,i%50===0?-4:-10);x.stroke()}x.restore();
+ x.fillStyle="#1f3a44";x.font="bold 28px Georgia";x.textAlign="right";x.fillText("THE BEST STEP",W-60,60);x.textAlign="left"}
+document.getElementById("again").onclick=()=>{nm_seed=(Math.random()*1e9)|0;nm_draw()};nm_draw();
+</script></body></html>
