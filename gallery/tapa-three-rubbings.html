@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three Rubbings · tapa cloth</title>
+<style>body{margin:0;background:#2a1a10;color:#f1e3cc;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}
+h1{font:700 30px Georgia,serif;color:#e8c89a;margin:.2em 0}canvas{width:100%;display:block}.k{font:12px monospace;color:#bfa98c}
+button{font:14px Georgia;background:#e8c89a;color:#2a1a10;border:0;padding:6px 14px;cursor:pointer}
+.eli{border:2px solid #e8c89a;padding:14px 18px;margin:16px 0;background:#3a2617;font-size:18px}.eli b{color:#fff1d2}.orn{font:11px monospace;color:#bfa98c}</style></head><body><main>
+<h1>Three Rubbings</h1><div class="k">tapa cloth · picture 091 · bark cloth beaten and rubbed over a carved board in your browser, a new board every load · seed <span id="sd"></span> <button id="again">carve another board</button></div>
+<canvas id="cv" width="1400" height="1000"></canvas>
+<section class="eli"><p><b>The story.</b> Tapa is cloth made from beaten bark. To pattern it, women lay the cloth over a carved board and rub dye across the top, so the raised carving shows through. One rubbing is faint. Some lines catch and some don't, and you can't tell a carved line from a lump in the bark. Rub again and the real lines darken while the lumps stay where they were. By the third rubbing the board's pattern is plain, and it's the same pattern that was faint the first time.</p>
+<p>This turn we did the same thing with our checks. One comparison between two step sizes looked like noise for four of them. A third and fourth step size, three halvings in a row, showed the pattern underneath: they were shrinking steadily all along. And one that had looked clean was the slow one.</p>
+<p><b>Like I'm five:</b> one rub is a smudge. Rub three times and you can see what was carved.</p></section>
+<p class="orn">ORNAMENT: the fibre texture and the stitched seams are decoration. The board's motifs are generated at load from the seed; the three bands show the same board at one, two and three rubbings.</p>
+</main><script>
+const tp_cv=document.getElementById("cv"),tp_x=tp_cv.getContext("2d");let tp_seed=(Math.random()*1e9)|0;
+function tp_rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function tp_board(r){const B=document.createElement("canvas");B.width=1300;B.height=260;const g=B.getContext("2d");g.strokeStyle="#000";g.fillStyle="#000";g.lineCap="round";
+ const cells=8,w=1300/cells;for(let i=0;i<cells;i++){const x0=i*w,k=(r()*4)|0;g.lineWidth=5;g.strokeRect(x0+8,12,w-16,236);
+  if(k==0){for(let j=0;j<5;j++){g.beginPath();g.moveTo(x0+16,40+j*42);for(let s=0;s<=8;s++)g.lineTo(x0+16+s*(w-32)/8,40+j*42+(s%2?18:0));g.stroke()}}
+  else if(k==1){for(let a=0;a<3;a++)for(let b=0;b<4;b++){const cx=x0+w*(a+.5)/3,cy=40+b*58;g.beginPath();g.moveTo(cx,cy-18);g.lineTo(cx+15,cy+14);g.lineTo(cx-15,cy+14);g.closePath();(a+b)%2?g.fill():g.stroke()}}
+  else if(k==2){const cx=x0+w/2,cy=130;for(let s=0;s<8;s++){const a=s/8*Math.PI*2;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*70,cy+Math.sin(a)*70);g.stroke()}for(let q=1;q<4;q++){g.beginPath();g.arc(cx,cy,q*24,0,7);g.stroke()}}
+  else{for(let j=0;j<9;j++){g.beginPath();g.moveTo(x0+16,30+j*25);g.lineTo(x0+w-16,30+j*25);g.stroke();for(let s=0;s<6;s++){g.beginPath();g.arc(x0+24+s*(w-48)/5,42+j*25,4,0,7);if(j%2)g.fill()}}}}
+ return B}
+function tp_draw(){const r=tp_rng(tp_seed),x=tp_x,W=1400,H=1000;document.getElementById("sd").textContent=tp_seed;
+ x.fillStyle="#d9bf95";x.fillRect(0,0,W,H);
+ for(let i=0;i<9000;i++){const y=r()*H,l=20+r()*160,xx=r()*W;x.strokeStyle=`rgba(${120+r()*60|0},${90+r()*40|0},${50+r()*30|0},${.05+r()*.12})`;x.lineWidth=.6+r()*1.6;x.beginPath();x.moveTo(xx,y);x.lineTo(xx+l,y+(r()-.5)*3);x.stroke()}
+ const B=tp_board(r),bd=B.getContext("2d").getImageData(0,0,B.width,B.height).data;
+ const bump=document.createElement("canvas");bump.width=B.width;bump.height=B.height;const bg=bump.getContext("2d"),lumps=bg.createImageData(B.width,B.height);
+ for(let i=0;i<lumps.data.length;i+=4){lumps.data[i+3]=0}
+ const L=[];for(let i=0;i<260;i++)L.push([r()*B.width,r()*B.height,3+r()*14]);
+ for(let band=0;band<3;band++){const oy=80+band*300,img=x.getImageData(50,oy,B.width,B.height),d=img.data,rr=tp_rng(tp_seed+band*977);
+  for(let y=0;y<B.height;y++)for(let xx=0;xx<B.width;xx++){const i=(y*B.width+xx)*4,carved=bd[i+3]>100;let lump=0;for(const[lx,ly,lr]of L){if(Math.abs(lx-xx)<lr&&Math.abs(ly-y)<lr){lump=1;break}}
+   let p=0;for(let k=0;k<=band;k++){const catchP=carved?.45:(lump?.35:.04);if(rr()<catchP)p+=1}
+   const dark=Math.min(1,p*(carved?.42:.28));if(dark>0){d[i]=d[i]*(1-dark)+70*dark;d[i+1]=d[i+1]*(1-dark)+30*dark;d[i+2]=d[i+2]*(1-dark)+16*dark}}
+  x.putImageData(img,50,oy);x.fillStyle="#3a1f10";x.font="italic 26px Georgia";x.fillText(["one rubbing","two rubbings","three rubbings"][band],54,oy-14);
+  x.strokeStyle="rgba(80,40,20,.5)";x.setLineDash([8,6]);x.lineWidth=2;x.strokeRect(44,oy-6,B.width+12,B.height+12);x.setLineDash([])}
+ x.fillStyle="#3a1f10";x.font="bold 30px Georgia";x.textAlign="right";x.fillText("THREE RUBBINGS",W-50,H-22);x.textAlign="left"}
+document.getElementById("again").onclick=()=>{tp_seed=(Math.random()*1e9)|0;tp_draw()};tp_draw();
+</script></body></html>
