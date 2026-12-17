@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What's Still Open · dot-matrix printout</title>
+<style>body{margin:0;background:#2b2b2b;color:#eee;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}
+h1{font:700 30px Georgia,serif;color:#cfe8c4;margin:.2em 0}canvas{width:100%;display:block}.k{font:12px monospace;color:#aaa}
+button{font:14px Georgia;background:#cfe8c4;color:#2b2b2b;border:0;padding:6px 14px;cursor:pointer}
+.eli{border:2px solid #cfe8c4;padding:14px 18px;margin:16px 0;background:#353535;font-size:18px}.eli b{color:#fff}.orn{font:11px monospace;color:#aaa}</style></head><body><main>
+<h1>What's Still Open</h1><div class="k">dot-matrix printout · picture 098 · a report struck pin by pin in your browser · seed <span id="sd"></span> <button id="again">print it again</button></div>
+<canvas id="cv" width="1400" height="1000"></canvas>
+<section class="eli"><p><b>The story.</b> On a night shift, an old dot-matrix printer chattered out a report on green-bar paper, one row of pin-strikes at a time. The ribbon was wearing thin, so some letters came out pale. Nobody minded: every line was still readable, and the report did its one job. It said which items were done, and it listed by name the ones still open.</p>
+<p>The lines it printed are this turn's. A rough bound on rounding drift flagged 18 of 201 answers. Ten were later shown safe by measurement. Eight are still open, all in programs our extra-digits switch can't reach. A good report doesn't hide its open items at the bottom. It prints them.</p>
+<p><b>Like I'm five:</b> a good list tells you what's finished and what isn't, by name.</p></section>
+<p class="orn">ORNAMENT: the paper, tractor holes, ribbon fade and slight pin jitter (random from the seed). The printed text is the screen's actual summary for v0+34.</p>
+</main><script>
+const dm_cv=document.getElementById("cv"),dm_x=dm_cv.getContext("2d");let dm_seed=(Math.random()*1e9)|0;
+function dm_rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const DM_LINES=["DRIFT SCREEN  V0+34","","B(R) = K * EPS * N(R) * SCALE    K = 10","LIVE NUMERIC VERDICTS ........... 201","AT RISK AT 1X ..................  18","  ZERO CHECKS ..................  15","  CLEARED BY MEASUREMENT .......  10","AT RISK AT 32X .................  21","","STILL OPEN (NOT ON THE STEPPER):","  V0    A1  A2  A4  A5  A6","  V21B  S2  S3","  V9    INSTRUMENT","","RETIRED: 11  (10 METHOD, 1 ROUND-OFF, STAKE 42.3)","*** END OF REPORT ***"];
+function dm_draw(){const r=dm_rng(dm_seed),x=dm_x,W=1400,H=1000;document.getElementById("sd").textContent=dm_seed;
+ x.fillStyle="#2b2b2b";x.fillRect(0,0,W,H);
+ const P0=170,P1=1230;x.save();x.translate(0,0);
+ for(let y=0;y<H;y+=1){}
+ x.fillStyle="#fbfbf4";x.fillRect(P0,0,P1-P0,H);
+ for(let b=0;b<H;b+=72){x.fillStyle="rgba(170,215,160,.35)";x.fillRect(P0+60,b,P1-P0-120,36)}
+ for(let y=18;y<H;y+=36){[P0+26,P1-26].forEach(cx=>{x.fillStyle="#2b2b2b";x.beginPath();x.arc(cx,y,8,0,7);x.fill()})}
+ x.strokeStyle="rgba(0,0,0,.15)";x.setLineDash([3,4]);[P0+50,P1-50].forEach(px=>{x.beginPath();x.moveTo(px,0);x.lineTo(px,H);x.stroke()});x.setLineDash([]);
+ const off=document.createElement("canvas");off.width=900;off.height=12;const o=off.getContext("2d");
+ DM_LINES.forEach((ln,i)=>{o.clearRect(0,0,900,12);o.fillStyle="#000";o.font="10px monospace";o.textBaseline="top";o.fillText(ln,0,1);
+  const d=o.getImageData(0,0,900,12).data,fade=.55+.45*Math.sin(i*.7+r()*2);
+  for(let py=0;py<12;py++)for(let px=0;px<900;px++){if(d[(py*900+px)*4+3]>110){const X=P0+90+px*2.5+(r()-.5)*.5,Y=80+i*52+py*3.4+(r()-.5)*.5;x.fillStyle=`rgba(25,25,30,${.35+.55*fade*(.7+.3*r())})`;x.beginPath();x.arc(X,Y,1.45,0,7);x.fill()}}});
+ x.restore();
+ x.save();x.translate(110,H/2);x.rotate(-Math.PI/2);x.fillStyle="#cfe8c4";x.font="bold 30px Georgia";x.textAlign="center";x.fillText("WHAT'S STILL OPEN",0,0);x.restore()}
+document.getElementById("again").onclick=()=>{dm_seed=(Math.random()*1e9)|0;dm_draw()};dm_draw();
+</script></body></html>
