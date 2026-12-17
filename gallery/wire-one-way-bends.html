@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One-Way Bends · wire sculpture</title>
+<style>body{margin:0;background:#e9e4da;color:#2a2622;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}
+h1{font:700 30px Georgia,serif;color:#3a2e26;margin:.2em 0}canvas{width:100%;display:block}.k{font:12px monospace;color:#6d655b}
+button{font:14px Georgia;background:#3a2e26;color:#e9e4da;border:0;padding:6px 14px;cursor:pointer}
+.eli{border:2px solid #3a2e26;padding:14px 18px;margin:16px 0;background:#f4f0e8;font-size:18px}.eli b{color:#000}.orn{font:11px monospace;color:#6d655b}</style></head><body><main>
+<h1>One-Way Bends</h1><div class="k">wire sculpture · picture 096 · two lengths of wire bent in your browser, turning slowly · seed <span id="sd"></span> <button id="again">bend another pair</button></div>
+<canvas id="cv" width="1400" height="1000"></canvas>
+<section class="eli"><p><b>The story.</b> A wire artist gave two apprentices the same straight length of wire and the same instruction: make 200 small bends, and keep the wire going straight up. The pliers have a habit. Every bend comes out a hair more than it should.</p>
+<p>The first apprentice bent the same way each time, and the hair-width extra added up bend after bend. By the top the wire had curled into a spring. The second apprentice alternated, a little left, then a little right. The extras cancelled each other, and her wire stood up almost straight.</p>
+<p>That's this turn's proof. Errors that always lean one way add up in a straight line: N bends, N times the error. Errors of mixed sign mostly cancel. Our simulation's rounding turned out to be the first kind, which is why its drift doubled every time we doubled the steps.</p>
+<p><b>Like I'm five:</b> lean the same way every time and you go round in a circle. Wobble both ways and you go straight.</p></section>
+<p class="orn">ORNAMENT: the turning, the shadows and the wooden base. Both wires get the same bend size; one keeps its sign, the other alternates. The small random wobble on each bend comes from the seed.</p>
+</main><script>
+const ws_cv=document.getElementById("cv"),ws_x=ws_cv.getContext("2d");let ws_seed=(Math.random()*1e9)|0,ws_pts=[];
+function ws_rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function ws_build(){const r=ws_rng(ws_seed);document.getElementById("sd").textContent=ws_seed;ws_pts=[];
+ [1,-1].forEach(mode=>{let p=[0,0,0],d=[0,1,0],side=[1,0,0],pts=[p.slice()];
+  for(let i=0;i<200;i++){const sgn=mode===1?1:(i%2?1:-1),a=sgn*0.095+(r()-.5)*.02;
+   const c=Math.cos(a),s=Math.sin(a),n=[d[1]*side[2]-d[2]*side[1],d[2]*side[0]-d[0]*side[2],d[0]*side[1]-d[1]*side[0]];
+   d=[d[0]*c+side[0]*s,d[1]*c+side[1]*s,d[2]*c+side[2]*s];side=[side[0]*c-n[0]*s*0+(-d[0]+d[0]),side[1],side[2]];
+   const tw=0.05,ct=Math.cos(tw),st=Math.sin(tw);side=[side[0]*ct+n[0]*st,side[1]*ct+n[1]*st,side[2]*ct+n[2]*st];
+   const dn=Math.hypot(...d);d=d.map(v=>v/dn);const dot=side[0]*d[0]+side[1]*d[1]+side[2]*d[2];side=side.map((v,k)=>v-dot*d[k]);const sn=Math.hypot(...side);side=side.map(v=>v/sn);
+   p=[p[0]+d[0]*3.2,p[1]+d[1]*3.2,p[2]+d[2]*3.2];pts.push(p.slice())}
+  ws_pts.push(pts)})}
+function ws_draw(t){const x=ws_x,W=1400,H=1000;x.fillStyle="#e9e4da";x.fillRect(0,0,W,H);
+ const g=x.createRadialGradient(700,420,60,700,420,700);g.addColorStop(0,"rgba(255,255,255,.6)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
+ ws_pts.forEach((pts,k)=>{const cx=k?960:440,base=820,rot=t*.25+k;const cr=Math.cos(rot),sr=Math.sin(rot);
+  x.fillStyle="#6b4f35";x.fillRect(cx-110,base,220,34);x.fillStyle="#4d3826";x.fillRect(cx-110,base+34,220,10);
+  const P=q=>{const X=q[0]*cr-q[2]*sr,Z=q[0]*sr+q[2]*cr,f=900/(900+Z);return[cx+X*f*1.05,base-q[1]*f*1.05]};
+  x.strokeStyle="rgba(0,0,0,.12)";x.lineWidth=4;x.beginPath();pts.forEach((q,i)=>{const X=q[0]*cr-q[2]*sr;i?x.lineTo(cx+X*.9,base+6+q[2]*.02):x.moveTo(cx+X*.9,base+6)});x.stroke();
+  for(let i=1;i<pts.length;i++){const a=P(pts[i-1]),b=P(pts[i]);const sh=.35+.65*(0.5+0.5*Math.sin(i*.05+rot));x.strokeStyle=`rgb(${60+sh*120|0},${62+sh*118|0},${70+sh*120|0})`;x.lineWidth=4;x.lineCap="round";x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}
+  x.fillStyle="#3a2e26";x.font="italic 24px Georgia";x.textAlign="center";x.fillText(k?"alternating bends: the extras cancel":"one-way bends: the extras add up",cx,base+86);x.textAlign="left"});
+ x.fillStyle="#3a2e26";x.font="bold 28px Georgia";x.textAlign="right";x.fillText("ONE-WAY BENDS",W-60,60);x.textAlign="left"}
+let ws_t0=performance.now();function ws_loop(){ws_draw((performance.now()-ws_t0)/1000);requestAnimationFrame(ws_loop)}
+document.getElementById("again").onclick=()=>{ws_seed=(Math.random()*1e9)|0;ws_build()};ws_build();ws_loop();
+</script></body></html>
