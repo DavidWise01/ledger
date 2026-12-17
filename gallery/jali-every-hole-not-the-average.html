@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jali — every hole, not the average</title>
+<style>
+html,body{margin:0;background:#1d130b;color:#e8d3b0;font-family:Georgia,serif}
+.wrap{max-width:820px;margin:0 auto;padding:18px}
+canvas{width:100%;height:auto;display:block;border-radius:4px;box-shadow:0 0 40px #0008}
+h1{font-weight:normal;letter-spacing:.08em;font-size:1.3em;margin:.6em 0 .2em}
+p{line-height:1.55;font-size:.98em}
+.o{font-size:.8em;opacity:.7}
+</style></head><body><div class="wrap">
+<canvas id="cv" width="1200" height="1500"></canvas>
+<h1>Jali — every hole, not the average</h1>
+<p>A carver cuts a stone screen for a west window. The rule of the house: the screen must keep the noon sun off the floor. Her apprentice measures the holes, adds them up and divides: the average hole is small enough. Every hole passes on average. The carver sends him back to measure each hole alone. One of them, near the top, is a finger wider than the rest, and in the afternoon it throws one hot coin of sun across the floor, and the coin moves.</p>
+<p>She does not widen the stone or recarve the screen. She fills that one hole and keeps its outline, a little darker, so the next apprentice can see where the average lied.</p>
+<p class="o">Ornament label: the stone grain, the sky colour behind the holes and the dust in the beam are ornament. Each load reseeds them, and moves the wide hole.</p>
+</div>
+<script>
+const cv=document.getElementById('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let s=(Math.random()*2**31)|0; const R=()=>((s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff);
+// sky behind the screen
+const sky=g.createLinearGradient(0,0,0,960);sky.addColorStop(0,`hsl(${200+R()*30},60%,${70+R()*10}%)`);sky.addColorStop(1,`hsl(${35+R()*15},80%,85%)`);
+// stone
+g.fillStyle='#b98a55';g.fillRect(0,0,W,H);
+const img=g.getImageData(0,0,W,H),d=img.data;
+for(let y=0;y<H;y++){const band=Math.sin(y*0.05+R()*0.3)*6;for(let x=0;x<W;x++){const i=(y*W+x)*4,n=(R()-0.5)*26+band;d[i]+=n;d[i+1]+=n*0.8;d[i+2]+=n*0.55}}
+g.putImageData(img,0,0);
+// the screen region and a star lattice (8-point stars on a square grid, crosses between)
+const X0=120,Y0=110,X1=1080,Y1=930,cell=120,cols=8,rows=7;
+const wide=[(R()*cols)|0,(R()*2)|0];   // the one wide hole, near the top
+function star(cx,cy,r1,r2,n){g.beginPath();for(let k=0;k<2*n;k++){const a=Math.PI*k/n+Math.PI/8,r=k%2?r2:r1;g.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a))}g.closePath()}
+const holes=[];
+for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const cx=X0+cell*(i+0.5),cy=Y0+cell*(j+0.5);const w=(i===wide[0]&&j===wide[1]);holes.push({cx,cy,r1:w?50:38,r2:w?28:20,w})}
+// cut: fill holes with sky
+g.save();for(const h of holes){star(h.cx,h.cy,h.r1,h.r2,8);g.fillStyle=sky;g.fill()}
+for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){const cx=X0+cell*i,cy=Y0+cell*j;g.beginPath();g.rect(cx-6,cy-22,12,44);g.rect(cx-22,cy-6,44,12);g.fillStyle=sky;g.fill()}
+g.restore();
+// carved bevels
+for(const h of holes){star(h.cx,h.cy,h.r1+5,h.r2+4,8);g.lineWidth=5;g.strokeStyle='rgba(60,35,15,.55)';g.stroke();star(h.cx,h.cy,h.r1,h.r2,8);g.lineWidth=2;g.strokeStyle='rgba(255,235,200,.35)';g.stroke()}
+g.lineWidth=14;g.strokeStyle='rgba(70,40,18,.6)';g.strokeRect(X0-20,Y0-20,X1-X0+40,Y1-Y0+40);
+// floor in perspective, with the light pattern projected (dim stars) and the one hot coin
+const fy=1010;const fl=g.createLinearGradient(0,fy,0,H);fl.addColorStop(0,'#6b4a2b');fl.addColorStop(1,'#2b1a0d');g.fillStyle=fl;g.fillRect(0,fy,W,H-fy);
+const sun=R()*0.4-0.2;
+for(const h of holes){const u=(h.cx-W/2)/W,v=(h.cy-Y0)/(Y1-Y0);const px=W/2+u*W*(0.7+0.5*v)+sun*300*v,py=fy+40+v*v*420;
+ g.save();g.translate(px,py);g.scale(1+v*0.9,0.32+v*0.3);star(0,0,h.r1*0.8,h.r2*0.8,8);
+ if(h.w){g.scale(2.2,2.2);star(0,0,h.r1*0.8,h.r2*0.8,8);const rg=g.createRadialGradient(0,0,4,0,0,60);rg.addColorStop(0,'rgba(255,240,180,1)');rg.addColorStop(1,'rgba(255,190,90,0)');g.fillStyle=rg;g.fill();g.restore();
+   // the beam
+   g.beginPath();g.moveTo(h.cx-30,h.cy);g.lineTo(h.cx+30,h.cy);g.lineTo(px+60,py);g.lineTo(px-60,py);g.closePath();const bm=g.createLinearGradient(h.cx,h.cy,px,py);bm.addColorStop(0,'rgba(255,230,160,.35)');bm.addColorStop(1,'rgba(255,200,120,.05)');g.fillStyle=bm;g.fill();
+   for(let k=0;k<140;k++){const t=R(),x=h.cx+(px-h.cx)*t+(R()-0.5)*60*(0.5+t),y=h.cy+(py-h.cy)*t;g.fillStyle=`rgba(255,240,200,${0.15+R()*0.5})`;g.fillRect(x,y,2,2)}
+ }else{g.fillStyle='rgba(240,200,140,.16)';g.fill();g.restore()}}
+// the filled hole's outline, kept darker (as in the story's second paragraph, shown faintly)
+const hw=holes.find(h=>h.w);star(hw.cx,hw.cy,hw.r1+9,hw.r2+8,8);g.setLineDash([6,6]);g.lineWidth=2;g.strokeStyle='rgba(255,220,150,.7)';g.stroke();g.setLineDash([]);
+g.font='24px Georgia';const lab='the one hole the average hid',tw=g.measureText(lab).width,lx=Math.min(hw.cx+70,W-tw-40),ly=Y0-34;g.fillStyle='rgba(40,22,8,.85)';g.fillRect(lx-12,ly-26,tw+24,38);g.fillStyle='rgba(255,230,190,.95)';g.fillText(lab,lx,ly);g.beginPath();g.moveTo(lx-12,ly-6);g.lineTo(hw.cx+30,hw.cy-30);g.strokeStyle='rgba(255,220,150,.7)';g.lineWidth=1.5;g.stroke();
+g.font='italic 26px Georgia';g.fillStyle='#e8d3b0';g.fillText('Jali · every hole, not the average',60,H-40);
+</script></body></html>
