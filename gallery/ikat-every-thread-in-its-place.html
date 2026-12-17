@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Every Thread in Its Place · ikat</title>
+<style>body{margin:0;background:#10161f;color:#ece3d2;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}
+h1{font:700 30px Georgia,serif;color:#f0c86a;margin:.2em 0}canvas{width:100%;display:block}.k{font:12px monospace;color:#a9b1bd}
+button{font:14px Georgia;background:#f0c86a;color:#10161f;border:0;padding:6px 14px;cursor:pointer}
+.eli{border:2px solid #f0c86a;padding:14px 18px;margin:16px 0;background:#18212e;font-size:18px}.eli b{color:#fff1d2}.orn{font:11px monospace;color:#a9b1bd}</style></head><body><main>
+<h1>Every Thread in Its Place</h1><div class="k">ikat · picture 092 · threads tied and dyed before weaving, laid side by side in your browser, a new pattern every load · seed <span id="sd"></span> <button id="again">dye another warp</button></div>
+<canvas id="cv" width="1400" height="1000"></canvas>
+<section class="eli"><p><b>The story.</b> In ikat the pattern is dyed into the threads before the cloth is woven. The dyer binds little sections of each thread so the dye can't reach them, then dips, unbinds, binds again, dips again. When the threads go onto the loom, the weaver has to line each one up so its dyed patches sit beside its neighbours'. Then the diamonds and arrows appear. Every edge comes out a little feathery, because no thread lands exactly. That softness is the mark of the craft.</p>
+<p>The right half of this cloth tells this turn's story. There the weaver let one thread near the start slip. Every thread after it was laid against the one before, so the slip carried all the way across. That's our winner-picking tournament: the pick is only safe if <i>every</i> match that was played holds. Checking only the last match, or only the first, doesn't tell you.</p>
+<p><b>Like I'm five:</b> each thread is lined up against the one before it. Nudge an early one and the whole picture after it shifts.</p></section>
+<p class="orn">ORNAMENT: the loom frame and the lamp light. The motif is generated at load from the seed; each thread's small jitter is random, and in the right half one early thread slips and every later thread follows it.</p>
+</main><script>
+const ik_cv=document.getElementById("cv"),ik_x=ik_cv.getContext("2d");let ik_seed=(Math.random()*1e9)|0;
+function ik_rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function ik_draw(){const r=ik_rng(ik_seed),x=ik_x,W=1400,H=1000;document.getElementById("sd").textContent=ik_seed;
+ x.fillStyle="#2b1c12";x.fillRect(0,0,W,H);const pal=[["#1f3f8c","#c2392b","#f0c86a","#f3ead7"],["#3a1f5c","#d9622b","#e9c46a","#f6efe1"],["#0f4d4a","#b8322a","#e7b85a","#f2e8d5"]][(r()*3)|0];
+ const per=110+r()*60|0,amp=70+r()*40,cy=[260,500,740];
+ function panel(x0,x1,slipAt){const n=(x1-x0)/4|0;let drift=0;
+  for(let i=0;i<n;i++){const X=x0+i*4;let jit=(r()-.5)*7;if(slipAt>=0&&i===slipAt)drift=26;
+   const off=jit+drift;x.fillStyle=pal[3];x.fillRect(X,70,3.4,H-140);
+   for(const c of cy){const ph=((X-x0)%per)/per,hw=amp*(1-Math.abs(ph*2-1));
+    x.fillStyle=pal[0];x.fillRect(X,c-hw+off,3.4,2*hw);x.fillStyle=pal[1];x.fillRect(X,c-hw*.55+off,3.4,hw*1.1);x.fillStyle=pal[2];x.fillRect(X,c-hw*.18+off,3.4,hw*.36)}
+   x.fillStyle=pal[0];x.fillRect(X,140+off*.6,3.4,10);x.fillRect(X,H-150+off*.6,3.4,10)}
+  for(let y=70;y<H-70;y+=3){x.fillStyle=`rgba(30,20,10,${.05+r()*.06})`;x.fillRect(x0,y,x1-x0,1)}}
+ panel(70,680,-1);panel(720,1330,14);
+ x.strokeStyle="#6b4a2b";x.lineWidth=14;x.strokeRect(60,60,630,H-120);x.strokeRect(710,60,630,H-120);
+ x.fillStyle="#f0c86a";x.font="italic 24px Georgia";x.fillText("every thread held",80,H-24);x.fillText("one early thread slipped",730,H-24);
+ x.textAlign="right";x.font="bold 26px Georgia";x.fillText("EVERY THREAD IN ITS PLACE",W-50,44);x.textAlign="left"}
+document.getElementById("again").onclick=()=>{ik_seed=(Math.random()*1e9)|0;ik_draw()};ik_draw();
+</script></body></html>
