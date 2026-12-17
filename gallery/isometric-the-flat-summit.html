@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Flat Summit · isometric diagram</title>
+<style>body{margin:0;background:#0f1a22;color:#e6ecef;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}
+h1{font:700 30px Georgia,serif;color:#9fe0d0;margin:.2em 0}canvas{width:100%;display:block}.k{font:12px monospace;color:#9fb0bb}
+button{font:14px Georgia;background:#9fe0d0;color:#0f1a22;border:0;padding:6px 14px;cursor:pointer}
+.eli{border:2px solid #9fe0d0;padding:14px 18px;margin:16px 0;background:#162531;font-size:18px}.eli b{color:#fff}.orn{font:11px monospace;color:#9fb0bb}</style></head><body><main>
+<h1>The Flat Summit</h1><div class="k">isometric diagram · picture 094 · a mesa built from blocks in your browser, a new walker every load · seed <span id="sd"></span> <button id="again">send another walker</button></div>
+<canvas id="cv" width="1400" height="1000"></canvas>
+<section class="eli"><p><b>The story.</b> Two surveyors were sent to find the highest point of a mesa. Its top is so flat that across the whole middle no block is taller than its neighbour by anything their level can read.</p>
+<p>The first surveyor walked uphill. On the flat top, every direction read "level", so she wandered, and each morning she planted her flag somewhere different (the red path). The second surveyor never looked for the top. He stood at the edges where the ground clearly slopes, staked out a line all the way across (the gold stakes), and found the middle by where the slopes on the two sides balance. Each morning his flag went in the same place.</p>
+<p>That's P4 this turn. Its peak is so flat that moving along it by 0.00001 changes the height by less than the last digit the computer keeps. The search that walked uphill wandered. A curve fitted across the whole peak settled down perfectly.</p>
+<p><b>Like I'm five:</b> on a flat hilltop you can't find the top by walking up. Measure the slopes on both sides and find the middle.</p></section>
+<p class="orn">ORNAMENT: the colours, sky and shading. The mesa's shape is fixed; the red walker's path is random from the seed, and it only steps where its level reads a difference.</p>
+</main><script>
+const is_cv=document.getElementById("cv"),is_x=is_cv.getContext("2d");let is_seed=(Math.random()*1e9)|0;
+function is_rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const N=22,TW=26,TH=13;
+function is_h(i,j){const d=Math.hypot(i-N/2+.5,j-N/2+.5);return d<5?9:Math.max(1,Math.round(9-(d-5)*1.4))}
+function is_P(i,j,h){return[700+(i-j)*TW,300+(i+j)*TH-h*14]}
+function is_draw(){const r=is_rng(is_seed),x=is_x,W=1400,H=1000;document.getElementById("sd").textContent=is_seed;
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1b3a4b");g.addColorStop(1,"#0f1a22");x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(let s=0;s<2*N;s++)for(let i=0;i<N;i++){const j=s-i;if(j<0||j>=N)continue;const h=is_h(i,j);
+  for(let z=0;z<h;z++){const[a,b]=is_P(i,j,z+1),top=z===h-1;const k=z/9;
+   x.fillStyle=top?(h===9?"#d9c38a":`hsl(${32+k*10},40%,${45+k*15}%)`):`hsl(24,35%,${28+k*14}%)`;x.beginPath();x.moveTo(a,b);x.lineTo(a+TW,b+TH);x.lineTo(a,b+2*TH);x.lineTo(a-TW,b+TH);x.closePath();x.fill();
+   x.fillStyle=`hsl(20,30%,${20+k*10}%)`;x.beginPath();x.moveTo(a-TW,b+TH);x.lineTo(a,b+2*TH);x.lineTo(a,b+2*TH+14);x.lineTo(a-TW,b+TH+14);x.closePath();x.fill();
+   x.fillStyle=`hsl(20,30%,${14+k*8}%)`;x.beginPath();x.moveTo(a+TW,b+TH);x.lineTo(a,b+2*TH);x.lineTo(a,b+2*TH+14);x.lineTo(a+TW,b+TH+14);x.closePath();x.fill()}}
+ // red walker: climbs while the level reads a difference, then wanders on the flat top
+ let i=Math.floor(N/2),j=4;const path=[[i,j]];for(let s=0;s<140;s++){const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([di,dj])=>[i+di,j+dj]).filter(([a,b])=>a>=0&&b>=0&&a<N&&b<N);
+  const up=nb.filter(([a,b])=>is_h(a,b)>is_h(i,j));const flat=nb.filter(([a,b])=>is_h(a,b)===is_h(i,j));const c=up.length?up[(r()*up.length)|0]:(flat.length&&is_h(i,j)===9?flat[(r()*flat.length)|0]:null);if(!c)break;[i,j]=c;path.push([i,j])}
+ x.strokeStyle="#ff5a5a";x.lineWidth=3;x.shadowColor="#ff5a5a";x.shadowBlur=8;x.beginPath();path.forEach(([a,b],k)=>{const[p,q]=is_P(a,b,is_h(a,b));k?x.lineTo(p,q+TH):x.moveTo(p,q+TH)});x.stroke();x.shadowBlur=0;
+ const[fx,fy]=is_P(i,j,is_h(i,j));x.fillStyle="#ff5a5a";x.fillRect(fx-1,fy-30+TH,3,30);x.beginPath();x.moveTo(fx+2,fy-30+TH);x.lineTo(fx+22,fy-23+TH);x.lineTo(fx+2,fy-16+TH);x.fill();
+ // gold stakes across the middle row, and the balanced centre
+ const jj=Math.floor(N/2);for(let a=0;a<N;a+=1){const[p,q]=is_P(a,jj,is_h(a,jj));x.fillStyle="#ffd36e";x.fillRect(p-1.5,q-16+TH,3,16)}
+ const[cx,cy]=is_P(N/2-.5,N/2-.5,9);x.fillStyle="#ffd36e";x.shadowColor="#ffd36e";x.shadowBlur=14;x.fillRect(cx-2,cy-44+TH,4,44);x.beginPath();x.moveTo(cx+3,cy-44+TH);x.lineTo(cx+30,cy-35+TH);x.lineTo(cx+3,cy-26+TH);x.fill();x.shadowBlur=0;
+ x.fillStyle="#e6ecef";x.font="italic 22px Georgia";x.fillText("red: walked uphill, then wandered on the flat",60,900);x.fillStyle="#ffd36e";x.fillText("gold: staked across, found the middle by balance",60,935);
+ x.fillStyle="#9fe0d0";x.font="bold 28px Georgia";x.textAlign="right";x.fillText("THE FLAT SUMMIT",W-60,60);x.textAlign="left"}
+document.getElementById("again").onclick=()=>{is_seed=(Math.random()*1e9)|0;is_draw()};is_draw();
+</script></body></html>
