@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pinned to the Sheet · paper collage</title>
+<style>body{margin:0;background:#1b1916;color:#efe6d6;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}
+h1{font:700 30px Georgia,serif;color:#f2b86b;margin:.2em 0}canvas{width:100%;display:block}.k{font:12px monospace;color:#b4aa98}
+button{font:14px Georgia;background:#f2b86b;color:#1b1916;border:0;padding:6px 14px;cursor:pointer}
+.eli{border:2px solid #f2b86b;padding:14px 18px;margin:16px 0;background:#26231e;font-size:18px}.eli b{color:#fff1d2}.orn{font:11px monospace;color:#b4aa98}</style></head><body><main>
+<h1>Pinned to the Sheet</h1><div class="k">paper collage · picture 093 · torn paper scraps glued down in your browser, a new tearing every load · seed <span id="sd"></span> <button id="again">tear again</button></div>
+<canvas id="cv" width="1400" height="1000"></canvas>
+<section class="eli"><p><b>The story.</b> Two children were given the same box of torn coloured paper and told to glue down a sunset: sky stripes, a sun, a row of hills. The first child glued each scrap against the edge of the one before it. The second drew five faint pencil lines on the sheet first and glued every scrap to a line.</p>
+<p>Both made small mistakes: a scrap a little high, a little low. On the left, each mistake moved every scrap after it, because each was placed against the last. By the top of the sky the stripes had wandered off the page. On the right, the mistakes stayed where they were made. Every scrap was a little off its line, and none of them carried the others.</p>
+<p>This turn we found that our ripple measurements had been doing what the first child did. Each one was lined up against a point that moved whenever the steps got finer. So the ripple seemed to jump around, and we'd blamed the steps. Once we held each measurement to a fixed pencil line, all five we could test settled down.</p>
+<p><b>Like I'm five:</b> glue to the pencil line, not to the last scrap.</p></section>
+<p class="orn">ORNAMENT: the paper texture, torn edges and shadows. Each scrap's error is random from the seed and is the SAME on both sides. The only difference is what each scrap is placed against.</p>
+</main><script>
+const cg_cv=document.getElementById("cv"),cg_x=cg_cv.getContext("2d");let cg_seed=(Math.random()*1e9)|0;
+function cg_rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function cg_tear(x,X,Y,w,h,col,r){x.save();x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=8;x.shadowOffsetY=4;x.fillStyle=col;x.beginPath();
+ const n=28;for(let i=0;i<=n;i++)x.lineTo(X+w*i/n,Y+(r()-.5)*7);for(let i=0;i<=n;i++)x.lineTo(X+w-w*i/n,Y+h+(r()-.5)*7);x.closePath();x.fill();x.shadowBlur=0;
+ for(let i=0;i<60;i++){x.fillStyle=`rgba(255,255,255,${r()*.07})`;x.fillRect(X+r()*w,Y+r()*h,2+r()*6,1)}x.restore()}
+function cg_draw(){const r=cg_rng(cg_seed),x=cg_x,W=1400,H=1000;document.getElementById("sd").textContent=cg_seed;
+ x.fillStyle="#2a2620";x.fillRect(0,0,W,H);
+ const cols=["#3b2c6b","#6b3f8f","#c2476b","#ef7a4a","#f6b35a","#fbd98a"],err=cols.map(()=>(r()-.42)*34),sunE=(r()-.5)*30,hillE=[(r()-.5)*20,(r()-.5)*20,(r()-.5)*20];
+ [[60,"glued against the last scrap",true],[730,"glued to the pencil lines",false]].forEach(([X0,label,chain])=>{
+  x.fillStyle="#efe4cf";x.fillRect(X0,70,610,840);const rr=cg_rng(cg_seed+7);for(let i=0;i<2500;i++){x.fillStyle=`rgba(120,100,70,${rr()*.05})`;x.fillRect(X0+rr()*610,70+rr()*840,1,1)}
+  const lines=[0,1,2,3,4,5].map(i=>790-i*120);
+  if(!chain){x.strokeStyle="rgba(90,80,70,.35)";x.setLineDash([3,5]);lines.forEach(L=>{x.beginPath();x.moveTo(X0+10,L);x.lineTo(X0+600,L);x.stroke()});x.setLineDash([])}
+  let y=790;const tr=cg_rng(cg_seed+99);
+  cols.forEach((c,i)=>{const top=chain?(y-120+err[i]):(lines[i]-120+err[i]);cg_tear(x,X0+20,top,570,128,c,tr);y=top});
+  const sy=chain?y+150+sunE:lines[4]+30+sunE;x.save();x.shadowColor="rgba(255,200,80,.6)";x.shadowBlur=30;x.fillStyle="#ffe08a";x.beginPath();x.arc(X0+390,sy,62,0,7);x.fill();x.restore();
+  let hy=820;[["#2f3d2a",0],["#22301f",1],["#18231a",2]].forEach(([c,k])=>{const base=chain?hy-40+hillE[k]:850-k*40+hillE[k];x.fillStyle=c;x.beginPath();x.moveTo(X0,910);for(let i=0;i<=30;i++)x.lineTo(X0+610*i/30,base-Math.sin(i/30*Math.PI*(1.4+k*.5)+k)*50-tr()*8);x.lineTo(X0+610,910);x.fill();hy=base});
+  x.save();x.beginPath();x.rect(0,0,W,70);x.fillStyle="#2a2620";x.fill();x.restore();
+  x.fillStyle="#f2b86b";x.font="italic 24px Georgia";x.fillText(label,X0+10,950)});
+ x.fillStyle="#f2b86b";x.font="bold 28px Georgia";x.textAlign="right";x.fillText("PINNED TO THE SHEET",W-60,44);x.textAlign="left"}
+document.getElementById("again").onclick=()=>{cg_seed=(Math.random()*1e9)|0;cg_draw()};cg_draw();
+</script></body></html>
