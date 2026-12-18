@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rorschach — the thin lines drown</title>
+<style>
+html,body{margin:0;background:#16130f;color:#ece4d6;font-family:Georgia,serif}
+.wrap{max-width:860px;margin:0 auto;padding:18px}
+canvas{width:100%;height:auto;display:block;box-shadow:0 0 40px #000c}
+h1{font-weight:normal;letter-spacing:.08em;font-size:1.3em;margin:.6em 0 .2em}
+p{line-height:1.55;font-size:.98em}.o{font-size:.8em;opacity:.7}
+</style></head><body><div class="wrap">
+<canvas id="cv" width="1500" height="1050"></canvas>
+<h1>Rorschach — the thin lines drown</h1>
+<p>A clinic keeps one set of inkblot cards, and the cards get handled. Before deciding whether they need replacing, the assistant tries to fake the wear on a spare card. She dusts soot onto each blot in proportion to its size: the big lobes get a good sprinkle, and the hair-thin tendrils, being so thin, get almost none. Her faked card still looks fine.</p>
+<p>The real worn card doesn't. Handling doesn't care how big a blot is. Every thumb leaves the same small smudge wherever it lands. On the big lobes nobody notices. On the thin tendrils, the very lines patients read faces and wings into, the same smudge is bigger than the line itself. Her fake had the right total amount of soot, scaled the wrong way. It hid most of the damage exactly where the card is most delicate.</p>
+<p class="o">Ornament label: the blot's shape, the paper grain and every speck are generated fresh on each load, folded left onto right as real inkblots are. On every draw, both halves draw 420 speck positions. The left half keeps only those on thick ink and sizes each by the thickness (the fake). The right half keeps all 420 at one size, thin tendrils included (the real wear).</p>
+</div>
+<script>
+const cv=document.getElementById('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height,MX=W/2;
+let s=(Math.random()*2**31)|0;const R=()=>((s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff);
+// card paper
+g.fillStyle='#efe6d2';g.fillRect(0,0,W,H);
+for(let i=0;i<26000;i++){g.fillStyle=`rgba(120,100,70,${R()*.05})`;g.fillRect(R()*W,R()*H,1.3,1.3)}
+// blot field on the left half, mirrored: metaballs (lobes) + thin tendrils
+const lobes=[];for(let i=0;i<9;i++)lobes.push([MX-90-R()*300,230+R()*560,45+R()*60]);
+lobes.push([MX-15,330,62],[MX-15,520,75],[MX-15,700,55]); // lobes on the fold so the halves join
+const field=(x,y)=>{let f=0;for(const [a,b,r] of lobes){const dx=x-a,dy=y-b;f+=2.4*Math.exp(-(dx*dx+dy*dy)/(r*r))}return f};
+const ink=g.createImageData(W,H),D=ink.data,thick=new Float32Array(W*H);
+for(let y=0;y<H;y++)for(let x=0;x<MX;x++){const f=field(x,y);if(f>1){const k=(y*W+x)*4,km=(y*W+(W-1-x))*4,a=Math.min(1,(f-1)*3);
+ for(const kk of [k,km]){D[kk]=18;D[kk+1]=14;D[kk+2]=20;D[kk+3]=255*a}thick[y*W+x]=f;thick[y*W+W-1-x]=f}}
+const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;tmp.getContext('2d').putImageData(ink,0,0);g.drawImage(tmp,0,0);
+// tendrils: thin random walks out of the lobes, mirrored; recorded so the specks can find them
+const tend=[];g.strokeStyle='#120e14';g.lineCap='round';
+for(let i=0;i<22;i++){const L=lobes[(R()*lobes.length)|0];let x=L[0],y=L[1],a=R()*Math.PI*2,w=4.6;const pts=[];
+ for(let k=0;k<80;k++){a+=(R()-.5)*.5;x+=Math.cos(a)*7;y+=Math.sin(a)*7;w*=.982;if(x>MX-4||x<40||y<90||y>H-70)break;pts.push([x,y,w])}
+ for(const sg of [1,-1]){for(let k=1;k<pts.length;k++){const p=pts[k-1],q=pts[k];g.lineWidth=q[2];g.beginPath();
+  g.moveTo(sg>0?p[0]:W-1-p[0],p[1]);g.lineTo(sg>0?q[0]:W-1-q[0],q[1]);g.stroke()}}tend.push(...pts)}
+// ink sample points: left half only (mirrored for the right)
+const bare=tend.filter(t=>thick[(t[1]|0)*W+(t[0]|0)]<0.9);
+const pick=thin=>{for(;;){if(thin&&bare.length&&R()<.35){const t=bare[(R()*bare.length)|0];return [t[0],t[1],0.3]}
+ const x=40+R()*(MX-60),y=40+R()*(H-80),f=thick[(y|0)*W+(x|0)];if(f>1)return [x,y,f]}};
+const NS=420;
+// LEFT: the fake: specks only where the ink is thick, sized to the thickness (tendrils get none)
+for(let i=0;i<NS;i++){const [x,y,f]=pick(false);const r=Math.min(6,0.9*Math.sqrt(f));if(f<1.6)continue;
+ g.fillStyle=`rgba(235,226,205,${.55+R()*.3})`;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+// RIGHT: the real wear: the same speck size everywhere on the ink, thin tendrils included
+for(let i=0;i<NS;i++){const [x,y]=pick(true);g.fillStyle=`rgba(235,226,205,${.6+R()*.3})`;g.beginPath();g.arc(W-1-x,y,4.2,0,7);g.fill()}
+// fold line
+g.strokeStyle='rgba(90,70,50,.25)';g.setLineDash([6,8]);g.beginPath();g.moveTo(MX,20);g.lineTo(MX,H-20);g.stroke();g.setLineDash([]);
+// labels
+g.fillStyle='#3a2c22';g.font='italic 27px Georgia';g.textAlign='center';
+g.fillText('the fake wear: soot in proportion',MX/2,52);g.fillText('the real wear: the same smudge everywhere',MX+MX/2,52);
+g.font='21px Georgia';g.fillText('thin lines untouched',MX/2,H-26);g.fillText('thin lines broken',MX+MX/2,H-26);
+</script>
+</body></html>
