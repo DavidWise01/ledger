@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Punch card — the same slip in two columns</title>
+<style>
+html,body{margin:0;background:#2b2b2e;color:#ece6d6;font-family:"Courier New",monospace}
+.wrap{max-width:860px;margin:0 auto;padding:18px}
+canvas{width:100%;height:auto;display:block;box-shadow:0 0 40px #000b}
+h1{font-weight:normal;letter-spacing:.1em;font-size:1.2em;margin:.6em 0 .2em}
+p{line-height:1.55;font-size:.95em;font-family:Georgia,serif}.o{font-size:.8em;opacity:.7}
+</style></head><body><div class="wrap">
+<canvas id="cv" width="1500" height="1000"></canvas>
+<h1>PUNCH CARD — THE SAME SLIP IN TWO COLUMNS</h1>
+<p>A payroll office runs on cards. Its rule for mistakes: a keypunch slip is one row off, and one row is one unit, so slips are small. Every audit agreed, because every slip the auditors found was in the cents columns.</p>
+<p>Then one card pays a clerk ten times her wage. The slip is the same size, one row off, but it's in the column that says how many places to move the decimal point: 0 became 1. The punch made a small error. The column it landed in made the error huge. The auditors keep their rule, and next to each column on the card layout they write how much a one-row slip there is worth.</p>
+<p class="o">Ornament label: the card's printed message, its punches and its colour are generated fresh on each load. The two slipped holes are always one row off, one in a cents column and one in the exponent column.</p>
+</div>
+<script>
+const cv=document.getElementById('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let s=(Math.random()*2**31)|0;const R=()=>((s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff);
+g.fillStyle='#2b2b2e';g.fillRect(0,0,W,H);
+const cx0=70,cy0=150,cw=1360,ch=600,tint=['#f1e3b8','#efe2c2','#e9dcb4'][(R()*3)|0];
+// card body with the corner cut
+g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=30;g.fillStyle=tint;g.beginPath();g.moveTo(cx0+40,cy0);g.lineTo(cx0+cw,cy0);g.lineTo(cx0+cw,cy0+ch);g.lineTo(cx0,cy0+ch);g.lineTo(cx0,cy0+40);g.closePath();g.fill();g.restore();
+for(let i=0;i<4000;i++){g.fillStyle=`rgba(120,90,40,${R()*.05})`;g.fillRect(cx0+R()*cw,cy0+R()*ch,1+R()*2,1)}
+const cols=80,colW=(cw-60)/cols,rows=[12,11,0,1,2,3,4,5,6,7,8,9],rowH=(ch-90)/12,X=c=>cx0+30+c*colW+colW/2,Y=r=>cy0+70+r*rowH+rowH/2;
+// printed digits
+g.font='11px "Courier New"';g.fillStyle='rgba(120,70,60,.75)';g.textAlign='center';
+for(let r=2;r<12;r++)for(let c=0;c<cols;c++)g.fillText(String(rows[r]),X(c),Y(r)+4);
+g.font='12px "Courier New"';for(let c=0;c<cols;c+=1)if(c%5===4)g.fillText(String(c+1),X(c),cy0+ch-10);
+// field boxes and names
+const fields=[[0,9,'EMPLOYEE'],[10,29,'NAME'],[30,37,'WAGE  $'],[38,39,'¢'],[40,40,'E'],[41,79,'REMARKS']];
+g.strokeStyle='rgba(120,70,60,.55)';g.lineWidth=1.5;g.font='bold 13px "Courier New"';g.textAlign='left';
+fields.forEach(([a,b,n])=>{const x0=X(a)-colW/2,x1=X(b)+colW/2;g.strokeRect(x0,cy0+48,x1-x0,ch-80);g.fillStyle='rgba(120,70,60,.85)';g.fillText(n,x0+3,cy0+44)});
+// punches: a random message, digits in rows 0-9 (index 2..11)
+function punch(c,r,col){g.fillStyle=col||'#2b2b2e';g.fillRect(X(c)-colW*.32,Y(r)-rowH*.33,colW*.64,rowH*.66)}
+const msg=[];for(let c=0;c<80;c++)msg.push(c<40?2+((R()*10)|0):(R()<.6?2+((R()*10)|0):-1));
+const cents=39,expo=40;msg[expo]=2+0;   // exponent 0 as intended
+msg.forEach((r,c)=>{if(r>=0&&c!==cents&&c!==expo)punch(c,r)});
+// the two slips, each one row off
+const centsTrue=2+3,expoTrue=2+0;
+punch(cents,centsTrue+1);punch(expo,expoTrue+1);
+[[cents,centsTrue],[expo,expoTrue]].forEach(([c,r])=>{g.strokeStyle='#c0392b';g.setLineDash([3,3]);g.lineWidth=2;g.strokeRect(X(c)-colW*.32,Y(r)-rowH*.33,colW*.64,rowH*.66);g.setLineDash([])});
+// halos + labels
+function halo(c,r,txt,dx,dy){g.strokeStyle='#c0392b';g.lineWidth=3;g.beginPath();g.arc(X(c),Y(r),26,0,7);g.stroke();
+ g.font='bold 20px "Courier New"';const w=g.measureText(txt).width;const lx=X(c)+dx,ly=Y(r)+dy;g.fillStyle='rgba(43,43,46,.92)';g.fillRect(lx-10,ly-24,w+20,34);g.fillStyle='#f6d7a1';g.fillText(txt,lx,ly);
+ g.beginPath();g.moveTo(X(c)+(dx>0?20:-20),Y(r));g.lineTo(lx+(dx>0?-10:w+10),ly-8);g.strokeStyle='#c0392b';g.lineWidth=2;g.stroke()}
+halo(cents,centsTrue+1,'one row off in ¢:  $0.01',-420,-90);
+halo(expo,expoTrue+1,'same slip in E:  × 10',120,-130);
+// title band
+g.font='bold 30px "Courier New"';g.fillStyle='#ece6d6';g.textAlign='left';g.fillText('PUNCH CARD · THE SAME SLIP IN TWO COLUMNS',70,90);
+g.font='18px "Courier New"';g.fillStyle='#bdb6a5';g.fillText('dashed: where the hole belonged   ·   filled: where the keypunch put it',70,860);
+g.fillText('a column\'s worth = how much one row off costs there  (its condition number)',70,895);
+</script></body></html>
