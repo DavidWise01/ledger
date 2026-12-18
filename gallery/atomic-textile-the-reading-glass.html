@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atomic-age textile — the reading glass</title>
+<style>
+html,body{margin:0;background:#1f2a2a;color:#efe6d0;font-family:Futura,"Trebuchet MS",sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:18px}
+canvas{width:100%;height:auto;display:block;box-shadow:0 0 40px #000b}
+h1{font-weight:normal;letter-spacing:.12em;font-size:1.25em;margin:.6em 0 .2em;text-transform:uppercase}
+p{line-height:1.55;font-size:.97em;font-family:Georgia,serif}.o{font-size:.8em;opacity:.7}
+</style></head><body><div class="wrap">
+<canvas id="cv" width="1200" height="1500"></canvas>
+<h1>Atomic-age textile — the reading glass</h1>
+<p>A 1950s mill prints curtain fabric: boomerangs repeated a thousand times a bolt, and once per bolt one big starburst. The inspector has a rule: misprints grow with yards printed, because each pass of the roller slips a hair. The rule matches every boomerang. Then a starburst comes out an inch off.</p>
+<p>The foreman blames the big stamp: one large impression, one large slip. So they add a second rule for big stamps, and it covers the slip, but only by a hair. The starburst is still an inch off by the new rule's own measure. Finally the inspector looks at how she checks a starburst. She finds its centre by sighting along its faint outer rays through a reading glass, and along those long thin rays a hair's slip at the edge reads as an inch at the centre. The roller was fine and the stamp was nearly fine. The magnification was in her glass.</p>
+<p class="o">Ornament label: colours, boomerang angles and the scatter of dots are reseeded on every load. The one starburst is drawn twice, as printed and as read through the glass, and the gap between them is the story.</p>
+</div>
+<script>
+const cv=document.getElementById('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let s=(Math.random()*2**31)|0;const R=()=>((s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff);
+const pal=[["#e9dfc8","#2f6f6a","#e07a3a","#1d1d1d","#d9b44a"],["#efe4cc","#3a7d8c","#d9573b","#222","#e3bf52"],["#ece2c9","#5d8a5e","#e26d5a","#1e1e1e","#cfa54a"]][(R()*3)|0];
+g.fillStyle=pal[0];g.fillRect(0,0,W,H);
+for(let i=0;i<9000;i++){g.fillStyle=`rgba(80,60,30,${R()*.05})`;g.fillRect(R()*W,R()*H,1+R()*2,1)}   // linen grain
+function boom(x,y,a,sz,c){g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(-sz,0);g.quadraticCurveTo(0,-sz*.9,sz,0);g.quadraticCurveTo(0,-sz*.35,-sz,0);g.fillStyle=c;g.fill();g.restore()}
+function atom(x,y,r,c){g.save();g.translate(x,y);g.strokeStyle=c;g.lineWidth=2;for(let k=0;k<3;k++){g.rotate(Math.PI/3);g.beginPath();g.ellipse(0,0,r,r*.35,0,0,7);g.stroke()}g.fillStyle=c;g.beginPath();g.arc(0,0,r*.18,0,7);g.fill();g.restore()}
+// the repeat: boomerangs, atoms, dots, on a slipping roller (each row shifted a hair more)
+let slip=0;for(let row=0;row<15;row++){slip+=1.4;for(let col=0;col<9;col++){const x=60+col*140+(row%2)*70+slip,y=60+row*96;
+ boom(x,y,R()*.6-.3+(row%2?Math.PI:0),34,[pal[1],pal[2],pal[3]][(row+col)%3]);
+ if((row+col)%4===0)atom(x+60,y+40,18,pal[3]);
+ for(let d=0;d<3;d++){g.fillStyle=pal[4];g.beginPath();g.arc(x+20+R()*80,y+30+R()*40,2+R()*3,0,7);g.fill()}}}
+// the starburst, as printed (true centre) and as read through the glass
+const cx=W*.5,cy=H*.46;
+function burst(x,y,rays,r0,r1,col,lw,a){g.save();g.globalAlpha=a;g.strokeStyle=col;g.lineWidth=lw;for(let k=0;k<rays;k++){const t=k/rays*Math.PI*2,rr=r1*(k%2?.62:1);g.beginPath();g.moveTo(x+Math.cos(t)*r0,y+Math.sin(t)*r0);g.lineTo(x+Math.cos(t)*rr,y+Math.sin(t)*rr);g.stroke();g.fillStyle=col;g.beginPath();g.arc(x+Math.cos(t)*rr,y+Math.sin(t)*rr,lw*1.6,0,7);g.fill()}g.restore()}
+g.fillStyle=pal[0];g.beginPath();g.arc(cx,cy,260,0,7);g.fill();
+burst(cx,cy,24,30,240,pal[2],5,1);g.fillStyle=pal[3];g.beginPath();g.arc(cx,cy,14,0,7);g.fill();
+// edge slip: a hair at the rim, read along long faint rays, becomes an inch at the centre
+const hair=4,mag=24,rx=cx+hair*mag,ry=cy-hair*mag*.6;
+g.setLineDash([5,6]);burst(rx,ry,24,30,240,pal[1],2,.55);g.setLineDash([]);
+g.strokeStyle=pal[3];g.lineWidth=2.5;g.beginPath();g.arc(rx,ry,16,0,7);g.stroke();g.beginPath();g.moveTo(rx-22,ry);g.lineTo(rx+22,ry);g.moveTo(rx,ry-22);g.lineTo(rx,ry+22);g.stroke();
+// the reading glass over the rim
+const gx=cx+235,gy=cy+40;g.strokeStyle='#3a3128';g.lineWidth=12;g.beginPath();g.arc(gx,gy,70,0,7);g.stroke();g.lineWidth=16;g.beginPath();g.moveTo(gx+50,gy+50);g.lineTo(gx+130,gy+150);g.stroke();
+const lg=g.createRadialGradient(gx-20,gy-20,5,gx,gy,70);lg.addColorStop(0,'rgba(255,255,255,.35)');lg.addColorStop(1,'rgba(255,255,255,.04)');g.fillStyle=lg;g.beginPath();g.arc(gx,gy,64,0,7);g.fill();
+// labels
+g.font='bold 22px Futura, "Trebuchet MS", sans-serif';g.fillStyle=pal[3];
+const lab=(t,x,y)=>{const w=g.measureText(t).width;g.fillStyle='rgba(239,230,208,.92)';g.fillRect(x-8,y-22,w+16,30);g.fillStyle=pal[3];g.fillText(t,x,y)};
+lab('as printed',cx-60,cy+290);lab('as read through the glass',rx-110,ry-40);lab('a hair at the rim',gx-50,gy+105);
+g.fillStyle=pal[0];g.fillRect(0,H-104,W,104);g.fillStyle=pal[3];g.fillRect(0,H-104,W,4);g.font='bold 34px Futura, "Trebuchet MS", sans-serif';g.fillText('ATOMIC AGE · THE READING GLASS',60,H-40);
+</script></body></html>
