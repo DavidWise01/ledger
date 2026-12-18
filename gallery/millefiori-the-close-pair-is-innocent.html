@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Millefiori — the close pair is innocent</title>
+<style>
+html,body{margin:0;background:#120c10;color:#eadfe2;font-family:Georgia,serif}
+.wrap{max-width:860px;margin:0 auto;padding:18px}
+canvas{width:100%;height:auto;display:block;box-shadow:0 0 40px #000c}
+h1{font-weight:normal;letter-spacing:.08em;font-size:1.3em;margin:.6em 0 .2em}
+p{line-height:1.55;font-size:.98em}.o{font-size:.8em;opacity:.7}
+</style></head><body><div class="wrap">
+<canvas id="cv" width="1500" height="1050"></canvas>
+<h1>Millefiori — the close pair is innocent</h1>
+<p>An apprentice on the glass island packs a dish with a hundred and eighty slices of patterned cane: rings, stars, little rosettes. When it comes out of the kiln, the slices near the rim are squashed into ovals, all leaning the same way. The master's first suspect is the two red canes sitting side by side near the middle. They are so nearly the same red that nobody can tell them apart, and he reasons that if the two got confused in the bundle, the whole pattern would slip.</p>
+<p>So they check the pair. The two reds differ by a shade, and swapping them would move one slice, nothing more. The pair is innocent. Then the master measures a single pull of the hot bundle: it stretches the glass by a hair, exactly as much as he'd expect. That's innocent too. The real culprit is the two together. Every reheat-and-pull stretched the bundle that same hair in the same direction, and the slices at the rim went through the most pulls. No single pull was wrong. Lined up, they never cancelled.</p>
+<p class="o">Ornament label: the glow, the glass highlights, and every cane's colours and motif are generated fresh on each load. On every draw, each slice's stretch is one fixed hair per pull in one fixed direction, and the pull count rises with distance from the centre, from 1 pull to 180 at the rim; the labelled canes are the right-most ones near the centre and near the rim. The two red canes always sit side by side and always differ by a single shade.</p>
+</div>
+<script>
+const cv=document.getElementById('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let s=(Math.random()*2**31)|0;const R=()=>((s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff);
+// velvet ground
+const bg=g.createRadialGradient(W*.45,H*.5,60,W*.45,H*.5,W*.75);bg.addColorStop(0,'#3a1a2a');bg.addColorStop(1,'#0e070b');g.fillStyle=bg;g.fillRect(0,0,W,H);
+for(let i=0;i<9000;i++){g.fillStyle=`rgba(255,220,235,${R()*.035})`;g.fillRect(R()*W,R()*H,1.2,1.2)}
+// the dish
+const cx=640,cy=530,RD=455;
+g.save();g.shadowColor='#000';g.shadowBlur=60;g.beginPath();g.arc(cx,cy,RD+22,0,7);g.fillStyle='#1d1418';g.fill();g.restore();
+const dish=g.createRadialGradient(cx-120,cy-140,40,cx,cy,RD+22);dish.addColorStop(0,'#5a4a52');dish.addColorStop(1,'#20161b');g.beginPath();g.arc(cx,cy,RD+22,0,7);g.fillStyle=dish;g.fill();
+const PAL=[['#1f4fa8','#f4e9d0','#d63a2f'],['#0f7a6c','#f6e27a','#ffffff'],['#6b2a8c','#f3c3dd','#2a2a2a'],['#e08a1e','#1a2f5a','#fff3d6'],['#1d7d3a','#e9f0e2','#c2185b'],['#203a8f','#ffd54f','#e53935'],['#8e1b1b','#f7e1c4','#1d4e89']];
+const N=180,GA=Math.PI*(3-Math.sqrt(5)),LEAN=-0.55,HAIR=0.0042; // one hair of stretch per pull, one direction (−31°)
+function cane(x,y,r,pulls,pal,kind,k){g.save();g.translate(x,y);g.rotate(LEAN);const st=1+HAIR*pulls;g.scale(st,1/Math.sqrt(st));g.rotate(-LEAN);
+ g.beginPath();g.arc(0,0,r,0,7);g.fillStyle=pal[0];g.fill();
+ if(kind===0){for(let i=4;i>0;i--){g.beginPath();g.arc(0,0,r*i/4.6,0,7);g.fillStyle=pal[i%2?1:2];g.fill()}}
+ else if(kind===1){g.beginPath();for(let i=0;i<=2*k;i++){const a=i/(2*k)*Math.PI*2,rr=i%2?r*.38:r*.86;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}g.fillStyle=pal[1];g.fill();g.beginPath();g.arc(0,0,r*.22,0,7);g.fillStyle=pal[2];g.fill()}
+ else{for(let i=0;i<k;i++){const a=i/k*Math.PI*2;g.beginPath();g.ellipse(Math.cos(a)*r*.5,Math.sin(a)*r*.5,r*.3,r*.17,a,0,7);g.fillStyle=pal[1];g.fill()}g.beginPath();g.arc(0,0,r*.24,0,7);g.fillStyle=pal[2];g.fill()}
+ g.beginPath();g.arc(0,0,r,0,7);g.lineWidth=2;g.strokeStyle='rgba(0,0,0,.45)';g.stroke();
+ g.beginPath();g.arc(-r*.3,-r*.35,r*.35,0,7);g.fillStyle='rgba(255,255,255,.13)';g.fill();g.restore()}
+g.save();g.beginPath();g.arc(cx,cy,RD+8,0,7);g.clip();
+const CP=[42,43]; // the close pair: adjacent in spiral order
+const pos=[];for(let n=1;n<=N;n++){const rr=RD*Math.sqrt(n/N)*.955,a=n*GA;pos.push([cx+Math.cos(a)*rr,cy+Math.sin(a)*rr])}
+// place the close pair side by side, left of centre
+pos[CP[0]]=[cx+150,cy-175];pos[CP[1]]=[cx+150+62,cy-175];const PN=q=>Math.max(1,Math.round(N*((Math.hypot(q[0]-cx,q[1]-cy))/(RD*.955))**2));
+for(let n=N;n>=1;n--){const [x,y]=pos[n-1];if(CP.includes(n-1))continue;cane(x,y,29,n,PAL[(R()*PAL.length)|0],(R()*3)|0,5+((R()*4)|0))}
+// the close pair: same pull count as their neighbours (43, 44), reds one shade apart
+cane(pos[CP[0]][0],pos[CP[0]][1],29,PN(pos[CP[0]]),['#c0392b','#fbe9e7','#c0392b'],1,6);cane(pos[CP[1]][0],pos[CP[1]][1],29,PN(pos[CP[1]]),['#c2392b','#fbe9e7','#c2392b'],1,6);
+g.restore();
+// glass dome highlight
+const hl=g.createRadialGradient(cx-170,cy-200,10,cx-170,cy-200,320);hl.addColorStop(0,'rgba(255,255,255,.22)');hl.addColorStop(1,'rgba(255,255,255,0)');g.beginPath();g.arc(cx,cy,RD+20,0,7);g.fillStyle=hl;g.fill();
+g.beginPath();g.arc(cx,cy,RD+20,0,7);g.lineWidth=5;g.strokeStyle='rgba(255,230,240,.25)';g.stroke();
+// labels
+g.font='italic 25px Georgia';g.fillStyle='#f4e6ea';g.strokeStyle='rgba(244,230,234,.8)';g.lineWidth=1.5;
+const lab=(t,x,y,tx,ty)=>{g.beginPath();g.moveTo(x,y);g.lineTo(tx,ty);g.stroke();g.fillText(t,x+6,y)};
+g.textAlign='left';
+lab('the close pair: one shade apart.',1130,250,pos[CP[1]][0]+30,pos[CP[1]][1]-20);g.fillText('checked: innocent',1136,282);
+let ri=N-1;for(let n=150;n<N;n++)if(pos[n][0]>pos[ri][0]&&!CP.includes(n))ri=n;const rim=pos[ri];lab((ri+1)+' pulls: squashed,',1130,780,rim[0]+34,rim[1]);g.fillText('all leaning one way',1136,812);
+let mi=0;for(let n=0;n<6;n++)if(pos[n][0]>pos[mi][0])mi=n;const mid=pos[mi];lab((mi+1)+(mi?' pulls':' pull')+': round',1130,520,mid[0]+30,mid[1]);
+g.font='21px Georgia';g.fillStyle='rgba(244,230,234,.75)';g.fillText('one pull = one hair of stretch,',1136,930);g.fillText('the same direction every time',1136,958);
+</script>
+</body></html>
