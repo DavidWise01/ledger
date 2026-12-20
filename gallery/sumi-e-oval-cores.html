@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oval Cores · sumi-e ink wash</title>
+<style>body{margin:0;background:#ecebe6;color:#26241f;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}
+h1{font:700 30px Georgia,serif;color:#1d1b17;margin:.2em 0}canvas{width:100%;display:block}.k{font:12px monospace;color:#6d6a60}
+button{font:14px Georgia;background:#1d1b17;color:#ecebe6;border:0;padding:6px 14px;cursor:pointer}
+.eli{border:2px solid #1d1b17;padding:14px 18px;margin:16px 0;background:#f6f5f1;font-size:18px}.eli b{color:#000}.orn{font:11px monospace;color:#6d6a60}
+#rd{font:13px monospace;color:#3b3830;margin-top:6px}</style></head><body><main>
+<h1>Oval Cores</h1><div class="k">sumi-e ink wash · picture 099 · two smoke rings brushed in your browser from a seed · seed <span id="sd"></span> <button id="again">brush another pair</button></div>
+<canvas id="cv" width="1400" height="960"></canvas>
+<div id="rd"></div>
+<section class="eli"><p><b>The story.</b> An ink painter was asked to paint two smoke rings, one chasing the other. Her teacher said a ring's tube is round, so she painted round blots. Then she went to watch real smoke. The ring in front had thin, round tubes. The one behind, being pulled through, had tubes stretched long, in the direction it was flying.</p>
+<p>She painted what she saw: round blots on the right, long ones on the left. Her teacher drew his own guess over it in thin grey: long ovals standing upright, across the path. He was sure the pull from the ring in front would stretch them that way. He was wrong about the direction, and she left his grey lines on the paper so nobody would forget.</p>
+<p><b>Explain like I'm five.</b> Smoke rings are made of a spinning tube bent into a circle. We thought the tube was round, like a hose. When we looked closely, the back ring's tube was squished long, like a jelly bean pointing where it was going. Our math guessed it would be squished the other way, standing up. The grey lines are the wrong guess, kept on purpose.</p></section>
+<p class="orn">The page draws a new pair for every seed (?seed=N keeps one). The reader below the picture counts the inked pixels in each ring's cores from the canvas itself and measures how long each blot is along the path compared with across it, so you can check the picture says what the story says: the rear blots must come out longer along the path, the front ones close to round.</p>
+</main><script>
+const so_cv=document.getElementById("cv"),so_x=so_cv.getContext("2d");
+let so_seed=+(new URLSearchParams(location.search).get("seed")||((Math.random()*1e9)|0));
+function so_rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const FRONT={cx:1000,ax:34,az:34},REAR={cx:560,ax:84+0,az:40};
+function so_blot(r,cx,cy,ax,az,n){for(let k=0;k<n;k++){const a=r()*6.283,q=1+(r()-.5)*.25,x=cx+ax*q*Math.cos(a),y=cy+az*q*Math.sin(a),rad=4+r()*8;
+ so_x.globalAlpha=.25+.5*r();so_x.fillStyle="#1d1b17";so_x.beginPath();so_x.arc(x,y,rad,0,6.283);so_x.fill()}
+ so_x.globalAlpha=.55;so_x.fillStyle="#2a2823";so_x.beginPath();so_x.ellipse(cx,cy,ax*.85,az*.85,0,0,6.283);so_x.fill();so_x.globalAlpha=1}
+function so_draw(){const r=so_rng(so_seed),x=so_x,W=1400,H=960;document.getElementById("sd").textContent=so_seed;
+ x.fillStyle="#ecebe6";x.fillRect(0,0,W,H);for(let i=0;i<9000;i++){x.fillStyle=`rgba(0,0,0,${r()*.035})`;x.fillRect(r()*W,r()*H,1.5,1.5)}
+ const sf=0.9+0.2*r(),sr=0.8+0.3*r(),cy=480,lean=(r()-.5)*20;
+ x.strokeStyle="rgba(40,38,33,.35)";x.lineWidth=2;x.beginPath();for(let X=120;X<1280;X+=6)x.lineTo(X,cy+2*Math.sin(X/40+r()));x.stroke();
+ [-1,1].forEach(s=>{so_blot(r,FRONT.cx+lean,cy+s*260*sf,FRONT.ax,FRONT.az,220);so_blot(r,REAR.cx,cy+s*135*sr,REAR.ax*(1+.15*r()),REAR.az,300)});
+ x.strokeStyle="rgba(120,118,110,.8)";x.lineWidth=2;[-1,1].forEach(s=>{x.beginPath();x.ellipse(REAR.cx,cy+s*135*sr,38,96,0,0,6.283);x.stroke()});
+ x.fillStyle="#c0392b";x.fillRect(W-130,H-130,90,90);x.fillStyle="#f6f5f1";x.font="bold 30px Georgia";x.fillText("v41",W-118,H-73);
+ readOval(cy,sf,sr)}
+function readOval(cy,sf,sr){
+ // reader: from the canvas pixels, the dark ink inside a box around one core of each ring; its extent along x (the path)
+ // against its extent along y (across). The grey guess lines are pale and fall under the dark threshold.
+ const d=so_x.getImageData(0,0,1400,960).data;function box(cx,cyy,hw,hh){let n=0,x0=1e9,x1=-1,y0=1e9,y1=-1;
+  for(let y=Math.max(0,cyy-hh|0);y<Math.min(960,cyy+hh|0);y++)for(let X=Math.max(0,cx-hw|0);X<Math.min(1400,cx+hw|0);X++){const q=(y*1400+X)*4,v=(d[q]+d[q+1]+d[q+2])/3;
+   if(v<95){n++;if(X<x0)x0=X;if(X>x1)x1=X;if(y<y0)y0=y;if(y>y1)y1=y}}return{n,along:x1-x0+1,across:y1-y0+1}}
+ const f=box(FRONT.cx,cy-260*sf,90,90),b=box(REAR.cx,cy-135*sr,150,90);
+ window.ovalCores={seed:so_seed,front_ratio:+(f.along/f.across).toFixed(3),rear_ratio:+(b.along/b.across).toFixed(3),front_ink:f.n,rear_ink:b.n};
+ document.getElementById("rd").textContent=`reader · front core along/across ${window.ovalCores.front_ratio} · rear core along/across ${window.ovalCores.rear_ratio} · ${window.ovalCores.rear_ratio>1.4&&window.ovalCores.front_ratio<1.3?"LIT: rear long along the path, front near round":"DEAD: the picture does not say what the story says"}`}
+document.getElementById("again").onclick=()=>{so_seed=(Math.random()*1e9)|0;so_draw()};so_draw();
+</script></body></html>

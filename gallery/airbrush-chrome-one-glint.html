@@ -19,7 +19,7 @@ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const t0=j/H;let b=90+120*t0+sk,gg=40+6
  let dx=(i-W/2)/(H*.42),dy=(H*.52-j)/(H*.42)-tilt,dz=-1.6;const dl=Math.hypot(dx,dy,dz);dx/=dl;dy/=dl;dz/=dl;let t=0,hit=false;
  for(let k=0;k<70;k++){const s=sdf(ro[0]+dx*t,ro[1]+dy*t,ro[2]+dz*t);if(s<1e-3){hit=true;break}t+=s*.9;if(t>20)break}
  if(hit){const x=ro[0]+dx*t,y=ro[1]+dy*t,z=ro[2]+dz*t,e=1e-3;let nx=sdf(x+e,y,z)-sdf(x-e,y,z),ny=sdf(x,y+e,z)-sdf(x,y-e,z),nz=sdf(x,y,z+e)-sdf(x,y,z-e);const nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
-  const dn=dx*nx+dy*ny+dz*nz,ry=dy-2*dn*ny,f=.8+.3*(1-Math.abs(dn))**3,h=120*Math.exp(-(ry/.03)**2);
+  const dn=dx*nx+dy*ny+dz*nz,ry=dy-2*dn*ny,f=.8+.3*(1-Math.abs(dn))**3,h=120*Math.exp(-((ry/.03)**2));
   if(ry>0){const a=Math.min(1,ry);b=(255-96*a)*f+h;gg=(200-90*a)*f+h;rd=(150-80*a)*f+h}else{const a=Math.min(1,-ry);b=(40+30*a)*f+h;gg=(70+40*a)*f+h;rd=(110+60*a)*f+h}
   if(b+gg+rd>best){best=b+gg+rd;bx=i;by=j}}
  const o=(j*W+i)*4;px[o]=rd;px[o+1]=gg;px[o+2]=b;px[o+3]=255}
