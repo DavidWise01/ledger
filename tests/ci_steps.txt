@@ -97,3 +97,4 @@
 15	python tests/gallery_puddle_test.py "$PWD/gallery"
 10	python tests/gallery_neon_read_test.py "$PWD/gallery"
 2	python tests/gallery_sumi_test.py "$PWD/gallery"
+2	python tests/gallery_topo_test.py "$PWD/gallery"
