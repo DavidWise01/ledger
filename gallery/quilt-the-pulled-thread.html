@@ -22,7 +22,21 @@ function sew(){threads=[];const hue=()=>`hsl(${R()*360|0},${35+R()*25|0}%,${38+R
  draw()}
 function draw(){g.drawImage(quilt,0,0);const sh=g.createLinearGradient(0,0,W,H);sh.addColorStop(0,"rgba(255,255,255,.08)");sh.addColorStop(.5,"rgba(0,0,0,.06)");sh.addColorStop(1,"rgba(255,255,255,.05)");g.fillStyle=sh;g.fillRect(0,0,W,H);
  threads.forEach(t=>{g.strokeStyle="#c8202c";g.lineWidth=2.5;g.beginPath();t.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();const e=t[t.length-1];g.fillStyle="#c8202c";g.beginPath();g.arc(e[0],e[1],4,0,7);g.fill()});
- g.fillStyle="#efe3cf";g.fillRect(W/2-170,H-52,340,40);g.strokeStyle="#3a2c26";g.strokeRect(W/2-170,H-52,340,40);g.fillStyle="#6a1e20";g.font="bold 24px Georgia";g.textAlign="center";g.fillText("THE PULLED THREAD",W/2,H-24)}
+ g.fillStyle="#efe3cf";g.fillRect(W/2-170,H-52,340,40);g.strokeStyle="#3a2c26";g.strokeRect(W/2-170,H-52,340,40);g.fillStyle="#6a1e20";g.font="bold 24px Georgia";g.textAlign="center";g.fillText("THE PULLED THREAD",W/2,H-24);readQuilt()}
+
+// reader (v0+47): from the finished quilt, every centre is the one red, and no centre's cloth crosses a block border:
+// border pixels must be the dark seam, or the pulled red thread (counted as crossings, tied off where it is).
+function readQuilt(){const CV=c,D=g.getImageData(0,0,W,H).data,px=(x,y)=>{const i=(y*W+x)*4;return[D[i],D[i+1],D[i+2]]};let red=0;
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){let s=[0,0,0];for(let a=0;a<10;a++)for(let b=0;b<10;b++){const q=px(i*BS+55+a,j*BS+55+b);s=s.map((v,k)=>v+q[k]/100)}if(s[0]>140&&s[0]<200&&s[1]<85&&s[2]<95)red++}
+ let dark=0,thread=0,other=0,cross=0;const cls=q=>q[0]+q[1]+q[2]<260?0:(q[0]>180&&q[1]<80?1:2);
+ const line=(pts)=>{let prev=0;for(const[x,y]of pts){const k=cls(px(x,y));if(k===0)dark++;else if(k===1){thread++;if(prev!==1)cross++}else other++;prev=k}};
+ for(let i=1;i<NX;i++){const p=[];for(let y=4;y<H-64;y++)p.push([i*BS,y]);line(p)}
+ for(let j=1;j<NY;j++){const p=[];for(let x=4;x<W-4;x++){if(j*BS>H-64&&x>W/2-180&&x<W/2+180)continue;p.push([x,j*BS])}line(p)}
+ const ok=red===NX*NY&&other===0;
+ window.quilt={red_centres:red,of:NX*NY,border_dark:dark,border_other:other,thread_crossings:cross,verdict:ok?`LIT: all ${NX*NY} centres the one red, none crossing a border${cross?`; ${cross} red thread crossing${cross>1?'s':''}, tied off`:''}`:'DEAD: '+(red<NX*NY?`${NX*NY-red} centre${NX*NY-red>1?'s':''} not the red`:`centre cloth across a border (${other} px)`)};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;position:relative;z-index:2;color:#333;background:#fffd;padding:4px 8px';CV.parentNode.insertBefore(el,CV.nextSibling)}
+ el.textContent=`reader · ${red}/${NX*NY} red centres · border ${dark} seam px, ${other} other · ${cross} thread crossing(s) · ${window.quilt.verdict}`}
+window.readQuilt=readQuilt;
 document.getElementById("pull").onclick=()=>{const i=R()*(NX-1)|0,j=R()*NY|0,x=i*BS+BS/2,y=j*BS+BS/2,t=[[x,y]];for(let k=1;k<=24;k++)t.push([x+k*5,y-18*Math.sin(k/4)*(R()*.3+.85)-k]);threads.push(t);draw()};
 document.getElementById("sew").onclick=sew;
 c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*10}deg)`};c.onpointerleave=()=>c.style.transform="";
