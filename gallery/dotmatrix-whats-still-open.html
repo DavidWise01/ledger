@@ -27,6 +27,20 @@ function dm_draw(){const r=dm_rng(dm_seed),x=dm_x,W=1400,H=1000;document.getElem
   const d=o.getImageData(0,0,900,12).data,fade=.55+.45*Math.sin(i*.7+r()*2);
   for(let py=0;py<12;py++)for(let px=0;px<900;px++){if(d[(py*900+px)*4+3]>110){const X=P0+90+px*2.5+(r()-.5)*.5,Y=80+i*52+py*3.4+(r()-.5)*.5;x.fillStyle=`rgba(25,25,30,${.35+.55*fade*(.7+.3*r())})`;x.beginPath();x.arc(X,Y,1.45,0,7);x.fill()}}});
  x.restore();
- x.save();x.translate(110,H/2);x.rotate(-Math.PI/2);x.fillStyle="#cfe8c4";x.font="bold 30px Georgia";x.textAlign="center";x.fillText("WHAT'S STILL OPEN",0,0);x.restore()}
+ x.save();x.translate(110,H/2);x.rotate(-Math.PI/2);x.fillStyle="#cfe8c4";x.font="bold 30px Georgia";x.textAlign="center";x.fillText("WHAT'S STILL OPEN",0,0);x.restore();readPrintout()}
+// reader (v0+48): from the printed sheet, each line's band (52 px, starting at y 80): how many pin-strikes landed
+// (dark pixels against the paper), and how dark the faintest third of them are. Every line with text must carry ink in
+// proportion to its letters, every blank line none, and the palest strikes must still stand out from the paper.
+function readPrintout(){const d=dm_x.getImageData(0,0,1400,1000).data,out=[];
+ const off=document.createElement("canvas");off.width=900;off.height=12;const o=off.getContext("2d");
+ DM_LINES.forEach((ln,i)=>{o.clearRect(0,0,900,12);o.fillStyle="#000";o.font="10px monospace";o.textBaseline="top";o.fillText(ln,0,1);const gd=o.getImageData(0,0,900,12).data;let glyph=0;for(let k=3;k<gd.length;k+=4)if(gd[k]>110)glyph++;
+  let ink=0;const dk=[];for(let y=76+i*52;y<76+i*52+44;y++)for(let X=250;X<1170;X++){const q=(y*1400+X)*4,v=(d[q]+d[q+1]+d[q+2])/3;if(v<170){ink++;dk.push(v)}}
+  dk.sort((a,b)=>b-a);const pale=dk.length?dk[Math.floor(dk.length/3)]:255;out.push({line:i,glyph,ink,ratio:glyph?+(ink/glyph).toFixed(2):null,pale:Math.round(pale)})});
+ const txt=out.filter(o=>o.glyph),blank=out.filter(o=>!o.glyph),rs=txt.map(o=>o.ratio),lo=Math.min(...rs),hi=Math.max(...rs);
+ const ok=blank.every(o=>o.ink===0)&&txt.every(o=>o.ink>0&&o.pale<170)&&hi/lo<2.2;
+ window.printout={lines:out,ratio_range:[lo,hi],verdict:ok?`LIT: all ${txt.length} printed lines carry ink in step with their letters (${lo} to ${hi} dark px per glyph px), blank lines stay blank, the palest strikes still read`:'DEAD: a line is missing, faded out, or printed where nothing was meant'};
+ let el=document.getElementById("rd");if(!el){el=document.createElement("div");el.id="rd";el.style.cssText="font:13px monospace;margin:6px 0;color:#cfe8c4";dm_cv.parentNode.insertBefore(el,dm_cv.nextSibling)}
+ el.textContent="reader · "+window.printout.verdict}
+window.readPrintout=readPrintout;
 document.getElementById("again").onclick=()=>{dm_seed=(Math.random()*1e9)|0;dm_draw()};dm_draw();
 </script></body></html>

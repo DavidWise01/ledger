@@ -427,10 +427,20 @@
 "board.lb": 29505.825632784254
 },
 "stipple-canoe.html?seed=28": {
-"stipple.dots": 66507
+"stipple.dots": 66507,
+"stippleRead.blocks": 2240,
+"stippleRead.r": 0.945,
+"stippleRead.ink_palest_tenth": 0.02,
+"stippleRead.ink_darkest_tenth": 0.49,
+"stippleRead.verdict": "LIT: the dots follow the tone (r = 0.945 over 2240 blocks; the darkest tenth holds 24.5x the ink of the palest)"
 },
 "sampler-icehouse.html?seed=7": {
-"sampler.stitches": 2700
+"sampler.stitches": 2700,
+"samplerRead.stitches_read": 2700,
+"samplerRead.cells_agree": 7360,
+"samplerRead.of": 7360,
+"samplerRead.motto": "WAIT FOR IT",
+"samplerRead.verdict": "LIT: the cloth reads WAIT FOR IT, every one of 7360 cells as the pattern put it"
 },
 "linocut-radio.html?seed=73": {
 "lino.ed": 8,
