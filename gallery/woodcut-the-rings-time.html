@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Core Keeps the Ring's Time · woodcut</title>
+<style>body{margin:0;background:#16120f;color:#ece2cd;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}h1{font:700 32px Georgia,serif;margin:.2em 0}canvas{width:100%;display:block;margin:8px 0}
+.k{font:12px monospace;color:#bfae92}button{font:14px Georgia;background:#ece2cd;color:#16120f;border:0;padding:6px 14px;cursor:pointer}.eli{border:2px solid #ece2cd;padding:14px 18px;margin:16px 0;font-size:18px}.orn{font:11px monospace;color:#bfae92}#rd{font:13px monospace;color:#f0c27a}</style></head><body><main>
+<h1>The Core Keeps the Ring's Time</h1><div class="k">woodcut · picture 107 · cut in your browser from six measured runs; the gouge marks come from a seed · seed <span id="sd"></span> <button id="again">cut another block</button></div>
+<canvas id="cv" width="1500" height="900"></canvas><canvas id="panel" width="1500" height="240"></canvas><div id="rd"></div>
+<section class="eli"><p><b>The story.</b> A printer cut two dials into one block for a man who timed smoke rings. The left dial was a clock: it showed how far each race had got, as a share of the way to the moment the rings passed, when the back ring's core first grew twice as long as it was wide. The man had sworn it would always be about half way. The right dial measured how much the back ring had shrunk at that same moment.</p>
+<p>When the six races were in, the clock's hands were spread out, and two landed outside the band he had sworn to. The ring's hands bunched together, all six inside the band. The printer cut the title last: the core keeps the ring's time, not the clock's.</p>
+<p><b>Explain like I'm five.</b> We thought the smoke ring's middle got stretched at the same point in every race, like halfway. It didn't always. What was always the same was how small the back ring had got when it happened. So the stretching depends on the ring shrinking, not on what time it is.</p>
+<p class="orn">Data: claude-geometria H110 and H112, 128&sup3;: gaps 14, 16, 17.5, 19, 21 at Reynolds number 200 and gap 17.5 at 300. Onset: the first moment the rear core's swirl-weighted length is twice its width. Ornament: the gouge marks and their spacing (from the seed). The reader works on the flat panel under the block: it finds each run's notch on the two scales and counts how many fall inside each sealed band.</p></section>
+</main><script>
+const RUNS=[["14",0.4789,16.449],["16",0.5266,16.111],["17.5",0.5273,16.346],["19",0.516,16.541],["21",0.4922,16.939],["Re 300",0.5885,15.939]];
+const SC=[{name:"clock",k:1,lo:.40,hi:.65,band:[.49,.55]},{name:"ring",k:2,lo:15,hi:18,band:[15.5,17.1]}];
+const cv=document.getElementById("cv"),x=cv.getContext("2d"),pn=document.getElementById("panel"),p=pn.getContext("2d");
+let wc_seed=+(new URLSearchParams(location.search).get("seed")||((Math.random()*1e9)|0));
+function wc_rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const PAPER="#ece2cd",INK="#14110e";
+function block(r){x.fillStyle=PAPER;x.fillRect(0,0,1500,900);x.fillStyle=INK;x.fillRect(30,30,1440,840);x.strokeStyle=PAPER;
+ for(let y=46;y<856;y+=8+r()*3){let X=46;while(X<1454){const L=30+r()*120;x.lineWidth=1+r()*1.6;x.beginPath();x.moveTo(X,y+(r()-.5)*2);x.lineTo(Math.min(1454,X+L),y+(r()-.5)*3);x.stroke();X+=L+8+r()*24}}
+ SC.forEach((s,i)=>{const cx=400+i*700,cy=420,R=230,A=v=>-Math.PI/2+(v-s.lo)/(s.hi-s.lo)*2*Math.PI;
+  x.fillStyle=INK;x.beginPath();x.arc(cx,cy,R+26,0,7);x.fill();x.fillStyle=PAPER;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();
+  x.fillStyle=INK;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R-24,A(s.band[0]),A(s.band[1]));x.fill();
+  for(let k=0;k<60;k++){const a=-Math.PI/2+k/60*2*Math.PI,r0=R-(k%5?10:22);x.strokeStyle=INK;x.lineWidth=k%5?2:4;x.beginPath();x.moveTo(cx+r0*Math.cos(a),cy+r0*Math.sin(a));x.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a));x.stroke()}
+  RUNS.forEach((q,j)=>{const a=A(q[s.k]);x.strokeStyle=PAPER;x.lineWidth=12;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+(R-40)*Math.cos(a),cy+(R-40)*Math.sin(a));x.stroke();x.strokeStyle=INK;x.lineWidth=6;x.stroke();
+   const rr=R+44+(j%2)*28;x.fillStyle=PAPER;x.font="bold 18px Georgia";x.textAlign="center";x.fillText(q[0],cx+rr*Math.cos(a),cy+rr*Math.sin(a)+6)});
+  x.fillStyle=INK;x.beginPath();x.arc(cx,cy,15,0,7);x.fill();x.fillStyle=PAPER;x.font="bold 30px Georgia";x.fillText(i?"THE RING":"THE CLOCK",cx,cy+R+105)});
+ x.font="bold 40px Georgia";x.textAlign="center";x.fillStyle=PAPER;x.fillText("THE CORE KEEPS THE RING\u2019S TIME",750,100);x.textAlign="left"}
+function panel(){p.fillStyle=PAPER;p.fillRect(0,0,1500,240);SC.forEach((s,i)=>{const y=40+i*110,x0=80,w=1340,X=v=>x0+(v-s.lo)/(s.hi-s.lo)*w;
+  p.fillStyle="#d8c9a8";p.fillRect(X(s.band[0]),y-26,X(s.band[1])-X(s.band[0]),52);p.strokeStyle="#777";p.lineWidth=1;p.beginPath();p.moveTo(x0,y);p.lineTo(x0+w,y);p.stroke();
+  RUNS.forEach(q=>{p.fillStyle="#000";p.fillRect(Math.round(X(q[s.k])),y-20,1,40)});p.fillStyle="#333";p.font="13px monospace";p.fillText(s.name,x0-70,y+5)});readWoodcut()}
+function readWoodcut(){
+ // reader: on each flat scale, find the black notches (columns of near-black pixels across the scale's row) and turn
+ // their centres back into values; count how many sit inside the sealed band. The data say clock 4 of 6, ring 6 of 6.
+ const d=p.getImageData(0,0,1500,240).data,out={};
+ SC.forEach((s,i)=>{const y=40+i*110,x0=80,w=1340,vals=[];let run=[];
+  for(let X=x0-2;X<=x0+w+2;X++){const q=((y-15)*1500+X)*4,blk=d[q]<40&&d[q+1]<40&&d[q+2]<40;if(blk)run.push(X);else if(run.length){vals.push(s.lo+((run[0]+run[run.length-1])/2-x0)/w*(s.hi-s.lo));run=[]}}
+  out[s.name]={notches:vals.length,inside:vals.filter(v=>v>=s.band[0]&&v<=s.band[1]).length,values:vals.map(v=>+v.toFixed(3))}});
+ const ok=out.clock.notches===6&&out.ring.notches===6&&out.clock.inside===4&&out.ring.inside===6;
+ window.woodcut={seed:wc_seed,...out,verdict:ok?"LIT: the ring scale holds all 6 onsets inside its sealed band; the clock scale only 4 of 6":"DEAD: the scales do not show what the runs measured"};
+ document.getElementById("rd").textContent="reader \u00b7 "+window.woodcut.verdict}
+function go(){document.getElementById("sd").textContent=wc_seed;block(wc_rng(wc_seed));panel()}
+document.getElementById("again").onclick=()=>{wc_seed=(Math.random()*1e9)|0;go()};go();window.readWoodcut=readWoodcut;
+</script></body></html>
