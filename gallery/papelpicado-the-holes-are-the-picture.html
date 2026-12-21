@@ -31,8 +31,18 @@ function pp_flag(r,col,word){const W=170,H=230,c=document.createElement("canvas"
   if(t==0)g.ellipse(0,0,s,s*.4,0,0,7);else if(t==1){g.moveTo(0,-s);g.quadraticCurveTo(s,s*.4,0,s);g.quadraticCurveTo(-s,s*.4,0,-s)}else g.arc(0,0,s*.55,0,7);g.fill();g.restore()}});
  if(word){g.font="bold 34px Georgia";g.textAlign="center";g.fillText(word,W/2,H-46)}
  return c}
+function readFold(){
+ // reader: for each cut flag, compare every pixel's transparency with its mirror across the fold (x -> W-1-x). The
+ // middle flag's cut word is not mirrored, so its word band (the lowest 80 rows) is left out; nor is the row of dots along
+ // the top edge (the top 16 rows): those are spaced from the left edge and are NOT mirrored, which the reader found.
+ const out=pp_flags.map((f,i)=>{const W=f.c.width,H=f.c.height,d=f.c.getContext("2d").getImageData(0,0,W,H).data;let n=0,same=0;
+  for(let y=16;y<(i===3?H-80:H);y++)for(let x=0;x<W/2;x++){const a=d[(y*W+x)*4+3]>128,b=d[(y*W+W-1-x)*4+3]>128;n++;if(a===b)same++}
+  let holes=0;for(let y=0;y<H-20;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]<128)holes++;return{mirror:+(same/n).toFixed(4),holes}});
+ const ok=out.every(o=>o.mirror>0.985&&o.holes>800);window.papel={seed:pp_seed,flags:out,verdict:ok?"LIT: every flag's holes mirror across its fold":"DEAD: the cuts are not mirrored"};
+ let el=document.getElementById("rd");if(!el){el=document.createElement("div");el.id="rd";el.style.cssText="font:13px monospace;color:#3a2e26;margin-top:6px";pp_cv.after(el)}
+ el.textContent="reader · mirror match per flag: "+out.map(o=>o.mirror).join(", ")+" · "+window.papel.verdict}
 function pp_build(){const r=pp_rng(pp_seed);document.getElementById("sd").textContent=pp_seed;pp_flags=[];
- for(let i=0;i<7;i++)pp_flags.push({c:pp_flag(r,PP_COL[(i+(r()*7|0))%7],i==3?"ΔP":null),ph:r()*6.3})}
+ for(let i=0;i<7;i++)pp_flags.push({c:pp_flag(r,PP_COL[(i+(r()*7|0))%7],i==3?"ΔP":null),ph:r()*6.3});readFold()}
 function pp_draw(t){const x=pp_x,W=1400,H=1000;const sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#0d1230");sky.addColorStop(.6,"#2a2f6b");sky.addColorStop(1,"#d9735a");x.fillStyle=sky;x.fillRect(0,0,W,H);
  const r=pp_rng(7);for(let i=0;i<120;i++){x.fillStyle=`rgba(255,250,230,${.2+.6*r()})`;x.fillRect(r()*W,r()*H*.45,1.6,1.6)}
  // rooftops

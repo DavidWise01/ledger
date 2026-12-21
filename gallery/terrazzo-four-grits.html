@@ -13,7 +13,7 @@ only feels bumps its own size, and a big hump just looks flat to it.</p>
 chip shapes. Drag to tilt the slab.</p>
 <p class="o">Ornament, labelled as ornament: the four grits are the four grid levels of this turn's multigrid; the fine stone alone
 is the old one-grid solve (SOR), which needs a number of passes that grows with the floor. A metaphor, not data.</p></div>
-<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=1200,H=820,R=Math.random;
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=1200,H=820;const seed=+(new URLSearchParams(location.search).get('seed')||((Math.random()*1e9)|0)),R=(s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(seed);
 const hue=R()*360,pal=[...Array(8)].map((_,i)=>`hsl(${(hue+i*47)%360},${40+R()*40}%,${30+R()*45}%)`);
 g.fillStyle='#d4cec4';g.fillRect(0,0,W,H);for(let i=0;i<40000;i++){g.fillStyle=`rgba(0,0,0,${R()*.05})`;g.fillRect(R()*W,R()*H,1.5,1.5)}
 const grits=[[34,60],[17,260],[8,1200],[3,6000]];let gi=0,k=0;
@@ -22,7 +22,19 @@ function chip(r){const x=R()*W,y=R()*H,n=5+(R()*5|0),a0=R()*6.28;g.beginPath();f
 function brass(){g.strokeStyle='#d9a441';g.lineWidth=5;for(const cx of[420,780])for(const r of[70,130,190]){g.beginPath();g.ellipse(cx,410,r,r*.9,0,0,6.283);g.stroke()}
  g.beginPath();g.moveTo(600,60);g.lineTo(600,760);g.stroke();g.lineWidth=7;g.strokeRect(28,28,W-56,H-56)}
 function step(){if(gi<grits.length){const[r,cnt]=grits[gi],per=Math.max(4,cnt/40|0);for(let i=0;i<per&&k<cnt;i++,k++)chip(r);if(k>=cnt){gi++;k=0}brass();requestAnimationFrame(step)}
- else{const s=g.createLinearGradient(0,H,W,0);s.addColorStop(.35,'rgba(255,255,255,0)');s.addColorStop(.5,'rgba(255,255,255,.22)');s.addColorStop(.65,'rgba(255,255,255,0)');g.fillStyle=s;g.fillRect(0,0,W,H);brass()}}
+ else{const s=g.createLinearGradient(0,H,W,0);s.addColorStop(.35,'rgba(255,255,255,0)');s.addColorStop(.5,'rgba(255,255,255,.22)');s.addColorStop(.65,'rgba(255,255,255,0)');g.fillStyle=s;g.fillRect(0,0,W,H);brass();readBrass()}}
+function readBrass(){
+ // reader: walk the finished floor's pixels along the middle row (y = 410) and down the middle column (x = 600) and count
+ // the brass strips crossed (runs of brass-gold pixels). The story's layout gives 3 loops around each core, crossed twice
+ // each on the middle row (6 a side) plus the centre line (1), and an unbroken centre line down the middle column.
+ const d=g.getImageData(0,0,W,H).data,gold=(x,y)=>{const q=(y*W+x)*4,r=d[q],gg=d[q+1],b=d[q+2];return Math.abs(r-217)<=8&&Math.abs(gg-164)<=8&&Math.abs(b-65)<=8};
+ let runs=0,inR=false;for(let x=40;x<W-40;x++){const v=gold(x,410);if(v&&!inR)runs++;inR=v}
+ let col=0;for(let y=70;y<750;y++)if(gold(600,y)||gold(599,y)||gold(601,y))col++;
+ window.terrazzo={seed,strips_across:runs,centre_line_cover:+(col/680).toFixed(3)};
+ window.terrazzo.verdict=runs===13&&col/680>0.95?"LIT: two cores with three loops each and an unbroken line down the middle":"DEAD: the floor does not show the layout the story describes";
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin-top:6px';c.after(el)}
+ el.textContent=`reader · brass strips crossed along the middle row: ${runs} · centre line covered: ${(100*col/680).toFixed(1)}% · ${window.terrazzo.verdict}`}
+window.readBrass=readBrass;window.terrazzoCtx=g;
 step();let d=null;c.onpointerdown=e=>d=[e.clientX,e.clientY];addEventListener('pointerup',()=>{d=null;c.style.transform=''});
 addEventListener('pointermove',e=>{if(d)c.style.transform=`rotateY(${(e.clientX-d[0])/8}deg) rotateX(${-(e.clientY-d[1])/8}deg)`})})();</script>
 </body></html>

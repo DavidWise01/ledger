@@ -12,15 +12,25 @@ one still misses and writing down how much. Drag to tilt.</p>
 <p class="o">Ornament, labelled as ornament: the circle is the exact energy (all of it, 1), the polygons are the grid sizes, the
 shaded slivers are the loss. The teacher's slivers shrink about four times per doubling; ours shrank about two times per halving of
 the cell (first order). A metaphor, not data.</p></div>
-<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=1100,H=900,R=Math.random;
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=1100,H=900;const seed=+(new URLSearchParams(location.search).get('seed')||((Math.random()*1e9)|0)),R=(s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(seed);
 g.fillStyle='#e6e1d8';g.fillRect(0,0,W,H);for(let i=0;i<40000;i++){g.fillStyle=`rgba(60,55,50,${R()*.05})`;g.fillRect(R()*W,R()*H,1.3,1.3)}
 const cx=520+R()*60,cy=430+R()*40,Rr=300+R()*40,rot=R()*Math.PI;
 function sk(x1,y1,x2,y2,w,a){for(let k=0;k<3;k++){g.strokeStyle=`rgba(30,28,26,${a*(.5+R()*.5)})`;g.lineWidth=w*(.6+R()*.6);g.beginPath();g.moveTo(x1+R()*2-1,y1+R()*2-1);g.lineTo(x2+R()*2-1,y2+R()*2-1);g.stroke()}}
 const jobs=[];for(let k=0;k<360;k++){const a=k/360*6.283,b=(k+1)/360*6.283;jobs.push(()=>sk(cx+Rr*Math.cos(a),cy+Rr*Math.sin(a),cx+Rr*Math.cos(b),cy+Rr*Math.sin(b),4,.8))}
 let row=0;for(const n of[6,12,24,48]){const al=.8-row*.15;for(let k=0;k<n;k++){const a=rot+k/n*6.283,b=rot+(k+1)/n*6.283;jobs.push(()=>{sk(cx+Rr*Math.cos(a),cy+Rr*Math.sin(a),cx+Rr*Math.cos(b),cy+Rr*Math.sin(b),2.4,al);
   if(n<=12)for(let t=.1;t<.9;t+=.08){const m=a+(b-a)*t;sk(cx+Rr*Math.cos(m),cy+Rr*Math.sin(m),cx+Rr*((1-t)*Math.cos(a)+t*Math.cos(b)),cy+Rr*((1-t)*Math.sin(a)+t*Math.sin(b)),.8,.3)}})}
- const gap=1-n*Math.sin(2*Math.PI/n)/(2*Math.PI),y=640+row*46+0;jobs.push(()=>{g.fillStyle='rgba(30,28,26,.85)';g.font='italic 26px Georgia';g.fillText(`${n} sides — misses ${(gap*100).toFixed(2)}%`,cx>550?70:W-420,120+row*42)});row++}
-let k=0;(function run(){for(let j=0;j<6&&k<jobs.length;j++,k++)jobs[k]();if(k<jobs.length)requestAnimationFrame(run);else{const s=document.createElement('canvas');s.width=W/4;s.height=H/4;const q=s.getContext('2d');q.filter='blur(4px)';q.drawImage(c,0,0,W/4,H/4);g.globalAlpha=.25;g.drawImage(s,0,0,W,H);g.globalAlpha=1}})();
+ const gap=1-n*Math.sin(2*Math.PI/n)/(2*Math.PI),y=640+row*46+0,ry=row;jobs.push(()=>{g.fillStyle='rgba(30,28,26,.85)';g.font='italic 26px Georgia';g.fillText(`${n} sides — misses ${(gap*100).toFixed(2)}%`,cx>550?70:W-420,120+ry*42)});row++}
+let k=0;(function run(){for(let j=0;j<6&&k<jobs.length;j++,k++)jobs[k]();if(k<jobs.length)requestAnimationFrame(run);else{const s=document.createElement('canvas');s.width=W/4;s.height=H/4;const q=s.getContext('2d');q.filter='blur(4px)';q.drawImage(c,0,0,W/4,H/4);g.globalAlpha=.25;g.drawImage(s,0,0,W,H);g.globalAlpha=1;readSlivers()}})();
+function readSlivers(){
+ // reader: from the finished drawing, the ink inside each of the hexagon's six slivers (a box halfway between the
+ // hexagon's edge and the circle, at each edge's middle) against bare paper near the centre of the circle
+ const d=g.getImageData(0,0,W,H).data,dark=(x0,y0,h)=>{let n=0,s=0;for(let y=y0-h;y<=y0+h;y++)for(let x=x0-h;x<=x0+h;x++){const q=((y|0)*W+(x|0))*4;n++;s+=(d[q]+d[q+1]+d[q+2])/3}return 255-s/n};
+ const ap=Rr*Math.cos(Math.PI/6),mid=(ap+Rr)/2,sl=[...Array(6)].map((_,k)=>{const a=rot+(k+.5)/6*6.283;return +dark(cx+mid*Math.cos(a),cy+mid*Math.sin(a),6).toFixed(3)});
+ const centre=+dark(cx+40,cy+40,10).toFixed(3);window.charcoal={seed,slivers:sl,centre};
+ window.charcoal.verdict=sl.every(v=>v>centre+6)?"LIT: all six slivers carry shading, the middle of the circle is bare paper":"DEAD: the slivers are not shaded as the story says";
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin-top:6px';c.after(el)}
+ el.textContent=`reader · darkness (255 − mean brightness) in the six slivers: ${sl.join(', ')} · at the centre: ${centre} · ${window.charcoal.verdict}`}
+window.readSlivers=readSlivers;window.charcoalCtx=g;
 let d=null;c.onpointerdown=e=>d=[e.clientX,e.clientY];addEventListener('pointerup',()=>{d=null;c.style.transform=''});
 addEventListener('pointermove',e=>{if(d)c.style.transform=`rotateY(${(e.clientX-d[0])/8}deg) rotateX(${-(e.clientY-d[1])/8}deg)`})})();</script>
 </body></html>
