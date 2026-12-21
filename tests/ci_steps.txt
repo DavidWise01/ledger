@@ -109,3 +109,5 @@
 6	python tests/gallery_zoetrope_test.py "$PWD/gallery"
 1	python tests/gallery_old_readers6_test.py "$PWD/gallery"
 3	python tests/gallery_constructivist_test.py "$PWD/gallery"
+2	python tests/gallery_old_readers7_test.py "$PWD/gallery"
+4	python tests/gallery_woodcut_test.py "$PWD/gallery"

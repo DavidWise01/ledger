@@ -50,7 +50,7 @@ function draw(){
   const bx=rr(.38,.62)*W,by=rr(.4,.6)*H,rings=ri(7,11);
   for(let k=0;k<rings;k++)drop([bx,by],rr(48,72),k%2?pal[4]:pick([pal[1],pal[5],pal[2]]));
   // 4 · the bobber: red, then white at its heart, then the small dark stem
-  drop([bx,by],rr(30,36),'#c42f2a');drop([bx,by],rr(17,21),'#f6f1e6');drop([bx,by],5,'#1c1a1a');
+  const rRed=rr(30,36);drop([bx,by],rRed,'#c42f2a');const rWhite=rr(17,21);drop([bx,by],rWhite,'#f6f1e6');drop([bx,by],5,'#1c1a1a');
   // paint: the size first, then every floating shape oldest to newest
   x.fillStyle=base;x.fillRect(0,0,W,H);
   for(const s of shapes){x.fillStyle=s.col;x.beginPath();s.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill();}
@@ -61,8 +61,23 @@ function draw(){
   const pts=shapes.reduce((n,s)=>n+s.pts.length,0);
   document.getElementById('seedlbl').textContent=`seed ${seed} · ${shapes.length} drops · ${rings} ripple rings · ${pts.toLocaleString()} floating points`;
   const u=new URL(location.href);u.searchParams.set('seed',seed);document.getElementById('perma').href=u.toString();
-  window.ebru={seed,drops:shapes.length,rings,pts};
+  window.ebru={seed,drops:shapes.length,rings,pts};MB={bx,by,rRed,rWhite,ang};readMarbling();
 }
+let MB=null;   // the bobber's centre and drop sizes, kept for the reader (a script variable, not a window reading)
+// reader (v0+48): paint is never lost, so each later drop pushes the earlier paint out while keeping its area. On the
+// finished paper, along 12 rays from the bobber's centre (the cast line's ray skipped), it measures where white turns to
+// red and where red turns to the ripple paint. Area kept means: white's outer radius = sqrt(rWhite^2 + 5^2) and red's =
+// sqrt(rRed^2 + rWhite^2 + 5^2). Both must match within 1.5 px on the median ray.
+function readMarbling(){const CV=cv,d=x.getImageData(0,0,W,H).data,{bx,by,rRed,rWhite,ang}=MB,col=(X,Y)=>{const i=((Y|0)*W+(X|0))*4;return[d[i],d[i+1],d[i+2]]};
+ const isW=p=>p[0]>215&&p[1]>205&&p[2]>190,isR=p=>p[0]>150&&p[1]<90&&p[2]<90,wo=[],ro=[];
+ for(let k=0;k<12;k++){const a=k/12*2*Math.PI;if(Math.abs(Math.atan2(Math.sin(a-ang),Math.cos(a-ang)))<.3)continue;let w=null,r=null,s=0;
+  for(let rr2=6;rr2<80;rr2+=.25){const p=col(bx+Math.cos(a)*rr2,by+Math.sin(a)*rr2);if(s===0&&isR(p)){w=rr2;s=1}else if(s===1&&!isR(p)){r=rr2;break}}if(w&&r){wo.push(w);ro.push(r)}}
+ const med=a=>{const b=[...a].sort((p,q)=>p-q);return b.length?b[b.length>>1]:NaN},W0=Math.sqrt(rWhite*rWhite+25),R0=Math.sqrt(rRed*rRed+rWhite*rWhite+25),mw=med(wo),mr=med(ro);
+ const ok=wo.length>=8&&Math.abs(mw-W0)<=1.5&&Math.abs(mr-R0)<=1.5;
+ window.marbleRead={rays:wo.length,white_out:+mw.toFixed(2),white_kept_area:+W0.toFixed(2),red_out:+mr.toFixed(2),red_kept_area:+R0.toFixed(2),verdict:ok?`LIT: the bobber's white and red sit where kept area puts them (white ${mw.toFixed(1)} vs ${W0.toFixed(1)} px, red ${mr.toFixed(1)} vs ${R0.toFixed(1)} px)`:'DEAD: the bobber\u2019s rings are not where kept area puts them'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#333;background:#fffd;padding:3px 6px';CV.parentNode.insertBefore(el,CV.nextSibling)}
+ el.textContent='reader · '+window.marbleRead.verdict}
+window.readMarbling=readMarbling;
 // self-check: a patch of paint must keep its area under a drop; a wrong rule must not pass
 window.selfCheck=function(){const sq=[];for(let i=0;i<4000;i++){const t=i/4000*4,s=t%1,e=Math.floor(t);sq.push(e===0?[100+100*s,100]:e===1?[200,100+100*s]:e===2?[200-100*s,200]:[100,200-100*s]);}
   const a0=area(sq),a1=area(sq.map(p=>dropMap(p,[60,150],70)));

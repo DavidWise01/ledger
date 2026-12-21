@@ -150,7 +150,12 @@
 "batik.dye#len": 3,
 "batik.dye[0]": 20,
 "batik.dye[1]": 60,
-"batik.dye[2]": 90
+"batik.dye[2]": 90,
+"batikRead.ropes_seen": 3,
+"batikRead.post_wax#len": 2,
+"batikRead.post_wax[0]": 0.97,
+"batikRead.post_wax[1]": 1,
+"batikRead.verdict": "LIT: three waxed ropes across the middle of the cloth, both posts mostly wax (97%, 100%)"
 },
 "neon-arcade-sign.html?seed=1979": {
 "neon.dead": 2,
@@ -256,7 +261,11 @@
 "engr.P[14]#len": 2,
 "engr.P[14][0]": 744,
 "engr.P[14][1]": 264.11969586682096,
-"engr.strikesRod": true
+"engr.strikesRod": true,
+"engrRead.cloud": 0.308,
+"engrRead.near_sky": 0.174,
+"engrRead.far_sky": 0.066,
+"engrRead.verdict": "LIT: the lines thin out from the cloud (31% ink) to the near sky (17%) to the far sky (7%)"
 },
 "mosaic-heron.html?seed=79": {
 "mosaic.laid": 4656,
@@ -400,7 +409,13 @@
 "marbling-bobber.html?seed=623": {
 "ebru.drops": 80,
 "ebru.rings": 9,
-"ebru.pts": 20741
+"ebru.pts": 20741,
+"marbleRead.rays": 11,
+"marbleRead.white_out": 20.25,
+"marbleRead.white_kept_area": 20.07,
+"marbleRead.red_out": 36,
+"marbleRead.red_kept_area": 36.17,
+"marbleRead.verdict": "LIT: the bobber's white and red sit where kept area puts them (white 20.3 vs 20.1 px, red 36.0 vs 36.2 px)"
 },
 "stained-glass-water-tower.html?seed=1926": {
 "glass.snapped": 21895,
