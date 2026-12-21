@@ -33,5 +33,13 @@ function ws_draw(t){const x=ws_x,W=1400,H=1000;x.fillStyle="#e9e4da";x.fillRect(
   x.fillStyle="#3a2e26";x.font="italic 24px Georgia";x.textAlign="center";x.fillText(k?"alternating bends: the extras cancel":"one-way bends: the extras add up",cx,base+86);x.textAlign="left"});
  x.fillStyle="#3a2e26";x.font="bold 28px Georgia";x.textAlign="right";x.fillText("ONE-WAY BENDS",W-60,60);x.textAlign="left"}
 let ws_t0=performance.now();function ws_loop(){ws_draw((performance.now()-ws_t0)/1000);requestAnimationFrame(ws_loop)}
-document.getElementById("again").onclick=()=>{ws_seed=(Math.random()*1e9)|0;ws_build()};ws_build();ws_loop();
+function readWires(){
+ // reader: from the canvas pixels, the topmost steel-grey wire pixel above each wooden base (neutral grey, not paper, not wood)
+ const d=ws_x.getImageData(0,0,1400,1000).data;const top=cx=>{for(let y=90;y<815;y++)for(let X=cx-250;X<cx+250;X++){const q=(y*1400+X)*4,r=d[q],g=d[q+1],b=d[q+2],v=(r+g+b)/3;
+  if(v>40&&v<165&&Math.abs(r-b)<30&&Math.abs(r-g)<20)return y}return 815};
+ const L=top(440),R=top(960);window.wires={seed:ws_seed,one_way_height:815-L,alternating_height:815-R};
+ window.wires.verdict=window.wires.alternating_height>window.wires.one_way_height+150?"LIT: the alternating wire stands much taller than the one-way spring":"DEAD: the picture does not show what the story says";
+ let el=document.getElementById("rd");if(!el){el=document.createElement("div");el.id="rd";el.style.cssText="font:13px monospace;color:#3a2e26;margin-top:6px";ws_cv.after(el)}
+ el.textContent=`reader · one-way wire ${window.wires.one_way_height}px tall · alternating ${window.wires.alternating_height}px tall · ${window.wires.verdict}`}
+document.getElementById("again").onclick=()=>{ws_seed=(Math.random()*1e9)|0;ws_build();requestAnimationFrame(()=>requestAnimationFrame(readWires))};ws_build();ws_loop();requestAnimationFrame(()=>requestAnimationFrame(readWires));
 </script></body></html>

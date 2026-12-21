@@ -98,3 +98,5 @@
 10	python tests/gallery_neon_read_test.py "$PWD/gallery"
 2	python tests/gallery_sumi_test.py "$PWD/gallery"
 2	python tests/gallery_topo_test.py "$PWD/gallery"
+3	python tests/gallery_old_readers_test.py "$PWD/gallery"
+2	python tests/gallery_isotype_test.py "$PWD/gallery"
