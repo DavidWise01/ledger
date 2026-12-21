@@ -106,3 +106,4 @@
 1	python tests/gallery_old_readers4_test.py "$PWD/gallery"
 3	python tests/gallery_neon_four_passes_test.py "$PWD/gallery"
 12	python tests/gallery_old_readers5_test.py "$PWD/gallery"
+6	python tests/gallery_zoetrope_test.py "$PWD/gallery"
