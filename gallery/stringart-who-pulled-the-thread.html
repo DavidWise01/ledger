@@ -25,7 +25,13 @@ function draw(seed){const my=++job,R=rng(seed),U=(a,b)=>a+(b-a)*R();document.get
  (function step(){if(my!==job)return;for(let q=0;q<3&&n<jobs.length;q++,n++){const[i,m,col]=jobs[n];c.beginPath();c.moveTo(...nl[i]);c.lineTo(...nl[(i*m)%N]);c.strokeStyle=col;c.lineWidth=.9;c.stroke()}
   if(n<jobs.length){requestAnimationFrame(step);return}
   nails();c.strokeStyle="rgba(217,51,46,.8)";c.lineWidth=1.6;[nl[off],nl[off2]].forEach(p=>{c.beginPath();c.moveTo(...p);c.lineTo(cx,cy);c.stroke()});c.fillStyle="#d9332e";c.beginPath();c.arc(cx,cy,9,0,7);c.fill();
-  c.textAlign="center";c.fillStyle="#f2dba8";c.font="bold 36px Georgia";c.fillText("WHO PULLED THE THREAD?",cx,935);c.fillStyle="#c7b28c";c.font="italic 18px Georgia";c.fillText(`gold ×${m1}: three quarters of the nails · teal ×${m2}: one quarter · one knot`,cx,965);c.textAlign="left"})()}
+  readThreads(cx,cy,r);c.textAlign="center";c.fillStyle="#f2dba8";c.font="bold 36px Georgia";c.fillText("WHO PULLED THE THREAD?",cx,935);c.fillStyle="#c7b28c";c.font="italic 18px Georgia";c.fillText(`gold ×${m1}: three quarters of the nails · teal ×${m2}: one quarter · one knot`,cx,965);c.textAlign="left"})()}
+function readThreads(cx,cy,r){
+ // reader: from the canvas pixels inside the ring of nails, count gold-tinted and teal-tinted pixels
+ const d=c.getImageData(cx-r,cy-r,2*r,2*r).data;let gold=0,teal=0;for(let i=0;i<d.length;i+=4){const R=d[i],G=d[i+1],B=d[i+2];if(R>G+15&&G>B+25&&R>110)gold++;else if(G>R+40&&B>R+40)teal++}
+ window.threads={gold,teal,ratio:+(gold/Math.max(teal,1)).toFixed(2)};window.threads.verdict=gold>2*teal?"LIT: gold covers far more of the board than teal":"DEAD: the picture does not show what the story says";
+ let el=document.getElementById("rd");if(!el){el=document.createElement("div");el.id="rd";el.style.cssText="font:13px monospace;color:#c7b28c;margin-top:6px";cv.after(el)}
+ el.textContent=`reader · gold pixels ${gold} · teal pixels ${teal} · ${window.threads.verdict}`}
 const h=parseInt(location.hash.slice(1));draw(Number.isFinite(h)?h:crypto.getRandomValues(new Uint32Array(1))[0]);
 document.getElementById("again").onclick=()=>draw(crypto.getRandomValues(new Uint32Array(1))[0]);
 </script></body></html>
