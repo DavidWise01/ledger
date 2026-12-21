@@ -435,7 +435,11 @@
 "linocut-radio.html?seed=73": {
 "lino.ed": 8,
 "lino.offx": 3,
-"lino.offy": 4
+"lino.offy": 4,
+"linoInks.red": 0.057,
+"linoInks.black": 0.396,
+"linoInks.paper": 0.514,
+"linoInks.verdict": "LIT: two inks, red and black, on bare paper"
 },
 "benday-last-coin.html?seed=1984": {
 "print_.ok": true,

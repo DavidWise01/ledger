@@ -56,10 +56,6 @@
    "readers": [],
    "note": "getImageData only for parchment grain; its check does not read the finished picture"
   },
-  "linocut-radio.html": {
-   "readers": [],
-   "note": "getImageData only to composite the print layers; its check does not read the finished picture"
-  },
   "marbling-bobber.html": {
    "readers": [],
    "note": "getImageData only for paper grain; its check does not read the finished picture"
@@ -214,10 +210,6 @@
    "readers": [],
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
   },
-  "origami-ring-of-water.html": {
-   "readers": [],
-   "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
-  },
   "oscilloscope-the-lean.html": {
    "readers": [],
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
@@ -295,10 +287,6 @@
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
   },
   "starchart-the-brighter-star.html": {
-   "readers": [],
-   "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
-  },
-  "tangram-just-right.html": {
    "readers": [],
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
   },

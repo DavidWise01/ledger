@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four Passes · neon sign</title>
+<style>body{margin:0;background:#0e0c10;color:#d8d2e6;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}
+h1{font:700 30px Georgia,serif;color:#ff6ad5;text-shadow:0 0 12px #ff3cc8;margin:.2em 0}canvas{width:100%;display:block}.k{font:12px monospace;color:#9d93b3}
+button{font:14px Georgia;background:#ff6ad5;color:#0e0c10;border:0;padding:6px 14px;cursor:pointer}
+.eli{border:2px solid #6a5a8a;padding:14px 18px;margin:16px 0;background:#18141e;font-size:18px}.eli b{color:#fff}.orn{font:11px monospace;color:#9d93b3}
+#rd{font:13px monospace;margin-top:6px;color:#7ff6ff}</style></head><body><main>
+<h1>Four Passes</h1><div class="k">neon sign · picture 104 · tubes bent in your browser from measured data, the brick wall and the flicker from a seed · seed <span id="sd"></span> <button id="again">light another sign</button></div>
+<canvas id="cv" width="1400" height="860"></canvas>
+<div id="rd"></div>
+<section class="eli"><p><b>The story.</b> A sign maker in a late-night street bent four glass tubes into a sign for a physics club. The bar across the middle is the front smoke ring. Each coloured tube is where the middle of the back ring's stretched core was, moment by moment, in one race: below the bar it is still behind, above it is through. The four races started at 17.5, 18, 19 and 20 apart, and the further apart they start, the later their tube climbs through the bar.</p>
+<p>The club had made her one promise: before the first race they had locked away a guess for it, a little white tick on the bar. When the sign was lit, the first tube crossed the bar right beside the tick. The members came out of the bar next door to look, and one of them said it was the only sign on the street that couldn't lie, because it was bent from the numbers.</p>
+<p><b>Explain like I'm five.</b> Four races between smoke rings, drawn as glowing neon lines. When a line crosses the middle bar, the back ring has gone through the front one. Races that start further apart cross later. The little white tick is where we guessed, before the race, that the first line would cross. It crossed almost exactly there.</p></section>
+<p class="orn">Tubes: the ridge middle's axial offset from the front ring's peak (cells, 128³ lattice) against time, for gaps 17.5, 18, 19 and 20 (claude-geometria H102, H105, H106). The tick is the sealed forecast for gap 17.5 (1140.7). The seed changes only the bricks and the flicker. The reader finds where each tube's light crosses the bar on the canvas.</p>
+</main><script>
+const NEON={"17.5":[[1025.0,-11.22],[1031.25,-11.17],[1037.5,-10.39],[1043.75,-9.81],[1050.0,-9.31],[1056.25,-8.63],[1062.5,-8.02],[1068.75,-8.66],[1075.0,-7.77],[1081.25,-7.13],[1087.5,-6.19],[1093.75,-5.13],[1100.0,-4.53],[1106.25,-4.72],[1112.5,-3.89],[1118.75,-3.03],[1125.0,-1.57],[1131.25,-0.83],[1137.5,0.35],[1143.75,0.09],[1150.0,1.46],[1156.25,2.31],[1162.5,3.34],[1168.75,4.36],[1175.0,5.05],[1181.25,4.48],[1187.5,5.3],[1193.75,5.91],[1200.0,6.61],[1206.25,7.3],[1212.5,7.61],[1218.75,7.31],[1225.0,7.73],[1231.25,8.11],[1237.5,8.89],[1243.75,9.04],[1250.0,8.61]],"18":[[1100.0,-12.01],[1106.25,-11.29],[1112.5,-10.55],[1118.75,-9.62],[1125.0,-8.99],[1131.25,-9.48],[1137.5,-8.95],[1143.75,-8.23],[1150.0,-7.89],[1156.25,-7.04],[1162.5,-7.47],[1168.75,-6.42],[1175.0,-5.64],[1181.25,-4.75],[1187.5,-4.12],[1193.75,-2.96],[1200.0,-1.78],[1206.25,-1.68],[1212.5,-0.66],[1218.75,0.21],[1225.0,1.25],[1231.25,2.56],[1237.5,2.64],[1243.75,3.57],[1250.0,4.43],[1256.25,5.09],[1262.5,5.89],[1268.75,6.4],[1275.0,6.9],[1281.25,6.54],[1287.5,7.16],[1293.75,7.52],[1300.0,8.33],[1306.25,8.51],[1312.5,9.04],[1318.75,8.53],[1325.0,9.02]],"19":[[1250.0,-13.43],[1256.25,-12.56],[1262.5,-12.09],[1268.75,-11.41],[1275.0,-10.98],[1281.25,-11.4],[1287.5,-10.75],[1293.75,-10.57],[1300.0,-9.67],[1306.25,-9.18],[1312.5,-8.17],[1318.75,-7.79],[1325.0,-7.97],[1331.25,-7.29],[1337.5,-6.57],[1343.75,-5.21],[1350.0,-4.57],[1356.25,-3.82],[1362.5,-3.61],[1368.75,-2.3],[1375.0,-0.98],[1381.25,0.85],[1387.5,1.82],[1393.75,2.95],[1400.0,2.67],[1406.25,3.9],[1412.5,4.95],[1418.75,5.29],[1425.0,6.12]],"20":[[1475.0,-10.23],[1481.25,-9.6],[1487.5,-9.95],[1493.75,-9.17],[1500.0,-8.23],[1506.25,-7.65],[1512.5,-6.76],[1518.75,-5.72],[1525.0,-5.83],[1531.25,-4.84],[1537.5,-3.78],[1543.75,-2.33],[1550.0,-1.25],[1556.25,0.23],[1562.5,0.88],[1568.75,2.25],[1575.0,3.92],[1581.25,4.41],[1587.5,5.22],[1593.75,5.97],[1600.0,5.27],[1606.25,5.95],[1612.5,6.61],[1618.75,6.91],[1625.0,7.3],[1637.5,7.32],[1650.0,8.14],[1662.5,8.85],[1675.0,8.84],[1687.5,9.37],[1700.0,10.11]]};
+const ne_cv=document.getElementById("cv"),ne_x=ne_cv.getContext("2d");
+let ne_seed=+(new URLSearchParams(location.search).get("seed")||((Math.random()*1e9)|0));
+function ne_rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const X0=120,X1=1300,YM=430,COL={"17.5":[255,90,210],"18":[90,240,255],"19":[255,220,80],"20":[120,255,130]};
+const tx=t=>X0+(X1-X0)*(t-1000)/720,ty=m=>YM-m*16;
+function ne_draw(){const r=ne_rng(ne_seed),x=ne_x;document.getElementById("sd").textContent=ne_seed;
+ x.fillStyle="#1a1418";x.fillRect(0,0,1400,860);for(let row=0;row<29;row++)for(let k=-1;k<20;k++){const bx=k*76+(row%2)*38,by=row*30,v=30+r()*22;x.fillStyle=`rgb(${v+18},${v},${v})`;x.fillRect(bx+2,by+2,72,26)}
+ x.fillStyle="rgba(0,0,0,.55)";x.fillRect(0,0,1400,860);
+ const tube=(pts,c,w)=>{for(const [lw,a] of [[22,.12],[12,.25],[6,.6],[2.5,1]]){x.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},${a*(.85+.15*r())})`;x.lineWidth=lw*w/2.5;x.lineCap="round";x.lineJoin="round";x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke()}};
+ tube([[X0-40,YM],[X1+40,YM]],[255,255,255],3.2);
+ for(const g of ["17.5","18","19","20"])tube(NEON[g].map(([t,m])=>[tx(t),ty(m)]),COL[g],2.5);
+ x.strokeStyle="#ffffff";x.lineWidth=4;x.beginPath();x.moveTo(tx(1140.74),YM+26);x.lineTo(tx(1140.74),YM+52);x.stroke();
+ x.font="bold 28px Georgia";for(const g of ["17.5","18","19","20"]){const c=COL[g],L=NEON[g][0];x.fillStyle=`rgb(${c})`;x.shadowColor=x.fillStyle;x.shadowBlur=14;x.fillText(g,tx(L[0])-60,ty(L[1])+10)}
+ x.shadowBlur=18;x.shadowColor="#ffffff";x.fillStyle="#ffffff";x.font="bold 34px Georgia";x.fillText("FOUR PASSES",X0,90);x.font="italic 20px Georgia";x.fillText("through the front ring",X0+260,90);x.fillText("the front ring",X1-120,YM-14);x.fillText("sealed guess",tx(1140.74)-60,YM+78);x.shadowBlur=0;
+ readNeon()}
+function readNeon(){
+ // reader: for each tube colour, scan the canvas pixels just above and just below the bar for the core of that tube's
+ // light, and take where it crosses as the mean of the two; then turn the pixel back into time
+ const d=ne_x.getImageData(0,0,1400,860).data,hit=(y,c)=>{const xs=[];for(let X=X0;X<X1;X++){const q=(y*1400+X)*4;if(Math.abs(d[q]-c[0])<40&&Math.abs(d[q+1]-c[1])<40&&Math.abs(d[q+2]-c[2])<40)xs.push(X)}return xs.length?xs.reduce((a,b)=>a+b)/xs.length:null};
+ const out={};for(const g of ["17.5","18","19","20"]){const a=hit(YM-24,COL[g]),b=hit(YM+24,COL[g]);out[g]=a&&b?+(1000+((a+b)/2-X0)/(X1-X0)*720).toFixed(1):null}
+ const ok=["17.5","18","19","20"].every((g,i,A)=>out[g]!==null&&(i===0||out[g]>out[A[i-1]]))&&Math.abs(out["17.5"]/1140.74-1)<0.02;
+ window.neon={seed:ne_seed,passes:out,verdict:ok?"LIT: the four tubes cross the bar in order, the first beside the sealed tick":"DEAD: the sign does not say what the data says"};
+ document.getElementById("rd").textContent="reader · crossing times read off the sign: "+Object.entries(out).map(([g,v])=>g+": "+v).join(" · ")+" · "+window.neon.verdict}
+document.getElementById("again").onclick=()=>{ne_seed=(Math.random()*1e9)|0;ne_draw()};ne_draw();
+</script></body></html>
