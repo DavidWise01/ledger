@@ -100,3 +100,5 @@
 2	python tests/gallery_topo_test.py "$PWD/gallery"
 3	python tests/gallery_old_readers_test.py "$PWD/gallery"
 2	python tests/gallery_isotype_test.py "$PWD/gallery"
+4	python tests/gallery_old_readers2_test.py "$PWD/gallery"
+2	python tests/gallery_portolan_test.py "$PWD/gallery"
