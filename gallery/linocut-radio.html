@@ -87,8 +87,16 @@ function draw(){
   const ed=ri(1,12);x.fillStyle='#6e6860';x.font='italic 24px Georgia, serif';x.fillText(`73   ·   linocut, two plates   ·   ${ed}/12`,70,PH-22);
   document.getElementById('seedlbl').textContent=`seed ${seed} · edition ${ed}/12 · red ${offx},${offy} px off register`;
   const u=new URL(location.href);u.searchParams.set('seed',seed);document.getElementById('perma').href=u.toString();
-  window.lino={seed,ed,offx,offy};
+  window.lino={seed,ed,offx,offy};readInks();
 }
+function readInks(){
+ // reader: from the finished print, how much of the paper carries red ink, black ink, and bare paper (every 3rd pixel)
+ const CV=cv,d=x.getImageData(0,0,PW,PH).data;let red=0,blk=0,pap=0,n=0;for(let i=0;i<d.length;i+=12){const r=d[i],g=d[i+1],b=d[i+2];n++;if(r<80&&g<80&&b<80)blk++;else if(r>g+60&&r>b+60)red++;else if(r>200&&g>190&&b>160)pap++}
+ const f=v=>+(v/n).toFixed(3);window.linoInks={red:f(red),black:f(blk),paper:f(pap)};
+ window.linoInks.verdict=red/n>0.03&&blk/n>0.05&&pap/n>0.1?'LIT: two inks, red and black, on bare paper':'DEAD: the print does not show two blocks';
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin-top:6px;position:relative;z-index:2';CV.parentNode.insertBefore(el,CV.nextSibling)}
+ el.textContent=`reader · red ${f(red)} · black ${f(blk)} · paper ${f(pap)} of the print · ${window.linoInks.verdict}`}
+window.readInks=readInks;
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);draw();};
 draw();
 </script>
