@@ -64,6 +64,7 @@ function draw(){
   const L=pick([16,18,20,22]),Wd=pick([8,8,8.5]),Hh=pick([4,5,5,6]);
   const grain=pick([['corn',56,YEL],['soybeans',60,ORG],['wheat',60,'#e8d39a']]);
   const sc=26, bx0=200, by1=hy-60, bx1=bx0+L*sc, by0=by1-Hh*sc;
+  CB={bx0,bx1,by0,by1};
   chalkPoly([[bx0,by0],[bx1,by0],[bx1,by1],[bx0,by1]],WHT,3.2);
   for(let k=1;k<5;k++)chalkLine(bx0+(bx1-bx0)*k/5,by0+4,bx0+(bx1-bx0)*k/5,by1-4,'rgba(239,233,219,.5)',1.3);     // stake ribs
   const peak=rr(.3,.7);for(let i=0;i<160;i++){const t=R(),hgt=Math.sin(Math.PI*t)*rr(14,34);x.fillStyle=grain[2];x.globalAlpha=rr(.3,.8);x.beginPath();x.arc(bx0+8+(bx1-bx0-16)*t,by0-R()*hgt,rr(1.2,2.6),0,7);x.fill();}x.globalAlpha=1;  // the heap
@@ -94,8 +95,22 @@ function draw(){
   x.fillStyle='#3b3b45';x.fillRect(rr(1350,1480),H-40,95,26);x.fillStyle='#c9c4b8';x.fillRect(0,0,0,0);
   document.getElementById('seedlbl').textContent='seed '+seed+' · '+grain[0]+' · '+L+'×'+Wd+'×'+Hh+' ft';
   const u=new URL(location.href);u.searchParams.set('seed',seed);document.getElementById('perma').href=u.toString();
-  window.board={seed,L,Wd,Hh,grain:grain[0],V,bu,lb};
+  window.board={seed,L,Wd,Hh,grain:grain[0],V,bu,lb};readBoard();
 }
+let CB=null;   // the box's corners as drawn, kept for the reader (a script variable, not a window reading)
+// reader (v0+50): the box on the board is drawn to scale, so its chalk outline's width over its height must equal the
+// length over the height written beside it. On 21 rows through the middle of the box it takes the outermost chalk-
+// white pixels near each side, and on 21 columns near the left end the outermost near the top and bottom; medians of
+// each, then the ratio. Within 4% of L / H, or the drawing does not match the sum.
+function readBoard(){const CV=cv,d=x.getImageData(0,0,W,H).data,{bx0,bx1,by0,by1}=CB,b=window.board,wh=(X,Y)=>{const i=((Y|0)*W+(X|0))*4;return d[i]>185&&d[i+1]>180&&d[i+2]>165};
+ const med=a=>{a=a.filter(v=>v!==null).sort((p,q)=>p-q);return a.length?a[a.length>>1]:NaN},L=[],Rt=[],T=[],B=[];
+ for(let k=-10;k<=10;k++){const y=(by0+by1)/2+k*2;let l=null,r=null;for(let X=bx0-14;X<=bx0+14;X++)if(wh(X,y)){l=X;break}for(let X=bx1+14;X>=bx1-14;X--)if(wh(X,y)){r=X;break}L.push(l);Rt.push(r)}
+ for(let k=0;k<=20;k++){const X=bx0+(bx1-bx0)*(0.04+0.006*k);let t=null,bo=null;for(let Y=by0-14;Y<=by0+14;Y++)if(wh(X,Y)){t=Y;break}for(let Y=by1+6;Y>=by1-14;Y--)if(wh(X,Y)){bo=Y;break}T.push(t);B.push(bo)}
+ const w=med(Rt)-med(L),h=med(B)-med(T),ratio=w/h,want=b.L/b.Hh,err=(ratio-want)/want,ok=Math.abs(err)<=0.04;
+ window.boardRead={width_px:w,height_px:h,ratio:+ratio.toFixed(3),written:+want.toFixed(3),err_pct:+(err*100).toFixed(2),verdict:ok?`LIT: the box is drawn to scale (${ratio.toFixed(2)} wide per tall, the sum says ${want.toFixed(2)})`:`DEAD: the box is ${ratio.toFixed(2)} wide per tall but the sum says ${want.toFixed(2)}`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#333;background:#fffd;padding:3px 6px';CV.parentNode.insertBefore(el,CV.nextSibling)}
+ el.textContent='reader · '+window.boardRead.verdict}
+window.readBoard=readBoard;
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);draw();};
 draw();
 </script>

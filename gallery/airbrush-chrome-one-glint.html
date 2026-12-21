@@ -26,6 +26,18 @@ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const t0=j/H;let b=90+120*t0+sk,gg=40+6
 g.putImageData(img,0,0);g.globalCompositeOperation='lighter';
 for(const[w,a]of[[18,.15],[2,.9]]){g.strokeStyle=`rgba(255,255,255,${a})`;g.lineWidth=w;g.beginPath();g.moveTo(bx-90,by);g.lineTo(bx+90,by);g.moveTo(bx,by-66);g.lineTo(bx,by+66);g.stroke()}
 const rg=g.createRadialGradient(bx,by,0,bx,by,22);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(bx-22,by-22,44,44);
+// reader (v0+50): one glint, at the brightest point. On the finished painting it finds every patch of near-white
+// (all three channels over 245, joined 8-ways) larger than 60 px. There must be exactly one, and its centre must lie
+// within 6 px of the brightest point of the bare chrome, as the painter found it while painting (bx, by).
+const glintRead=()=>{const D=g.getImageData(0,0,W,H).data,seen=new Uint8Array(W*H),blobs=[];for(let i=0;i<W*H;i++){if(seen[i])continue;const o=i*4;if(!(D[o]>245&&D[o+1]>245&&D[o+2]>245))continue;
+  const st=[i];seen[i]=1;let n=0,sx=0,sy=0;while(st.length){const p=st.pop(),px0=p%W,py0=(p/W)|0;n++;sx+=px0;sy+=py0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=px0+dx,Y=py0+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;if(seen[q])continue;const o2=q*4;if(D[o2]>245&&D[o2+1]>245&&D[o2+2]>245){seen[q]=1;st.push(q)}}}
+  if(n>60)blobs.push({n,x:sx/n,y:sy/n})}
+ const ok=blobs.length===1&&Math.hypot(blobs[0].x-bx,blobs[0].y-by)<=6;
+ window.glint={blobs:blobs.length,at:blobs.map(b=>[Math.round(b.x),Math.round(b.y)]),brightest:[bx,by],verdict:ok?`LIT: one glint, ${Math.hypot(blobs[0].x-bx,blobs[0].y-by).toFixed(1)} px from the brightest point of the chrome`:`DEAD: ${blobs.length} glints${blobs.length?', the first '+Math.round(Math.hypot(blobs[0].x-bx,blobs[0].y-by))+' px from the brightest point':''}`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#ddd';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader · '+window.glint.verdict};
+window.readGlint=glintRead;glintRead();
+window.paintSecondGlint=(x2,y2)=>{for(const[w,a]of[[18,.15],[2,.9]]){g.strokeStyle=`rgba(255,255,255,${a})`;g.lineWidth=w;g.beginPath();g.moveTo(x2-50,y2);g.lineTo(x2+50,y2);g.moveTo(x2,y2-40);g.lineTo(x2,y2+40);g.stroke()}const r2=g.createRadialGradient(x2,y2,0,x2,y2,16);r2.addColorStop(0,'rgba(255,255,255,1)');r2.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r2;g.fillRect(x2-16,y2-16,32,32)};   // for the known-bad test only
 let d=null;c.onpointerdown=e=>d=[e.clientX,e.clientY];addEventListener('pointerup',()=>{d=null;c.style.transform=''});
 addEventListener('pointermove',e=>{if(d)c.style.transform=`rotateY(${(e.clientX-d[0])/8}deg) rotateX(${-(e.clientY-d[1])/8}deg)`})})();</script>
 </body></html>

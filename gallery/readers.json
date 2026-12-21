@@ -60,14 +60,6 @@
    "readers": [],
    "note": "getImageData only for paper grain; its check does not read the finished picture"
   },
-  "chalkboard-grain-truck.html": {
-   "readers": [],
-   "note": "no getImageData: its check never reads the picture"
-  },
-  "mezzotint-lit-window.html": {
-   "readers": [],
-   "note": "no getImageData: its check never reads the picture"
-  },
   "neon-arcade-sign.html": {
    "readers": [
     "readLetters"
@@ -77,10 +69,6 @@
   "op-art-einstein-rosen.html": {
    "readers": [],
    "note": "no getImageData: its check never reads the picture"
-  },
-  "airbrush-chrome-one-glint.html": {
-   "readers": [],
-   "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
   },
   "art-deco-finer.html": {
    "readers": [],
@@ -273,6 +261,11 @@
   "jali-every-hole-not-the-average.html": {
    "readers": [],
    "note": "getImageData here only paints a texture (it writes pixels before the picture is drawn); nothing reads the finished picture back (v0+42 fill)"
+  },
+  "airbrush-chrome-one-glint.html": {
+   "readers": [
+    "glintRead"
+   ]
   }
  }
 }
