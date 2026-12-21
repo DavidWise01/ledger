@@ -12,7 +12,7 @@ Nothing puckers. The cloth lies flatter after every band than before it.</p>
 <p><b>Generative.</b> Each load picks new thread colours and band widths and sews the piece live, stitch by stitch, from the
 centre of each core outward. Drag to tilt the hoop.</p>
 <p class="o">Ornament, labelled as ornament: the two cores are a picture of a ring's cross-section, not data.</p></div>
-<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=900,H=900,R=Math.random,cx=450,cy=450,HR=400;
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=900,H=900,cx=450,cy=450,HR=400;const seed=+(new URLSearchParams(location.search).get('seed')||((Math.random()*1e9)|0)),R=(s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(seed);
 const warm=[[205,50,45],[235,115,60],[250,190,100],[252,235,190]],cool=[[30,75,140],[50,128,185],[115,185,220],[210,235,245]];
 const sh=R()*30-15,tone=a=>a.map(v=>Math.max(0,Math.min(255,v+sh)));const widths=[6,26+R()*14,30+R()*14,30+R()*14,28+R()*12];
 const jobs=[];for(const[px,s,pal]of[[cx-160,1,warm],[cx+160,-1,cool]]){let r=widths[0];for(let b=0;b<4;b++){const r0=r,r1=r+widths[b+1];r=r1;const n=Math.floor(2*Math.PI*r1/7);
@@ -24,5 +24,15 @@ function linen(){g.fillStyle='#231b16';g.fillRect(0,0,W,H);g.save();g.beginPath(
 function stitch([x0,y0,x1,y1,col]){g.save();g.beginPath();g.arc(cx,cy,HR,0,6.2832);g.clip();const gr=g.createLinearGradient(x0,y0,x1,y1),d=col.map(v=>v*.6|0),l=col.map(v=>Math.min(255,v*1.25+15)|0);
  gr.addColorStop(0,`rgb(${d})`);gr.addColorStop(.45,`rgb(${l})`);gr.addColorStop(.55,`rgb(${col})`);gr.addColorStop(1,`rgb(${d})`);g.strokeStyle=gr;g.lineWidth=5.2;g.lineCap='round';g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.restore()}
 function hoop(){for(const[w,col]of[[34,'#7f5530'],[20,'#b3824c'],[4,'#59381e']]){g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.arc(cx,cy,HR+(w===4?4:18),0,6.2832);g.stroke()}g.fillStyle='#9fa0a6';g.fillRect(cx-30,cy-HR-60,60,40)}
+function readSatin(){
+ // reader: inside the hoop, warm thread (red over blue by 40+) and cool thread (blue over red by 40+) on each side of the
+ // middle, and gold along the middle column, from the finished pixels
+ const d=g.getImageData(0,0,W,H).data;let wl=0,wr=0,cl=0,cr=0,gold=0;
+ for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){if(Math.hypot(x-cx,y-cy)>HR-8)continue;const q=(y*W+x)*4,r=d[q],gg=d[q+1],b=d[q+2];if(r>b+40&&r>120){x<cx?wl++:wr++}else if(b>r+40){x<cx?cl++:cr++}}
+ for(let y=cy-290;y<cy+290;y++){const q=(y*W+cx)*4;if(d[q]>150&&d[q+1]>110&&d[q+2]<120&&d[q]>d[q+2]+60)gold++}
+ window.satin={seed,warm:[wl,wr],cool:[cl,cr],gold_rows:gold};
+ window.satin.verdict=wl>4*wr&&cr>4*cl&&gold>200?"LIT: red core left, blue core right, gold up the middle":"DEAD: the cloth does not show what the story says";
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin-top:6px;position:relative;z-index:2';c.parentNode.insertBefore(el,c.nextSibling)}el.textContent=`reader · warm thread left/right ${wl}/${wr} · cool ${cl}/${cr} · gold rows on the middle line ${gold} · ${window.satin.verdict}`}
+window.readSatin=readSatin;window.satinCtx=g;
 linen();hoop();let i=0,rx=10,ry=-8,drag=null;c.onpointerdown=e=>drag=[e.clientX,e.clientY,rx,ry];addEventListener('pointerup',()=>drag=null);addEventListener('pointermove',e=>{if(drag){ry=drag[3]+(e.clientX-drag[0])/6;rx=Math.max(-40,Math.min(40,drag[2]-(e.clientY-drag[1])/6))}});
-function frame(t){for(let k=0;k<12&&i<jobs.length;k++)stitch(jobs[i++]);c.style.transform=`rotateX(${rx}deg) rotateY(${ry+(drag?0:5*Math.sin(t/2500))}deg)`;requestAnimationFrame(frame)}requestAnimationFrame(frame)})();</script></body></html>
+function frame(t){for(let k=0;k<12&&i<jobs.length;k++)stitch(jobs[i++]);if(i>=jobs.length&&!window.satin)readSatin();c.style.transform=`rotateX(${rx}deg) rotateY(${ry+(drag?0:5*Math.sin(t/2500))}deg)`;requestAnimationFrame(frame)}requestAnimationFrame(frame)})();</script></body></html>

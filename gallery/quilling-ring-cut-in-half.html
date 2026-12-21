@@ -12,7 +12,7 @@ The strips stand on edge, so the picture is mostly shadows and light along paper
 <p><b>Generative.</b> Each load winds new coils (tightness, turns, scroll count) and lets the whole board tilt in 3D; the strips are
 drawn as true edge-on ribbons, so their lit faces change as you tilt.</p>
 <p class="o">Ornament, labelled as ornament: the coils are a picture of a cross-section, not data. Nothing here is computed from the flow.</p></div>
-<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=1000,H=660;const R=Math.random;
+<script>(()=>{const c=document.getElementById('c'),g=c.getContext('2d'),W=1000,H=660;const seed=+(new URLSearchParams(location.search).get('seed')||((Math.random()*1e9)|0)),R=(s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(seed);
 const T=6+R()*5|0,scrolls=2+R()*3|0,cols=[['#2e9eb3','#ea6b5c'],['#3b8f6a','#e0a035'],['#5368c9','#d4566e']][R()*3|0];let rx=-.35,ry=.25,drag=null,spin=0;
 c.onpointerdown=e=>drag=[e.clientX,e.clientY,rx,ry];addEventListener('pointerup',()=>drag=null);addEventListener('pointermove',e=>{if(drag){ry=drag[3]+(e.clientX-drag[0])/250;rx=Math.max(-1.1,Math.min(1.1,drag[2]+(e.clientY-drag[1])/250))}});
 function pr(x,y,z){let c1=Math.cos(ry),s1=Math.sin(ry);[x,z]=[x*c1+z*s1,-x*s1+z*c1];c1=Math.cos(rx);s1=Math.sin(rx);[y,z]=[y*c1-z*s1,y*s1+z*c1];const q=900/(900+z);return[W/2+x*q,H/2+y*q,z]}
@@ -24,7 +24,17 @@ function ribbon(pts,col){const ht=10;g.lineJoin='round';const lo=pts.map(([x,y])
 function shade(h,k){const n=parseInt(h.slice(1),16),r=Math.min(255,(n>>16)*k),gg=Math.min(255,(n>>8&255)*k),b=Math.min(255,(n&255)*k);return`rgb(${r|0},${gg|0},${b|0})`}
 function spiral(cx,cy,Rm,turns,sense){const p=[];for(let k=0;k<=turns*90;k++){const t=k/(turns*90),a=sense*t*turns*6.2832+spin*sense;p.push([cx+Rm*t*Math.cos(a),cy+Rm*t*Math.sin(a)])}return p}
 function arc(cx,cy,Rm,sense,ph){const p=[];for(let k=0;k<=130;k++){const a=(k/130*5.4+ph)*sense;p.push([cx+Rm*Math.cos(a),cy+Rm*.92*Math.sin(a)])}return p}
+let qn=0;function readCoils(){
+ // reader: from the finished pixels, how many lie close to each core's colour on each half of the board (shading varies the
+ // brightness, so the colour is compared by its direction, not its level)
+ const d=g.getImageData(0,0,W,H).data,hx=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]},C=cols.map(hx);
+ const near=(r,gg,b,k)=>{const q=C[k],L=Math.hypot(r,gg,b)||1,M=Math.hypot(...q);return (r*q[0]+gg*q[1]+b*q[2])/(L*M)>0.995&&Math.hypot(r,gg,b)>60};
+ const cnt=[[0,0],[0,0]];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const q=(y*W+x)*4,r=d[q],gg=d[q+1],b=d[q+2];for(let k=0;k<2;k++)if(near(r,gg,b,k))cnt[k][x<W/2?0:1]++}
+ window.quill={seed,colours:cols,left:[cnt[0][0],cnt[1][0]],right:[cnt[0][1],cnt[1][1]]};
+ window.quill.verdict=cnt[0][0]>3*cnt[0][1]&&cnt[1][1]>3*cnt[1][0]?"LIT: one core colour on each side":"DEAD: the coils are not where the story puts them";
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin-top:6px;position:relative;z-index:2';c.parentNode.insertBefore(el,c.nextSibling)}el.textContent=`reader · first core colour left/right ${cnt[0][0]}/${cnt[0][1]} · second ${cnt[1][0]}/${cnt[1][1]} · ${window.quill.verdict}`}
+window.readCoils=readCoils;window.quillCtx=g;
 function draw(){if(!drag)ry=.25*Math.sin(performance.now()/5000);spin+=.003;g.fillStyle='#e9e5dc';g.fillRect(0,0,W,H);
  const shapes=[];for(const[cx,s,col]of[[-200,1,cols[0]],[200,-1,cols[1]]]){shapes.push([spiral(cx,0,95,T,s),col]);for(let k=0;k<scrolls;k++)shapes.push([arc(cx,0,120+k*28,s,k*.9),['#79b8e6','#eec04e','#f4ecd6','#9a6fb0'][k%4]])}
  shapes.push([[[0,-300],[0,300]],'#7a4a8c']);for(let k=0;k<4;k++){const y=230-k*150,p=[];for(let i=0;i<=60;i++){const a=i/60*6.2832;p.push([28*Math.cos(a)*(1-Math.sin(a))*.9,y-38*Math.sin(a)])}shapes.push([p,k%2?'#eec04e':'#79b8e6'])}
- shapes.forEach(([p,c2])=>ribbon(p,c2));requestAnimationFrame(draw)}requestAnimationFrame(draw)})();</script></body></html>
+ shapes.forEach(([p,c2])=>ribbon(p,c2));if(++qn===40)readCoils();requestAnimationFrame(draw)}requestAnimationFrame(draw)})();</script></body></html>
