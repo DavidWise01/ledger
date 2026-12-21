@@ -41,7 +41,25 @@ function draw(seed){R=rng(seed);document.getElementById("sd").textContent=seed;
  c.font="italic 19px Georgia";c.fillStyle="#7a2a20";c.fillText("the aunt\u2019s knot: too long on purpose,",120,928);c.fillText("so the measure must catch this one",120,954);
  // the needle and its thread
  const nx=1040,ny=150;c.strokeStyle="#cfd6e2";c.lineWidth=4;c.beginPath();c.moveTo(nx,ny);c.lineTo(nx+170,ny-90);c.stroke();c.strokeStyle="#1b2650";c.lineWidth=1.6;c.beginPath();c.ellipse(nx+158,ny-83,6,2,-.49,0,7);c.stroke();
- c.strokeStyle="rgba(240,232,214,.9)";c.lineWidth=2;c.beginPath();c.moveTo(nx+158,ny-83);let tx=nx+158,ty=ny-83;for(let i=0;i<14;i++){tx+=8+g()*10;ty+=14+g()*8;c.lineTo(tx,ty)}c.stroke()}
+ c.strokeStyle="rgba(240,232,214,.9)";c.lineWidth=2;c.beginPath();c.moveTo(nx+158,ny-83);let tx=nx+158,ty=ny-83;for(let i=0;i<14;i++){tx+=8+g()*10;ty+=14+g()*8;c.lineTo(tx,ty)}c.stroke();readStitches()}
+
+// reader (v0+47): measures every stitch it can see at the top of the two outer rings of each scale (a run of thread-
+// brightness along the ring, widest of a +-2 px band), takes off the round caps (calibrated as the measured mean minus the
+// generator's mean, from the left hand), and checks each against three grains +- half a grain (grain = 17/3 px). It also
+// measures the aunt's red knot, which must fail. Runs under 8 px are cut by a crossing and are counted, not judged.
+function readStitches(){const CV=cv,D=c.getImageData(0,0,W,H).data,br=(x,y)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W||y>=H)return 0;const i=(y*W+x)*4;return D[i]+D[i+1]+D[i+2]};
+ const S=86,L=17,gr=L/3,runs=[[],[]];let frag=0;
+ for(let j=1;j*S*.5<H-200;j++){const y=j*S*.5,off=(j%2?S:0);for(let x=-S+off;x<W+2*S;x+=2*S){if(x<60||x>W-60||Math.abs(x-W/2)<60||y<S||(x>760&&y>700))continue;
+  for(const r of [S*.93,S*.66]){let on=false,st=0;for(let a=-0.6;a<=0.6;a+=0.25/r){let v=0;for(let dr=-2;dr<=2;dr+=.5)v=Math.max(v,br(x+(r+dr)*Math.sin(a),y-(r+dr)*Math.cos(a)));
+   const b=v>520;if(b&&!on){on=true;st=a}else if(!b&&on){on=false;if(st>-0.59){const len=(a-st)*r;if(len<8)frag++;else runs[x<W/2?0:1].push(len)}}}}}}
+ const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,cap=mean(runs[0])-L*1.04,fails=a=>a.filter(v=>Math.abs(v-cap-L)>gr/2).length;
+ let lo=1e9,hi=-1e9;const ux=Math.cos(Math.atan2(-.5,2.2)),uy=Math.sin(Math.atan2(-.5,2.2));for(let y=900;y<960;y++)for(let x=60;x<160;x++){const i=(y*W+x)*4;if(D[i]>180&&D[i+1]<110&&D[i+2]<100){const p=(x-70)*ux+(y-930)*uy;lo=Math.min(lo,p);hi=Math.max(hi,p)}}
+ const knot=hi>lo?(hi-Math.max(lo,0)-cap)/gr:null,fl=fails(runs[0]),fr=fails(runs[1]),caught=knot!==null&&Math.abs(knot-3)>.5;
+ window.stitches={left:{n:runs[0].length,mean_grains:+((mean(runs[0])-cap)/gr).toFixed(2),fail:fl},right:{n:runs[1].length,mean_grains:+((mean(runs[1])-cap)/gr).toFixed(2),fail:fr},cut_runs:frag,cap_px:+cap.toFixed(2),knot_grains:knot===null?null:+knot.toFixed(2),
+  verdict:!caught?'DEAD: the measure does not catch the aunt\u2019s knot':(fl+fr===0?'LIT: every stitch within half a grain, and the knot caught':`AMBER: the knot is caught, but ${fl+fr} stitch${fl+fr>1?'es':''} fall outside half a grain (left ${fl}, right ${fr}), so the story\u2019s \u201call of them passed\u201d does not hold on these pixels`)};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1300px;position:relative;z-index:2;color:#333;background:#fffd;padding:4px 8px';CV.parentNode.insertBefore(el,CV.nextSibling)}
+ el.textContent=`reader · left ${runs[0].length} stitches, ${fl} outside · right ${runs[1].length}, ${fr} outside · knot ${window.stitches.knot_grains} grains · ${window.stitches.verdict}`}
+window.readStitches=readStitches;
 function seed0(){const h=parseInt(location.hash.slice(1));return isNaN(h)?(Math.random()*1e9|0):h}
 draw(seed0());document.getElementById("again").onclick=()=>draw(Math.random()*1e9|0);
 </script></body></html>
