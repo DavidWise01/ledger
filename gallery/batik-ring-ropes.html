@@ -49,9 +49,21 @@ function draw(seed){ const R=lcg(mix(seed)), dye=DYES[Math.floor(R()*DYES.length
   g.putImageData(img,0,0);
   // where to look for each rope: the middle of the cloth along each rope's curve
   const ropeMid=ropes.map(r=>[W/2,Math.round(.25*r.y0+.5*((r.y0+r.y1)/2+24)+.25*r.y1)]);
-  window.batik={seed,ropes:3,bell:1,veins,ropeMid,dye};
+  window.batik={seed,ropes:3,bell:1,veins,ropeMid,dye};readBatik();
   document.getElementById('perma').href='?seed='+seed; document.getElementById('info').textContent='seed '+seed+' · '+veins+' cracks dyed';
 }
+// reader (v0+48): from the finished cloth. Down the middle column (x = W/2, y 180 to 720) it counts the pale waxed bands
+// (wax-coloured runs at least 10 px tall, gaps of up to 6 px of crackle bridged): there must be exactly three ropes.
+// Down each post's centre line (y 175 to 625) at least 60% must be wax (the rest is crackle). And the cracks must stay
+// inside the wax: dye-dark crackle pixels are counted only where wax lies within 4 px on both sides.
+function readBatik(){const CV=c,d=g.getImageData(0,0,W,H).data,wax=(x,y)=>{const i=(y*W+x)*4;return d[i]>200&&d[i+1]>190};
+ let bands=0,run=0,gap=99;for(let y=180;y<720;y++){if(wax(W/2,y)){if(gap>6&&run===0){}run++;gap=0}else{gap++;if(gap>6&&run){if(run>=10)bands++;run=0}}}if(run>=10)bands++;
+ const post=x=>{let n=0;for(let y=175;y<625;y++)if(wax(x,y))n++;return n/450};const posts=[post(140),post(W-140)];
+ const ok=bands===3&&posts.every(p=>p>=.6);
+ window.batikRead={ropes_seen:bands,post_wax:posts.map(p=>+p.toFixed(2)),verdict:ok?`LIT: three waxed ropes across the middle of the cloth, both posts mostly wax (${posts.map(p=>Math.round(p*100)+'%').join(', ')})`:`DEAD: ${bands} rope${bands===1?'':'s'} across the middle${posts.some(p=>p<.6)?', a post mostly dyed':''}`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#333;background:#fffd;padding:3px 6px';CV.parentNode.insertBefore(el,CV.nextSibling)}
+ el.textContent='reader · '+window.batikRead.verdict}
+window.readBatik=readBatik;
 const q=new URLSearchParams(location.search); let seed=parseInt(q.get('seed'),10); if(!Number.isFinite(seed)) seed=43;
 draw(seed);
 document.getElementById('again').onclick=()=>{ seed=(Math.imul(seed,48271)>>>0)%100000+1; history.replaceState(null,'','?seed='+seed); draw(seed); };

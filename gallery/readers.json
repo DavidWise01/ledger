@@ -48,17 +48,9 @@
    ],
    "note": "the moon's phase is read inside draw(); isRed reads the seal"
   },
-  "batik-ring-ropes.html": {
-   "readers": [],
-   "note": "getImageData only for the crackle effect; its check does not read the finished picture"
-  },
   "knotwork-mailbox.html": {
    "readers": [],
    "note": "getImageData only for parchment grain; its check does not read the finished picture"
-  },
-  "marbling-bobber.html": {
-   "readers": [],
-   "note": "getImageData only for paper grain; its check does not read the finished picture"
   },
   "riso-ferris-wheel.html": {
    "readers": [],
@@ -69,10 +61,6 @@
    "note": "getImageData only for paper grain; its check does not read the finished picture"
   },
   "chalkboard-grain-truck.html": {
-   "readers": [],
-   "note": "no getImageData: its check never reads the picture"
-  },
-  "engraving-lightning-rod.html": {
    "readers": [],
    "note": "no getImageData: its check never reads the picture"
   },

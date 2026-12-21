@@ -62,9 +62,22 @@ function draw(seed){
   g.lineWidth=2; g.strokeRect(14,14,W-28,H-28); g.lineWidth=.8; g.strokeRect(22,22,W-44,H-44);
   g.fillStyle='#2a2018'; g.font='italic 22px Georgia,serif'; g.textAlign='center'; g.fillText('The Point Receives the Fire',W/2,H-36);
   const end=P[P.length-1];
-  window.engr={seed, hatches, tip, end, P, strikesRod:Math.hypot(end[0]-tip[0],end[1]-tip[1])<1e-9};
+  window.engr={seed, hatches, tip, end, P, strikesRod:Math.hypot(end[0]-tip[0],end[1]-tip[1])<1e-9};EG={cx,cloudBase,horizon,bx,bw,P};readEngraving();
   document.getElementById('perma').href='?seed='+seed; document.getElementById('info').textContent='seed '+seed+' · '+hatches+' engraved strokes';
 }
+let EG=null;   // the cloud's centre, its base and the horizon, kept for the reader (a script variable, not a window reading)
+// reader (v0+48): every tone is a density of lines, so the inked share of the plate must fall from the cloud, to the
+// sky just under it, to the sky far below near the horizon. Three windows, each kept clear of the bolt's white halo
+// (20 px) and the barn; ink = pixels darker than the mid-grey of ink on paper.
+function readEngraving(){const CV=c,d=g.getImageData(0,0,W,H).data,{cx,cloudBase,horizon,bx,bw,P}=EG;
+ const nearBolt=(X,Y)=>{for(let k=0;k+1<P.length;k++){const[a,b]=P[k],[e,f]=P[k+1],dx=e-a,dy=f-b,t=Math.max(0,Math.min(1,((X-a)*dx+(Y-b)*dy)/(dx*dx+dy*dy)));if(Math.hypot(X-a-t*dx,Y-b-t*dy)<20)return true}return false};
+ const share=(x0,x1,y0,y1,skipHill)=>{let ink=0,n=0;for(let Y=Math.max(30,y0|0);Y<y1;Y+=1)for(let X=Math.max(30,x0|0);X<Math.min(W-30,x1);X+=2){if(skipHill&&Y>horizon(X)-6)continue;if(Math.abs(X-bx)<bw/2+40&&Y>cloudBase+40)continue;if(nearBolt(X,Y))continue;const i=(Y*W+X)*4;n++;if(d[i]+d[i+1]+d[i+2]<420)ink++}return n?ink/n:NaN};
+ const cloud=share(cx-200,cx+200,40,cloudBase-60,false),near=share(cx-260,cx+260,cloudBase+15,cloudBase+90,true),far=share(30,W-30,horizon(W/2)-110,horizon(W/2)-20,true);
+ const ok=cloud>near&&near>far*1.3;
+ window.engrRead={cloud:+cloud.toFixed(3),near_sky:+near.toFixed(3),far_sky:+far.toFixed(3),verdict:ok?`LIT: the lines thin out from the cloud (${(cloud*100).toFixed(0)}% ink) to the near sky (${(near*100).toFixed(0)}%) to the far sky (${(far*100).toFixed(0)}%)`:'DEAD: the line density does not follow the storm\u2019s tone'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#333;background:#fffd;padding:3px 6px';CV.parentNode.insertBefore(el,CV.nextSibling)}
+ el.textContent='reader · '+window.engrRead.verdict}
+window.readEngraving=readEngraving;
 const q=new URLSearchParams(location.search); let seed=parseInt(q.get('seed'),10); if(!Number.isFinite(seed)) seed=1760;
 draw(seed);
 document.getElementById('again').onclick=()=>{ seed=(Math.imul(seed,48271)>>>0)%100000+1; history.replaceState(null,'','?seed='+seed); draw(seed); };
