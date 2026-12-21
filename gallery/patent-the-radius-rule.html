@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Radius Rule · patent drawing</title>
+<style>body{margin:0;background:#f4f4f0;color:#111;font:16px/1.55 Georgia,serif}main{max-width:1000px;margin:auto;padding:22px}h1{font:italic 700 30px Georgia,serif;margin:.2em 0}canvas{width:100%;display:block;margin:8px 0;background:#fff;border:1px solid #999}
+.k{font:12px monospace;color:#555}button{font:14px Georgia;background:#111;color:#fff;border:0;padding:6px 14px;cursor:pointer}.eli{border:2px solid #111;padding:14px 18px;margin:16px 0;font-size:18px;background:#fff}.orn{font:11px monospace;color:#555}#rd{font:13px monospace;color:#333}</style></head><body><main>
+<h1>The Radius Rule, Fig. 1–3</h1><div class="k">patent-drawing style · picture 108 · drawn in your browser from nine measured onsets; the hatching angle and spacing come from a seed · seed <span id="sd"></span> <button id="again">redraw the sheet</button></div>
+<canvas id="cv" width="1200" height="760"></canvas><canvas id="panel" width="1200" height="300"></canvas><div id="rd"></div>
+<section class="eli"><p><b>The story.</b> An inventor filed a rule: the back smoke ring's core starts to stretch when the ring has shrunk to 16.3 cells, give or take 0.8. The examiner did not argue; she asked for three drawings. In the first, the gap between the rings changes, and the rule holds until the widest gap, where the dot floats out above the hatching. In the second, the smoke gets thicker or thinner, and all three dots sit inside. In the third, the core is made fatter, and its dot lands two hundredths outside.</p>
+<p>She granted the narrow claim, the one about viscosity, and struck the two broad ones. The inventor kept the drawings, because they showed exactly where his rule stopped.</p>
+<p><b>Explain like I'm five.</b> We said "the stretch starts when the ring gets this small". It's true when we change how runny the smoke is. It stops being true when the rings start far apart, or when the ring's middle is fatter. So the rule is real, but only for some races, and the drawings show which.</p>
+<p class="orn">Data: claude-geometria H110, H112, H114: rear ring radius (cells, 128&sup3;) when the rear core first reaches twice as long as wide; sealed band 15.5 to 17.1. Ornament: hatching angle and spacing (from the seed). The reader works on the flat panel: three scales, one notch per run, and counts how many notches fall inside the band on each: gaps 5 of 6, viscosity 3 of 3, core size 1 of 2.</p></section>
+</main><script>
+const SETS=[{name:"gap",runs:[["14",16.449],["16",16.111],["17.5",16.346],["19",16.541],["21",16.939],["23",17.371]],want:5},{name:"viscosity",runs:[["Re 150",16.213],["Re 200",16.346],["Re 300",15.939]],want:3},{name:"core",runs:[["core 4",16.346],["core 5",17.123]],want:1}];
+const LO=15.4,HI=17.6,BAND=[15.5,17.1];
+const cv=document.getElementById("cv"),x=cv.getContext("2d"),pn=document.getElementById("panel"),p=pn.getContext("2d");
+let pt_seed=+(new URLSearchParams(location.search).get("seed")||((Math.random()*1e9)|0));
+function pt_rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function sheet(r){x.fillStyle="#fff";x.fillRect(0,0,1200,760);x.strokeStyle="#000";x.fillStyle="#000";const ang=(.6+r()*.5)*(r()<.5?1:-1),sp=10+r()*8;
+ x.font="italic 15px Georgia";x.textAlign="center";x.fillText("SPECIMEN SHEET \u00b7 drawn in the manner of a patent drawing \u00b7 not a patent",600,30);
+ SETS.forEach((S,i)=>{const x0=80+i*380,y0=90,w=320,h=520,Y=v=>y0+h-(v-LO)/(HI-LO)*h;
+  x.save();x.beginPath();x.rect(x0,Y(BAND[1]),w,Y(BAND[0])-Y(BAND[1]));x.clip();x.lineWidth=1;for(let k=-800;k<1200;k+=sp){x.beginPath();x.moveTo(x0+k,Y(BAND[0]));x.lineTo(x0+k+600*Math.tan(ang),Y(BAND[0])-600);x.stroke()}x.restore();
+  x.lineWidth=2.5;x.beginPath();x.moveTo(x0,y0);x.lineTo(x0,y0+h);x.lineTo(x0+w,y0+h);x.stroke();
+  S.runs.forEach((q,j)=>{const X=x0+(j+.5)/S.runs.length*w,yy=Y(q[1]),inside=q[1]>=BAND[0]&&q[1]<=BAND[1];x.beginPath();x.arc(X,yy,9,0,7);x.fillStyle=inside?"#000":"#fff";x.fill();x.lineWidth=2.5;x.stroke();x.fillStyle="#000";x.font="14px Georgia";x.fillText(q[0],X,y0+h+24)});
+  x.font="italic bold 24px Georgia";x.fillText("FIG. "+(i+1),x0+w/2,y0-16);x.font="italic 15px Georgia";x.fillText(S.name,x0+w/2,y0+h+52)});x.textAlign="left"}
+function panel(){p.fillStyle="#fff";p.fillRect(0,0,1200,300);SETS.forEach((S,i)=>{const y=50+i*90,x0=80,w=1040,X=v=>x0+(v-LO)/(HI-LO)*w;
+  p.fillStyle="#ddd";p.fillRect(X(BAND[0]),y-24,X(BAND[1])-X(BAND[0]),48);S.runs.forEach(q=>{p.fillStyle="#000";p.fillRect(Math.round(X(q[1])),y-18,1,36)});p.fillStyle="#333";p.font="13px monospace";p.fillText(S.name,6,y+5)});readPatent()}
+function readPatent(){
+ // reader: on each flat scale, every notch (a column of near-black pixels across the scale) is turned back into a
+ // radius and checked against the sealed band. The runs say: gaps 5 of 6 inside, viscosity 3 of 3, core size 1 of 2.
+ const d=p.getImageData(0,0,1200,300).data,out={};
+ SETS.forEach((S,i)=>{const y=50+i*90,x0=80,w=1040,vals=[];let run=[];for(let X=x0-2;X<=x0+w+2;X++){const q=((y-12)*1200+X)*4;if(d[q]<40&&d[q+1]<40&&d[q+2]<40)run.push(X);else if(run.length){vals.push(LO+((run[0]+run[run.length-1])/2-x0)/w*(HI-LO));run=[]}}
+  out[S.name]={notches:vals.length,inside:vals.filter(v=>v>=BAND[0]&&v<=BAND[1]).length}});
+ const ok=SETS.every(S=>out[S.name].notches===S.runs.length&&out[S.name].inside===S.want);
+ window.patent={seed:pt_seed,...out,verdict:ok?"LIT: the rule holds for all 3 viscosities, 5 of 6 gaps and 1 of 2 core sizes, as measured":"DEAD: the scales do not show what the runs measured"};
+ document.getElementById("rd").textContent="reader \u00b7 "+window.patent.verdict}
+function go(){document.getElementById("sd").textContent=pt_seed;sheet(pt_rng(pt_seed));panel()}
+document.getElementById("again").onclick=()=>{pt_seed=(Math.random()*1e9)|0;go()};go();window.readPatent=readPatent;
+</script></body></html>
