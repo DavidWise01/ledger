@@ -45,9 +45,18 @@ function draw(seed){ const R=lcg(mix(seed)), light=new Float32Array(W*H); // 0 =
   const img=g.createImageData(W,H), d=img.data;
   for(let i=0;i<W*H;i++){ const grain=R(), v=light[i], ink=grain>v*1.05+.02; const t=ink?18+grain*20:226-(1-v)*90; d[i*4]=t+8; d[i*4+1]=t+3; d[i*4+2]=t-4; d[i*4+3]=255; }
   g.putImageData(img,0,0);
-  window.mezzo={seed,windows:3,lit,wins:wins.map(([x,y])=>[Math.round(x),Math.round(y)])};
+  window.mezzo={seed,windows:3,lit,wins:wins.map(([x,y])=>[Math.round(x),Math.round(y)])};readMezzo();
   document.getElementById('perma').href='?seed='+seed; document.getElementById('info').textContent='seed '+seed+' · window '+(lit+1)+' of 3 is lit';
 }
+// reader (v0+50): the print is ink except where burnished, so a lit window is a pale rectangle in a dark house. It
+// reads the mean brightness inside each of the three window frames (inset 4 px): exactly one must be bright (mean
+// over 180) and the other two dark (under 70), and the bright one must be the window the page says it lit.
+function readMezzo(){const CV=c,d=g.getImageData(0,0,W,H).data,m=window.mezzo,b=m.wins.map(([wx,wy])=>{let s=0,n=0;for(let y=wy-26;y<wy+26;y++)for(let x=wx-20;x<wx+20;x++){const i=(y*W+x)*4;s+=(d[i]+d[i+1]+d[i+2])/3;n++}return s/n});
+ const bright=b.map((v,i)=>v>180?i:-1).filter(i=>i>=0),dark=b.filter(v=>v<70).length,ok=bright.length===1&&dark===2&&bright[0]===m.lit;
+ window.mezzoRead={brightness:b.map(v=>Math.round(v)),lit_seen:bright,verdict:ok?`LIT: one window lit (window ${m.lit+1}, mean ${Math.round(b[m.lit])}), the other two dark`:`DEAD: ${bright.length} bright window${bright.length===1?'':'s'}, ${dark} dark`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#333;background:#fffd;padding:3px 6px';CV.parentNode.insertBefore(el,CV.nextSibling)}
+ el.textContent='reader · '+window.mezzoRead.verdict}
+window.readMezzo=readMezzo;
 const q=new URLSearchParams(location.search); let seed=parseInt(q.get('seed'),10); if(!Number.isFinite(seed)) seed=3;
 draw(seed);
 document.getElementById('again').onclick=()=>{ seed=(Math.imul(seed,48271)>>>0)%100000+1; history.replaceState(null,'','?seed='+seed); draw(seed); };

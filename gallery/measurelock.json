@@ -119,7 +119,14 @@
 "mezzo.wins[1][1]": 418,
 "mezzo.wins[2]#len": 2,
 "mezzo.wins[2][0]": 778,
-"mezzo.wins[2][1]": 418
+"mezzo.wins[2][1]": 418,
+"mezzoRead.brightness#len": 3,
+"mezzoRead.brightness[0]": 58,
+"mezzoRead.brightness[1]": 228,
+"mezzoRead.brightness[2]": 37,
+"mezzoRead.lit_seen#len": 1,
+"mezzoRead.lit_seen[0]": 1,
+"mezzoRead.verdict": "LIT: one window lit (window 2, mean 228), the other two dark"
 },
 "ukiyoe-snow-bridge.html?seed=1833": {
 "print_.slope": 1.0062,
@@ -439,7 +446,13 @@
 "board.grain": "soybeans",
 "board.V": 612,
 "board.bu": 491.7637605464042,
-"board.lb": 29505.825632784254
+"board.lb": 29505.825632784254,
+"boardRead.width_px": 483,
+"boardRead.height_px": 106,
+"boardRead.ratio": 4.557,
+"boardRead.written": 4.5,
+"boardRead.err_pct": 1.26,
+"boardRead.verdict": "LIT: the box is drawn to scale (4.56 wide per tall, the sum says 4.50)"
 },
 "stipple-canoe.html?seed=28": {
 "stipple.dots": 66507,
