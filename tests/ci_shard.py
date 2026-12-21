@@ -8,7 +8,7 @@
 
 Dealing: heaviest test first, each to the shard with the least expected time so far (greedy longest-processing-time).
 Ties break on shard number, so every runner computes the same deal from the same file."""
-import os, subprocess, sys, time
+import json, os, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 def steps(path=os.path.join(HERE, 'ci_steps.txt')):
@@ -31,6 +31,16 @@ def refresh(st, got):
     """Real times replace listed ones; a test with no real time keeps its listed time and is NAMED, never silently zeroed."""
     new = [(got.get(c, s), c) for s, c in st]
     return new, [c for _, c in st if c not in got]
+
+HASHF = os.path.join(HERE, 'test_hashes.json')
+def file_hashes():
+    import hashlib
+    return {f: hashlib.sha256(open(os.path.join(HERE, f), 'rb').read()).hexdigest()[:16] for f in sorted(os.listdir(HERE)) if f.endswith('_test.py')}
+def hash_diff(now, stored):
+    # a test file whose bytes differ from the recorded ones, or one that is new or gone, is NAMED: a replaced file can no
+    # longer pass just because its name is still listed. Re-record on purpose with `python tests/ci_shard.py hashes`,
+    # and the diff of tests/test_hashes.json then shows which tests a change touched.
+    return sorted(f for f in set(now) | set(stored) if now.get(f) != stored.get(f))
 
 def check(st, shards):
     seen = [c for sh in shards for _, c in sh]
@@ -55,6 +65,8 @@ def main():
             f.writelines(lines); [f.write(f'{s:.0f}\t{c}\n') for s, c in new]
         print(f'  refreshed {len(st) - len(missing)} of {len(st)} times; kept the listed time for {len(missing)}: {", ".join(missing) or "none"}')
         return 0
+    if mode == 'hashes':
+        json.dump(file_hashes(), open(HASHF, 'w'), indent=1, sort_keys=True); print(f'  recorded {len(file_hashes())} test files in tests/test_hashes.json'); return 0
     if mode == 'check':
         n = args[0]; shards, load = deal(st, n); good = check(st, shards)
         bad = [sh[:] for sh in shards]; bad[-1] = bad[-1][:-1]            # KNOWN-BAD: a dealer that loses the last test of one shard
@@ -69,6 +81,11 @@ def main():
         caught3 = miss == [st[0][1]] and new[0][0] == st[0][0]
         print(f'  {"LIT " if caught3 else "DEAD"} KNOWN-BAD: refresh from a times file missing one test keeps its listed time and names it')
         good = good and caught3
+        stored = json.load(open(HASHF)) if os.path.exists(HASHF) else {}; now = file_hashes(); changed = hash_diff(now, stored)
+        fake = dict(now); k0 = sorted(fake)[0]; fake[k0] = '0' * 16; caught4 = hash_diff(fake, now) == [k0]   # KNOWN-BAD: one file's bytes replaced
+        print(f'  {"LIT " if not changed else "DEAD"} every test file matches its recorded hash ({len(now)}){"" if not changed else ": CHANGED " + ", ".join(changed) + " (if intended: python tests/ci_shard.py hashes)"}')
+        print(f'  {"LIT " if caught4 else "DEAD"} KNOWN-BAD: a test file replaced under the same name is caught')
+        good = good and not changed and caught4
         print(f'  {"LIT " if good else "DEAD"} {len(st)} tests dealt into {n} shards, each exactly once; expected minutes per shard: {", ".join(f"{l/60:.1f}" for l in load)}')
         print(f'  {"LIT " if caught else "DEAD"} KNOWN-BAD: a deal with one test dropped is caught')
         return 0 if good and caught else 1
