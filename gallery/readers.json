@@ -56,10 +56,6 @@
    "readers": [],
    "note": "getImageData only to overprint the drums; its check does not read the finished picture"
   },
-  "watercolour-two-ships.html": {
-   "readers": [],
-   "note": "getImageData only for paper grain; its check does not read the finished picture"
-  },
   "neon-arcade-sign.html": {
    "readers": [
     "readLetters"
@@ -235,14 +231,6 @@
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
   },
   "silkscreen-land-gently.html": {
-   "readers": [],
-   "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
-  },
-  "stamps-the-echo.html": {
-   "readers": [],
-   "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
-  },
-  "starchart-the-brighter-star.html": {
    "readers": [],
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
   },

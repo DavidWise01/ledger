@@ -8,6 +8,7 @@ button{font:14px Georgia;background:#f1d98a;color:#0b0f1e;border:0;padding:6px 1
 <canvas id="cv" width="1400" height="1000"></canvas>
 <section class="eli"><p><b>The story.</b> An old navigator taught his apprentice to steer by "the little star beside the Lantern". For years the apprentice found it, measured it and logged it with great care. His numbers were neat and they always agreed with themselves. One clear night a mapmaker came aboard with a new chart. She didn't point at one star. She swept her brass ring over the whole patch of sky, and the Lantern itself blazed in the middle of it, four times brighter than the little star they'd been measuring all along. "You weren't wrong about your star," she said. "You were told to look at it, so you never looked beside it." They kept the old logbook, and on its first page they wrote the Lantern's name above the little star's.</p>
 <p><b>How it's made (like you're five):</b> old star charts are engraved on dark paper: a big circle for the sky, a grid of lines for direction, dots for stars (bigger dots for brighter stars), and thin lines joining stars into pictures. Here the computer scatters hundreds of faint stars by chance, then places the bright Lantern and its little companion, draws the brass ring around the patch the mapmaker swept, and writes the labels in old-fashioned capitals.</p></section>
+<section class="eli" style="border-top:2px dashed #c9a95a"><p><b>Appended 2026-12-22 (v0+51), the text above left as it was:</b> the story says the Lantern is four times brighter than the little star. On the chart as drawn it is not: added up from the pixels, the Lantern gives about 11 to 12 times the little star's light (its dot is drawn 9 px across the middle against 3.2, plus its rays and glow). The Lantern is still the brighter star, which is the story's point; the "four times" is the part the picture does not show. <b>Like you're five:</b> the story said the big star was four times as bright. When we measured the picture, it was more like eleven times, so we wrote that here.</p></section>
 <div class="orn">ORNAMENT: all of it. The constellations are invented; no real sky is drawn. Field stars change every time; add #seed to the link to bring one back.</div>
 </main><script>
 "use strict";
@@ -41,7 +42,18 @@ function draw(seed){R=rng(seed);document.getElementById("sd").textContent=seed;
  ["a chart of the patch","beside the Lantern,","swept whole","","the little star: logged","for years, carefully","","the Lantern: four times","brighter, never asked for"].forEach((t,i)=>c.fillText(t,1065,282+i*26));
  // magnitude key
  c.fillStyle="#c9a95a";c.font="13px Georgia";c.fillText("MAGNITUDES",1065,600);[9,6,4,2.6,1.4].forEach((r,i)=>{star(1080+i*55,640,r,"rgba(250,240,215,.95)");c.fillText(i+1,1076+i*55,680)});
- c.fillStyle="#7d86a8";c.font="italic 13px Georgia";c.fillText("an invented sky · no real constellation",1040,940)}
+ c.fillStyle="#7d86a8";c.font="italic 13px Georgia";c.fillText("an invented sky · no real constellation",1040,940);readStars()}
+// reader (v0+51): the story says the Lantern is four times brighter than the little star. On the finished chart it
+// adds up each star's light above the sky around it (luminance over the median of a ring outside the star), over a
+// disc of three times its drawn radius' worth (Lantern 9 px drawn, summed to 27; little star 3.2 drawn, summed to 9),
+// and reports the ratio. The story's "four times" is checked against it, within 25%.
+function readStars(){const D=c.getImageData(0,0,W,H).data,LX=CX+60,LY=CY-40,lum=(x,y)=>{const i=(y*W+x)*4;return .3*D[i]+.59*D[i+1]+.11*D[i+2]};
+ const flux=(x0,y0,r,bgr)=>{const bg=[];for(let a=0;a<64;a++)bg.push(lum(Math.round(x0+bgr*Math.cos(a/64*6.283)),Math.round(y0+bgr*Math.sin(a/64*6.283))));bg.sort((p,q)=>p-q);const b0=bg[32];let s=0;for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){if(x*x+y*y>r*r)continue;s+=Math.max(0,lum(x0+x,y0+y)-b0)}return s};
+ const big=flux(LX,LY,27,40),small=flux(LX+46,LY+30,9,16),ratio=big/small,ok=Math.abs(ratio/4-1)<=.25;
+ window.starsRead={lantern:Math.round(big),little:Math.round(small),ratio:+ratio.toFixed(2),verdict:ok?`LIT: the Lantern gives ${ratio.toFixed(1)} times the little star's light, as the story says`:(ratio>1?`AMBER: the Lantern is the brighter star, but it gives ${ratio.toFixed(1)} times the little star's light on this chart, not four`:'DEAD: the little star outshines the Lantern')};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#c9a95a';cv.parentNode.insertBefore(el,cv.nextSibling)}
+ el.textContent='reader · '+window.starsRead.verdict}
+window.readStars=readStars;
 function seed0(){const h=parseInt(location.hash.slice(1));return isNaN(h)?(Math.random()*1e9|0):h}
 draw(seed0());document.getElementById("again").onclick=()=>draw(Math.random()*1e9|0);
 </script></body></html>
