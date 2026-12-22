@@ -33,7 +33,19 @@ function draw(seed){R=rng(seed);document.getElementById("sd").textContent=seed;
  // the reminder bead: one coarse bead stitched into the fine belt's corner
  c.fillStyle=PAL[3];c.beginPath();c.arc(1270,935,20,0,7);c.fill();c.strokeStyle="#ffd38a";c.lineWidth=2;c.beginPath();c.arc(1270,935,26,0,7);c.stroke();
  c.fillStyle="#ffd38a";c.font="italic 17px Georgia";c.fillText("one coarse bead, kept",1060,942);
- c.fillStyle="#f2e6d2";c.font="bold 34px Georgia";c.fillText("THE COARSE LOOM",100,70);c.font="italic 19px Georgia";c.fillStyle="#c0a888";c.fillText("the same river, sampled twice",440,70)}
+ c.fillStyle="#f2e6d2";c.font="bold 34px Georgia";c.fillText("THE COARSE LOOM",100,70);c.font="italic 19px Georgia";c.fillStyle="#c0a888";c.fillText("the same river, sampled twice",440,70);readLoom()}
+// reader (v0+58): the same 17-crest river, woven on 20 beads a span, comes out as a slow wave. On the finished belts it
+// reads each bead's colour (below its highlight) as a palette step, averages each column, and counts the crests of that
+// column profile (rises through its mean). The fine belt must show 17 crests; the coarse belt must show a slow wave of
+// 2 to 4 (20 beads cannot hold 17 crests: they fold to 20 - 17 = 3).
+function readLoom(){const pal=PAL.map(h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16))),d=c.getImageData(0,0,W,H).data;
+ const prof=(y0,rows,cols,bead)=>{const x0=(W-cols*bead)/2,p=[];for(let k=0;k<cols;k++){let s=0;for(let r=0;r<rows;r++){const x=Math.round(x0+k*bead+bead*.5),y=Math.round(y0+r*bead+bead*.68),q=(y*W+x)*4;let bi=0,bd=1e9;pal.forEach((pc,i)=>{const dd=(pc[0]-d[q])**2+(pc[1]-d[q+1])**2+(pc[2]-d[q+2])**2;if(dd<bd){bd=dd;bi=i}});s+=bi}p.push(s/rows)}return p};
+ const crests=p=>{const m=p.reduce((a,b)=>a+b,0)/p.length;let n=0;for(let i=0;i<p.length;i++){const a=p[i]-m,b=p[(i+1)%p.length]-m;if(a<0&&b>=0)n++}return n};
+ const cc=crests(prof(150,5,20,60)),cf=crests(prof(600,36,160,7.5)),ok=cf===17&&cc>=2&&cc<=4;
+ window.loomRead={coarse_crests:cc,fine_crests:cf,verdict:ok?`LIT: the fine belt carries ${cf} crests; the coarse belt shows a slow wave of ${cc}`:'DEAD: the belts do not show the river and its slow alias'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#ffd38a';cv.parentNode.insertBefore(el,cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.loomRead.verdict}
+window.readLoom=readLoom;window.loomCtx=c;
 function seed0(){const h=parseInt(location.hash.slice(1));return isNaN(h)?(Math.random()*1e9|0):h}
 draw(seed0());document.getElementById("again").onclick=()=>draw(Math.random()*1e9|0);
 </script></body></html>

@@ -127,3 +127,5 @@
 30	python tests/gallery_nouveau_test.py "$PWD/gallery"
 60	python tests/gallery_old_readers15_test.py "$PWD/gallery"
 30	python tests/gallery_illumination_test.py "$PWD/gallery"
+60	python tests/gallery_old_readers16_test.py "$PWD/gallery"
+30	python tests/gallery_cameo_test.py "$PWD/gallery"
