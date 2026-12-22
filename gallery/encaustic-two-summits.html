@@ -29,7 +29,17 @@ function draw(seed){const my=++job,R=rng(seed),U=(a,b)=>a+(b-a)*R(),pick=a=>a[Ma
    c.lineWidth=1.2;c.strokeStyle="rgba(247,230,191,.45)";for(let k=0;k<6;k++){const y=700+k*38;c.beginPath();c.moveTo(760,y);c.lineTo(1360,y+U(-1,1));c.stroke()}
    for(let k=0;k<9;k++){const y=690+k*32;c.beginPath();for(let x=30;x<=680;x+=8)x===30?c.moveTo(x,y):c.lineTo(x,y+6*Math.sin(x/18+k));c.stroke()}
    c.fillStyle="rgba(247,230,191,.85)";c.font="italic 20px Georgia";c.fillText("higher",300,975);c.fillText("calmer",960,975)}];
- let n=0;(function next(){if(my!==job||n>=layers.length)return;layers[n++]();setTimeout(next,500)})()}
+ let n=0;(function next(){if(my!==job)return;if(n>=layers.length){readSummits();return}layers[n++]();setTimeout(next,500)})()}
+// reader (v0+55): the left summit is the higher one. On the finished wax it finds, in each column, the first pixel from
+// the top that is mountain (green channel under 150 and the whole pixel under 420: the peaks, not the warm sky, the sun
+// or the pale wind scratches) and takes the highest such pixel over each peak's middle. The left top must sit at least
+// 60 px above the right top.
+function readSummits(){const d=c.getImageData(0,0,W,H).data;const top=(a,b)=>{let best=H;for(let x=a;x<=b;x+=2){for(let y=40;y<640;y++){const q=(y*W+x)*4;if(d[q+1]<150&&d[q]+d[q+1]+d[q+2]<420){let run=1;for(let k=1;k<6;k++){const r=((y+k)*W+x)*4;if(d[r+1]<150&&d[r]+d[r+1]+d[r+2]<420)run++}if(run>=5){best=Math.min(best,y);break}}}}return best};
+ const L=top(380,480),Rt=top(950,1050),ok=L<Rt-60;
+ window.summitRead={left_top:L,right_top:Rt,verdict:ok?`LIT: the left summit tops out at y ${L}, the right at y ${Rt}: left is higher by ${Rt-L} px`:'DEAD: the left summit is not the higher one'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#7a4a2a';cv.parentNode.insertBefore(el,cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.summitRead.verdict}
+window.readSummits=readSummits;window.waxCtx=c;
 const h=parseInt(location.hash.slice(1));draw(Number.isFinite(h)?h:crypto.getRandomValues(new Uint32Array(1))[0]);
 document.getElementById("again").onclick=()=>draw(crypto.getRandomValues(new Uint32Array(1))[0]);
 </script></body></html>
