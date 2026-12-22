@@ -50,7 +50,7 @@ function draw(){
   for(let k=0;k<ri(9,13);k++){const y=hz+20+k*(H-hz-20)/12+rr(-6,6),lam=rr(180,320),amp=rr(3,7);x.strokeStyle='rgba(40,62,80,.22)';x.lineWidth=rr(1.5,3);x.beginPath();
     let pen=false;for(let X=0;X<=W;X+=6){const inGap=X>left[1]-4&&X<right[0]+4&&Math.abs(y-yS)<90;if(inGap){pen=false;continue;}const Y=y+amp*Math.sin(2*Math.PI*X/lam+k);pen?x.lineTo(X,Y):x.moveTo(X,Y);pen=true;}x.stroke();}
   // between the hulls: only whole half-waves fit (standing waves with nodes at both hulls)
-  const modes=[];for(let j=0;j<ri(3,5);j++){const n=ri(1,6),y=yS-40+j*22,amp=rr(3,6);modes.push({n,y});x.strokeStyle='rgba(30,50,70,.45)';x.lineWidth=2;x.beginPath();
+  const modes=[];for(let j=0;j<ri(3,5);j++){const n=ri(1,6),y=yS-40+j*22,amp=rr(3,6);modes.push({n,y,amp});x.strokeStyle='rgba(30,50,70,.45)';x.lineWidth=2;x.beginPath();
     for(let s=0;s<=80;s++){const t=s/80,X=left[1]+gap*t,Y=y+amp*Math.sin(n*Math.PI*t);s?x.lineTo(X,Y):x.moveTo(X,Y);}x.stroke();}
   // the two ships, drifting together
   const ship=(x0,x1,lean)=>{const yh=yS+8;wash([[x0,yh-26],[x1,yh-26],[x1-24,yh+10],[x0+30,yh+10]],'#2e1c12',30,.14,.5);
@@ -65,8 +65,23 @@ function draw(){
   const fit=modes.every(m=>Math.abs(Math.sin(m.n*Math.PI*0))<1e-12&&Math.abs(Math.sin(m.n*Math.PI*1))<1e-12);
   document.getElementById('seedlbl').textContent=`seed ${seed} · gap ${gap.toFixed(0)} px · waves between the hulls: ${modes.map(m=>m.n+' half').join(', ')} · all fit: ${fit?'yes':'NO'}`;
   const u=new URL(location.href);u.searchParams.set('seed',seed);document.getElementById('perma').href=u.toString();
-  window.ships={seed,gap,modes,fit};
+  window.ships={seed,gap,modes,fit};SH={x0:left[1],gap};readShips();
 }
+let SH=null;   // where the gap starts and how wide it is, kept for the reader (a script variable, not a window reading)
+// reader (v0+51): only waves that end at both hulls live between them. On the finished paper, for each standing wave
+// it finds the darkest pixel of its stroke within 9 px of its rest line at three places: 3 px in from each hull and
+// at its first crest. A wave with a whole number n of half-waves is at amp*sin(n*pi*t) there (near zero by the hulls,
+// a full amplitude at the crest); every measured lift must match within 1.6 px. A wave that did not end at a hull
+// would be off by up to its whole amplitude beside the right-hand hull.
+function readShips(){const CV=cv,d=x.getImageData(0,0,W,H).data,{x0,gap}=SH,lum=(X,Y)=>{const i=((Y|0)*W+(X|0))*4;return d[i]+d[i+1]+d[i+2]};
+ const off=(X,y)=>{let best=1e9,by=null;for(let Y=Math.round(y)-9;Y<=Math.round(y)+9;Y++){const v=lum(X,Y)+lum(X+1,Y)+lum(X-1,Y);if(v<best){best=v;by=Y}}return by-y};
+ const at=(m,t)=>({meas:off(x0+gap*t,m.y),want:m.amp*Math.sin(m.n*Math.PI*t)});
+ const rows=window.ships.modes.map(m=>{const P=[3/gap,1/(2*m.n),1-3/gap].map(t=>at(m,t));return{n:m.n,amp:+m.amp.toFixed(2),pts:P.map(q=>[+q.meas.toFixed(1),+q.want.toFixed(1)]),worst:+Math.max(...P.map(q=>Math.abs(q.meas-q.want))).toFixed(2)}});
+ const ok=rows.every(r=>r.worst<=1.6);
+ window.shipsRead={waves:rows,verdict:ok?`LIT: all ${rows.length} waves between the hulls are at rest at both hulls and lifted at their crests`:'DEAD: a wave between the hulls does not end at a hull'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#333';CV.parentNode.insertBefore(el,CV.nextSibling)}
+ el.textContent='reader · '+window.shipsRead.verdict}
+window.readShips=readShips;
 window.wrongFit=()=>Math.abs(Math.sin(2.5*Math.PI*1));     // a wave 2.5 half-waves long does not end at a hull
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);draw();};
 draw();

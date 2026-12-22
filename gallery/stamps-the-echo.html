@@ -23,7 +23,17 @@ function stamp(x,y,ink,flip,t,wind){g.fillStyle="#f2f4f6";g.fillRect(x,y,SW,SH);
  g.restore();g.fillStyle=ink;g.font="bold 17px Georgia";g.textAlign="left";g.fillText("ECHO VALLEY POST",x+40,y+SH-40);g.font="12px Georgia";g.fillText("NO VALUE",x+SW-90,y+SH-18);g.font="bold 22px Georgia";g.fillText("·",x+24,y+SH-16)}
 function draw(t,wind){g.fillStyle="#dde4ea";g.fillRect(0,0,W,H);g.fillStyle="#3c3a52";g.font="bold 40px Georgia";g.textAlign="center";g.fillText("THE ECHO",W/2,70);
  let k=0;for(let j=0;j<2;j++)for(let i=0;i<2;i++){stamp(X0+i*(SW+GAP),Y0+j*(SH+GAP),inks[k],k===3,t,wind);k++}
- g.fillStyle="#666";g.font="14px Georgia";g.textAlign="center";g.fillText("sheet of four, one printed facing the other way",W/2,H-20)}
+ g.fillStyle="#666";g.font="14px Georgia";g.textAlign="center";g.fillText("sheet of four, one printed facing the other way",W/2,H-20);if(t<0)readStamps()}
+// reader (v0+51): on the finished sheet, inside each stamp's picture it finds the little dark figure (near-black
+// pixels) and asks which side it stands on. Exactly one of the four must face the other way, and it must be the fourth.
+function readStamps(){const d=g.getImageData(0,0,W,H).data,side=[];
+ for(let j=0;j<2;j++)for(let i=0;i<2;i++){const ix=X0+i*(SW+GAP)+22,iy=Y0+j*(SH+GAP)+22,iw=SW-44,ih=SH-90;let sx=0,n=0;
+  for(let y=iy+60;y<iy+130;y++)for(let x=ix+4;x<ix+iw-4;x++){const q=(y*W+x)*4;if(d[q]<60&&d[q+1]<60&&d[q+2]<60){sx+=x;n++}}side.push(n?((sx/n-ix)/iw<.5?'left':'right'):'none')}
+ const right=side.map((s,k)=>s==='right'?k:-1).filter(k=>k>=0),ok=side.every(s=>s!=='none')&&right.length===1&&right[0]===3;
+ window.stampsRead={figure_side:side,verdict:ok?'LIT: three stamps face one way and the fourth faces the other':`DEAD: figures stand ${side.join(', ')}`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#3c3a52';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader · '+window.stampsRead.verdict}
+window.readStamps=readStamps;
 document.getElementById("call").onclick=()=>{cancelAnimationFrame(anim);const wind=(R()-.5)*2;let t=0;(function s(){t+=.02;draw(Math.min(t,2),wind);if(t<2.2)anim=requestAnimationFrame(s)})()};
 document.getElementById("print").onclick=sheet;
 c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*10}deg)`};c.onpointerleave=()=>c.style.transform="";
