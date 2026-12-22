@@ -31,8 +31,20 @@ function draw(seed){R=rng(seed);document.getElementById("sd").textContent=seed;
   // tag cord: short and coloured, tied at the top
   const tc=TAG[kinds[i]];c.strokeStyle=tc;c.lineWidth=4;c.beginPath();c.moveTo(x,y0+10);c.quadraticCurveTo(x+18,y0+40,x+10,y0+78);c.stroke();c.fillStyle=tc;c.beginPath();c.arc(x+10,y0+80,5,0,7);c.fill();
   if(kinds[i]==="unknown"){c.strokeStyle="#f4efe4";c.lineWidth=1.5;c.setLineDash([4,4]);c.beginPath();c.arc(x+10,y0+60,34,0,7);c.stroke();c.setLineDash([]);c.fillStyle="#f4efe4";c.font="italic 16px Georgia";c.fillText("not known",x-24,y0+112)}}
+ QP={N,kinds};
  c.fillStyle="#f2c66d";c.font="bold 36px Georgia";c.fillText("EVERY CORD A TAG",80,90);c.fillStyle="#bda983";c.font="italic 19px Georgia";c.fillText("forty-seven tallies re-counted · forty-five unchanged",475,90);
  [["ridge","counted from the ridge"],["walked","walked the pastures"],["twice","counted twice"],["unknown","not known"]].forEach(([k,t],i)=>{c.fillStyle=TAG[k];c.fillRect(80+i*300,930,26,10);c.fillStyle="#e8dcc4";c.font="17px Georgia";c.fillText(t,116+i*300,941)})}
+let QP=null;   // the cord count and the tag kinds, kept for the reader (a script variable, not a window reading)
+// reader (v0+53): at the top of every pendant cord, where its tag cord ends (10 px right, 80 px down from where the
+// pendant leaves the main cord), it reads the finished picture's colour and names the nearest tag colour. Every cord
+// must carry a tag, and the tags read must be the kinds the keeper tied (6 ridge, 9 walked, 6 twice, 1 not known).
+function readQuipu(){const d=c.getImageData(0,0,W,H).data,{N,kinds}=QP,hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),T=Object.entries(TAG).map(([k,h])=>[k,hex(h)]),read=[];
+ for(let i=0;i<N;i++){const x=120+i*(W-240)/(N-1),y0=170+40*(1-((x-W/2)/(W/2-80))**2)*.5+4;let best=null,bd=1e9;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const q=((Math.round(y0+80)+b)*W+Math.round(x+10)+a)*4,p=[d[q],d[q+1],d[q+2]];for(const[k,t]of T){const dd=(p[0]-t[0])**2+(p[1]-t[1])**2+(p[2]-t[2])**2;if(dd<bd){bd=dd;best=k}}}read.push(bd<1200?best:null)}
+ const count=k=>read.filter(v=>v===k).length,ok=read.every((v,i)=>v===kinds[i]);
+ window.quipuRead={cords:N,tagged:read.filter(v=>v).length,ridge:count('ridge'),walked:count('walked'),twice:count('twice'),unknown:count('unknown'),verdict:ok?`LIT: all ${N} cords carry a tag, each the kind tied (${count('ridge')} ridge, ${count('walked')} walked, ${count('twice')} twice, ${count('unknown')} not known)`:`DEAD: ${read.filter(v=>!v).length} cord(s) without a readable tag`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#e8dcc4';cv.parentNode.insertBefore(el,cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.quipuRead.verdict}
+window.readQuipu=readQuipu;
 function seed0(){const h=parseInt(location.hash.slice(1));return isNaN(h)?(Math.random()*1e9|0):h}
-draw(seed0());document.getElementById("again").onclick=()=>draw(Math.random()*1e9|0);
+draw(seed0());readQuipu();document.getElementById("again").onclick=()=>{draw(Math.random()*1e9|0);readQuipu()};
 </script></body></html>

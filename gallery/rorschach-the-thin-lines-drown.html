@@ -50,5 +50,16 @@ g.strokeStyle='rgba(90,70,50,.25)';g.setLineDash([6,8]);g.beginPath();g.moveTo(M
 g.fillStyle='#3a2c22';g.font='italic 27px Georgia';g.textAlign='center';
 g.fillText('the fake wear: soot in proportion',MX/2,52);g.fillText('the real wear: the same smudge everywhere',MX+MX/2,52);
 g.font='21px Georgia';g.fillText('thin lines untouched',MX/2,H-26);g.fillText('thin lines broken',MX+MX/2,H-26);
+
+// reader (v0+53): along every thin, bare tendril point (drawn under 2.5 px wide, off the thick lobes) it reads the
+// finished card on both halves: ink (dark) or broken (pale, a speck of soot or paper showing through). The fake wear
+// (left) must leave the thin lines almost whole; the real wear (right) must break at least three times as many.
+function readCard2(){const d=g.getImageData(0,0,W,H).data,thin=tend.filter(t=>t[2]<2.5&&thick[(t[1]|0)*W+(t[0]|0)]<0.9);let L=0,Rr=0;
+ const pale=(x,y)=>{const i=((y|0)*W+(x|0))*4;return d[i]+d[i+1]+d[i+2]>450};for(const[x,y]of thin){if(pale(x,y))L++;if(pale(W-1-x,y))Rr++}
+ const n=thin.length,fl=L/n,fr=Rr/n,ok=n>=40&&fr>=3*fl&&fr>=0.05;
+ window.cardWear={thin_points:n,broken_left:+fl.toFixed(3),broken_right:+fr.toFixed(3),verdict:ok?`LIT: the real wear breaks ${(fr*100).toFixed(0)}% of the thin lines, the fake ${(fl*100).toFixed(0)}%`:'DEAD: the two halves do not differ on the thin lines'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#3a2c22';cv.parentNode.insertBefore(el,cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.cardWear.verdict}
+readCard2();window.readCard2=readCard2;
 </script>
 </body></html>
