@@ -30,7 +30,18 @@ function draw(seed){const my=++job,R=rng(seed),U=(a,b)=>a+(b-a)*R();document.get
   c.beginPath();c.moveTo(-70,0);c.bezierCurveTo(-40,-34,40,-30,70,0);c.bezierCurveTo(40,30,-40,34,-70,0);c.fillStyle="rgba(214,170,70,.85)";c.fill();c.strokeStyle="#fbdc80";c.lineWidth=2.4;c.stroke();
   for(let k=0;k<5;k++)for(const j of[-1,0,1]){c.beginPath();c.arc(-30+k*16,j*11,7,-Math.PI/2,Math.PI/2);c.strokeStyle="rgba(128,84,20,.8)";c.lineWidth=1.2;c.stroke()}c.fillStyle="#0d0707";c.beginPath();c.arc(50,-6,4.5,0,7);c.fill();c.restore();
   c.fillStyle="#bf1f14";c.fillRect(1250,860,70,70);c.fillStyle="rgba(13,5,5,.9)";c.font="bold 12px Georgia";c.fillText("TWO",1256,893);c.fillText("BRIDGES",1256,913)};
- let n=0;(function step(){if(my!==job)return;for(let q=0;q<900&&n<flakes.length;q++,n++){const[x,y,r,a]=flakes[n],t=U(.75,1);c.fillStyle=`rgba(${242*t|0},${194*t|0},${82*t|0},${a})`;c.beginPath();c.arc(x,y,r,0,7);c.fill()}if(n<flakes.length)requestAnimationFrame(step);else lines()})()}
+ let n=0;(function step(){if(my!==job)return;for(let q=0;q<900&&n<flakes.length;q++,n++){const[x,y,r,a]=flakes[n],t=U(.75,1);c.fillStyle=`rgba(${242*t|0},${194*t|0},${82*t|0},${a})`;c.beginPath();c.arc(x,y,r,0,7);c.fill()}if(n<flakes.length)requestAnimationFrame(step);else{lines();readCarp()}})()}
+// reader (v0+56b): the carp is in the air over both bridges. On the finished lid it finds the lacquer red (red over 150,
+// green and blue under 70). Red in rows 480-700 is the bridges' post caps: split at their middle, each group's mean x is
+// a bridge. Red above row 480 is the carp. The carp's red must sit above every post cap and between the two bridges.
+function readCarp(){const d=c.getImageData(0,0,W,H).data,red=q=>d[q]>150&&d[q+1]<70&&d[q+2]<70;let cx=0,cy=0,cn=0,top=H;const caps=[];
+ for(let y=40;y<840;y++)for(let x=40;x<W-40;x++){const q=(y*W+x)*4;if(!red(q))continue;if(y<480){cx+=x;cy+=y;cn++}else if(y<700){caps.push(x);top=Math.min(top,y)}}
+ caps.sort((a,b)=>a-b);const mid=caps.length?(caps[0]+caps[caps.length-1])/2:0,A=caps.filter(x=>x<mid),B=caps.filter(x=>x>=mid),av=a=>a.reduce((s,v)=>s+v,0)/Math.max(a.length,1),b1=av(A),b2=av(B);
+ cx/=Math.max(cn,1);cy/=Math.max(cn,1);const ok=cn>200&&A.length>20&&B.length>20&&cy<top&&cx>b1&&cx<b2;
+ window.carpRead={carp:[Math.round(cx),Math.round(cy)],carp_px:cn,bridges:[Math.round(b1),Math.round(b2)],caps_top:top,verdict:ok?`LIT: the carp (${cn} red pixels) is at x ${Math.round(cx)}, y ${Math.round(cy)}: above the bridges' tallest post (y ${top}) and between the bridges at x ${Math.round(b1)} and ${Math.round(b2)}`:'DEAD: the carp is not in the air between and above the two bridges'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#fbdc80';cv.parentNode.insertBefore(el,cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.carpRead.verdict}
+window.readCarp=readCarp;window.lidCtx=c;
 const h=parseInt(location.hash.slice(1));draw(Number.isFinite(h)?h:crypto.getRandomValues(new Uint32Array(1))[0]);
 document.getElementById("again").onclick=()=>draw(crypto.getRandomValues(new Uint32Array(1))[0]);
 </script></body></html>

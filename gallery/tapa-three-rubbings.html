@@ -23,7 +23,7 @@ function tp_board(r){const B=document.createElement("canvas");B.width=1300;B.hei
 function tp_draw(){const r=tp_rng(tp_seed),x=tp_x,W=1400,H=1000;document.getElementById("sd").textContent=tp_seed;
  x.fillStyle="#d9bf95";x.fillRect(0,0,W,H);
  for(let i=0;i<9000;i++){const y=r()*H,l=20+r()*160,xx=r()*W;x.strokeStyle=`rgba(${120+r()*60|0},${90+r()*40|0},${50+r()*30|0},${.05+r()*.12})`;x.lineWidth=.6+r()*1.6;x.beginPath();x.moveTo(xx,y);x.lineTo(xx+l,y+(r()-.5)*3);x.stroke()}
- const B=tp_board(r),bd=B.getContext("2d").getImageData(0,0,B.width,B.height).data;
+ const B=tp_board(r),bd=B.getContext("2d").getImageData(0,0,B.width,B.height).data;window.tpBoard=bd;
  const bump=document.createElement("canvas");bump.width=B.width;bump.height=B.height;const bg=bump.getContext("2d"),lumps=bg.createImageData(B.width,B.height);
  for(let i=0;i<lumps.data.length;i+=4){lumps.data[i+3]=0}
  const L=[];for(let i=0;i<260;i++)L.push([r()*B.width,r()*B.height,3+r()*14]);
@@ -33,6 +33,17 @@ function tp_draw(){const r=tp_rng(tp_seed),x=tp_x,W=1400,H=1000;document.getElem
    const dark=Math.min(1,p*(carved?.42:.28));if(dark>0){d[i]=d[i]*(1-dark)+70*dark;d[i+1]=d[i+1]*(1-dark)+30*dark;d[i+2]=d[i+2]*(1-dark)+16*dark}}
   x.putImageData(img,50,oy);x.fillStyle="#3a1f10";x.font="italic 26px Georgia";x.fillText(["one rubbing","two rubbings","three rubbings"][band],54,oy-14);
   x.strokeStyle="rgba(80,40,20,.5)";x.setLineDash([8,6]);x.lineWidth=2;x.strokeRect(44,oy-6,B.width+12,B.height+12);x.setLineDash([])}
- x.fillStyle="#3a1f10";x.font="bold 30px Georgia";x.textAlign="right";x.fillText("THREE RUBBINGS",W-50,H-22);x.textAlign="left"}
+ x.fillStyle="#3a1f10";x.font="bold 30px Georgia";x.textAlign="right";x.fillText("THREE RUBBINGS",W-50,H-22);x.textAlign="left";readRub()}
+// reader (v0+56b): the carving comes through as the rubbings add up. On the finished cloth, for each of the three bands
+// it takes the darkness (255 minus mean brightness) over the carved board's lines and over the rest (bark lumps and plain
+// cloth), from the cloth's own pixels; the board only says where the carving is. The carved-minus-rest gap must grow
+// with every rubbing, and by the third be at least twice the first.
+function readRub(){const bd=window.tpBoard,Wb=1300,Hb=260,gaps=[];for(let band=0;band<3;band++){const oy=80+band*300,d=tp_x.getImageData(50,oy,Wb,Hb).data;let a=0,na=0,b=0,nb=0;
+  for(let i=0;i<Wb*Hb;i++){const v=255-(d[4*i]+d[4*i+1]+d[4*i+2])/3;if(bd[4*i+3]>100){a+=v;na++}else{b+=v;nb++}}gaps.push(+(a/na-b/nb).toFixed(2))}
+ const ok=gaps[0]<gaps[1]&&gaps[1]<gaps[2]&&gaps[2]>=2*gaps[0];
+ window.rubRead={gaps,verdict:ok?`LIT: carved lines stand out more with each rubbing: ${gaps.join(' < ')}`:'DEAD: the carving does not come through as the rubbings add up'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#3a1f10';tp_cv.parentNode.insertBefore(el,tp_cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.rubRead.verdict}
+window.readRub=readRub;
 document.getElementById("again").onclick=()=>{tp_seed=(Math.random()*1e9)|0;tp_draw()};tp_draw();
 </script></body></html>

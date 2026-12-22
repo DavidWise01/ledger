@@ -29,7 +29,23 @@ function draw(seed){const my=++job,R=rng(seed),U=(a,b)=>a+(b-a)*R();document.get
  [[230,260,1],[1170,260,-1]].forEach(([sx,sy,d])=>peck(lin(0,5*Math.PI,160).map(a=>[sx+d*(6+a*7)*Math.cos(a),sy+(6+a*7)*Math.sin(a)]),2.2,[1.8,3]));
  for(let k=0,n=4+Math.floor(R()*3);k<n;k++){const ax=140+k*95,ay=820+U(-8,8);peck([[ax,ay],[ax+50,ay]]);peck([[ax+8,ay],[ax+4,ay+32]]);peck([[ax+42,ay],[ax+46,ay+32]]);peck([[ax+50,ay],[ax+62,ay-18]]);peck([[ax+62,ay-18],[ax+50,ay-34],[ax+44,ay-22]],2.2,[1.6,2.6])}
  [[1100,820],[1220,760]].forEach(([hx,hy])=>{disc(hx,hy,22,110);for(let k=0;k<5;k++){const a=-Math.PI/2+(k-2)*.38;peck([[hx+18*Math.cos(a),hy+18*Math.sin(a)],[hx+52*Math.cos(a),hy+52*Math.sin(a)]],2.2,[3,4.4])}});
- let n=0;(function step(){if(my!==job)return;for(let q=0;q<70&&n<dents.length;q++,n++){const[x,y,r,a]=dents[n];c.fillStyle=`rgba(219,179,133,${a})`;c.beginPath();c.arc(x,y,r,0,7);c.fill()}if(n<dents.length)requestAnimationFrame(step)})()}
+ let n=0;(function step(){if(my!==job)return;for(let q=0;q<70&&n<dents.length;q++,n++){const[x,y,r,a]=dents[n];c.fillStyle=`rgba(219,179,133,${a})`;c.beginPath();c.arc(x,y,r,0,7);c.fill()}if(n<dents.length)requestAnimationFrame(step);else readStaff()})()}
+// reader (v0+56b): the staff stands at the very bottom of the basin. On the finished rock it marks pecked pixels (red
+// channel over 150). The staff is the column holding the longest unbroken pecked run (200 px or more). The bowl's bottom:
+// for every column from 340 to 1060, away from the staff (more than 12 px), the lowest pecked pixel between rows 560 and
+// 745; a parabola through those points has its lowest point at some x. The staff must stand within 12 px of it.
+function readStaff(){const d=c.getImageData(0,0,W,H).data,pk=(x,y)=>d[(y*W+x)*4]>150;let sx=-1,best=0;
+ for(let x=300;x<1100;x++){let run=0;for(let y=300;y<800;y++){if(pk(x,y)||pk(x,y+1)||pk(x,y+2)){run++;if(run>best){best=run;sx=x}}else run=0}}
+ const P=[];for(let x=340;x<=1060;x+=4){if(Math.abs(x-sx)<=12)continue;for(let y=745;y>=560;y--)if(pk(x,y)){P.push([x,y]);break}}
+ let S=[0,0,0,0,0,0,0];for(const[x,y]of P){const u=(x-700)/100;S[0]+=1;S[1]+=u;S[2]+=u*u;S[3]+=u*u*u;S[4]+=u*u*u*u;S[5]+=y;S[6]+=u*y}
+ let S2=0;for(const[x,y]of P){const u=(x-700)/100;S2+=u*u*y}
+ const M=[[S[4],S[3],S[2]],[S[3],S[2],S[1]],[S[2],S[1],S[0]]],v=[S2,S[6],S[5]],det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+ const D=det(M),col=(i)=>M.map((r,k)=>r.map((e,j)=>j===i?v[k]:e)),a=det(col(0))/D,b=det(col(1))/D,vx=700-100*b/(2*a);
+ const ok=best>=200&&a<0&&Math.abs(vx-sx)<=12;
+ window.staffRead={staff_x:sx,staff_len:best,bottom_x:+vx.toFixed(1),points:P.length,verdict:ok?`LIT: the staff stands at x ${sx}; the bowl's lowest point is at x ${vx.toFixed(1)}, ${Math.abs(vx-sx).toFixed(1)} px away`:'DEAD: the staff is not at the bottom of the basin'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#dbb385';cv.parentNode.insertBefore(el,cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.staffRead.verdict}
+window.readStaff=readStaff;window.rockCtx=c;
 const h=parseInt(location.hash.slice(1));draw(Number.isFinite(h)?h:crypto.getRandomValues(new Uint32Array(1))[0]);
 document.getElementById("again").onclick=()=>draw(crypto.getRandomValues(new Uint32Array(1))[0]);
 </script></body></html>
