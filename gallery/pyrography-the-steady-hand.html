@@ -19,14 +19,26 @@ function paths(){const P=[];for(let k=0;k<5;k++){const cx=130+k*135,cy=1000,L=38
  const smooth=p=>{const o=[];for(let i=0;i<p.length-1;i++)for(let t=0;t<1;t+=.1)o.push([p[i][0]*(1-t)+p[i+1][0]*t,p[i][1]*(1-t)+p[i+1][1]*t]);return o};
  P.push(smooth(fox));P.push(smooth([[420,870],[560,880],[690,850],[720,790],[690,750]]));P.push(smooth([[255,710],[280,660],[305,690],[335,650],[350,700]]));P.push([[300,745],[322,742]]);return P}
 function curvature(p,i){if(i<1||i>=p.length-1)return 0;const a=Math.atan2(p[i][1]-p[i-1][1],p[i][0]-p[i-1][0]),b=Math.atan2(p[i+1][1]-p[i][1],p[i+1][0]-p[i][0]);let d=Math.abs(b-a);if(d>Math.PI)d=2*Math.PI-d;return d}
-function burn(){cancelAnimationFrame(job);g.drawImage(wood,0,0);const P=paths(),sh=+document.getElementById("sh").value/10;let pi=0,i=1;
+function burn(){cancelAnimationFrame(job);g.drawImage(wood,0,0);window.pyroRead=null;const P=paths();PY=P;const sh=+document.getElementById("sh").value/10;let pi=0,i=1;
  g.font="34px Georgia";g.textAlign="center";g.fillStyle="rgba(50,25,10,.85)";g.fillText("The Steady Hand",W/2,160);
  for(let a=0;a<360;a+=4){const r=a*Math.PI/180;g.fillStyle="rgba(50,25,10,.7)";g.beginPath();g.arc(W/2+340*Math.cos(r),560+470*Math.sin(r),3.5,0,7);g.fill()}
  (function step(){let budget=40;while(budget>0&&pi<P.length){const p=P[pi];if(i>=p.length){pi++;i=1;continue}
   const k=curvature(p,i),slow=1+8*k;budget-=1/slow;const dark=Math.min(.95,.35+.6*k*3);
   const j=()=>(R()-.5)*sh*(1/slow)*2;g.strokeStyle=`rgba(45,22,8,${dark})`;g.lineWidth=2.4+2*k;g.lineCap="round";g.beginPath();g.moveTo(p[i-1][0]+j(),p[i-1][1]+j());g.lineTo(p[i][0]+j(),p[i][1]+j());g.stroke();
   g.fillStyle=`rgba(90,45,15,${.08*dark})`;g.beginPath();g.arc(p[i][0],p[i][1],6,0,7);g.fill();i++}
-  if(pi<P.length)job=requestAnimationFrame(step);else for(let n=0;n<1400;n++){const x=450+(R()+R()+R()-1.5)*260,y=860+(R()+R()-1)*40;g.fillStyle=`rgba(45,22,8,${R()*.6})`;g.fillRect(x,y,2,2)}})()}
+  if(pi<P.length)job=requestAnimationFrame(step);else{for(let n=0;n<1400;n++){const x=450+(R()+R()+R()-1.5)*260,y=860+(R()+R()-1)*40;g.fillStyle=`rgba(45,22,8,${R()*.6})`;g.fillRect(x,y,2,2)}readPyro()}})()}
+let PY=null;   // the burnt paths, kept for the reader (a script variable, not a window reading)
+// reader (v0+54): she went slow and dark where the line turned and quick and pale on the straight runs. On the finished
+// board it reads the darkest pixel within 3 px of every path point and sorts the points by how sharply the line turns
+// there: the sharp-turn points (over 0.15 rad) must be burnt darker, on average, than the straight points (under 0.02)
+// by at least 25 levels of brightness.
+function readPyro(){const d=g.getImageData(0,0,W,H).data,sharp=[],flat=[];
+ for(const p of PY){if(p.length<3)continue;for(let i=1;i<p.length-1;i++){const k=curvature(p,i),x0=Math.round(p[i][0]),y0=Math.round(p[i][1]);if(x0<4||y0<4||x0>=W-4||y0>=H-4)continue;let m=999;for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const q=((y0+b)*W+x0+a)*4,v=(d[q]+d[q+1]+d[q+2])/3;if(v<m)m=v}if(k>0.15)sharp.push(m);else if(k<0.02)flat.push(m)}}
+ const mean=a=>a.reduce((s,v)=>s+v,0)/(a.length||1),ms=mean(sharp),mf=mean(flat),ok=sharp.length>=20&&flat.length>=100&&mf-ms>=25;
+ window.pyroRead={sharp_points:sharp.length,flat_points:flat.length,sharp_brightness:Math.round(ms),flat_brightness:Math.round(mf),verdict:ok?`LIT: the turns are burnt darker (${Math.round(ms)}) than the straight runs (${Math.round(mf)})`:'DEAD: the turns are not burnt darker than the straight runs'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#d9c09a';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.pyroRead.verdict}
+window.readPyro=readPyro;
 document.getElementById("go").onclick=burn;
 c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*10}deg)`};c.onpointerleave=()=>c.style.transform="";
 burn();

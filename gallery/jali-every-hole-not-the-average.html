@@ -52,4 +52,14 @@ for(const h of holes){const u=(h.cx-W/2)/W,v=(h.cy-Y0)/(Y1-Y0);const px=W/2+u*W*
 const hw=holes.find(h=>h.w);star(hw.cx,hw.cy,hw.r1+9,hw.r2+8,8);g.setLineDash([6,6]);g.lineWidth=2;g.strokeStyle='rgba(255,220,150,.7)';g.stroke();g.setLineDash([]);
 g.font='24px Georgia';const lab='the one hole the average hid',tw=g.measureText(lab).width,lx=Math.min(hw.cx+70,W-tw-40),ly=Y0-34;g.fillStyle='rgba(40,22,8,.85)';g.fillRect(lx-12,ly-26,tw+24,38);g.fillStyle='rgba(255,230,190,.95)';g.fillText(lab,lx,ly);g.beginPath();g.moveTo(lx-12,ly-6);g.lineTo(hw.cx+30,hw.cy-30);g.strokeStyle='rgba(255,220,150,.7)';g.lineWidth=1.5;g.stroke();
 g.font='italic 26px Georgia';g.fillStyle='#e8d3b0';g.fillText('Jali · every hole, not the average',60,H-40);
+
+// reader (v0+54): every hole, not the average. On the finished screen it counts the sky showing through each of the
+// 56 star holes (sky pixels within 55 px of the hole's centre) and compares each with the median hole. Exactly one
+// hole must be at least 1.4 times the median, in the top two rows, and every other hole within 12% of the median.
+function readJali(){const d=g.getImageData(0,0,W,H).data,area=holes.map(h=>{let n=0;for(let y=-55;y<=55;y++)for(let x=-55;x<=55;x++){if(x*x+y*y>3025)continue;const q=((Math.round(h.cy)+y)*W+Math.round(h.cx)+x)*4;if(!(d[q]-d[q+2]>45&&d[q]+d[q+1]+d[q+2]<560))n++}return n});   // sky is anything that is not stone; the stone (and its bevels) is always both redder than blue and darker than the sky
+ const med=[...area].sort((a,b)=>a-b)[area.length>>1],big=area.map((a,i)=>a>=1.4*med?i:-1).filter(i=>i>=0),rest=area.filter((a,i)=>!big.includes(i)),ok=big.length===1&&holes[big[0]].cy<Y0+2*cell&&rest.every(a=>Math.abs(a/med-1)<=.12);
+ window.jaliRead={holes:area.length,median_area:med,wide:big.map(i=>({row:Math.floor((holes[i].cy-Y0)/cell),col:Math.floor((holes[i].cx-X0)/cell),area:area[i]})),others_within:+Math.max(...rest.map(a=>Math.abs(a/med-1))).toFixed(3),verdict:ok?`LIT: one hole, in row ${Math.floor((holes[big[0]].cy-Y0)/cell)+1}, lets in ${(area[big[0]]/med).toFixed(2)}x the median; the other 55 within ${(100*Math.max(...rest.map(a=>Math.abs(a/med-1)))).toFixed(0)}%`:`DEAD: ${big.length} wide holes`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#e8d6b5';cv.parentNode.insertBefore(el,cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.jaliRead.verdict}
+readJali();window.readJali=readJali;
 </script></body></html>

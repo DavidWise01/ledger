@@ -119,3 +119,5 @@
 6	python tests/gallery_splitflap_onset_test.py "$PWD/gallery"
 1	python tests/gallery_old_readers11_test.py "$PWD/gallery"
 2	python tests/gallery_exlibris_test.py "$PWD/gallery"
+3	python tests/gallery_old_readers12_test.py "$PWD/gallery"
+4	python tests/gallery_fresco_test.py "$PWD/gallery"
