@@ -31,9 +31,13 @@ function draw(ts){const t=ts/1400;if(!drag)yaw=.18*Math.sin(t*.35);g.fillStyle='
 // cloth's bottom edge, finds each hanging warp end (runs of pale fringe colour), and measures the spacing between
 // neighbours. Under the two cores the ends must hang closer together than across the plain middle: the median spacing
 // in the middle fifth must be at least 1.4 times the median spacing beside each core.
-function readFringe(t){const d=g.getImageData(0,0,W,H).data,y=Math.round(P(.5,1,t)[1]+12),xs=[];let run=[];
- for(let x=0;x<W;x++){const i=(y*W+x)*4,on=d[i]>150&&d[i+1]>135&&d[i+2]>110;if(on)run.push(x);else if(run.length){xs.push((run[0]+run[run.length-1])/2);run=[]}}
- const X0=P(0,1,t)[0],X1=P(1,1,t)[0],u=x=>(x-X0)/(X1-X0),gaps=[];for(let k=1;k<xs.length;k++)gaps.push({u:u((xs[k]+xs[k-1])/2),w:xs[k]-xs[k-1]});
+function readFringe(t){const d=g.getImageData(0,0,W,H).data,X0=P(0,1,t)[0],X1=P(1,1,t)[0],u=x=>(x-X0)/(X1-X0),gaps=[];let xs=[];
+ // v0+57: pooled over nine rows, 10 to 26 px below the cloth (was one row at 12 px). The single row failed about 1 load
+ // in 14 locally and twice in CI: one swaying thread crossing another merged two ends into one. Ends are counted from
+ // the 12 px row, as before; spacings from all nine rows go into the medians.
+ for(let off=10;off<=26;off+=2){const y=Math.round(P(.5,1,t)[1]+off),row=[];let run=[];
+  for(let x=0;x<W;x++){const i=(y*W+x)*4,on=d[i]>150&&d[i+1]>135&&d[i+2]>110;if(on)run.push(x);else if(run.length){row.push((run[0]+run[run.length-1])/2);run=[]}}
+  if(off===12)xs=row;for(let k=1;k<row.length;k++)gaps.push({u:u((row[k]+row[k-1])/2),w:row[k]-row[k-1]})}
  const med=a=>{a=[...a].sort((p,q)=>p-q);return a.length?a[a.length>>1]:NaN},mid=med(gaps.filter(q=>Math.abs(q.u-.5)<.1).map(q=>q.w)),left=med(gaps.filter(q=>Math.abs(q.u-(.5-rc/2))<.06).map(q=>q.w)),right=med(gaps.filter(q=>Math.abs(q.u-(.5+rc/2))<.06).map(q=>q.w));
  const ok=xs.length>=20&&mid>=1.4*left&&mid>=1.4*right;
  window.tapRead={ends:xs.length,spacing_middle:+mid.toFixed(1),spacing_left_core:+left.toFixed(1),spacing_right_core:+right.toFixed(1),crowding:+A.toFixed(2),verdict:ok?`LIT: the fringe bunches under the cores (spacing ${left.toFixed(1)} and ${right.toFixed(1)} px there, ${mid.toFixed(1)} px across the plain middle)`:'DEAD: the fringe does not bunch under the cores'};
