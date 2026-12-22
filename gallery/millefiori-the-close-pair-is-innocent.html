@@ -53,5 +53,14 @@ lab('the close pair: one shade apart.',1130,250,pos[CP[1]][0]+30,pos[CP[1]][1]-2
 let ri=N-1;for(let n=150;n<N;n++)if(pos[n][0]>pos[ri][0]&&!CP.includes(n))ri=n;const rim=pos[ri];lab((ri+1)+' pulls: squashed,',1130,780,rim[0]+34,rim[1]);g.fillText('all leaning one way',1136,812);
 let mi=0;for(let n=0;n<6;n++)if(pos[n][0]>pos[mi][0])mi=n;const mid=pos[mi];lab((mi+1)+(mi?' pulls':' pull')+': round',1130,520,mid[0]+30,mid[1]);
 g.font='21px Georgia';g.fillStyle='rgba(244,230,234,.75)';g.fillText('one pull = one hair of stretch,',1136,930);g.fillText('the same direction every time',1136,958);
+// reader (v0+59): the close pair differ by one shade. On the finished dish it samples each of the two red canes just
+// inside its rim (0.93 of its radius, 48 directions, median of each channel). The two reds must differ, but by 4 or less
+// in red and 1 or less in green and blue: one shade apart, not the same and not two different colours.
+function readPair(){const d=g.getImageData(0,0,W,H).data,samp=([x0,y0])=>{const ch=[[],[],[]];for(let k=0;k<48;k++){const a=k/48*Math.PI*2,x=Math.round(x0+29*.93*Math.cos(a)),y=Math.round(y0+29*.93*Math.sin(a)),q=(y*W+x)*4;for(let c=0;c<3;c++)ch[c].push(d[q+c])}return ch.map(v=>v.sort((p,q)=>p-q)[24])};
+ const A=samp(pos[CP[0]]),B=samp(pos[CP[1]]),dr=Math.abs(A[0]-B[0]),dg=Math.abs(A[1]-B[1]),db=Math.abs(A[2]-B[2]),ok=dr>=1&&dr<=4&&dg<=1&&db<=1;
+ window.pairRead={a:A,b:B,verdict:ok?`LIT: the pair read rgb(${A}) and rgb(${B}): one shade apart`:'DEAD: the close pair are not one shade apart'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#f4e6ea';cv.parentNode.insertBefore(el,cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.pairRead.verdict}
+window.readPair=readPair;window.millCtx=g;window.millPair=()=>[pos[CP[0]],pos[CP[1]]];readPair();
 </script>
 </body></html>
