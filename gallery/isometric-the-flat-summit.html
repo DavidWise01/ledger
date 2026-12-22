@@ -33,6 +33,17 @@ function is_draw(){const r=is_rng(is_seed),x=is_x,W=1400,H=1000;document.getElem
  const jj=Math.floor(N/2);for(let a=0;a<N;a+=1){const[p,q]=is_P(a,jj,is_h(a,jj));x.fillStyle="#ffd36e";x.fillRect(p-1.5,q-16+TH,3,16)}
  const[cx,cy]=is_P(N/2-.5,N/2-.5,9);x.fillStyle="#ffd36e";x.shadowColor="#ffd36e";x.shadowBlur=14;x.fillRect(cx-2,cy-44+TH,4,44);x.beginPath();x.moveTo(cx+3,cy-44+TH);x.lineTo(cx+30,cy-35+TH);x.lineTo(cx+3,cy-26+TH);x.fill();x.shadowBlur=0;
  x.fillStyle="#e6ecef";x.font="italic 22px Georgia";x.fillText("red: walked uphill, then wandered on the flat",60,900);x.fillStyle="#ffd36e";x.fillText("gold: staked across, found the middle by balance",60,935);
- x.fillStyle="#9fe0d0";x.font="bold 28px Georgia";x.textAlign="right";x.fillText("THE FLAT SUMMIT",W-60,60);x.textAlign="left"}
+ x.fillStyle="#9fe0d0";x.font="bold 28px Georgia";x.textAlign="right";x.fillText("THE FLAT SUMMIT",W-60,60);x.textAlign="left";readSummit()}
+// reader (v0+56): the gold flag stands in the middle of the flat top. On the finished picture it finds the gold flag's
+// pole (the column with the longest unbroken run of gold, 38 px or more) and the flat top's left and right ends (its
+// sand-gold top faces); the pole must stand within 8 px of the top's midpoint.
+function readSummit(){const W=1400,H=1000,d=is_x.getImageData(0,0,W,H).data;let px=-1,best=0,a=W,b=-1;
+ for(let xx=0;xx<W;xx++){let run=0;for(let y=0;y<H;y++){const q=(y*W+xx)*4;if(d[q]>235&&d[q+1]>190&&d[q+1]<225&&d[q+2]>80&&d[q+2]<140){run++;if(run>best){best=run;px=xx}}else run=0;
+  if(Math.abs(d[q]-217)<6&&Math.abs(d[q+1]-195)<6&&Math.abs(d[q+2]-138)<6){a=Math.min(a,xx);b=Math.max(b,xx)}}}
+ const mid=(a+b)/2,ok=best>=38&&Math.abs(px-mid)<=8;
+ window.summitFlag={pole_x:px,pole_len:best,top:[a,b],verdict:ok?`LIT: the gold flag stands at x ${px}, ${Math.abs(px-mid).toFixed(1)} px from the middle of the flat top (${a} to ${b})`:'DEAD: the gold flag is not in the middle of the flat top'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#ffd36e';is_cv.parentNode.insertBefore(el,is_cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.summitFlag.verdict}
+window.readSummit=readSummit;
 document.getElementById("again").onclick=()=>{is_seed=(Math.random()*1e9)|0;is_draw()};is_draw();
 </script></body></html>
