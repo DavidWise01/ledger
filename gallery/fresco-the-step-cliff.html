@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Step Falls Off a Cliff · fresco</title>
+<style>body{margin:0;background:#3b2f24;color:#f0e6d2;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}h1{font:700 32px Georgia,serif;margin:.2em 0}canvas{width:100%;display:block;margin:8px 0}
+.k{font:12px monospace;color:#cdb895}button{font:14px Georgia;background:#e6d3b0;color:#3b2f24;border:0;padding:6px 14px;cursor:pointer}.eli{border:2px solid #e6d3b0;padding:14px 18px;margin:16px 0;font-size:18px}.orn{font:11px monospace;color:#cdb895}#rd{font:13px monospace;color:#f0c27a}</style></head><body><main>
+<h1>The Step Falls Off a Cliff</h1><div class="k">fresco · picture 112 · painted in your browser from four measured steps; the plaster mottle, cracks, losses and the waterfall come from a seed · seed <span id="sd"></span> <button id="again">paint another wall</button></div>
+<canvas id="cv" width="1500" height="1000"></canvas><canvas id="panel" width="1500" height="260"></canvas><div id="rd"></div>
+<section class="eli"><p><b>The story.</b> A fresco painter was asked to paint four columns on a wall, each as tall as how much a fatter smoke-ring core mattered at one distance between the rings. She knew the first was tall and the third was short, and she was told the second would stand somewhere between them, and probably lower than halfway. She sketched a dashed frame for it there before the plaster set.</p>
+<p>When the number came, the second column stood taller than the first and poked out over the top of her frame. Between the second and third there was no slope at all, just a drop, so she painted a waterfall in the gap. "It didn't fade," she said. "It fell."</p>
+<p><b>Explain like I'm five.</b> We thought the "fatter middle" effect faded slowly as the rings started further apart. It didn't fade at all from 17&frac12; to 18. Then, between 18 and 19, most of it vanished at once, like water going off a cliff.</p>
+<p class="orn">Data: claude-geometria H110, H119, H121, H122 (128&sup3;, Reynolds number 200): the core-4-to-5 step in the rear ring's radius at onset, at gaps 17.5, 18, 19 and 21. Ornament: plaster, cracks, losses, waterfall, sky and ground washes (from the seed). The reader works on the flat panel: four columns; it reads each column's height, checks the gap-18 column stands above its sealed frame, and that the drop from 18 to 19 is larger than everything else put together.</p></section>
+</main><script>
+const D=[[17.5,0.777,"17\u00bd"],[18,0.790,"18"],[19,0.357,"19"],[21,0.308,"21"]],BAND18=[0.357,0.777];
+const cv=document.getElementById("cv"),x=cv.getContext("2d"),pn=document.getElementById("panel"),p=pn.getContext("2d");
+let fr_seed=+(new URLSearchParams(location.search).get("seed")||((Math.random()*1e9)|0));
+function fr_rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const X=g=>260+(g-17.5)*300,BASE=700,SC=520;
+function wall(r){x.fillStyle="#e0d1b3";x.fillRect(0,0,1500,1000);const pal=["rgba(191,168,133,","rgba(242,230,204,","rgba(209,189,153,"];for(let i=0;i<4000;i++){x.fillStyle=pal[(r()*3)|0]+(r()*.12)+")";x.beginPath();x.arc(r()*1500,r()*1000,3+r()*19,0,7);x.fill()}
+ x.fillStyle="rgba(107,140,168,.55)";x.fillRect(0,0,1500,520);x.fillStyle="rgba(148,107,66,.5)";x.fillRect(0,700,1500,300);
+ const cols=["rgba(168,61,41,.85)","rgba(178,77,46,.85)","rgba(82,107,77,.85)","rgba(77,102,82,.85)"];
+ D.forEach(([g,v,lab],i)=>{const xx=X(g),h=v*SC;x.fillStyle=cols[i];x.fillRect(xx-55,BASE-h,110,h);x.fillStyle="rgba(255,255,255,.18)";x.fillRect(xx-55,BASE-h,24,h);x.strokeStyle="rgba(51,31,15,.8)";x.lineWidth=3;x.strokeRect(xx-55,BASE-h,110,h);
+  x.fillStyle="rgba(242,230,199,.9)";x.fillRect(xx-65,BASE-h-22,130,22);x.strokeRect(xx-65,BASE-h-22,130,22);x.fillStyle="rgba(46,26,13,.9)";x.font="bold 30px Georgia";x.textAlign="center";x.fillText(lab,xx,BASE+44);x.font="bold 24px Georgia";x.fillText(v.toFixed(2),xx,BASE-h-34)});
+ x.setLineDash([10,7]);x.strokeStyle="rgba(158,31,26,.75)";x.lineWidth=3;x.strokeRect(X(18)-75,BASE-BAND18[1]*SC,150,(BAND18[1]-BAND18[0])*SC);x.setLineDash([]);
+ for(let k=0;k<60;k++){const xx=X(18.5)+(r()-.5)*50;x.strokeStyle=`rgba(217,235,250,${.15+r()*.2})`;x.lineWidth=2+r()*4;x.beginPath();x.moveTo(xx,BASE-.79*SC+10);x.bezierCurveTo(xx+10,BASE-.5*SC,xx-8,BASE-.3*SC,xx+(r()-.5)*20,BASE-10);x.stroke()}
+ for(let i=0;i<14;i++){let a=r()*6.28,px=r()*1500,py=r()*1000;x.strokeStyle="rgba(90,70,50,.8)";x.lineWidth=1;x.beginPath();x.moveTo(px,py);for(let k=0;k<40;k++){a+=(r()-.5);px+=8*Math.cos(a);py+=8*Math.sin(a);x.lineTo(px,py)}x.stroke()}
+ x.textAlign="left";x.fillStyle="rgba(64,31,15,.9)";x.font="bold 44px Georgia";x.fillText("THE STEP FALLS OFF A CLIFF",80,90)}
+function panel(){p.fillStyle="#f4ecdc";p.fillRect(0,0,1500,260);const y0=240,sc=260;D.forEach(([g,v],i)=>{const xx=200+i*320;p.fillStyle="#000";p.fillRect(xx,y0-Math.round(v*sc),60,Math.round(v*sc))});readFresco()}
+function readFresco(){
+ // reader: on the flat panel it measures each column's height (the topmost black pixel in its middle column) and turns
+ // it back into a step. The gap-18 step must stand above its sealed frame (over 0.777), and the drop from 18 to 19
+ // must be larger than the other two changes put together.
+ const d=p.getImageData(0,0,1500,260).data,y0=240,sc=260,st=D.map((q,i)=>{const xx=230+i*320;for(let y=0;y<y0;y++){const k=(y*1500+xx)*4;if(d[k]<40&&d[k+1]<40&&d[k+2]<40)return +((y0-y)/sc).toFixed(3)}return 0});
+ const drop=st[1]-st[2],others=Math.abs(st[1]-st[0])+Math.abs(st[3]-st[2]),ok=st[1]>BAND18[1]&&drop>others;
+ window.fresco={seed:fr_seed,steps:st,verdict:ok?`LIT: at 18 the step is ${st[1]}, above its sealed frame; it drops ${drop.toFixed(2)} between 18 and 19, against ${others.toFixed(2)} for the other two changes`:"DEAD: the columns do not show the measured steps"};
+ document.getElementById("rd").textContent="reader \u00b7 "+window.fresco.verdict}
+function go(){document.getElementById("sd").textContent=fr_seed;wall(fr_rng(fr_seed));panel()}
+document.getElementById("again").onclick=()=>{fr_seed=(Math.random()*1e9)|0;go()};go();window.readFresco=readFresco;
+</script></body></html>
