@@ -23,7 +23,16 @@ for(let a=0;a<4;a++){const an=ang0+a*Math.PI/2,hx=mx,hy2=hy-200,px=-Math.sin(an)
 for(let k=0;k<24;k++)jobs.push(()=>{g.fillStyle='#9fb6e0';g.beginPath();g.arc(mx+25+k*10,hy+7+3*Math.sin(k),2.5,0,6.283);g.fill()});
 const fx=mx+260+R()*200;st([[fx,hy-6],[fx,hy-60]],6);jobs.push(()=>{g.fillStyle=B;g.beginPath();g.arc(fx,hy-72,12,0,6.283);g.fill();g.fillStyle='#ffe58a';g.beginPath();g.arc(fx+38,hy-76,10,0,6.283);g.fill();g.strokeStyle=B;g.lineWidth=2;g.stroke()});st([[fx,hy-46],[fx+32,hy-68]],4);
 for(let q=0;q<3;q++){const cx=R()*W,cy=80+R()*180;for(let k=0;k<5;k++)jobs.push(()=>{g.strokeStyle=Lb;g.lineWidth=3;g.beginPath();g.ellipse(cx+k*26-52,cy,32,14,0,Math.PI,0);g.stroke()})}
-let k=0;(function run(){for(let j=0;j<3&&k<jobs.length;j++,k++)jobs[k]();if(k<jobs.length)setTimeout(run,40)})();
+let k=0;(function run(){for(let j=0;j<3&&k<jobs.length;j++,k++)jobs[k]();if(k<jobs.length)setTimeout(run,40);else readFlour()})();
+// reader (v0+56): the flour runs out from under the mill along the floor. On the finished tile it looks along the floor
+// line (hy to hy+14) for the pale flour blue and finds where the trail starts and ends. It must start within 45 px right of
+// the mill's centre (under the millstone) and run at least 200 px toward the seam.
+function readFlour(){const d=g.getImageData(0,0,W,H).data;let a=-1,b=-1;for(let x=0;x<W;x++){for(let y=Math.round(hy);y<=hy+14;y++){const q=(y*W+x)*4;if(Math.abs(d[q]-159)<14&&Math.abs(d[q+1]-182)<14&&Math.abs(d[q+2]-224)<14){if(a<0)a=x;b=x;break}}}
+ const ok=a>=0&&a-mx>=0&&a-mx<=45&&b-a>=200;
+ window.flourRead={mill_x:Math.round(mx),trail:[a,b],verdict:ok?`LIT: the flour starts ${a-Math.round(mx)} px right of the mill's centre and runs ${b-a} px along the floor`:'DEAD: no flour trail out from under the mill'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#1f3f8f';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.flourRead.verdict}
+window.readFlour=readFlour;window.delftCtx=g;window.delftMill=()=>({mx,hy});
 let d=null;c.onpointerdown=e=>d=[e.clientX,e.clientY];addEventListener('pointerup',()=>{d=null;c.style.transform=''});
 addEventListener('pointermove',e=>{if(d)c.style.transform=`rotateY(${(e.clientX-d[0])/8}deg) rotateX(${-(e.clientY-d[1])/8}deg)`})})();</script>
 </body></html>
