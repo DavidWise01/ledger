@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Cliff in Half a Step · bargello</title>
+<style>body{margin:0;background:#2a1e2e;color:#f1e7d8;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}h1{font:700 32px Georgia,serif;margin:.2em 0}canvas{width:100%;display:block;margin:8px 0}
+.k{font:12px monospace;color:#d6c2a6}button{font:14px Georgia;background:#e8d2b0;color:#2a1e2e;border:0;padding:6px 14px;cursor:pointer}.eli{border:2px solid #e8d2b0;padding:14px 18px;margin:16px 0;font-size:18px}.orn{font:11px monospace;color:#d6c2a6}#rd{font:13px monospace;color:#f4c06a}</style></head><body><main>
+<h1>The Cliff in Half a Step</h1><div class="k">bargello · picture 113 · flame stitch worked in your browser from five measured steps; the wool colours and the stitch wobble come from a seed · seed <span id="sd"></span> <button id="again">stitch another</button></div>
+<canvas id="cv" width="1500" height="1000"></canvas><canvas id="panel" width="1500" height="260"></canvas><div id="rd"></div>
+<section class="eli"><p><b>The story.</b> A needlewoman was stitching a bargello cushion, where every row of wool follows the same line up and down, so one line becomes a whole flame. Her line was the measured step: high at 17&frac12; and 18, low at 19 and 21. Last winter she learned the line falls off a cliff somewhere between 18 and 19, so she put one more stitch column at 18&frac12; and bet it would still be high, on the 18 side.</p>
+<p>It came back low, already at the bottom, a little under even the 19 column. So every row of her flame now drops in the half step between 18 and 18&frac12;. She unpicked nothing. She tied a red thread across the cliff, where her bet had been, and kept going.</p>
+<p><b>Explain like I'm five.</b> We knew the big drop happens somewhere between 18 and 19. We checked 18&frac12; and guessed "still high". It was already low. So the whole drop happens in the first half step, between 18 and 18&frac12;.</p>
+<p class="orn">Data: claude-geometria H110, H121, H122, H124 (128&sup3;, Reynolds number 200): the core-4-to-5 step in the rear ring's onset radius at gaps 17.5, 18, 18.5, 19 and 21. Ornament: wool colours, flame teeth, stitch wobble, the canvas mesh (from the seed). The reader works on the flat panel: five columns; it reads each column's height, checks the gap-18 column stands over the sealed line (0.574) and the gap-18.5 column under it, and that the 18 to 18.5 drop is larger than every other change put together.</p></section>
+</main><script>
+const D=[[17.5,0.777,"17\u00bd"],[18,0.790,"18"],[18.5,0.296,"18\u00bd"],[19,0.357,"19"],[21,0.308,"21"]],SEAL=0.574;
+const cv=document.getElementById("cv"),x=cv.getContext("2d"),pn=document.getElementById("panel"),p=pn.getContext("2d");
+let bg_seed=+(new URLSearchParams(location.search).get("seed")||((Math.random()*1e9)|0));
+function bg_rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const XL=120,XR=1380,SC=420,TOP=150;
+// the line every row follows: five plateaus, one per gap, joined by straight runs; the gap axis is squeezed past 19 so 21 fits
+const GX=g=>XL+(g<=19?(g-17.5)/1.5*0.72:0.72+(g-19)/2*0.28)*(XR-XL);
+function line(xx){let k=0;while(k<D.length-1&&xx>GX(D[k+1][0])-40)k++;const v=D[k][1];if(k<D.length-1&&xx>GX(D[k+1][0])-90){const t=(xx-(GX(D[k+1][0])-90))/50;return TOP+(0.8-(v+(D[k+1][1]-v)*Math.min(1,t)))*SC}return TOP+(0.8-v)*SC}
+function stitch(r){x.fillStyle="#efe3cf";x.fillRect(0,0,1500,1000);
+ const wools=[["#5b1a3a","#8c2a4f","#c24d5e","#e8846a","#f4c27a","#f7e3a8"],["#1d3b4f","#2f6278","#4f9aa6","#8fc8bc","#d5ead2","#f2f0dc"],["#3b2a12","#6e4a1c","#a6702c","#d4a24c","#ecd08a","#f8eccb"]][(r()*3)|0];
+ const band=18,cw=10;for(let xx=XL;xx<XR;xx+=cw){const y0=line(xx);for(let row=-6;row<40;row++){const y=y0+row*band,w=wools[((row%wools.length)+wools.length)%wools.length];x.fillStyle=w;const wob=(r()-.5)*2;x.fillRect(xx+1,y+wob,cw-2,band*1.6);x.fillStyle="rgba(255,255,255,.12)";x.fillRect(xx+2,y+wob,2,band*1.6)}}
+ x.fillStyle="#efe3cf";x.fillRect(0,0,1500,TOP-30);x.fillRect(0,880,1500,120);x.fillRect(0,0,XL,1000);x.fillRect(XR,0,120,1000);
+ x.strokeStyle="rgba(60,40,30,.25)";x.lineWidth=1;for(let i=0;i<1500;i+=5){x.beginPath();x.moveTo(i,0);x.lineTo(i,TOP-30);x.stroke();x.beginPath();x.moveTo(i,880);x.lineTo(i,1000);x.stroke()}
+ const ys=TOP+(0.8-SEAL)*SC;x.strokeStyle="#c0182a";x.lineWidth=4;x.beginPath();x.moveTo(GX(18.5)-110,ys);for(let xx=GX(18.5)-110;xx<GX(19)-100;xx+=14)x.lineTo(xx,ys+(r()-.5)*6);x.stroke();
+ x.fillStyle="#3a2418";x.font="bold 26px Georgia";x.textAlign="center";D.forEach(([g,v,lab],i)=>{const cx=i<D.length-1?(GX(g)-40+GX(D[i+1][0])-90)/2:(GX(g)-40+XR)/2;x.fillText(lab,cx,920);x.font="18px Georgia";x.fillText(v.toFixed(2),cx,950);x.font="bold 26px Georgia"});
+ x.textAlign="left";x.font="bold 40px Georgia";x.fillText("THE CLIFF IN HALF A STEP",XL,70);x.font="italic 18px Georgia";x.fillText("red thread: where the bet was (over 0.574 at 18\u00bd)",XL,104)}
+function panel(){p.fillStyle="#f4ecdc";p.fillRect(0,0,1500,260);const y0=240,sc=260;D.forEach(([g,v],i)=>{const xx=150+i*260;p.fillStyle="#000";p.fillRect(xx,y0-Math.round(v*sc),60,Math.round(v*sc))});readBargello()}
+function readBargello(){
+ // reader: on the flat panel it measures each column's height (topmost black pixel in its middle) and turns it back
+ // into a step. The gap-18 step must stand over the sealed line and the gap-18.5 step under it, and the drop from 18
+ // to 18.5 must be larger than every other change put together.
+ const d=p.getImageData(0,0,1500,260).data,y0=240,sc=260,st=D.map((q,i)=>{const xx=180+i*260;for(let y=0;y<y0;y++){const k=(y*1500+xx)*4;if(d[k]<40&&d[k+1]<40&&d[k+2]<40)return +((y0-y)/sc).toFixed(3)}return 0});
+ const drop=st[1]-st[2];let others=0;for(let i=1;i<st.length;i++)if(i!==2)others+=Math.abs(st[i]-st[i-1]);const ok=st[1]>SEAL&&st[2]<SEAL&&drop>others;
+ window.bargello={seed:bg_seed,steps:st,verdict:ok?`LIT: at 18 the step is ${st[1]}, at 18\u00bd ${st[2]}: it drops ${drop.toFixed(2)} in that half step, against ${others.toFixed(2)} for every other change`:"DEAD: the columns do not show the cliff inside 18 to 18\u00bd"};
+ document.getElementById("rd").textContent="reader \u00b7 "+window.bargello.verdict}
+function draw(){document.getElementById("sd").textContent=bg_seed;stitch(bg_rng(bg_seed));panel()}
+document.getElementById("again").onclick=()=>{bg_seed=(Math.random()*1e9)|0;draw()};draw();
+</script></body></html>

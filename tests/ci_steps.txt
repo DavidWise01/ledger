@@ -121,3 +121,5 @@
 2	python tests/gallery_exlibris_test.py "$PWD/gallery"
 3	python tests/gallery_old_readers12_test.py "$PWD/gallery"
 4	python tests/gallery_fresco_test.py "$PWD/gallery"
+60	python tests/gallery_old_readers13_test.py "$PWD/gallery"
+30	python tests/gallery_bargello_test.py "$PWD/gallery"

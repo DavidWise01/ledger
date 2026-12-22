@@ -102,10 +102,6 @@
    "readers": [],
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
   },
-  "encaustic-two-summits.html": {
-   "readers": [],
-   "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
-  },
   "etched-seven-reeds.html": {
    "readers": [],
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
@@ -117,10 +113,6 @@
   "guilloche-the-soft-landing.html": {
    "readers": [],
    "note": "getImageData here reads an offscreen drawing (a mask, text or a height map) to paint with; nothing reads the finished picture back (v0+42 fill)"
-  },
-  "gyotaku-the-fish-itself.html": {
-   "readers": [],
-   "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
   },
   "herbarium-length-not-leaves.html": {
    "readers": [],
@@ -135,10 +127,6 @@
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
   },
   "kirigami-the-bell-keeper.html": {
-   "readers": [],
-   "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
-  },
-  "lithophane-the-odd-mould.html": {
    "readers": [],
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
   },

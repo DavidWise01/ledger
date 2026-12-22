@@ -29,11 +29,23 @@ function draw(seed){R=rng(seed);document.getElementById("sd").textContent=seed;
  const g=c.createRadialGradient(W/2,H/2,50,W/2,H/2,800);g.addColorStop(0,"#3a2616");g.addColorStop(1,"#0e0906");c.fillStyle=g;c.fillRect(0,0,W,H);
  const houses=[];for(let i=0;i<7;i++)houses.push([.1+i*.13+(R()-.5)*.04,.035+R()*.02,.06+R()*.06]);
  const P=[R()*6,R()*6,R()*6,houses];const pw=270,ph=520,gap=50,x0=(W-4*pw-3*gap)/2,y0=200;
- for(let k=0;k<4;k++)panel(x0+k*(pw+gap),y0,pw,ph,P,k===1);
+ for(let k=0;k<4;k++)panel(x0+k*(pw+gap),y0,pw,ph,P,k===1);window.litho={x0,y0,pw,ph,gap,P};
  c.fillStyle="#ffcf8a";c.font="bold 36px Georgia";c.fillText("THE ODD MOULD",x0,120);c.fillStyle="#b89f80";c.font="italic 20px Georgia";c.fillText("four panels, one candle, one mould that didn't match",x0+330,120);
  c.font="italic 18px Georgia";["common mould","the new mould","common mould","common mould"].forEach((t,k)=>{c.fillStyle=k===1?"#ff9a6a":"#d8c3a2";c.fillText(t,x0+k*(pw+gap)+60,y0+ph+50)});
  c.strokeStyle="#ff9a6a";c.lineWidth=2;c.setLineDash([6,6]);c.strokeRect(x0+pw+gap-22,y0-22,pw+44,ph+44);c.setLineDash([]);
- c.fillStyle="#b89f80";c.font="italic 17px Georgia";c.fillText("the three common panels match each other; the odd one is a shade sharper",x0,y0+ph+100)}
+ c.fillStyle="#b89f80";c.font="italic 17px Georgia";c.fillText("the three common panels match each other; the odd one is a shade sharper",x0,y0+ph+100);readMoulds()}
+// reader (v0+55): one mould is odd and the other three match. On the finished lantern it takes each lit panel's pixels
+// and the mean brightness difference between every pair of panels. The odd one is the panel farthest from the rest; the
+// three others must match each other at least 3 times more closely than any of them matches the odd one.
+function readMoulds(){const {x0,y0,pw,ph,gap}=window.litho;const px=[];for(let k=0;k<4;k++){const d=c.getImageData(x0+k*(pw+gap),y0,pw,ph).data,a=new Float32Array(pw*ph);for(let i=0;i<pw*ph;i++)a[i]=d[4*i]+d[4*i+1]+d[4*i+2];px.push(a)}
+ const D=(i,j)=>{let s=0;for(let t=0;t<px[i].length;t++)s+=Math.abs(px[i][t]-px[j][t]);return s/px[i].length};
+ const M=[0,1,2,3].map(i=>[0,1,2,3].map(j=>i===j?0:D(i,j)));const far=M.map(r=>r.reduce((a,b)=>a+b,0)),odd=far.indexOf(Math.max(...far)),rest=[0,1,2,3].filter(k=>k!==odd);
+ let within=0;for(const i of rest)for(const j of rest)if(i<j)within=Math.max(within,M[i][j]);const across=Math.min(...rest.map(i=>M[i][odd]));
+ const ok=odd===1&&within*3<=across;
+ window.mouldRead={odd_panel:odd+1,within:+within.toFixed(2),across:+across.toFixed(2),verdict:ok?`LIT: panel ${odd+1} is the odd one (${across.toFixed(1)} from the others); the other three match within ${within.toFixed(1)}`:'DEAD: there is not one odd mould among three that match'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#ffcf8a';cv.parentNode.insertBefore(el,cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.mouldRead.verdict}
+window.readMoulds=readMoulds;window.lithoPanel=panel;window.lithoCtx=c;
 function seed0(){const h=parseInt(location.hash.slice(1));return isNaN(h)?(Math.random()*1e9|0):h}
 draw(seed0());document.getElementById("again").onclick=()=>draw(Math.random()*1e9|0);
 </script></body></html>
