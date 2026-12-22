@@ -23,4 +23,16 @@ function cut(pts,i0,i1,w){g.save();g.strokeStyle=pat;g.lineWidth=w;g.lineCap='ro
 g.save();g.strokeStyle=pat;g.lineWidth=4;g.beginPath();g.moveTo(600,90);g.lineTo(600,730);g.stroke();g.restore();
 let rx=10,ry=-8,drag=null,t=0;c.onpointerdown=e=>drag=[e.clientX,e.clientY,rx,ry];addEventListener('pointerup',()=>drag=null);addEventListener('pointermove',e=>{if(drag){ry=drag[3]+(e.clientX-drag[0])/7;rx=Math.max(-40,Math.min(40,drag[2]-(e.clientY-drag[1])/7))}});
 (function f(){t++;const sa=Math.max(1,A.length/400|0),sb=Math.max(1,B.length/400|0);if(ia<A.length-1){const j=Math.min(A.length-1,ia+sa);cut(A,ia-1,j,11);ia=j}if(ib<B.length-1){const j=Math.min(B.length-1,ib+sb);cut(B,ib-1,j,3);ib=j}
- c.style.transform=`rotateX(${rx}deg) rotateY(${ry+(drag?0:4*Math.sin(t/160))}deg)`;requestAnimationFrame(f)})()})();</script></body></html>
+ c.style.transform=`rotateX(${rx}deg) rotateY(${ry+(drag?0:4*Math.sin(t/160))}deg)`;if(ia>=A.length-1&&ib>=B.length-1&&!window.tileRead)readTile();requestAnimationFrame(f)})()
+// reader (v0+53): from each spiral's centre it walks a ray straight to the right through the finished tile and counts
+// the cuts it crosses (runs of bare clay, red, against the dark slip), and their mean width. Each full turn crosses the
+// ray once; the last turn ends just short of it, so a side shows its turn count or one less (a wide cut can still reach
+// the ray). The stylus side must show more turns than the blunt side, at under half the width.
+function readTile(){const d=g.getImageData(0,0,W,H).data,clayPx=(x,y)=>{const i=(y*W+x)*4;return d[i]>140&&d[i]-d[i+2]>40};
+ const ray=cx=>{const on=[];for(let r=0;r<=178;r++)on.push(clayPx(cx+r,410));for(let r=1;r<178;r++)if(!on[r]&&on[r-1]&&(on[r+1]||on[r+2]))on[r]=true;   // bridge the 1-2 px shadow line drawn along each cut
+  const runs=[];let r0=null;for(let r=0;r<=178;r++){if(on[r]&&r0===null)r0=r;if(!on[r]&&r0!==null){if(r0>=10)runs.push(r-r0);r0=null}}return runs};   // runs starting under 10 px are the spiral's own start
+ const a=ray(350),b=ray(850),mean=v=>v.reduce((s,x)=>s+x,0)/(v.length||1),fits=(n,T)=>n===T||n===T-1,ok=fits(a.length,T1)&&fits(b.length,T2)&&mean(b)<0.5*mean(a);
+ window.tileRead={blunt:{turns:a.length,given:T1,width:+mean(a).toFixed(1)},stylus:{turns:b.length,given:T2,width:+mean(b).toFixed(1)},verdict:ok&&b.length>a.length?`LIT: blunt tool ${a.length} fat turns (${mean(a).toFixed(0)} px), stylus ${b.length} thin turns (${mean(b).toFixed(0)} px), in the same space`:'DEAD: the cuts on the tile do not match the two tools'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#ddd';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.tileRead.verdict}
+window.readTile=readTile;window.tileCtx=g;})();</script></body></html>
