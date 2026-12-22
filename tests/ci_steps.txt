@@ -115,3 +115,5 @@
 6	python tests/gallery_patent_test.py "$PWD/gallery"
 3	python tests/gallery_old_readers9_test.py "$PWD/gallery"
 4	python tests/gallery_lantern_test.py "$PWD/gallery"
+5	python tests/gallery_old_readers10_test.py "$PWD/gallery"
+6	python tests/gallery_splitflap_onset_test.py "$PWD/gallery"
