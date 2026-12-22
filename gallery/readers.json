@@ -134,10 +134,6 @@
    "readers": [],
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
   },
-  "kintsugi-the-seam.html": {
-   "readers": [],
-   "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
-  },
   "kirigami-the-bell-keeper.html": {
    "readers": [],
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
@@ -190,10 +186,6 @@
    "readers": [],
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
   },
-  "pyrography-the-steady-hand.html": {
-   "readers": [],
-   "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
-  },
   "repousse-the-four-step-dance.html": {
    "readers": [],
    "note": "getImageData here reads an offscreen drawing (a mask, text or a height map) to paint with; nothing reads the finished picture back (v0+42 fill)"
@@ -219,10 +211,6 @@
    "note": "getImageData here reads an offscreen drawing (a mask, text or a height map) to paint with; nothing reads the finished picture back (v0+42 fill)"
   },
   "fumage-the-breath-inside.html": {
-   "readers": [],
-   "note": "getImageData here only paints a texture (it writes pixels before the picture is drawn); nothing reads the finished picture back (v0+42 fill)"
-  },
-  "jali-every-hole-not-the-average.html": {
    "readers": [],
    "note": "getImageData here only paints a texture (it writes pixels before the picture is drawn); nothing reads the finished picture back (v0+42 fill)"
   },
