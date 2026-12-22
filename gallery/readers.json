@@ -78,10 +78,6 @@
    "readers": [],
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
   },
-  "beadloom-the-coarse-loom.html": {
-   "readers": [],
-   "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
-  },
   "botanical-the-graft.html": {
    "readers": [],
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
@@ -130,10 +126,6 @@
    "readers": [],
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
   },
-  "mola-the-pattern-in-the-hem.html": {
-   "readers": [],
-   "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
-  },
   "nomogram-the-best-step.html": {
    "readers": [],
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
@@ -167,10 +159,6 @@
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
   },
   "shadowpuppet-the-lamp-moved.html": {
-   "readers": [],
-   "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
-  },
-  "silkscreen-land-gently.html": {
    "readers": [],
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
   },

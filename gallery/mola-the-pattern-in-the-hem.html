@@ -36,7 +36,17 @@ function draw(seed){R=rng(seed);document.getElementById("sd").textContent=seed;
  for(let i=0;i<5;i++){const x=150+R()*1100,y=R()<.5?90+R()*80:840+R()*80,f=()=>{c.beginPath();c.ellipse(x,y,46,22,0,0,7);c.moveTo(x-44,y);c.lineTo(x-76,y-20);c.lineTo(x-76,y+20);c.closePath()};channels(f,3,i+2);c.fillStyle=COL[(i+5)%COL.length];f();c.fill()}
  // the hem, with the pattern stitched in
  c.fillStyle="#111";c.fillRect(0,H-64,W,64);c.strokeStyle="#f3c623";c.lineWidth=3;c.setLineDash([14,9]);c.beginPath();c.moveTo(20,H-52);c.lineTo(W-20,H-52);c.stroke();c.setLineDash([]);
- c.fillStyle="#f2ece0";c.font="italic 20px Georgia";c.fillText("the pattern, stitched into the hem: anyone who has the cloth has the recipe",330,H-14)}
+ c.fillStyle="#f2ece0";c.font="italic 20px Georgia";c.fillText("the pattern, stitched into the hem: anyone who has the cloth has the recipe",330,H-14);readHem()}
+// reader (v0+58): the pattern is stitched into the hem, all the way along. On the finished cloth it reads the stitch row
+// (12 px into the black hem) and marks the yellow thread. The stitching must run from within 30 px of each edge, and be
+// a running stitch: 50% to 75% of that span yellow, in at least 40 separate stitches.
+function readHem(){const y=H-52,d=c.getImageData(0,y-1,W,3).data;let a=-1,b=-1,on=0,st=0,prev=false;
+ for(let x=0;x<W;x++){let yel=false;for(let r=0;r<3;r++){const q=(r*W+x)*4;if(d[q]>200&&d[q+1]>160&&d[q+2]<90)yel=true}if(yel){if(a<0)a=x;b=x;on++;if(!prev)st++}prev=yel}
+ const frac=a>=0?on/(b-a+1):0,ok=a>=0&&a<=30&&b>=W-31&&frac>=0.5&&frac<=0.75&&st>=40;
+ window.hemRead={span:[a,b],yellow_share:+frac.toFixed(3),stitches:st,verdict:ok?`LIT: the hem is stitched from x ${a} to ${b}, ${st} stitches, ${(frac*100).toFixed(0)}% thread`:'DEAD: the pattern is not stitched along the whole hem'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#f3c623';cv.parentNode.insertBefore(el,cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.hemRead.verdict}
+window.readHem=readHem;window.molaCtx=c;
 function seed0(){const h=parseInt(location.hash.slice(1));return isNaN(h)?(Math.random()*1e9|0):h}
 draw(seed0());document.getElementById("again").onclick=()=>draw(Math.random()*1e9|0);
 </script></body></html>

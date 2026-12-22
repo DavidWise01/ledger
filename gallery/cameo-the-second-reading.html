@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Second Reading · cameo</title>
+<style>body{margin:0;background:#3a2a28;color:#f6e9e2;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}h1{font:700 32px Georgia,serif;margin:.2em 0}canvas{width:100%;display:block;margin:8px 0}
+.k{font:12px monospace;color:#e2c9bd}button{font:14px Georgia;background:#f0d9cc;color:#3a2a28;border:0;padding:6px 14px;cursor:pointer}.eli{border:2px solid #f0d9cc;padding:14px 18px;margin:16px 0;font-size:18px}.orn{font:11px monospace;color:#e2c9bd}#rd{font:13px monospace;color:#ffd0b8}</style></head><body><main>
+<h1>The Second Reading</h1><div class="k">cameo · picture 116 · a shell cameo carved in your browser from eight measured onset radii; the shell's layers, the frame's beading and the lustre come from a seed · seed <span id="sd"></span> <button id="again">carve another</button></div>
+<canvas id="cv" width="1200" height="1400"></canvas><canvas id="panel" width="1500" height="300"></canvas><div id="rd"></div>
+<section class="eli"><p><b>The story.</b> A cameo carver kept a ledger of every brooch she had cut, with the depth of each ridge measured by a gauge that clicked when it touched. When she learned the gauge clicked early on some days and late on others, she did not throw the ledger away. She measured every brooch again with a steadier gauge, one that slid along the ridge and read where it rose.</p>
+<p>Most of the old numbers held. The row of ridges still climbed and still dipped at the end, though the dip was now only a whisker. Two brooches cut from the same pattern at two sizes, which the old gauge had read far apart, now read almost the same. And the brooch she had promised would match its smaller twin exactly came out a hair too deep. She wrote that in the ledger too: the second reading keeps its misses.</p>
+<p><b>Explain like I'm five.</b> We measured all our old smoke rings again with the better ruler. The pattern from fat middles is mostly the same, and the fattest one still dips a tiny bit. The big copy of a ring, measured on two different grids, now gives nearly the same answer on both. But it starts stretching a little later than our "just bigger" guess, so that guess missed.</p>
+<p class="orn">Data: claude-geometria H130 (128&sup3; and 160&sup3;, Reynolds number 200): fitted onset radii for cores 3 to 8 at gap 17.5, and the scaled radius-24 ring on both grids. Ornament: shell layers, beading, lustre, the relief shading (from the seed). The reader works on the flat panel: eight columns; it checks the core line rises from core 3 to 7, that core 8 sits under core 7, and that the two grids agree on the scaled ring within 0.1.</p></section>
+</main><script>
+const CL=[15.958,16.336,17.078,17.75,17.932,17.883],SR=[19.904,19.865];
+const cv=document.getElementById("cv"),x=cv.getContext("2d"),pn=document.getElementById("panel"),p=pn.getContext("2d");
+let cm_seed=+(new URLSearchParams(location.search).get("seed")||((Math.random()*1e9)|0));
+function cm_rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function carve(r){x.fillStyle="#2a1e1c";x.fillRect(0,0,1200,1400);
+ const g=x.createRadialGradient(600,640,60,600,640,620);g.addColorStop(0,"#d08a6e");g.addColorStop(1,"#8e4a36");x.fillStyle=g;x.beginPath();x.ellipse(600,640,450,560,0,0,7);x.fill();
+ for(let i=0;i<40;i++){x.strokeStyle=`rgba(255,220,200,${r()*.08})`;x.lineWidth=1+r()*3;x.beginPath();x.ellipse(600,640,450-i*4-r()*6,560-i*5-r()*6,0,0,7);x.stroke()}
+ // beaded gold frame
+ for(let k=0;k<120;k++){const a=k/120*Math.PI*2,bx=600+470*Math.cos(a),by=640+580*Math.sin(a);const gg=x.createRadialGradient(bx-3,by-3,1,bx,by,11);gg.addColorStop(0,"#fff2c0");gg.addColorStop(1,"#a37a26");x.fillStyle=gg;x.beginPath();x.arc(bx,by,10,0,7);x.fill()}
+ // the relief: the core line as a carved ridge of six columns, the scaled ring as two twin columns
+ const relief=(cx,base,h,w)=>{const gr=x.createLinearGradient(cx-w/2,0,cx+w/2,0);gr.addColorStop(0,"#fff4ec");gr.addColorStop(.5,"#f3ddd0");gr.addColorStop(1,"#c9a596");x.fillStyle=gr;x.beginPath();x.moveTo(cx-w/2,base);x.lineTo(cx-w/2,base-h+w/2);x.arc(cx,base-h+w/2,w/2,Math.PI,0);x.lineTo(cx+w/2,base);x.closePath();x.fill();x.strokeStyle="rgba(90,40,30,.35)";x.lineWidth=2;x.stroke()};
+ CL.forEach((v,i)=>{relief(330+i*108,700,(v-15)*150,70);x.fillStyle="#fff4ec";x.font="italic 22px Georgia";x.textAlign="center";x.fillText("core "+(i+3),330+i*108,738);x.font="16px Georgia";x.fillText(v.toFixed(2),330+i*108,688-(v-15)*150)});
+ SR.forEach((v,i)=>{relief(520+i*160,1110,(v-18.5)*180,90);x.fillStyle="#fff4ec";x.font="italic 20px Georgia";x.fillText(["128\u00b3","160\u00b3"][i],520+i*160,1140);x.font="16px Georgia";x.fillText(v.toFixed(2),520+i*160,1098-(v-18.5)*180)});
+ x.font="italic 18px Georgia";x.fillText("the scaled ring, two grids",600,1168);x.fillText("the core line at gap 17\u00bd",600,775);
+ x.font="bold 40px Georgia";x.fillStyle="#f6e9e2";x.fillText("The Second Reading",600,180);x.textAlign="left"}
+function panel(){p.fillStyle="#f4ecdc";p.fillRect(0,0,1500,300);const y0=280,sc=50;[...CL,...SR].forEach((v,i)=>{const xx=80+i*170,h=Math.round((v-15)*sc);p.fillStyle="#000";p.fillRect(xx,y0-h,50,h)});readCameo()}
+function readCameo(){
+ // reader: on the flat panel it reads eight column heights back into onset radii (15 + height/50). The core line
+ // (first six) must rise from core 3 to core 7 and core 8 must sit under core 7; the scaled ring's two grids (last two)
+ // must agree within 0.1.
+ const d=p.getImageData(0,0,1500,300).data,y0=280,sc=50,v=[...Array(8)].map((_,i)=>{const xx=105+i*170;for(let y=0;y<y0;y++){const k=(y*1500+xx)*4;if(d[k]<40&&d[k+1]<40&&d[k+2]<40)return +(15+(y0-y)/sc).toFixed(2)}return 15});
+ const rise=v.slice(0,5).every((a,i)=>!i||a>v[i-1]),turn=v[5]<v[4],agree=Math.abs(v[6]-v[7])<=0.1,ok=rise&&turn&&agree;
+ window.cameo={seed:cm_seed,radii:v,verdict:ok?`LIT: the core line climbs to ${v[4]} at core 7 and dips to ${v[5]} at core 8; the scaled ring reads ${v[6]} and ${v[7]} on the two grids`:"DEAD: the relief does not show the re-read core line and the agreeing grids"};
+ document.getElementById("rd").textContent="reader \u00b7 "+window.cameo.verdict}
+function draw(){document.getElementById("sd").textContent=cm_seed;carve(cm_rng(cm_seed));panel()}
+document.getElementById("again").onclick=()=>{cm_seed=(Math.random()*1e9)|0;draw()};draw();
+</script></body></html>
