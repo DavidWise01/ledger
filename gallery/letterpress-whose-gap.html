@@ -23,4 +23,18 @@ function draw(){t++;press=Math.min(1,press+.012);g.drawImage(paper,0,0);g.textAl
  for(const[f,s,y,red]of L){g.font=f;g.fillStyle=`rgba(0,0,0,${.18*press})`;g.fillText(s,W/2+1.6*press,y+2.2*press);g.fillStyle=`rgba(255,255,255,${.5*press})`;g.fillText(s,W/2-press,y-1.2*press);g.fillStyle=red?inks[1]:inks[0];g.globalAlpha=Math.min(1,press*1.4);g.fillText(s,W/2,y);g.globalAlpha=1}
  g.fillStyle=inks[1];g.fillRect(140,1140,W-280,4);g.fillRect(140,160,W-280,2);
  g.globalCompositeOperation='lighter';for(const[x,y,a]of speck){g.fillStyle=`rgba(40,36,30,${a*.35})`;g.fillRect(x,y,1.5,1.5)}g.globalCompositeOperation='source-over';
- c.style.transform=`rotateX(${rx}deg) rotateY(${ry+(drag?0:4*Math.sin(t/150))}deg)`;requestAnimationFrame(draw)}requestAnimationFrame(draw)})();</script></body></html>
+ c.style.transform=`rotateX(${rx}deg) rotateY(${ry+(drag?0:4*Math.sin(t/150))}deg)`;if(press>=1&&!window.letterRead)readLetter();requestAnimationFrame(draw)}
+// reader (v0+52): the printer set the 1.5 in red and in the biggest type he had. On the pulled sheet it finds every band
+// of inked rows (dark-ink or red-ink pixels, joined across gaps of up to 6 rows), measures each band's height, and
+// counts its red pixels. The tallest band must be the red one with the 1.5 in it (around y 470), and it must be at
+// least half again as tall as any black band.
+function readLetter(){const d=g.getImageData(0,0,W,H).data,rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),K=rgb(inks[0]),Rd=rgb(inks[1]),near=(q,c)=>Math.abs(q[0]-c[0])+Math.abs(q[1]-c[1])+Math.abs(q[2]-c[2])<60;
+ const rowK=new Array(H).fill(0),rowR=new Array(H).fill(0);for(let y=0;y<H;y++)for(let x=150;x<W-150;x+=2){const i=(y*W+x)*4,q=[d[i],d[i+1],d[i+2]];if(near(q,Rd))rowR[y]++;else if(near(q,K))rowK[y]++}
+ const bands=[];let s=-1,gap=0;for(let y=0;y<H;y++){const on=rowK[y]+rowR[y]>2;if(on){if(s<0)s=y;gap=0}else if(s>=0){gap++;if(gap>6){bands.push([s,y-gap]);s=-1;gap=0}}}if(s>=0)bands.push([s,H-1]);
+ const B=bands.map(([a,b])=>{let k=0,r=0;for(let y=a;y<=b;y++){k+=rowK[y];r+=rowR[y]}return{top:a,bottom:b,height:b-a+1,red:r>k}}).filter(b=>b.height>8&&!(b.height<8));
+ const tall=B.reduce((m,b)=>b.height>m.height?b:m,{height:0}),blackMax=Math.max(...B.filter(b=>!b.red).map(b=>b.height));
+ const ok=tall.red&&tall.top<470&&tall.bottom>400&&tall.height>=1.5*blackMax;
+ window.letterRead={bands:B.length,tallest:tall,black_tallest:blackMax,verdict:ok?`LIT: the tallest type on the sheet is the red 1.5 (${tall.height} px), ${(tall.height/blackMax).toFixed(1)} times the tallest black line`:'DEAD: the red 1.5 is not the biggest type on the sheet'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#333';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader · '+window.letterRead.verdict}
+window.readLetter=readLetter;window.letterCtx=g;window.letterInks=inks;requestAnimationFrame(draw)})();</script></body></html>

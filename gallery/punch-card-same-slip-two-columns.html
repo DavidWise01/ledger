@@ -50,4 +50,18 @@ halo(expo,expoTrue+1,'same slip in E:  × 10',120,-130);
 g.font='bold 30px "Courier New"';g.fillStyle='#ece6d6';g.textAlign='left';g.fillText('PUNCH CARD · THE SAME SLIP IN TWO COLUMNS',70,90);
 g.font='18px "Courier New"';g.fillStyle='#bdb6a5';g.fillText('dashed: where the hole belonged   ·   filled: where the keypunch put it',70,860);
 g.fillText('a column\'s worth = how much one row off costs there  (its condition number)',70,895);
+
+// reader (v0+52): on the finished card, in the cents column and the exponent column, it reads every digit row's centre:
+// dark (punched) or card, and walks the perimeter of each row's hole outline: a row counts as the dashed outline only
+// if over 30% of its perimeter is red (a red halo merely crossing it touches a few points). Each column must hold
+// exactly one punch, and the dashed outline (where the hole belonged) must sit exactly one row above it.
+function readCard(){const d=g.getImageData(0,0,W,H).data,px=(x,y)=>{x=Math.round(x);y=Math.round(y);const i=(y*W+x)*4;return[d[i],d[i+1],d[i+2]]},out={};
+ for(const[name,col]of[['cents',cents],['exponent',expo]]){const punched=[],dashed=[];for(let r=2;r<12;r++){let dark=0;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const q=px(X(col)+a,Y(r)+b);if(q[0]+q[1]+q[2]<200)dark++}if(dark>18)punched.push(r);
+   const isR=q=>q[0]>150&&q[1]<90&&q[2]<90,hw=colW*.32,hh=rowH*.33;let red=0,per=0;for(let t=-1;t<=1;t+=.02){for(const[ax,ay]of[[X(col)+t*hw,Y(r)-hh],[X(col)+t*hw,Y(r)+hh],[X(col)-hw,Y(r)+t*hh],[X(col)+hw,Y(r)+t*hh]]){per++;if(isR(px(ax,ay))||isR(px(ax+1,ay))||isR(px(ax,ay+1)))red++}}if(red/per>.3)dashed.push(r)}
+  out[name]={punched_row:punched.map(r=>rows[r]),belonged_row:dashed.map(r=>rows[r]),slip:punched.length===1&&dashed.length===1?punched[0]-dashed[0]:null}}
+ const ok=out.cents.slip===1&&out.exponent.slip===1;
+ window.cardRead={...out,verdict:ok?'LIT: the same one-row slip in both columns: the punch sits one row below where the hole belonged, in cents and in the exponent':'DEAD: the two slips are not the same one row'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#ddd';cv.parentNode.insertBefore(el,cv.nextSibling)}
+ el.textContent='reader · '+window.cardRead.verdict}
+readCard();window.readCard=readCard;window.punchAt=(c0,r0)=>punch(c0,r0);   // punchAt is for the known-bad test only
 </script></body></html>

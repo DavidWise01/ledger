@@ -142,10 +142,6 @@
    "readers": [],
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
   },
-  "letterpress-whose-gap.html": {
-   "readers": [],
-   "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
-  },
   "lithophane-the-odd-mould.html": {
    "readers": [],
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
@@ -194,10 +190,6 @@
    "readers": [],
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
   },
-  "punch-card-same-slip-two-columns.html": {
-   "readers": [],
-   "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
-  },
   "pyrography-the-steady-hand.html": {
    "readers": [],
    "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
@@ -237,10 +229,6 @@
   "tapa-three-rubbings.html": {
    "readers": [],
    "note": "getImageData here reads an offscreen drawing (a mask, text or a height map) to paint with; nothing reads the finished picture back (v0+42 fill)"
-  },
-  "tapestry-crowded-threads.html": {
-   "readers": [],
-   "note": "no getImageData: nothing on this page reads its finished pixels back; its checks, if any, come from its own model (v0+42 fill)"
   },
   "fumage-the-breath-inside.html": {
    "readers": [],
