@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Departures · Onset Radius · split-flap board</title>
+<style>body{margin:0;background:#0f0f11;color:#e8e8e8;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}h1{font:700 30px "DejaVu Sans Mono",monospace;color:#f9cc33;margin:.2em 0}canvas{width:100%;display:block;margin:8px 0}
+.k{font:12px monospace;color:#999}button{font:14px monospace;background:#f9cc33;color:#111;border:0;padding:6px 14px;cursor:pointer}.eli{border:2px solid #f9cc33;padding:14px 18px;margin:16px 0;font-size:18px}.orn{font:11px monospace;color:#999}#rd{font:13px monospace;color:#f9cc33}</style></head><body><main>
+<h1>DEPARTURES · ONSET RADIUS</h1><div class="k">split-flap board · picture 110 · flaps turned in your browser from four measured runs; the order and speed the flaps settle in come from a seed · seed <span id="sd"></span> <button id="again">turn the board again</button></div>
+<canvas id="cv" width="1400" height="760"></canvas><canvas id="panel" width="1400" height="300"></canvas><div id="rd"></div>
+<section class="eli"><p><b>The story.</b> A station master kept a board of arrivals for a physicist who sent four trains out at once, each with a window it had promised to arrive in, written down and locked in the office safe before it left. The board clattered, the flaps settled, and three trains came in inside their windows. The fourth, the fat-cored train on the long line, came in early and below its window.</p>
+<p>The station master didn't repaint the missed one green. He left MISSED on the board, because it said something the three on-time trains could not: the two things the physicist had added together, the track's length and the engine's size, did not simply add.</p>
+<p><b>Explain like I'm five.</b> We guessed four numbers before running four tests. Three guesses were right. One was wrong, because we thought two changes would just stack up, and they didn't; at the longer distance, the bigger middle mattered less than we thought.</p>
+<p class="orn">Data: claude-geometria H118, H119: rear ring radius (128&sup3; cells) when the rear core first reaches twice as long as wide. Ornament: flap colours, settling order and speed (from the seed). The reader works on the flat panel: four scales, one notch each, each with its own sealed window; three must sit inside and Q3 outside.</p></section>
+</main><script>
+const ROWS=[["Q1","CORE 3 \u00b7 160\u00b3",15.955,[15.68,16.28]],["Q2","CORE 7",17.926,[17.71,18.71]],["Q3","CORE 5 \u00b7 GAP 21",17.247,[17.32,18.12]],["Q4","CORE 3 \u00b7 GAP 21",16.762,[16.17,16.97]]],LO=15.0,HI=19.0,CH=" 0123456789.ABCDEFGHIJKLMNOPQRSTUVWXYZ-";
+const cv=document.getElementById("cv"),x=cv.getContext("2d"),pn=document.getElementById("panel"),p=pn.getContext("2d");
+let sf_seed=+(new URLSearchParams(location.search).get("seed")||((Math.random()*1e9)|0)),sf_t=0,sf_delay=[];
+function sf_rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function flap(ch,X,Y,col,cw=30){x.fillStyle="#29292b";x.fillRect(X,Y,cw,56);x.fillStyle="#323234";x.fillRect(X,Y,cw,27);x.fillStyle="#000";x.fillRect(X,Y+27,cw,2);x.fillStyle=col;x.font="bold 36px monospace";x.textAlign="center";x.fillText(ch,X+cw/2,Y+42);x.textAlign="left"}
+function board(){x.fillStyle="#141416";x.fillRect(0,0,1400,760);x.fillStyle="#f9cc33";x.font="bold 30px monospace";x.fillText("DEPARTURES \u00b7 ONSET RADIUS \u00b7 v0+52",50,60);
+ ROWS.forEach(([q,svc,v,b],i)=>{const y=110+i*150,ok=v>=b[0]&&v<=b[1],txt=v.toFixed(2),st=ok?"ON TIME":"MISSED";
+  [...q].forEach((ch,k)=>flap(ch,50+k*34,y,"#f9cc33"));x.fillStyle="#fff";x.font="bold 26px monospace";x.fillText(svc,150,y+38);x.fillStyle="#bbb";x.font="24px monospace";x.fillText(b[0].toFixed(2)+"-"+b[1].toFixed(2),560,y+38);
+  [...txt].forEach((ch,k)=>{const settled=sf_t>sf_delay[i*20+k];flap(settled?ch:CH[(sf_t*3+k*7+i)%CH.length],870+k*34,y,"#fff")});
+  [...st].forEach((ch,k)=>{const settled=sf_t>sf_delay[i*20+10+k];flap(settled?ch:CH[(sf_t*5+k*3)%CH.length],1080+k*34,y,ok?"#5bf27a":"#ff5240")})})}
+function panel(){p.fillStyle="#f2f2ee";p.fillRect(0,0,1400,300);ROWS.forEach(([q,,v,b],i)=>{const y=40+i*70,x0=80,w=1240,X=u=>x0+(u-LO)/(HI-LO)*w;p.fillStyle="#cfd8c0";p.fillRect(X(b[0]),y-22,X(b[1])-X(b[0]),44);p.fillStyle="#000";p.fillRect(Math.round(X(v)),y-16,1,32);p.fillStyle="#333";p.font="13px monospace";p.fillText(q,20,y+5)});readBoard2()}
+function readBoard2(){
+ // reader: on each flat scale, the one notch is turned back into a radius and checked against that row's sealed window
+ const d=p.getImageData(0,0,1400,300).data,out=[];
+ ROWS.forEach(([q,,v,b],i)=>{const y=40+i*70,x0=80,w=1240;let run=[],vals=[];for(let X=x0-2;X<=x0+w+2;X++){const k=((y-10)*1400+X)*4;if(d[k]<40&&d[k+1]<40&&d[k+2]<40)run.push(X);else if(run.length){vals.push(LO+((run[0]+run[run.length-1])/2-x0)/w*(HI-LO));run=[]}}
+  out.push({q,radius:vals.length===1?+vals[0].toFixed(2):null,inside:vals.length===1&&vals[0]>=b[0]&&vals[0]<=b[1]})});
+ const ok=out.map(o=>o.inside).join()===[true,true,false,true].join();
+ window.splitflap={seed:sf_seed,rows:out,verdict:ok?"LIT: Q1, Q2, Q4 inside their sealed windows; Q3 outside, as measured":"DEAD: the scales do not show what the runs measured"};
+ document.getElementById("rd").textContent="reader \u00b7 "+window.splitflap.verdict}
+function tick(){sf_t++;board();if(sf_t<200&&!window.sf_stop)setTimeout(tick,60)}
+function go(){document.getElementById("sd").textContent=sf_seed;const r=sf_rng(sf_seed);sf_delay=[...Array(80)].map(()=>5+r()*60|0);sf_t=0;tick();panel()}
+document.getElementById("again").onclick=()=>{sf_seed=(Math.random()*1e9)|0;go()};go();window.readBoard2=readBoard2;
+</script></body></html>
