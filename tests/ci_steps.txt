@@ -136,3 +136,4 @@
 60	python tests/gallery_old_readers19_test.py "$PWD/gallery"
 30	python tests/gallery_daguerreotype_test.py "$PWD/gallery"
 60	python tests/gallery_old_readers20_test.py "$PWD/gallery"
+30	python tests/gallery_ascii_test.py "$PWD/gallery"
