@@ -23,7 +23,16 @@ let yy=480;(function pour(){g.fillStyle='hsl(205,65%,50%)';g.beginPath();const w
 function maps(){for(const[x,pen,two]of[[60,22,false],[620,9,true]]){g.fillStyle='#eef0ee';g.fillRect(x,940,200,190);g.strokeStyle='#222';g.lineWidth=4;g.strokeRect(x,940,200,190);
  g.strokeStyle='hsl(205,65%,42%)';g.lineCap='round';g.lineWidth=pen;g.beginPath();g.moveTo(x+100,958);g.lineTo(x+100,1112);g.stroke();if(two){g.beginPath();g.moveTo(x+60,958);g.lineTo(x+60,1112);g.stroke()}}
  g.fillStyle='#3b2c2c';g.fillRect(0,0,W,118);g.fillStyle=`hsl(${44+h},95%,72%)`;g.font='bold 74px Impact,Arial Black,sans-serif';g.fillText('THE NARROWS',90,86);
- g.fillStyle='#f4f4f4';g.font='italic 28px Georgia';g.fillText('where two maps agree',290,1180)}
+ g.fillStyle='#f4f4f4';g.font='italic 28px Georgia';g.fillText('where two maps agree',290,1180);readMaps()}
+// reader (v0+62): the two finest pens agree, and the old pen drew it fat. On the finished poster it walks across each map
+// at mid-height (row 1035) and measures every blue river stroke (blue well above red). The right map must hold two
+// strokes whose widths agree within 1 px; the left map one stroke at least twice as wide as either.
+function readMaps(){const d=g.getImageData(0,1035,W,1).data,runs=(a,b)=>{const out=[];let s=-1;for(let x=a;x<=b;x++){const q=x*4,bl=d[q+2]>d[q]+60;if(bl&&s<0)s=x;if(!bl&&s>=0){out.push(x-s);s=-1}}return out};
+ const L=runs(64,256),Rr=runs(624,816),ok=L.length===1&&Rr.length===2&&Math.abs(Rr[0]-Rr[1])<=1&&L[0]>=2*Math.max(...Rr);
+ window.mapRead={left:L,right:Rr,verdict:ok?`LIT: the two fine maps draw the river ${Rr.join(' and ')} px wide; the old pen drew it ${L[0]}`:'DEAD: the two fine maps do not agree, or the old map is not fat'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:880px;color:#2a5f8a';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.mapRead.verdict}
+window.readMaps=readMaps;window.narrowsCtx=g;
 let d=null;c.onpointerdown=e=>d=[e.clientX,e.clientY];addEventListener('pointerup',()=>{d=null;c.style.transform=''});
 addEventListener('pointermove',e=>{if(d)c.style.transform=`rotateY(${(e.clientX-d[0])/8}deg) rotateX(${-(e.clientY-d[1])/8}deg)`})})();</script>
 </body></html>

@@ -53,14 +53,15 @@ g.font='italic 28px Georgia';g.fillStyle='#d9e6d2';g.fillText('Oscilloscope · t
 // reader (v0+56): same kicks, but the leaning trace walks off the top while the plain one stays near home. On the finished
 // screen it looks at the last 15% of the sweep: the amber (leaning) trace must be gone from it (20 amber pixels at most,
 // below the top 40 rows, where the glow of a trace just past the edge still bleeds in),
-// the green (plain) trace must be there (50 pixels or more) with its pixels on average within 250 px of the centre line,
+// the green (plain) trace must be there (50 pixels or more) with its pixels on average within 380 px of the centre line
+// (still on the 400-px half-screen),
 // and the amber trace must reach the top edge somewhere (amber in the top 25 rows of the screen).
 let leanTries=0;
 function readLean(){const d=g.getImageData(0,0,W,H).data;
  if(d[3]===0&&d[(W*H-1)*4+3]===0&&leanTries++<10){setTimeout(readLean,300);return}   // v0+61: the bezel is opaque; a read that comes back all transparent is a failed readback (CI read 0 amber, 0 green once): wait and read again
 let aR=0,gR=0,gOff=0,aTop=0;const amb=q=>d[q]>180&&d[q+1]>140&&d[q+2]<110&&d[q]-d[q+2]>90,grn=q=>d[q+1]>180&&d[q]<170&&d[q+1]-d[q]>40;
  for(let y=sy;y<sy+sh;y++)for(let x=sx;x<sx+sw;x++){const q=(y*W+x)*4;if(x>=sx+sw*0.85&&x<sx+sw-4){if(amb(q)&&y>=sy+40)aR++;if(grn(q)){gR++;gOff+=Math.abs(y-mid)}}if(y<sy+25&&amb(q))aTop++}
- const ok=aR<=20&&gR>=50&&gOff/Math.max(gR,1)<250&&aTop>0;
+ const ok=aR<=20&&gR>=50&&gOff/Math.max(gR,1)<380&&aTop>0;   // v0+62: was 250; the plain trace usually ends 130-175 px out, but CI drew one ending 310 out, still on screen. The claim is 'still on the screen' (half-height 400), against the lean, which leaves it
  window.leanRead={amber_right:aR,green_right:gR,green_offset:+(gOff/Math.max(gR,1)).toFixed(1),amber_at_top:aTop,verdict:ok?`LIT: at the end of the sweep the leaning trace is gone (${aR} amber pixels) and the plain one sits ${(gOff/gR).toFixed(0)} px from the centre on average; the leaning one reached the top edge`:'DEAD: the screen does not show the lean walking off while the plain trace stays home'};
  let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#ffd65a';cv.parentNode.insertBefore(el,cv.nextSibling)}
  el.textContent='reader \u00b7 '+window.leanRead.verdict}

@@ -30,6 +30,23 @@ function cg_draw(){const r=cg_rng(cg_seed),x=cg_x,W=1400,H=1000;document.getElem
   let hy=820;[["#2f3d2a",0],["#22301f",1],["#18231a",2]].forEach(([c,k])=>{const base=chain?hy-40+hillE[k]:850-k*40+hillE[k];x.fillStyle=c;x.beginPath();x.moveTo(X0,910);for(let i=0;i<=30;i++)x.lineTo(X0+610*i/30,base-Math.sin(i/30*Math.PI*(1.4+k*.5)+k)*50-tr()*8);x.lineTo(X0+610,910);x.fill();hy=base});
   x.save();x.beginPath();x.rect(0,0,W,70);x.fillStyle="#2a2620";x.fill();x.restore();
   x.fillStyle="#f2b86b";x.font="italic 24px Georgia";x.fillText(label,X0+10,950)});
- x.fillStyle="#f2b86b";x.font="bold 28px Georgia";x.textAlign="right";x.fillText("PINNED TO THE SHEET",W-60,44);x.textAlign="left"}
+ x.fillStyle="#f2b86b";x.font="bold 28px Georgia";x.textAlign="right";x.fillText("PINNED TO THE SHEET",W-60,44);x.textAlign="left";readSheet(cols)}
+// reader (v0+62): on the left each mistake moved every scrap after it; on the right each stayed put. On the finished
+// sheets it finds the bottom edge of every scrap from the second up (the last row of that scrap's colour, down column
+// 150 of each sheet, clear of the sun; each scrap's bottom lies on top of the scrap below, so it shows). On the right,
+// each scrap's offset from its pencil line is its own mistake. Left minus right, scrap by scrap, is the sum of the
+// mistakes before it (the torn edges match, so they cancel); each step in that sum must equal the right sheet's own
+// mistake for the scrap below, within 5 px (the torn edge on one sheet does not cancel). Only scraps 3 to 6 are read:
+// on the left sheet the hills can rise over the second scrap's bottom edge (CI read one such sheet, v0+62). (A first version read top
+// edges, but each scrap's top is hidden under the next scrap and its shadow.)
+function readSheet(cols){const d=cg_x.getImageData(0,0,1400,1000).data,hex=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
+ const bot=X0=>cols.map((c,i)=>{const t=hex(c),x=X0+150;let last=null;for(let y=75;y<905;y++){const q=(y*1400+x)*4;if(Math.abs(d[q]-t[0])<14&&Math.abs(d[q+1]-t[1])<14&&Math.abs(d[q+2]-t[2])<14)last=y}return last});
+ const L=bot(60),Rt=bot(730),own=Rt.map((y,i)=>y===null?null:y-128-(790-i*120-120)),sum=L.map((y,i)=>y===null||Rt[i]===null?null:y-Rt[i]);
+ const steps=[3,4,5].map(i=>sum[i]===null||sum[i-1]===null?null:sum[i]-sum[i-1]),gap=steps.map((v,k)=>v===null||own[k+2]===null?99:Math.abs(v-own[k+2]));
+ const ok=gap.every(v=>v<=5);
+ window.sheetRead={own_mistakes:own.slice(2,5),carried_steps:steps,left_minus_right:sum,verdict:ok?`LIT: the left sheet carries each mistake forward: its offsets build up ${sum.slice(1).join(', ')} px, each step matching the right sheet's own mistake (${own.slice(2,5).join(', ')})`:'DEAD: the left sheet does not carry the right sheet\'s mistakes forward'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#f2b86b';cg_cv.parentNode.insertBefore(el,cg_cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.sheetRead.verdict}
+window.readSheet=readSheet;
 document.getElementById("again").onclick=()=>{cg_seed=(Math.random()*1e9)|0;cg_draw()};cg_draw();
 </script></body></html>

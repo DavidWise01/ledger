@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Both Feet Down · ascii art</title>
+<style>body{margin:0;background:#0d0f0c;color:#cfe8c4;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}h1{font:700 32px Georgia,serif;margin:.2em 0}canvas{width:100%;display:block;margin:8px 0}
+.k{font:12px monospace;color:#9fb89a}button{font:14px Georgia;background:#9fe08a;color:#0d0f0c;border:0;padding:6px 14px;cursor:pointer}.eli{border:2px solid #9fe08a;padding:14px 18px;margin:16px 0;font-size:18px}.orn{font:11px monospace;color:#9fb89a}#rd{font:13px monospace;color:#9fe08a}</style></head><body><main>
+<h1>Both Feet Down</h1><div class="k">ascii art · picture 120 · typed in your browser, one character at a time, from four measured onset radii; the glyph set, the phosphor tint and the background noise come from a seed · seed <span id="sd"></span> <button id="again">retype</button></div>
+<canvas id="cv" width="1400" height="1000"></canvas><canvas id="panel" width="1500" height="260"></canvas><div id="rd"></div>
+<section class="eli"><p><b>The story.</b> Two brothers, one short and one tall, had their heights marked on a door frame every year, in the same narrow hallway. One summer the family moved to a house with a wide hall and marked them again. Both brothers came out a little shorter on the new frame, the same little amount each: the old hallway's floor had a lip that lifted whoever stood on it. Their mother worried the difference between them had changed. She held a string from one mark to the other on the old frame and on the new one. Same string. The floor had moved them both; it had never moved one against the other.</p>
+<p><b>Explain like I'm five.</b> We measured two smoke rings in a roomier box. Both started stretching a tiny bit earlier, by the same amount. The gap between them, the thing we care about, stayed exactly the same. So the old box nudged both rings, not one more than the other.</p>
+<p class="orn">Data: claude-geometria H136 (128³ cells, Reynolds number 200, gap 18): fitted onset radius of core 4 and core 5 in a 128 box (6.4 radii: 16.392, 17.083) and a 154 box (7.7 radii: 16.304, 17.006). Each column is typed in characters; the number of characters is the radius. Ornament: the glyph set, the tint, the noise (from the seed). The reader works on the flat panel: four columns; both cores must sit 0.05 to 0.12 lower in the wide box, and the step between them must agree within 0.03.</p></section>
+</main><script>
+const V=[16.392,17.083,16.304,17.006],LAB=["core 4 · narrow","core 5 · narrow","core 4 · wide","core 5 · wide"];
+const cv=document.getElementById("cv"),x=cv.getContext("2d"),pn=document.getElementById("panel"),p=pn.getContext("2d");
+let as_seed=+(new URLSearchParams(location.search).get("seed")||((Math.random()*1e9)|0));
+function as_rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function typed(r){const sets=["@%#*+=-:. ","#WMB8&%$*o+:. ","█▓▒░·"],G=sets[(r()*3)|0],tint=["#9fe08a","#ffb347","#8fd3ff"][(r()*3)|0];
+ x.fillStyle="#0d0f0c";x.fillRect(0,0,1400,1000);x.font="14px monospace";x.textBaseline="top";
+ for(let y=0;y<1000;y+=16)for(let c=0;c<1400;c+=9){if(r()<.06){x.fillStyle="rgba(160,200,150,.12)";x.fillText(G[(G.length-2)+(r()*2|0)]||".",c,y)}}
+ x.fillStyle=tint;x.font="bold 28px monospace";x.fillText("BOTH FEET DOWN",60,40);x.font="16px monospace";x.fillText("each column: one character per hundredth of a cell above 15.8",60,80);
+ const base=900;V.forEach((v,i)=>{const cx=170+i*300,n=Math.round((v-15.8)*100);x.font="14px monospace";
+  for(let k=0;k<n;k++){const yy=base-k*5.6,ch=G[Math.min(G.length-1,Math.floor((k/n)**.5*(G.length-2)))];x.fillStyle=tint;x.globalAlpha=.55+.45*(k/n);for(let w=0;w<9;w++)x.fillText(ch,cx+w*9,yy)}
+  x.globalAlpha=1;x.fillStyle="#e8f5e2";x.font="16px monospace";x.fillText(LAB[i],cx-20,base+24);x.fillText(v.toFixed(3),cx+4,base-n*5.6-26)});
+ x.strokeStyle=tint;x.setLineDash([6,6]);x.lineWidth=2;for(const[a,b]of[[0,1],[2,3]]){const ya=base-(V[a]-15.8)*100*5.6,yb=base-(V[b]-15.8)*100*5.6;x.beginPath();x.moveTo(170+a*300+90,ya);x.lineTo(170+b*300,yb);x.stroke()}x.setLineDash([])}
+function panel(){p.fillStyle="#f4ecdc";p.fillRect(0,0,1500,260);const y0=240,sc=200;V.forEach((v,i)=>{const xx=200+i*300,h=Math.round((v-15.9)*sc);p.fillStyle="#000";p.fillRect(xx,y0-h,60,h)});readFeet()}
+function readFeet(){
+ // reader: on the flat panel it reads four column heights back into onset radii (15.9 + height/200): core 4 and core 5
+ // in the narrow box, then in the wide box. Both cores must sit 0.05 to 0.12 lower in the wide box, and the step between
+ // the cores must agree within 0.03 across the two boxes.
+ const d=p.getImageData(0,0,1500,260).data,y0=240,sc=200,v=[0,1,2,3].map(i=>{const xx=230+i*300;for(let y=0;y<y0;y++){const k=(y*1500+xx)*4;if(d[k]<40&&d[k+1]<40&&d[k+2]<40)return +(15.9+(y0-y)/sc).toFixed(3)}return 15.9});
+ const d4=v[0]-v[2],d5=v[1]-v[3],s1=v[1]-v[0],s2=v[3]-v[2],ok=d4>=.05&&d4<=.12&&d5>=.05&&d5<=.12&&Math.abs(s1-s2)<=.03;
+ window.feetRead={seed:as_seed,radii:v,verdict:ok?`LIT: both cores sit lower in the wide box (${d4.toFixed(3)}, ${d5.toFixed(3)}); the step between them holds (${s1.toFixed(3)} vs ${s2.toFixed(3)})`:"DEAD: the columns do not show both feet down with the step kept"};
+ document.getElementById("rd").textContent="reader \u00b7 "+window.feetRead.verdict}
+function draw(){document.getElementById("sd").textContent=as_seed;typed(as_rng(as_seed));panel()}
+document.getElementById("again").onclick=()=>{as_seed=(Math.random()*1e9)|0;draw()};draw();
+</script></body></html>
