@@ -26,7 +26,18 @@ const pal=[['#c4482f','#e8805a'],['#2a4fa8','#5b86d8'],['#d8a62a','#f2d06a'],['#
 const[wx,wy0]=pts[100];const wy=wy0+120;
 jobs.push(()=>{const P=new Path2D();P.ellipse(wx,wy,52,34,.35,0,6.283);banded(P,'#e7e9ec','#c8ccd4',wx,wy)});
 jobs.push(()=>{g.strokeStyle='rgba(150,150,150,.9)';g.lineWidth=1;g.beginPath();let x=wx+25,y=wy+150;g.moveTo(x,y);for(let k=0;k<12;k++){x+=R()*16-8;y-=8+R()*8;g.lineTo(x,y)}g.stroke()});
-let k=0;(function run(){if(k<jobs.length){jobs[k++]();setTimeout(run,90)}else{const s=g.createLinearGradient(0,0,W,H*.6);s.addColorStop(.3,'rgba(255,255,255,0)');s.addColorStop(.45,'rgba(255,255,255,.08)');s.addColorStop(.6,'rgba(255,255,255,0)');g.fillStyle=s;g.fillRect(0,0,W,H)}})();
+// reader (v0+60): the crack came up out of the bedding, not from the white stone. On the finished table it finds the
+// crack's grey (neutral, 95-175 in every channel, channels within 18 of each other) within 140 px of the stone's middle
+// and below its top. The crack's lowest point must lie at least 60 px below the stone's lowest edge (in the bedding),
+// and the crack must climb at least 80 px from there.
+function readCrack(){const d=g.getImageData(0,0,W,H).data;let lo=-1,hi=H;for(let y=Math.round(wy-40);y<H;y++)for(let x=Math.round(wx-140);x<=wx+140;x++){const q=(y*W+x)*4,r=d[q],gg=d[q+1],b=d[q+2];
+  if(r>=95&&r<=175&&gg>=95&&gg<=175&&b>=95&&b<=175&&Math.max(r,gg,b)-Math.min(r,gg,b)<=18){const dx=x-wx,dy=y-wy,u=dx*Math.cos(.35)+dy*Math.sin(.35),v=-dx*Math.sin(.35)+dy*Math.cos(.35);if((u/54)**2+(v/36)**2<=1)continue;lo=Math.max(lo,y);hi=Math.min(hi,y)}}
+ const bottom=wy+38,ok=lo>=bottom+60&&lo-hi>=80;
+ window.crackRead={stone_bottom:Math.round(bottom),crack_low:lo,crack_high:hi,verdict:ok?`LIT: the crack starts ${lo-Math.round(bottom)} px below the white stone, in the bedding, and climbs ${lo-hi} px`:'DEAD: the crack does not come up out of the bedding'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#e7e9ec';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.crackRead.verdict}
+window.readCrack=readCrack;window.pdCtx=g;window.pdStone=()=>[wx,wy];
+let k=0;(function run(){if(k<jobs.length){jobs[k++]();setTimeout(run,90)}else{setTimeout(readCrack,0);const s=g.createLinearGradient(0,0,W,H*.6);s.addColorStop(.3,'rgba(255,255,255,0)');s.addColorStop(.45,'rgba(255,255,255,.08)');s.addColorStop(.6,'rgba(255,255,255,0)');g.fillStyle=s;g.fillRect(0,0,W,H)}})();
 let d=null;c.onpointerdown=e=>d=[e.clientX,e.clientY];addEventListener('pointerup',()=>{d=null;c.style.transform=''});
 addEventListener('pointermove',e=>{if(d)c.style.transform=`rotateY(${(e.clientX-d[0])/8}deg) rotateX(${-(e.clientY-d[1])/8}deg)`})})();</script>
 </body></html>

@@ -19,7 +19,17 @@ function pig(x,y,col,f){b.lineWidth=7;b.strokeStyle='#000';b.fillStyle=col;b.beg
  b.beginPath();b.ellipse(x+f*140,y-8,36,44,0,0,6.283);b.fill();b.stroke();b.fillStyle='#000';for(const d of[-11,11]){b.beginPath();b.arc(x+f*145,y-8+d,6,0,6.283);b.fill()}
  b.beginPath();b.arc(x+f*72,y-48,9,0,6.283);b.fill();for(const lx of[-90,-32,32,90]){b.fillRect(x+lx-15,y+88,30,64);b.fillStyle=col;b.fillRect(x+lx-9,y+88,18,58);b.fillStyle='#000'}
  b.fillStyle=col;b.beginPath();b.moveTo(x+f*45,y-95);b.lineTo(x+f*75,y-160);b.lineTo(x+f*96,y-92);b.closePath();b.fill();b.stroke();b.lineWidth=10;b.beginPath();b.moveTo(x-45,y-110);b.lineTo(x+45,y-110);b.stroke()}
-pig(270,560,c1,1);pig(930,560,c2,-1);b.lineWidth=12;b.strokeRect(6,6,W-12,H-12);
+pig(270,560,c1,1);pig(930,560,c2,-1);
+// reader (v0+60): the two shops' books are the same book, mirrored. On the printed sheet under the moving coin it counts
+// each pig's colour (left half, right half) and takes its centre. The two pigs must cover the same area within 3%, and
+// their centres must mirror about the middle of the sheet within 6 px across and sit level within 6 px.
+function readPigs(){const d=b.getImageData(0,0,W,H).data,col=s=>{const t=document.createElement('canvas').getContext('2d');t.fillStyle=s;t.fillRect(0,0,1,1);return[...t.getImageData(0,0,1,1).data]},A=col(c1),B=col(c2);
+ const m=(C,x0,x1)=>{let n=0,sx=0,sy=0;for(let y=0;y<H;y++)for(let x=x0;x<x1;x++){const q=(y*W+x)*4;if(Math.abs(d[q]-C[0])<6&&Math.abs(d[q+1]-C[1])<6&&Math.abs(d[q+2]-C[2])<6){n++;sx+=x;sy+=y}}return[n,sx/n,sy/n]};
+ const L=m(A,0,W/2),Rr=m(B,W/2,W),ok=L[0]>1000&&Math.abs(L[0]-Rr[0])<=0.03*L[0]&&Math.abs((L[1]+Rr[1])-W)<=6&&Math.abs(L[2]-Rr[2])<=6;
+ window.pigRead={left:L.map(v=>+v.toFixed(1)),right:Rr.map(v=>+v.toFixed(1)),verdict:ok?`LIT: the two pigs cover ${L[0]} and ${Rr[0]} px, centred at x ${L[1].toFixed(0)} and ${Rr[1].toFixed(0)}: one book, mirrored`:'DEAD: the two books are not mirror images'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#fff';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.pigRead.verdict}
+window.readPigs=readPigs;window.popBase=b;readPigs();b.lineWidth=12;b.strokeRect(6,6,W-12,H-12);
 let t=R(),dir=1,d=null;function frame(){g.drawImage(base,0,0);t+=.006*dir;if(t>1||t<0){dir*=-1;t=Math.max(0,Math.min(1,t))}
  const x=270+(930-270)*t,y=440-380*4*t*(1-t);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=6;g.beginPath();for(let k=0;k<24;k++){const r=k%2?70:130,a=k*Math.PI/12;g.lineTo(x+r*Math.cos(a),y+r*.85*Math.sin(a))}g.closePath();g.fill();g.stroke();
  g.fillStyle='#ffcf33';g.beginPath();g.arc(x,y,52,0,6.283);g.fill();g.stroke();g.fillStyle='#000';g.font='bold 60px Georgia';g.textAlign='center';g.fillText('$',x,y+20);

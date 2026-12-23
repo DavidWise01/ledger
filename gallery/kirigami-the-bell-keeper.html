@@ -43,7 +43,19 @@ function draw(seed){R=rng(seed);document.getElementById("sd").textContent=seed;S
  c.fillStyle="#173b3f";c.font="bold 40px Georgia";c.fillText("WHEN: I KNOW.",110,780);c.font="italic 32px Georgia";c.fillStyle="#3d6a6c";c.fillText("How loud: I don't, yet.",110,826);
  c.fillStyle="#173b3f";c.font="italic 22px Georgia";c.fillText("one swing out and back, every time",110,880);c.fillText("louder at the far farm than he said",860,880);
  // fold creases
- c.strokeStyle="rgba(23,59,63,.25)";c.setLineDash([10,8]);c.lineWidth=1.5;c.beginPath();c.moveTo(70,690);c.lineTo(1330,690);c.stroke();c.setLineDash([])}
+ c.strokeStyle="rgba(23,59,63,.25)";c.setLineDash([10,8]);c.lineWidth=1.5;c.beginPath();c.moveTo(70,690);c.lineTo(1330,690);c.stroke();c.setLineDash([]);readBell()}
+// reader (v0+60): when, precisely; how loud, not yet. On the finished paper it walks out from the bell (700, 320) along
+// two rays through the sound slits, up-left and up-right, and marks the paper runs (brighter than 330 summed; the
+// teal ground sums about 150) from radius 145 (clear of the tower) to 460. Each
+// side must show six slits whose inner edges are evenly spaced (every spacing within 3 px of 46: the period, known), while
+// across all twelve the slit widths spread by at least 3 px (the loudness, not known).
+function readBell(){const d=c.getImageData(0,0,W,H).data,runs=a=>{const out=[];let s=-1;for(let r=145;r<=460;r+=0.5){const x=Math.round(700+r*Math.cos(a)),y=Math.round(320+r*Math.sin(a)),q=(y*W+x)*4,on=d[q]+d[q+1]+d[q+2]>330;if(on&&s<0)s=r;if(!on&&s>=0){out.push([s,r-s]);s=-1}}return out};
+ const L=runs(Math.PI*1.2),Rr=runs(-Math.PI*.2),sp=v=>v.slice(1).map((q,i)=>q[0]-v[i][0]),even=v=>v.length===6&&sp(v).every(z=>Math.abs(z-46)<=3),wd=[...L,...Rr].map(q=>q[1]),spread=Math.max(...wd)-Math.min(...wd);
+ const ok=even(L)&&even(Rr)&&spread>=3;
+ window.bellRead={left:L.map(q=>q.map(v=>+v.toFixed(1))),right:Rr.map(q=>q.map(v=>+v.toFixed(1))),spread:+spread.toFixed(1),verdict:ok?`LIT: six slits a side, each ${'46'} px apart to within 3; their widths spread ${spread.toFixed(1)} px`:'DEAD: the slits do not show an even period with uneven weight'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#f6f3ec';cv.parentNode.insertBefore(el,cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.bellRead.verdict}
+window.readBell=readBell;window.kiriCtx=c;
 function seed0(){const h=parseInt(location.hash.slice(1));return isNaN(h)?(Math.random()*1e9|0):h}
 draw(seed0());document.getElementById("again").onclick=()=>draw(Math.random()*1e9|0);
 </script></body></html>

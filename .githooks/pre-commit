@@ -5,6 +5,6 @@
 # parses, and every gallery page's reader is accounted for.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-out=$(python3 tests/ci_shard.py check 6 2>&1); if echo "$out" | grep -q '  DEAD '; then echo "$out" | grep '  DEAD '; echo "pre-commit: test list / hash check FAILED"; exit 1; fi
+out=$(python3 tests/ci_shard.py check 6 2>&1) || true; if echo "$out" | grep -q '  DEAD '; then echo "$out" | grep '  DEAD '; echo "pre-commit: test list / hash check FAILED"; exit 1; fi
 node tools/check_scripts.js | tail -1
 python3 tools/reader_audit.py > /dev/null || { echo "pre-commit: reader audit FAILED"; exit 1; }

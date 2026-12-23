@@ -11,6 +11,8 @@ jobs:
       - run: make test
       - run: node tests/purple_verify.js && node tests/mimzy_verify.js
       - run: python3 tests/ci_shard.py check 6
+      - name: the local pre-commit hook, run as-is (v0+60), so the hook and CI cannot drift apart
+        run: bash .githooks/pre-commit
   pages:
     # 6 shards from 2026-12-11 (was 4): with real times the longest single test (the smoke test, 4.6 min) is the floor, and 6 reaches it.
     # Each shard uploads its real times (ci-times-K); `python tests/ci_shard.py refresh <files>` folds them back into tests/ci_steps.txt.
