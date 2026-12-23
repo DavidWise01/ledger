@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Unexplained · tarot</title>
+<style>body{margin:0;background:#1b1430;color:#f2e8d0;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}h1{font:700 32px Georgia,serif;margin:.2em 0}canvas{width:100%;display:block;margin:8px 0}
+.k{font:12px monospace;color:#cbbfa0}button{font:14px Georgia;background:#e6c870;color:#1b1430;border:0;padding:6px 14px;cursor:pointer}.eli{border:2px solid #e6c870;padding:14px 18px;margin:16px 0;font-size:18px}.orn{font:11px monospace;color:#cbbfa0}#rd{font:13px monospace;color:#e6c870}</style></head><body><main>
+<h1>The Unexplained</h1><div class="k">tarot · picture 118 · a card painted in your browser from five measured onset radii; the stars, the border knots and the robe's folds come from a seed · seed <span id="sd"></span> <button id="again">deal another</button></div>
+<canvas id="cv" width="900" height="1500"></canvas><canvas id="panel" width="1500" height="260"></canvas><div id="rd"></div>
+<section class="eli"><p><b>The story.</b> A fortune teller kept one card that wasn't in any deck: XXII, The Unexplained. On it a figure walks with a lantern past six signposts, each one struck through: the swirl, the box, the grain, the clock, the seed, the gauge. Every one had been somebody's sure answer, and every one had been walked up to and checked. At the bottom of the card, five little lamps burn at different heights. Three sit low together; two burn higher, and those two are the only ones that stand in a narrow room with a wide flame. She said the card doesn't tell you the answer. It tells you where you haven't looked yet.</p>
+<p><b>Explain like I'm five.</b> A bigger copy of our smoke ring starts stretching a tiny bit late, and we don't know why. We checked six reasons and each one was wrong. The two late ones have one thing in common that the others don't: a tight box and a thick middle together. That's where we look next.</p>
+<p class="orn">Data: claude-geometria H134 (Reynolds number 200): fitted onset radius of the same ring shape, in radius-20 cells, at scales 1.0 (box 6.4 radii, core 4 cells), 1.0 (box 5.35, core 4), 1.25 (box 6.4, core 5), 1.2 (box 5.33, core 4.8), 1.5 (box 5.33, core 6). The six signposts are the six suspects cleared. Ornament: stars, knots, robe folds, lantern glow (from the seed). The reader works on the flat panel: five columns; the last two must stand above 16.5 and the first three below 16.4.</p></section>
+</main><script>
+const V=[16.336,16.355,16.385,16.587,16.554],LAB=["1.0 · wide","1.0 · tight","1.25 · wide","1.2 · tight","1.5 · tight"];
+const cv=document.getElementById("cv"),x=cv.getContext("2d"),pn=document.getElementById("panel"),p=pn.getContext("2d");
+let tr_seed=+(new URLSearchParams(location.search).get("seed")||((Math.random()*1e9)|0));
+function tr_rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function card(r){const g=x.createLinearGradient(0,0,0,1500);g.addColorStop(0,"#241a45");g.addColorStop(1,"#120c22");x.fillStyle=g;x.fillRect(0,0,900,1500);
+ for(let i=0;i<260;i++){x.fillStyle=`rgba(255,240,200,${.2+r()*.7})`;x.beginPath();x.arc(60+r()*780,80+r()*700,r()*2+.4,0,7);x.fill()}
+ x.strokeStyle="#e6c870";x.lineWidth=10;x.strokeRect(30,30,840,1440);x.lineWidth=2;x.strokeRect(50,50,800,1400);
+ for(let k=0;k<26;k++){const t=k/26;for(const[px,py]of[[50+800*t,50],[50+800*t,1450]]){x.strokeStyle="#e6c870";x.lineWidth=2;x.beginPath();x.arc(px,py,8+r()*4,0,Math.PI*(1+r()));x.stroke()}}
+ x.fillStyle="#e6c870";x.font="bold 54px Georgia";x.textAlign="center";x.fillText("XXII",450,130);x.font="italic 40px Georgia";x.fillText("The Unexplained",450,1420);
+ // the walker with a lantern
+ const wx=430,wy=760;x.fillStyle="#3a2f6e";x.beginPath();x.moveTo(wx-70,wy+260);x.quadraticCurveTo(wx-40,wy,wx,wy-120);x.quadraticCurveTo(wx+50,wy,wx+80,wy+260);x.closePath();x.fill();
+ for(let k=0;k<7;k++){x.strokeStyle="rgba(230,200,112,.25)";x.lineWidth=2;x.beginPath();x.moveTo(wx-50+k*18,wy+250);x.quadraticCurveTo(wx-30+k*12+r()*10,wy+60,wx-10+k*4,wy-80);x.stroke()}
+ x.fillStyle="#d8c7a8";x.beginPath();x.arc(wx+5,wy-150,38,0,7);x.fill();x.fillStyle="#3a2f6e";x.beginPath();x.arc(wx+5,wy-160,46,Math.PI,0);x.fill();
+ x.strokeStyle="#c9b07a";x.lineWidth=6;x.beginPath();x.moveTo(wx+60,wy-40);x.lineTo(wx+130,wy-120);x.stroke();
+ const lg=x.createRadialGradient(wx+135,wy-90,4,wx+135,wy-90,160);lg.addColorStop(0,"rgba(255,220,120,.95)");lg.addColorStop(1,"rgba(255,220,120,0)");x.fillStyle=lg;x.beginPath();x.arc(wx+135,wy-90,160,0,7);x.fill();
+ x.fillStyle="#ffe7a0";x.fillRect(wx+120,wy-110,30,40);
+ // six struck-through signposts
+ ["SWIRL","BOX","GRAIN","CLOCK","SEED","GAUGE"].forEach((w,i)=>{const sx=120+(i%3)*330,sy=230+Math.floor(i/3)*130;x.fillStyle="#6b4f2a";x.fillRect(sx-4,sy,8,90);x.fillStyle="#e9dcc0";x.fillRect(sx-80,sy-10,160,46);
+  x.fillStyle="#1b1430";x.font="bold 26px Georgia";x.fillText(w,sx,sy+22);x.strokeStyle="#b3261e";x.lineWidth=6;x.beginPath();x.moveTo(sx-86,sy+30);x.lineTo(sx+86,sy-6);x.stroke()});
+ // five lamps: flame height = onset radius
+ V.forEach((v,i)=>{const lx=140+i*155,base=1310,h=(v-16.2)*900;x.fillStyle="#6b4f2a";x.fillRect(lx-26,base,52,18);
+  const fg=x.createLinearGradient(0,base-h,0,base);fg.addColorStop(0,"rgba(255,240,170,.95)");fg.addColorStop(1,"rgba(230,120,40,.95)");x.fillStyle=fg;x.beginPath();x.moveTo(lx-18,base);x.quadraticCurveTo(lx-22,base-h*.6,lx,base-h);x.quadraticCurveTo(lx+22,base-h*.6,lx+18,base);x.closePath();x.fill();
+  x.fillStyle="#e6c870";x.font="16px Georgia";x.fillText(LAB[i],lx,base+40);x.fillText(v.toFixed(2),lx,base-h-10)});x.textAlign="left"}
+function panel(){p.fillStyle="#f4ecdc";p.fillRect(0,0,1500,260);const y0=240,sc=600;V.forEach((v,i)=>{const xx=150+i*270,h=Math.round((v-16.2)*sc);p.fillStyle="#000";p.fillRect(xx,y0-h,60,h)});readLamps()}
+function readLamps(){
+ // reader: on the flat panel it reads five column heights back into onset radii (16.2 + height/600). The last two (the
+ // tight boxes with a core of 4.8 cells or more) must stand above 16.5; the first three below 16.4.
+ const d=p.getImageData(0,0,1500,260).data,y0=240,sc=600,v=[...Array(5)].map((_,i)=>{const xx=180+i*270;for(let y=0;y<y0;y++){const k=(y*1500+xx)*4;if(d[k]<40&&d[k+1]<40&&d[k+2]<40)return +(16.2+(y0-y)/sc).toFixed(3)}return 16.2});
+ const ok=v.slice(0,3).every(z=>z<16.4)&&v.slice(3).every(z=>z>16.5);
+ window.lampRead={seed:tr_seed,radii:v,verdict:ok?`LIT: three lamps low (${v.slice(0,3).join(', ')}), the two tight-and-thick lamps high (${v.slice(3).join(', ')})`:"DEAD: the lamps do not split as the card says"};
+ document.getElementById("rd").textContent="reader \u00b7 "+window.lampRead.verdict}
+function draw(){document.getElementById("sd").textContent=tr_seed;card(tr_rng(tr_seed));panel()}
+document.getElementById("again").onclick=()=>{tr_seed=(Math.random()*1e9)|0;draw()};draw();
+</script></body></html>
