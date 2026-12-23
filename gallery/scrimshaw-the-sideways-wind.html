@@ -25,14 +25,27 @@ function draw(seed){const R=rng(seed),U=(a,b)=>a+(b-a)*R();document.getElementBy
  const hx=760,hy=600;c.beginPath();c.moveTo(hx-260,hy);c.bezierCurveTo(hx-220,hy+70,hx+200,hy+70,hx+280,hy-10);c.lineTo(hx-260,hy);ink(1,2.2);c.stroke();
  for(let i=0;i<1400;i++){const x=U(hx-250,hx+270),t=(x-(hx-260))/540,yb=hy+60*Math.sin(Math.PI*t)*.95,y=U(hy,Math.max(hy+1,yb));c.beginPath();c.arc(x,y,U(.5,1.2),0,7);ink(U(.3,.9),1);c.fill()}
  for(let i=0;i<7;i++){c.beginPath();c.arc(hx-170+i*60,hy+22,6,0,7);ink(1,1.6);c.stroke()}
- [[hx-130,330],[hx+20,380],[hx+170,300]].forEach(([mx,mh])=>{line([[mx,hy],[mx,hy-mh]],2.4,1);for(let j=0;j<3;j++){const top=hy-mh+30+j*(mh-60)/3,bot=top+(mh-80)/3,sk=38+j*6+U(-4,4);
+ const SAILS=[];[[hx-130,330],[hx+20,380],[hx+170,300]].forEach(([mx,mh])=>{line([[mx,hy],[mx,hy-mh]],2.4,1);for(let j=0;j<3;j++){const top=hy-mh+30+j*(mh-60)/3,bot=top+(mh-80)/3,sk=38+j*6+U(-4,4);SAILS.push({mx,j,y:Math.round((top+bot)/2)});
   c.beginPath();c.moveTo(mx-70,top);c.bezierCurveTo(mx-10-sk,top+30,mx-10-sk,bot-20,mx-64,bot);c.lineTo(mx+64,bot);c.bezierCurveTo(mx+70-sk,bot-20,mx+70-sk,top+30,mx+70,top);c.closePath();c.fillStyle="rgba(250,242,220,.65)";c.fill();ink(1,1.5);c.stroke();
   for(let h=0;h<6;h++){const y=top+(bot-top)*(h+.5)/6;line([[mx-60-sk*.2,y],[mx+60-sk*.3,y]],.7,.45)}}});
  line([[hx+280,hy-10],[hx+400,hy-120]],1.8,1);[hx-130,hx+20,hx+170].forEach(mx=>line([[mx,hy-300],[hx+400,hy-120]],.6,.5));
  const cx=1040,cy=300;for(let k=0;k<16;k++){const a=k*Math.PI/8,r=k%4?(k%2?30:45):70;line([[cx,cy],[cx+r*Math.cos(a),cy+r*Math.sin(a)]],k%4?.8:1.6,.9)}
  c.beginPath();c.arc(cx,cy,78,0,7);ink(.8,1.2);c.stroke();c.font="italic 18px Georgia";ink(.9,1);[["N",-Math.PI/2],["E",0],["S",Math.PI/2],["W",Math.PI]].forEach(([l,a])=>c.fillText(l,cx+100*Math.cos(a)-6,cy+100*Math.sin(a)+6));
  c.textAlign="center";c.font="bold 40px Georgia";ink(.95,1);c.fillText("THE SIDEWAYS WIND",700,820);c.font="italic 18px Georgia";ink(.8,1);c.fillText("trimmed six times harder than he reckoned",700,852);c.textAlign="left";c.restore();
- tooth();c.strokeStyle="rgba(102,82,51,.8)";c.lineWidth=5;c.stroke()}
+ tooth();c.strokeStyle="rgba(102,82,51,.8)";c.lineWidth=5;c.stroke();window.scrimSails=SAILS;readSails()}
+
+// v0+63+1 READER: the tooth reads its own scratched pixels. For each of the nine sails, along its middle row (between
+// two hatch lines), it walks out from the mast (4 px clear of its stroke) to the first ink on each side (luminance
+// under 110: the outline, not the sail's pale fill or the grain), up to 90 px. The sail's lean is the midpoint of the
+// two edges minus the mast. Claim: all nine sails are hauled round the same way (each leans left by 2 px or more) and
+// the lowest row of sails is hauled harder than the top row (by 4 px or more, averaged over the three masts).
+function readSails(){const d=c.getImageData(0,0,W,H).data,ink=(x,y)=>{const q=(y*W+x)*4;return .3*d[q]+.59*d[q+1]+.11*d[q+2]<110};
+ const res=window.scrimSails.map(s=>{let l=NaN,r=NaN;for(let k=4;k<=90;k++){if(isNaN(l)&&ink(s.mx-k,s.y))l=s.mx-k;if(isNaN(r)&&ink(s.mx+k,s.y))r=s.mx+k}return{...s,lean:(l+r)/2-s.mx}});
+ const mean=j=>res.filter(s=>s.j===j).reduce((p,s)=>p+s.lean,0)/3,top=mean(0),low=mean(2),ok=res.every(s=>s.lean<=-2)&&top-low>=4;
+ window.sailRead={leans:res.map(s=>+s.lean.toFixed(1)),top_row:+top.toFixed(1),low_row:+low.toFixed(1),verdict:ok?`LIT: all nine sails lean the same way (${res.map(s=>s.lean.toFixed(0)).join(' ')} px); the low row leans ${(top-low).toFixed(1)} px harder than the top`:`DEAD: the sails are not all hauled round the same way, low row harder (${res.map(s=>s.lean.toFixed(0)).join(' ')} px)`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#3a3630';cv.parentNode.insertBefore(el,cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.sailRead.verdict;}
+window.readSails=readSails;window.scrimCtx=c;
 const h=parseInt(location.hash.slice(1));draw(Number.isFinite(h)?h:crypto.getRandomValues(new Uint32Array(1))[0]);
 document.getElementById("again").onclick=()=>draw(crypto.getRandomValues(new Uint32Array(1))[0]);
 </script></body></html>

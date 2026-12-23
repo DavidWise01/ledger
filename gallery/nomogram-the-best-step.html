@@ -30,6 +30,22 @@ function nm_draw(){const r=nm_rng(nm_seed),x=nm_x,W=1400,H=1000;document.getElem
  x.fillStyle="#1f3a44";x.font="italic 20px Georgia";x.textAlign="center";x.fillText("step error a/N²",L,top-40);x.fillText("rounding drift b·N",R,top-40);x.fillText("total",M,top-40);
  x.font="15px Georgia";x.fillText(`a = ${a}, b = ${b}: the balance 2a/N³ = b puts the best N at ${N0.toFixed(2)}`,W/2,bot+60);
  x.save();x.translate(980,480);x.rotate(-.6);x.fillStyle="rgba(200,170,110,.35)";x.fillRect(-260,-16,520,32);x.strokeStyle="rgba(120,90,40,.6)";x.strokeRect(-260,-16,520,32);for(let i=-250;i<=250;i+=10){x.beginPath();x.moveTo(i,-16);x.lineTo(i,i%50===0?-4:-10);x.stroke()}x.restore();
- x.fillStyle="#1f3a44";x.font="bold 28px Georgia";x.textAlign="right";x.fillText("THE BEST STEP",W-60,60);x.textAlign="left"}
+ x.fillStyle="#1f3a44";x.font="bold 28px Georgia";x.textAlign="right";x.fillText("THE BEST STEP",W-60,60);x.textAlign="left";window.nmModel={a,b,L,R,M,bot,mX,mY,mZ,Nmax};readNomo()}
+
+// v0+63+1 READER: the chart reads its own finished pixels. Red ink (red over 150, green under 80, blue under 70) is
+// found in two columns, 20 px inside each outer scale; the red ruler's line through them is carried to both scales,
+// and the red dot is read on the middle scale (column M, rows within 40 px of the line). From the right scale the ruler's
+// step count N is read off the pixels; the dot gives the total. Claim: the ruler lands on a whole step count (within
+// 0.15 of a step), on the left scale at that count's step error (3 px), the dot sits on the ruler (3 px), and no
+// neighbouring step count (N-1, N+1) has a smaller total a/N^2 + b*N.
+function readNomo(){const m=window.nmModel,d=nm_x.getImageData(0,0,1400,1000).data,red=(x,y)=>{const q=(y*1400+x)*4;return d[q]>150&&d[q+1]<80&&d[q+2]<70};
+ const col=(x,y0,y1)=>{let s=0,n=0;for(let y=Math.max(0,y0);y<Math.min(1000,y1);y++)if(red(x,y)){s+=y;n++}return n?s/n:NaN};
+ const x1=m.L+20,x2=m.R-20,y1=col(x1,0,1000),y2=col(x2,0,1000),k=(y2-y1)/(x2-x1),yL=y1-k*20,yR=y2+k*20,yM=y1+k*(m.M-x1),yD=col(Math.round(m.M),Math.round(yM)-40,Math.round(yM)+40);
+ const Nr=(m.bot-yR)/m.mY,N=Math.round(Nr),tot=n=>m.a/(n*n)+m.b*n,yX=m.bot-m.a/(N*N)*m.mX;
+ const ok=Number.isFinite(yD)&&Math.abs(Nr-N)<=0.15&&Math.abs(yL-yX)<=3&&Math.abs(yD-yM)<=3&&[N-1,N+1].every(n=>n<1||n>m.Nmax||m.a/(n*n)>m.a||tot(n)>tot(N));
+ window.nomoRead={a:m.a,N_read:+Nr.toFixed(2),left_px_off:+(yL-yX).toFixed(1),dot_px_off:+(yD-yM).toFixed(1),total_read:+((m.bot-yD)/m.mZ).toFixed(2),verdict:ok?`LIT: the red ruler reads N = ${N} (${Nr.toFixed(2)} off the pixels), meets the left scale at a/N\u00b2 (${(yL-yX).toFixed(1)} px), the dot sits on it; N-1 and N+1 both cost more`:`DEAD: the red ruler is not the best step (reads N ${Nr.toFixed(2)}, left ${(yL-yX).toFixed(1)} px, dot ${(yD-yM).toFixed(1)} px)`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#3a3630';nm_cv.parentNode.insertBefore(el,nm_cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.nomoRead.verdict;}
+window.readNomo=readNomo;
 document.getElementById("again").onclick=()=>{nm_seed=(Math.random()*1e9)|0;nm_draw()};nm_draw();
 </script></body></html>
