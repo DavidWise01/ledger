@@ -23,4 +23,21 @@ function draw(){rot+=.0015;g.fillStyle=NAVY;g.fillRect(0,0,W,H);
  const sg=g.createRadialGradient(cx,cy,0,cx,cy,150);sg.addColorStop(0,'#fff0b0');sg.addColorStop(1,GOLD);g.beginPath();g.arc(cx,cy,150,Math.PI,2*Math.PI);g.closePath();g.fillStyle=sg;g.fill();
  g.fillStyle=GOLD;g.fillRect(80,1180,W-160,10);[[860,GOLD],[700,CREAM],[540,GOLD]].forEach(([w,col],k)=>{g.fillStyle=col;g.fillRect(cx-w/2,1200+k*34,w,24)});
  g.textAlign='center';g.fillStyle=GOLD;g.font='bold 150px sans-serif';g.fillText('F I N E R',cx,1430);g.fillStyle=CREAM;g.font='bold 32px sans-serif';g.fillText('EACH GRID A STEP NEARER THE SUN',cx,1495);g.fillStyle=GOLD;g.font='26px sans-serif';g.fillText('48 · 96 · 192',cx,1545);
- g.strokeStyle=GOLD;g.lineWidth=6;g.strokeRect(63,63,W-126,H-126);c.style.transform=`rotateX(${rx}deg) rotateY(${ry+(drag?0:4*Math.sin(rot*3))}deg)`;requestAnimationFrame(draw)}requestAnimationFrame(draw)})();</script></body></html>
+ g.strokeStyle=GOLD;g.lineWidth=6;g.strokeRect(63,63,W-126,H-126);if(!window.decoRead)readDeco();c.style.transform=`rotateX(${rx}deg) rotateY(${ry+(drag?0:4*Math.sin(rot*3))}deg)`;requestAnimationFrame(draw)}
+// v0+66 READER: on its first frame the poster reads its own pixels. Along the row just above the stone line (y 1178)
+// it measures the navy notches cut into each arch's foot, in the strip where only that arch shows: the wide arch at
+// x cx-430..cx-330 (and its mirror), the rust arch cx-330..cx-240, the cream arch cx-240..cx+240. A notch's width is
+// summed coverage: each pixel counts by how far its colour has moved from the arch's own colour (read higher up the
+// same strip) toward navy, so the antialiased edges count in part. Notches running into the next arch are left out.
+// Claim: each arch's notches are half as wide as the one outside it (ratio 1.8-2.2, twice): each cut finer.
+function readDeco(){const d=g.getImageData(0,0,W,H).data,y=1178,nv=[1,3,5].map(i=>parseInt(NAVY.slice(i,i+2),16)),px=(x,yy)=>{const q=(yy*W+x)*4;return[d[q],d[q+1],d[q+2]]};
+ const widths=(x0,x1)=>{const body=px(Math.round((x0+x1)/2),1120),ch=[0,1,2].reduce((b,i)=>Math.abs(nv[i]-body[i])>Math.abs(nv[b]-body[b])?i:b,0),cov=x=>Math.max(0,Math.min(1,(px(x,y)[ch]-body[ch])/(nv[ch]-body[ch])));
+  const w=[];let cur=0,start=0;for(let x=x0;x<x1;x++){const c=cov(x);if(c>0.05){if(!cur)start=x;cur+=c}else if(cur){w.push(cur);cur=0}}return w};   // a run still open at x1 runs into the next arch: dropped
+ const med=a=>{const v=[...a].sort((p,q)=>p-q);return v.length?v[v.length>>1]:NaN};
+ const wd=[[...widths(cx-430,cx-330),...widths(cx+330,cx+430).reverse().slice(0)],[...widths(cx-330,cx-240)],[...widths(cx-240,cx+240)]].map(a=>+med(a).toFixed(2));
+ const r1=wd[0]/wd[1],r2=wd[1]/wd[2],ok=[r1,r2].every(r=>r>=1.8&&r<=2.2);
+ window.decoRead={notch_widths:wd,ratios:[+r1.toFixed(2),+r2.toFixed(2)],verdict:ok?`LIT: notches ${wd.join(', ')} px wide: each arch cut twice as fine as the one outside it`:`DEAD: notches ${wd.join(', ')} px wide do not halve arch by arch`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#777';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.decoRead.verdict;}
+window.readDeco=readDeco;window.decoCtx=g;window.decoGeo={cx,NAVY};
+requestAnimationFrame(draw)})();</script></body></html>
