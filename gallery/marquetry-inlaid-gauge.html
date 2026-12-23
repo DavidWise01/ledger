@@ -27,6 +27,17 @@ const cx=W/2,cy=85+(H-300)/2;for(const[sx,s]of[[-1,cA],[1,cB]]){const px=cx+sx*1
 grain(cx-4,85,8,H-300,dark,1.57,rect(cx-4,85,8,H-300));
 grain(85,H-195,W-170,100,dark,0,rect(85,H-195,W-170,100));knife(rect(85,H-195,W-170,100));
 [[.30,1.00],[.35,.96],[.40,.88],[.45,.74],[.50,.58],[.55,.46],[.60,.38],[.65,.31],[.70,.25],[.75,.21],[.80,.18]].forEach(([t,r])=>{const x=110+(t-.28)/.55*(W-240),y=H-110-(r-.18)/.82*65;grain(x-9,y-9,18,18,'holly',R(),ell(x,y,9,9));knife(ell(x,y,9,9))});
+// reader (v0+61): the first dot sits at the top and the rest step down. On the finished top it finds the holly dots in
+// the dark strip (rows H-195 to H-95: light pixels, summed over 600) as connected blobs, takes each centre, sorts them left
+// to right, and checks: eleven dots, the first the highest, and no dot higher than the one before it (1 px of play).
+function readDots(){const y0=H-195,y1=H-95,d=g.getImageData(85,y0,W-170,y1-y0).data,w=W-170,h=y1-y0,seen=new Uint8Array(w*h),L=i=>d[4*i]+d[4*i+1]+d[4*i+2]>600,dots=[];
+ for(let i=0;i<w*h;i++){if(seen[i]||!L(i))continue;let st=[i],n=0,sx=0,sy=0;seen[i]=1;while(st.length){const p=st.pop(),px=p%w,py=p/w|0;n++;sx+=px;sy+=py;for(const q of[p-1,p+1,p-w,p+w]){if(q<0||q>=w*h||seen[q]||!L(q))continue;if(Math.abs((q%w)-px)>1)continue;seen[q]=1;st.push(q)}}
+  if(n>=60)dots.push([85+sx/n,y0+sy/n])}
+ dots.sort((a,b)=>a[0]-b[0]);const ys=dots.map(p=>+p[1].toFixed(1)),ok=dots.length===11&&ys.every((y,i)=>!i||y>=ys[i-1]-1)&&ys[0]===Math.min(...ys);
+ window.dotRead={dots:dots.length,ys,verdict:ok?`LIT: eleven dots, the first highest (y ${ys[0]}), stepping down to y ${ys[10]}`:'DEAD: the dots do not step down from the first'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#f0e8d8';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.dotRead.verdict}
+window.readDots=readDots;window.marqCtx=g;readDots();
 const sh=g.createRadialGradient(W*.35,H*.25,0,W*.35,H*.25,500);sh.addColorStop(0,'rgba(255,245,220,.16)');sh.addColorStop(1,'rgba(255,245,220,0)');g.fillStyle=sh;g.fillRect(0,0,W,H);
 let rx=12,ry=-8,drag=null,t=0;c.onpointerdown=e=>drag=[e.clientX,e.clientY,rx,ry];addEventListener('pointerup',()=>drag=null);addEventListener('pointermove',e=>{if(drag){ry=drag[3]+(e.clientX-drag[0])/7;rx=Math.max(-40,Math.min(40,drag[2]-(e.clientY-drag[1])/7))}});
 (function f(){t++;c.style.transform=`rotateX(${rx}deg) rotateY(${ry+(drag?0:5*Math.sin(t/160))}deg)`;requestAnimationFrame(f)})()})();</script></body></html>

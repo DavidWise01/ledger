@@ -30,5 +30,21 @@ function draw(){g.fillStyle="#b4bcc2";g.fillRect(0,0,W,H);
 c.onclick=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height,k=(y/TS|0)*NX+(x/TS|0);rot[k]=(rot[k]+1)%4;draw();
  const wrong=rot.filter(v=>v).length;document.getElementById("msg").textContent=wrong===0?"turned right. (Written on the back: put back wrong, turned right.)":`${wrong} tile${wrong>1?"s":""} not true yet`};
 c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*10}deg)`};c.onpointerleave=()=>c.style.transform="";
-document.getElementById("new").onclick=paint;paint();
+// reader (v0+61): one tile was put back wrong, and turning it puts it right. The reader lays the wall out again from the
+// panel's own painting with every tile set true (same glaze highlight on each tile) and scores every tile of the finished
+// wall by its mean colour difference from that. The worst tile must score at least 5 times the next worst; then the
+// reader turns it a quarter at a time with the wall's own rule, and one of the three turns must bring it within 2 of the
+// median tile. (A first version scored tiles by their edges against their neighbours: each tile's glaze highlight sits
+// at one corner, so edges never match across the grout, and the wrong tile stood out by only 1.1-1.8x.)
+function edgeScores(){const d=g.getImageData(0,0,W,H).data,t=document.createElement("canvas");t.width=W;t.height=H;const tg=t.getContext("2d");
+ tg.fillStyle="#b4bcc2";tg.fillRect(0,0,W,H);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=i*TS,y=j*TS;tg.drawImage(art,x,y,TS,TS,x+1.5,y+1.5,TS-3,TS-3);const s=tg.createRadialGradient(x+25,y+22,2,x+25,y+22,60);s.addColorStop(0,"rgba(255,255,255,.35)");s.addColorStop(1,"rgba(255,255,255,0)");tg.fillStyle=s;tg.fillRect(x+1.5,y+1.5,TS-3,TS-3)}
+ const e=tg.getImageData(0,0,W,H).data;return[...Array(NX*NY)].map((_,k)=>{const i=k%NX,j=k/NX|0;let s=0,n=0;for(let y=j*TS+4;y<(j+1)*TS-4;y+=2)for(let x=i*TS+4;x<(i+1)*TS-4;x+=2){const q=(y*W+x)*4;s+=Math.abs(d[q]-e[q])+Math.abs(d[q+1]-e[q+1])+Math.abs(d[q+2]-e[q+2]);n++}return s/n})}
+function readTile(){let S=edgeScores();const order=[...S.keys()].sort((a,b)=>S[b]-S[a]),w=order[0],second=order[1],med=[...S].sort((a,b)=>a-b)[S.length>>1];
+ const stands=S[w]>=5*S[second];let fixed=false,turns=0;const r0=rot[w];
+ for(let t=1;t<=3&&!fixed;t++){rot[w]=(rot[w]+1)%4;draw();turns=t;fixed=edgeScores()[w]<=med+2}
+ rot[w]=r0;draw();   // put the wrong tile back as it was: the puzzle stays the viewer's
+ window.tileRead={worst:w,score:+S[w].toFixed(1),next:+S[second].toFixed(1),median:+med.toFixed(1),turns,verdict:stands&&fixed?`LIT: tile ${w} stood out (${S[w].toFixed(0)} against ${S[second].toFixed(0)} for the next); turned ${turns} quarter${turns>1?'s':''}, it fits like the rest`:'DEAD: no single tile stands out and turns right'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#1c46a5';c.parentNode.insertBefore(el,c.nextSibling)}el.textContent='reader \u00b7 '+window.tileRead.verdict}
+window.readTile=readTile;window.azEdges=edgeScores;
+document.getElementById("new").onclick=()=>{paint();readTile()};paint();readTile();
 </script></body></html>

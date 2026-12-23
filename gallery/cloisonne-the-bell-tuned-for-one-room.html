@@ -32,7 +32,22 @@ function draw(seed){const R=rng(seed),U=(a,b)=>a+(b-a)*R(),pick=a=>a[Math.floor(
  [[U(140,330),U(820,900),true]].concat([0,1,2,3].map(()=>[U(140,1260),U(80,180),false])).forEach(([rx,ry,t])=>{const sq=()=>{c.beginPath();c.rect(rx-36,ry-36,72,72)};enamel(sq,t?E.ivory:E.plum,rx,ry,50);wire(sq,2.4);
   for(let k=0;k<3;k++){const a=U(0,6),b=U(1.2,3);wire(()=>{c.beginPath();t?c.arc(rx,ry,10+k*8,0,7):c.arc(rx,ry,10+k*8,a,a+b)},1.6)}});
  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.42,"rgba(255,255,255,.08)");g.addColorStop(.5,"rgba(255,255,255,0)");c.fillStyle=g;c.fillRect(0,0,W,H);
- c.strokeStyle="#8c661e";c.lineWidth=14;c.strokeRect(10,10,W-20,H-20);c.strokeStyle="#e6bd4c";c.lineWidth=5;c.strokeRect(10,10,W-20,H-20)}
+ c.strokeStyle="#8c661e";c.lineWidth=14;c.strokeRect(10,10,W-20,H-20);c.strokeStyle="#e6bd4c";c.lineWidth=5;c.strokeRect(10,10,W-20,H-20);readDials()}
+// reader (v0+61): all three dials turned to their ends. On the finished plaque, for each of the three bands (rows 420,
+// 540, 650) it finds the band's ends (the first gold wire met walking out from the bell's middle, 14 px below the band's
+// top, under the knob) and the dial (the longest run of gold across the band's middle row: the knob is a filled gold
+// disc about 24 px wide; wires are 3-5 px), searched only within the band's ends. Gold here means warm and yellow:
+// red >= green >= blue, green at least 0.65 of red, blue at most 0.75 of green (the coral band's highlight is red, not
+// gold). Every dial must sit at least 70% of the way from the middle to an end.
+function readDials(){const d=c.getImageData(0,0,W,H).data,gold=(x,y)=>{const q=(y*W+x)*4,r=d[q],gg=d[q+1],b=d[q+2];return r>110&&r>=gg&&gg>=b&&gg>=0.65*r&&b<=0.75*gg};
+ const out=[420,540,650].map(y0=>{const yb=y0+31,ym=y0+17;let L=W/2,Rr=W/2;while(L>W/2-400&&!gold(L,yb))L--;while(Rr<W/2+400&&!gold(Rr,yb))Rr++;
+  let best=0,bx=-1,run=0;for(let x=L-20;x<=Rr+20;x++){if(gold(x,ym)){run++;if(run>best){best=run;bx=x-run/2}}else run=0}
+  const half=(Rr-L)/2,share=Math.abs(bx-W/2)/half;return{band:[L,Rr],knob:Math.round(bx),run:best,share:+share.toFixed(2)}});
+ const ok=out.every(o=>o.run>=14&&o.share>=0.7);
+ window.dialRead={dials:out,verdict:ok?`LIT: all three dials sit at their ends: ${out.map(o=>Math.round(o.share*100)+'%').join(', ')} of the way out`:'DEAD: not every dial is turned to its end'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#dbad42';cv.parentNode.insertBefore(el,cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.dialRead.verdict}
+window.readDials=readDials;window.bellCtx=c;
 const h=parseInt(location.hash.slice(1));draw(Number.isFinite(h)?h:(crypto.getRandomValues(new Uint32Array(1))[0]));
 document.getElementById("again").onclick=()=>draw(crypto.getRandomValues(new Uint32Array(1))[0]);
 </script></body></html>
