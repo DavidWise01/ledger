@@ -26,7 +26,24 @@ for(let k=U+6;k<108;k+=8+(R()*3|0)){const[x,y]=stem[k],sg=(k%2?1:-1),an=-Math.PI
 for(const k of[70,92,108]){const[x,y]=stem[k],fx=x+50,fy=y-15;jobs.push(()=>{for(let a=0;a<5;a++){const an=a*1.2566+.3,P=new Path2D();P.ellipse(fx+20*Math.cos(an),fy+20*Math.sin(an),22,13,an,0,6.283);wash(P,`hsl(${hue},65%,70%)`);g.strokeStyle=ink;g.lineWidth=1;g.stroke(P)}g.fillStyle='#e6b23a';g.beginPath();g.arc(fx,fy,7,0,6.283);g.fill()})}
 jobs.push(()=>{g.fillStyle=ink;g.font='bold 30px Georgia';g.fillText('Pl. LIX',80,110);g.font='italic 20px Georgia';g.fillText('a. rootstock    b. union    c. scion in flower',80,H-80);g.font='italic 22px Georgia';
  const lab=(t,[x,y])=>g.fillText(t,x-60,y);lab('a',stem[12]);lab('b',stem[U]);lab('c',stem[86])});
-let k=0;(function run(){for(let j=0;j<4&&k<jobs.length;j++,k++)jobs[k]();if(k<jobs.length)setTimeout(run,25)})();
+// reader (v0+62): the root does the drinking, the scion does the flowering. On the finished plate it walks the stem: in
+// each row from the union down to the root crown it measures the stem's brown (rootstock) width at the stem's own x, and
+// from the union up its green (scion) width; it also finds every flower-coloured pixel (the petal wash and the gold
+// centre: red at least 40 over green and over 150; the stem's brown is darker, the leaves greener). The rootstock must be at least 1.6x as wide as the scion, no rootstock brown above the
+// union and no scion green below it (five stem steps either side of the union are skipped: the thick stroke's round
+// cap and the union's binding reach that far; a first version skipped three and read 1-2 rows of brown above on 2 of 5
+// loads), and every flower pixel above the union.
+function readGraft(){const d=g.getImageData(0,0,W,H).data,px=(x,y)=>{const q=(y*W+x)*4;return[d[q],d[q+1],d[q+2]]},near=(c,t,e)=>Math.abs(c[0]-t[0])<e&&Math.abs(c[1]-t[1])<e&&Math.abs(c[2]-t[2])<e,BR=[122,90,58],GR=[79,138,79];
+ const hue=(c,col)=>col===BR?c[0]-c[1]>18&&c[1]-c[2]>15:c[1]-c[0]>25,width=(k,col)=>{const[x,y]=stem[k].map(Math.round);let n=0;for(let dx=-12;dx<=12;dx++){const c=px(x+dx,y);if(near(c,col,30)&&hue(c,col))n++}return n};   // v0+62: colour within 30 AND the right lean (brown: red over green over blue; green: green over red); a greyish leaf-edge pixel (94,92,79) read as brown on 6 of 15 loads
+ const wb=[],wg=[];let brownAbove=0,greenBelow=0;for(let k=4;k<stem.length-2;k++){if(k<U-5){wb.push(width(k,BR));greenBelow+=width(k,GR)>2?1:0}else if(k>U+5){wg.push(width(k,GR));brownAbove+=width(k,BR)>2?1:0}}
+ const med=a=>[...a].sort((p,q)=>p-q)[a.length>>1],mb=med(wb),mg=med(wg);let low=0;
+ for(let y=60;y<H-60;y++)for(let x=60;x<W-60;x++){const[r,gg,b]=px(x,y);if(r>gg+40&&r>150)low=Math.max(low,y)}
+ const ok=mb>=1.6*mg&&brownAbove===0&&greenBelow===0&&low>0&&low<uy;
+ window.graftRead={brown_above:brownAbove,green_below:greenBelow,root_width:mb,scion_width:mg,flowers_lowest:low,union_y:Math.round(uy),verdict:ok?`LIT: rootstock ${mb} px wide, scion ${mg}: brown below the union, green above; the lowest petal (y ${low}) is above the union (y ${Math.round(uy)})`:'DEAD: the plate does not show root below the union and flowers above it'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#3a3630';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.graftRead.verdict}
+window.readGraft=readGraft;window.botCtx=g;window.botStem=()=>({stem,U,ux,uy});
+let k=0;(function run(){for(let j=0;j<4&&k<jobs.length;j++,k++)jobs[k]();if(k<jobs.length)setTimeout(run,25);else readGraft()})();
 let d=null;c.onpointerdown=e=>d=[e.clientX,e.clientY];addEventListener('pointerup',()=>{d=null;c.style.transform=''});
 addEventListener('pointermove',e=>{if(d)c.style.transform=`rotateY(${(e.clientX-d[0])/8}deg) rotateX(${-(e.clientY-d[1])/8}deg)`})})();</script>
 </body></html>
