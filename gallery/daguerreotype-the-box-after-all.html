@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Box After All · daguerreotype</title>
+<style>body{margin:0;background:#1d1712;color:#efe2c6;font:16px/1.55 Georgia,serif}main{max-width:1100px;margin:auto;padding:22px}h1{font:700 32px Georgia,serif;margin:.2em 0}canvas{width:100%;display:block;margin:8px 0}
+.k{font:12px monospace;color:#c9b894}button{font:14px Georgia;background:#cdb27a;color:#1d1712;border:0;padding:6px 14px;cursor:pointer}.eli{border:2px solid #cdb27a;padding:14px 18px;margin:16px 0;font-size:18px}.orn{font:11px monospace;color:#c9b894}#rd{font:13px monospace;color:#e8cf8a}</style></head><body><main>
+<h1>The Box After All</h1><div class="k">daguerreotype · picture 119 · six plates exposed in your browser from six measured onset radii; the tarnish, the haze, the scratches and the brass mat come from a seed · seed <span id="sd"></span> <button id="again">expose another</button></div>
+<canvas id="cv" width="1400" height="1000"></canvas><canvas id="panel" width="1500" height="260"></canvas><div id="rd"></div>
+<section class="eli"><p><b>The story.</b> A portrait studio kept a case of six plates: the same ring photographed in a narrow booth and in a wide room, each with three lenses, from a soft old one to a sharp new one. Years ago the studio had decided the narrow booth made no difference, because the ring looked the same in both. But that comparison had been taken with the soft lens. On the sharp plates the ring in the narrow booth sits visibly larger, pushed out by the walls, while in the wide room all three lenses agree. The soft lens had blurred away exactly the thing they were checking for. The studio crossed out the old note in the ledger and wrote: a blurry photograph of nothing is not a photograph of nothing.</p>
+<p><b>Explain like I'm five.</b> We once checked if a tight box changes our smoke ring and decided no. But we drew that ring with too few squares, so it was blurry. Drawn sharply, the ring in a tight box does change: it gets pushed out a little. In a roomy box it never does.</p>
+<p class="orn">Data: claude-geometria H135 (Reynolds number 200): fitted onset radius of the same ring shape in radius-20 cells: tight box (5.33 radii) with a core of 4, 4.8 and 6 cells: 16.355, 16.587, 16.554; wide box (6.4 radii) with 4, 4.8 and 5 cells: 16.336, 16.386, 16.385. Ornament: tarnish, haze, scratches, the brass mat (from the seed); the blur on each plate follows its core size. The reader works on the flat panel: six columns; the tight box must sit at least 0.15 above the wide at 4.8 cells and at the finest pair, and within 0.05 at 4 cells.</p></section>
+</main><script>
+const T=[16.355,16.587,16.554],Wd=[16.336,16.386,16.385],CT=[4,4.8,6],CW=[4,4.8,5];
+const cv=document.getElementById("cv"),x=cv.getContext("2d"),pn=document.getElementById("panel"),p=pn.getContext("2d");
+let dg_seed=+(new URLSearchParams(location.search).get("seed")||((Math.random()*1e9)|0));
+function dg_rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function plate(r,px,py,v,core,tight,lab){const w=380,h=380;x.save();x.beginPath();x.rect(px,py,w,h);x.clip();
+ const g=x.createRadialGradient(px+w/2,py+h/2,30,px+w/2,py+h/2,w*.75);g.addColorStop(0,"#d9cdb2");g.addColorStop(.7,"#a89a80");g.addColorStop(1,"#4a3f30");x.fillStyle=g;x.fillRect(px,py,w,h);
+ const bw=tight?w*.62:w*.86;x.strokeStyle="rgba(40,30,20,.75)";x.lineWidth=6;x.strokeRect(px+w/2-bw/2,py+h/2-bw/2,bw,bw);
+ x.filter=`blur(${(6-core)*1.6+.5}px)`;x.strokeStyle="rgba(30,22,15,.9)";x.lineWidth=14;const rr=(v-15.6)*95;x.beginPath();x.ellipse(px+w/2,py+h/2,rr,rr*.45,0,0,7);x.stroke();x.filter="none";
+ for(let i=0;i<90;i++){x.strokeStyle=`rgba(255,250,235,${r()*.15})`;x.lineWidth=r()*1.2;const sx=px+r()*w,sy=py+r()*h;x.beginPath();x.moveTo(sx,sy);x.lineTo(sx+(r()-.5)*90,sy+(r()-.5)*30);x.stroke()}
+ const t=x.createRadialGradient(px+w*r(),py+h*r(),10,px+w/2,py+h/2,w*.8);t.addColorStop(0,"rgba(90,60,120,0)");t.addColorStop(1,`rgba(70,${50+r()*40|0},110,${.25+r()*.2})`);x.fillStyle=t;x.fillRect(px,py,w,h);x.restore();
+ x.strokeStyle="#cdb27a";x.lineWidth=10;x.beginPath();x.ellipse(px+w/2,py+h/2,w/2-6,h/2-6,0,0,7);x.stroke();x.fillStyle="#efe2c6";x.font="italic 20px Georgia";x.textAlign="center";x.fillText(lab+"  "+v.toFixed(3),px+w/2,py+h+30)}
+function cased(r){x.fillStyle="#2a2018";x.fillRect(0,0,1400,1000);for(let i=0;i<1600;i++){x.fillStyle=`rgba(120,80,50,${r()*.15})`;x.fillRect(r()*1400,r()*1000,2,2)}
+ x.fillStyle="#efe2c6";x.font="bold 36px Georgia";x.textAlign="left";x.fillText("THE BOX AFTER ALL",60,60);x.font="italic 20px Georgia";x.fillText("top: narrow booth · bottom: wide room · left to right: a sharper lens each time",60,92);
+ T.forEach((v,i)=>plate(r,60+i*440,120,v,CT[i],true,`narrow · core ${CT[i]}`));Wd.forEach((v,i)=>plate(r,60+i*440,560,v,CW[i],false,`wide · core ${CW[i]}`))}
+function panel(){p.fillStyle="#f4ecdc";p.fillRect(0,0,1500,260);const y0=240,sc=600;[...T,...Wd].forEach((v,i)=>{const xx=100+i*230,h=Math.round((v-16.2)*sc);p.fillStyle="#000";p.fillRect(xx,y0-h,60,h)});readPlates()}
+function readPlates(){
+ // reader: on the flat panel it reads six column heights back into onset radii (16.2 + height/600): tight box at core
+ // 4, 4.8, 6 cells, then wide box at 4, 4.8, 5. At 4 cells the two boxes must agree within 0.05; at 4.8 cells, and
+ // tight-6 against wide-5, the tight box must sit at least 0.15 higher.
+ const d=p.getImageData(0,0,1500,260).data,y0=240,sc=600,v=[...Array(6)].map((_,i)=>{const xx=130+i*230;for(let y=0;y<y0;y++){const k=(y*1500+xx)*4;if(d[k]<40&&d[k+1]<40&&d[k+2]<40)return +(16.2+(y0-y)/sc).toFixed(3)}return 16.2});
+ const ok=Math.abs(v[0]-v[3])<=0.05&&v[1]-v[4]>=0.15&&v[2]-v[5]>=0.15;
+ window.plateRead={seed:dg_seed,radii:v,verdict:ok?`LIT: at 4 cells the boxes agree (${v[0]} vs ${v[3]}); resolved, the narrow box sits higher (${v[1]} vs ${v[4]}, ${v[2]} vs ${v[5]})`:"DEAD: the plates do not show the box only once the core is resolved"};
+ document.getElementById("rd").textContent="reader \u00b7 "+window.plateRead.verdict}
+function draw(){document.getElementById("sd").textContent=dg_seed;cased(dg_rng(dg_seed));panel()}
+document.getElementById("again").onclick=()=>{dg_seed=(Math.random()*1e9)|0;draw()};draw();
+</script></body></html>

@@ -3,7 +3,7 @@
 For every page, each function whose name starts with `read` is pulled out. Pairs of readers (on different pages, or two readers on one page) whose text is at least
 70% alike are listed as likely copies, with the pixel-classification expressions of each side (anything comparing a pixel's channels
 or brightness to a number) shown when they differ. A copy whose pixel rule changed is where the kintsugi fault came in (graveyard/039.md).
-usage: python3 tools/reader_audit.py  [writes tests/out/reader_audit.txt]"""
+usage: python3 tools/reader_audit.py [--no-cache]  [writes tests/out/reader_audit.txt; caches pair ratios in tests/out/reader_audit_cache.json]"""
 import os, re, sys, json, glob, difflib, itertools
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 MAP = json.load(open(os.path.join(ROOT, 'gallery', 'readers.json')))['pages']
@@ -26,11 +26,26 @@ def rules(body): return sorted(set(x.strip() for x in RULE.findall(body)))
 pages = sorted(glob.glob(os.path.join(ROOT, 'gallery', '*.html')))
 R = [(os.path.basename(p), n, b) for p in pages for n, b in readers(open(p).read(), MAP[os.path.basename(p)]['readers'] if os.path.basename(p) in MAP else None)]
 lines, pairs = [], []
+# v0+61: a cache of pair ratios keyed by the two readers' text hashes (tests/out/, not committed), so only pairs where
+# a reader's text changed are compared again. The cache stores numbers only; every verdict below is recomputed.
+import hashlib
+CF = os.path.join(ROOT, 'tests', 'out', 'reader_audit_cache.json')
+try: CACHE = json.load(open(CF)) if '--no-cache' not in sys.argv else {}
+except Exception: CACHE = {}
+H = {}
+def hsh(t):
+    if t not in H: H[t] = hashlib.sha1(t.encode()).hexdigest()[:16]
+    return H[t]
+NEW = {}
+def ratio_of(ba, bb):
+    k = '|'.join(sorted((hsh(ba), hsh(bb))))
+    if k in CACHE: NEW[k] = CACHE[k]; return CACHE[k]
+    q = difflib.SequenceMatcher(None, ba, bb, autojunk=False).quick_ratio()
+    r = difflib.SequenceMatcher(None, ba, bb, autojunk=False).ratio() if q >= .7 else q
+    NEW[k] = round(r, 6); return NEW[k]
 for (pa, na, ba), (pb, nb, bb) in itertools.combinations(R, 2):
     if pa == pb and na == nb: continue
-    ratio = difflib.SequenceMatcher(None, ba, bb, autojunk=False).quick_ratio()
-    if ratio < .7: continue
-    ratio = difflib.SequenceMatcher(None, ba, bb, autojunk=False).ratio()
+    ratio = ratio_of(ba, bb)
     if ratio < .7: continue
     ra, rb = rules(ba), rules(bb); pairs.append((ratio, pa, na, pb, nb, ra != rb))
     lines.append(f'{ratio:.2f}  {pa}:{na}  ~  {pb}:{nb}  pixel rules {"DIFFER" if ra != rb else "same"}')
@@ -40,6 +55,7 @@ for (pa, na, ba), (pb, nb, bb) in itertools.combinations(R, 2):
         for x in rb:
             if x not in ra: lines.append(f'        only in {pb}: {x[:140]}')
 os.makedirs(os.path.join(ROOT, 'tests', 'out'), exist_ok=True)
+json.dump(NEW, open(CF, 'w'))
 open(os.path.join(ROOT, 'tests', 'out', 'reader_audit.txt'), 'w').write('\n'.join(lines) + '\n')
 known = any(pa == pb == 'kintsugi-mended-bowl.html' and {na, nb} == {'read', 'read2'} and d for _, pa, na, pb, nb, d in pairs)
 print(f'  {"LIT " if known else "DEAD"} KNOWN CASE: the kintsugi page\'s read and read2 (the copy whose pixel rule changed, graveyard/039.md) are found and flagged')
