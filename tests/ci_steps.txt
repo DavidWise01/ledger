@@ -139,3 +139,5 @@
 30	python tests/gallery_ascii_test.py "$PWD/gallery"
 60	python tests/gallery_old_readers21_test.py "$PWD/gallery"
 30	python tests/gallery_shibori_test.py "$PWD/gallery"
+60	python tests/gallery_old_readers22_test.py "$PWD/gallery"
+30	python tests/gallery_pointillism_test.py "$PWD/gallery"
