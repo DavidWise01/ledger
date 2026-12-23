@@ -142,3 +142,4 @@
 60	python tests/gallery_old_readers22_test.py "$PWD/gallery"
 30	python tests/gallery_pointillism_test.py "$PWD/gallery"
 60	python tests/gallery_old_readers23_test.py "$PWD/gallery"
+30	python tests/gallery_swiss_test.py "$PWD/gallery"
