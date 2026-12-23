@@ -44,4 +44,24 @@ g.font='bold 22px Futura, "Trebuchet MS", sans-serif';g.fillStyle=pal[3];
 const lab=(t,x,y)=>{const w=g.measureText(t).width;g.fillStyle='rgba(239,230,208,.92)';g.fillRect(x-8,y-22,w+16,30);g.fillStyle=pal[3];g.fillText(t,x,y)};
 lab('as printed',cx-60,cy+290);lab('as read through the glass',rx-110,ry-40);lab('a hair at the rim',gx-50,gy+105);
 g.fillStyle=pal[0];g.fillRect(0,H-104,W,104);g.fillStyle=pal[3];g.fillRect(0,H-104,W,4);g.font='bold 34px Futura, "Trebuchet MS", sans-serif';g.fillText('ATOMIC AGE · THE READING GLASS',60,H-40);
+
+// v0+65 READER: the cloth reads its own finished pixels. Inside the cleared disk around the starburst (radius 240,
+// below the label over the crosshair) a black pixel is luminance under 50 with its channels within 12 of each other (the
+// glass rim is brown, the rays orange and teal). The black pixels fall in two groups, split at the midpoint of the two
+// farthest-apart black pixels: the printed centre dot and the crosshair where the glass reading lands. Claim: the
+// reading lands at least 20 hairs (a hair is the 4-px slip at the rim) from the printed centre, and up and to the right,
+// toward the glass: a hair at the rim, an inch at the centre.
+function readGlass(){const d=g.getImageData(0,0,W,H).data,blk=[];
+ for(let y=Math.round(cy-240);y<cy+240;y++){if(y<ry-30)continue;for(let x=Math.round(cx-240);x<cx+240;x++){if((x-cx)**2+(y-cy)**2>240*240)continue;const q=(y*W+x)*4,a=d[q],b=d[q+1],e=d[q+2];if(.3*a+.59*b+.11*e<50&&Math.max(a,b,e)-Math.min(a,b,e)<12)blk.push([x,y])}}
+ const mn=blk.reduce((p,q)=>q[0]+q[1]<p[0]+p[1]?q:p,blk[0]||[0,0]),mx=blk.reduce((p,q)=>q[0]-q[1]>p[0]-p[1]?q:p,blk[0]||[0,0]);
+ let A=[],B=[];blk.forEach(p=>(Math.hypot(p[0]-mn[0],p[1]-mn[1])<Math.hypot(p[0]-mx[0],p[1]-mx[1])?A:B).push(p));
+ // each group's centre: the per-axis median, then the mean of the group's pixels within 30 px of it (a label's corner
+ // inside the disk, 'a hair at the rim', would pull a plain mean ~25 px)
+ const med=v=>{const w=[...v].sort((p,q)=>p-q);return w[w.length>>1]||0},cen=s=>{const mx=med(s.map(p=>p[0])),my=med(s.map(p=>p[1])),t=s.filter(p=>Math.hypot(p[0]-mx,p[1]-my)<30);return[t.reduce((p,q)=>p+q[0],0)/Math.max(t.length,1),t.reduce((p,q)=>p+q[1],0)/Math.max(t.length,1)]},[ax,ay]=cen(A),[bx,by]=cen(B);
+ const [px,py,qx,qy]=Math.hypot(ax-cx,ay-cy)<Math.hypot(bx-cx,by-cy)?[ax,ay,bx,by]:[bx,by,ax,ay],off=Math.hypot(qx-px,qy-py),hairs=off/hair;
+ const ok=A.length>200&&B.length>100&&hairs>=20&&qx>px&&qy<py;
+ window.glassRead={printed:[+px.toFixed(1),+py.toFixed(1)],read:[+qx.toFixed(1),+qy.toFixed(1)],offset_px:+off.toFixed(1),hairs:+hairs.toFixed(1),verdict:ok?`LIT: the glass reading lands ${off.toFixed(0)} px from the printed centre, ${hairs.toFixed(0)} hairs, up and to the right: a hair at the rim, an inch at the centre`:`DEAD: the reading lands ${off.toFixed(0)} px (${hairs.toFixed(1)} hairs) from the printed centre`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#3a3630';cv.parentNode.insertBefore(el,cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.glassRead.verdict;}
+window.readGlass=readGlass;window.glassCtx=g;window.glassModel={cx,cy,rx,ry};readGlass();
 </script></body></html>

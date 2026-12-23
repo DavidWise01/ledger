@@ -31,7 +31,28 @@ function draw(seed){const my=++job,R=rng(seed),U=(a,b)=>a+(b-a)*R();document.get
   ()=>chalk([[1018,442],[1112,442],[1112,396],[1018,396],[1018,442]],PI,2.6),()=>{write("halve the hum:  -11",860,520,32,PI);write("guessed -9.5  (close, not right)",860,565,22,WH)},
   ()=>{write("gap from the small model ≈ 6800·J_off",840,650,24,BL);write("so it's the hum's. WHY? (amber)",860,690,24,BL)},
   ()=>{const tx=1290,ty=430;chalk([[tx,ty],[tx,ty+120]],WH);chalk([[tx,ty+120],[tx-25,ty+190]],WH);chalk([[tx,ty+120],[tx+25,ty+190]],WH);chalk([[tx,ty+30],[tx-150,ty-10]],WH);chalk([[tx,ty+30],[tx+35,ty+70]],WH);c.beginPath();c.arc(tx,ty-25,24,0,7);c.strokeStyle=`rgba(${WH},.7)`;c.lineWidth=3;c.stroke()}];
- let n=0;(function next(){if(my!==job||n>=steps.length)return;steps[n++]();setTimeout(next,260)})()}
+ let n=0;(function next(){if(my!==job)return;if(n>=steps.length){readBoard();return}steps[n++]();setTimeout(next,260)})()}
+
+// v0+65 READER: when the last line is chalked, the board reads its own pixels. Pink chalk is red over 170, green
+// 100-175, blue 120-195 with red the largest (the pink is drawn over the green board at 0.8). Under the plot's x axis
+// (x 140-760, y 230-640) the pink dots are found as clusters (pink columns closer than 12 px are one dot). Blue chalk is
+// blue over 180 with blue over red. White text rows on the right (x 860-1000) are found by row projection.
+// Claim: three dots, each further one (to the right) lower on the board, i.e. quieter; each dot sits on the blue curve
+// (blue chalk within 10 px); and the pink box on the right brackets the last of the three result rows, the smallest.
+function readBoard(){const d=c.getImageData(0,0,W,H).data,P=(x,y)=>{const q=(y*W+x)*4;return[d[q],d[q+1],d[q+2]]};
+ const pink=([r,g,b])=>r>170&&g>100&&g<175&&b>120&&b<195&&r>b&&r>g,blue=([r,g,b])=>b>180&&b>r+10,white=([r,g,b])=>r>150&&g>150&&b>140&&Math.abs(r-g)<25&&Math.abs(g-b)<30;
+ const colsx=[];for(let x=140;x<760;x++){let ys=[];for(let y=230;y<640;y++)if(pink(P(x,y)))ys.push(y);if(ys.length)colsx.push([x,ys])}
+ const dots=[];colsx.forEach(([x,ys])=>{const last=dots[dots.length-1];if(last&&x-last.x1<12){last.x1=x;last.ys.push(...ys);last.xs.push(x)}else dots.push({x1:x,ys:[...ys],xs:[x]})});
+ const dd=dots.filter(o=>o.ys.length>=40).map(o=>({x:o.xs.reduce((a,b)=>a+b)/o.xs.length,y:o.ys.reduce((a,b)=>a+b)/o.ys.length}));
+ const onCurve=dd.map(o=>{for(let dy=-10;dy<=10;dy++)for(let dx=-10;dx<=10;dx++)if(blue(P(Math.round(o.x+dx),Math.round(o.y+dy))))return true;return false});
+ const rows=[];let inrow=false;for(let y=250;y<480;y++){let n=0;for(let x=860;x<1000;x++)if(white(P(x,y)))n++;if(n>=6&&!inrow){rows.push([y,y]);inrow=true}else if(n>=6)rows[rows.length-1][1]=y;else inrow=false}
+ const tr=rows.filter(r=>r[1]-r[0]>=8);let bt=1e9,bb=0;for(let y=380;y<470;y++)for(let x=1010;x<1125;x++)if(pink(P(x,y))){bt=Math.min(bt,y);bb=Math.max(bb,y)}
+ const third=tr[tr.length-1],boxed=third&&bt<=third[0]+4&&bb>=third[1]-4&&tr.slice(0,-1).every(r=>r[1]<bt+4);
+ const ok=dd.length===3&&dd[0].y<dd[1].y&&dd[1].y<dd[2].y&&onCurve.every(Boolean)&&tr.length===3&&boxed;
+ window.boardRead={dots:dd.map(o=>[Math.round(o.x),Math.round(o.y)]),on_curve:onCurve,text_rows:tr,box_rows:[bt,bb],verdict:ok?`LIT: three dots on the blue curve, each further one lower (y ${dd.map(o=>Math.round(o.y)).join(' < ')}); the pink box brackets the last row, the smallest`:`DEAD: the board does not show three dots falling with distance on the curve and the smallest boxed (${dd.length} dots, ${tr.length} rows)`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#3a3630';cv.parentNode.insertBefore(el,cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.boardRead.verdict;}
+window.readBoard=readBoard;window.boardCtx=c;
 const h=parseInt(location.hash.slice(1));draw(Number.isFinite(h)?h:crypto.getRandomValues(new Uint32Array(1))[0]);
 document.getElementById("again").onclick=()=>draw(crypto.getRandomValues(new Uint32Array(1))[0]);
 </script></body></html>
