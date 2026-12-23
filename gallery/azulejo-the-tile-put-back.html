@@ -23,7 +23,13 @@ function paint(){art=document.createElement("canvas");art.width=W;art.height=H;c
  const lx=W-150;a.fillStyle=B(.6);a.beginPath();a.moveTo(lx-45,sea-4);a.lineTo(lx-18,sea-210);a.lineTo(lx+18,sea-210);a.lineTo(lx+45,sea-4);a.fill();a.fillStyle=B(.9);a.fillRect(lx-24,sea-245,48,36);
  a.strokeStyle=B(.9);a.lineWidth=5;for(let y=0;y<2;y++)[18,H-18].forEach(yy=>{a.beginPath();for(let x=8;x<W-8;x+=3)a.lineTo(x,yy+5*Math.sin(x/7));a.stroke()});[18,W-18].forEach(xx=>{a.beginPath();for(let y=8;y<H-8;y+=3)a.lineTo(xx+5*Math.sin(y/7),y);a.stroke()});
  a.fillStyle="#f0f4f6";a.fillRect(220,52,376,44);a.fillStyle=B(.95);a.font="bold 30px Georgia";a.textAlign="center";a.fillText("THE TILE PUT BACK",W/2,85);
- rot=new Array(NX*NY).fill(0);const cand=[];for(let j=4;j<9;j++)for(let i=1;i<7;i++)cand.push(j*NX+i);bad=cand[R()*cand.length|0];rot[bad]=1+(R()*3|0);draw();document.getElementById("msg").textContent="one tile is set back wrong"}
+ rot=new Array(NX*NY).fill(0);const cand=[];for(let j=4;j<9;j++)for(let i=1;i<7;i++)cand.push(j*NX+i);// v0+61: pick a tile whose turn can be seen. A plain tile turned looks the same as itself, and on some panels the
+// wrong tile was invisible (the reader scored every tile 0 on 3 of 16 local loads): retry until the turned tile differs
+// from itself by at least 6 per channel on average.
+const turnedDiff=(k,q)=>{const t=document.createElement("canvas");t.width=TS;t.height=TS;const tg=t.getContext("2d"),x0=(k%NX)*TS,y0=(k/NX|0)*TS;tg.drawImage(art,x0,y0,TS,TS,0,0,TS,TS);const A=tg.getImageData(0,0,TS,TS).data;
+ tg.save();tg.translate(TS/2,TS/2);tg.rotate(q*Math.PI/2);tg.drawImage(art,x0,y0,TS,TS,-TS/2,-TS/2,TS,TS);tg.restore();const B=tg.getImageData(0,0,TS,TS).data;let sm=0;for(let i=0;i<A.length;i+=4)sm+=Math.abs(A[i]-B[i])+Math.abs(A[i+1]-B[i+1])+Math.abs(A[i+2]-B[i+2]);return sm/(A.length/4)};
+for(let tries=0;tries<60;tries++){bad=cand[R()*cand.length|0];rot[bad]=1+(R()*3|0);if(turnedDiff(bad,rot[bad])>=6)break;rot[bad]=0}
+draw();document.getElementById("msg").textContent="one tile is set back wrong"}
 function draw(){g.fillStyle="#b4bcc2";g.fillRect(0,0,W,H);
  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=j*NX+i,x=i*TS,y=j*TS;g.save();g.translate(x+TS/2,y+TS/2);g.rotate(rot[k]*Math.PI/2);g.drawImage(art,x,y,TS,TS,-TS/2+1.5,-TS/2+1.5,TS-3,TS-3);g.restore();
   const s=g.createRadialGradient(x+25,y+22,2,x+25,y+22,60);s.addColorStop(0,"rgba(255,255,255,.35)");s.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=s;g.fillRect(x+1.5,y+1.5,TS-3,TS-3)}}
@@ -39,7 +45,9 @@ c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`rotateY
 function edgeScores(){const d=g.getImageData(0,0,W,H).data,t=document.createElement("canvas");t.width=W;t.height=H;const tg=t.getContext("2d");
  tg.fillStyle="#b4bcc2";tg.fillRect(0,0,W,H);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=i*TS,y=j*TS;tg.drawImage(art,x,y,TS,TS,x+1.5,y+1.5,TS-3,TS-3);const s=tg.createRadialGradient(x+25,y+22,2,x+25,y+22,60);s.addColorStop(0,"rgba(255,255,255,.35)");s.addColorStop(1,"rgba(255,255,255,0)");tg.fillStyle=s;tg.fillRect(x+1.5,y+1.5,TS-3,TS-3)}
  const e=tg.getImageData(0,0,W,H).data;return[...Array(NX*NY)].map((_,k)=>{const i=k%NX,j=k/NX|0;let s=0,n=0;for(let y=j*TS+4;y<(j+1)*TS-4;y+=2)for(let x=i*TS+4;x<(i+1)*TS-4;x+=2){const q=(y*W+x)*4;s+=Math.abs(d[q]-e[q])+Math.abs(d[q+1]-e[q+1])+Math.abs(d[q+2]-e[q+2]);n++}return s/n})}
-function readTile(){let S=edgeScores();const order=[...S.keys()].sort((a,b)=>S[b]-S[a]),w=order[0],second=order[1],med=[...S].sort((a,b)=>a-b)[S.length>>1];
+let tileTries=0;
+function readTile(){const z=g.getImageData(0,0,1,1).data;if(z[3]===0&&tileTries++<10){setTimeout(readTile,300);return}   // v0+61: the wall is opaque; an all-transparent read is a failed readback (CI scored every tile 0 once): wait and read again
+ let S=edgeScores();const order=[...S.keys()].sort((a,b)=>S[b]-S[a]),w=order[0],second=order[1],med=[...S].sort((a,b)=>a-b)[S.length>>1];
  const stands=S[w]>=5*S[second];let fixed=false,turns=0;const r0=rot[w];
  for(let t=1;t<=3&&!fixed;t++){rot[w]=(rot[w]+1)%4;draw();turns=t;fixed=edgeScores()[w]<=med+2}
  rot[w]=r0;draw();   // put the wrong tile back as it was: the puzzle stays the viewer's
