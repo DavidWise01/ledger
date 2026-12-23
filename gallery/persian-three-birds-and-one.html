@@ -9,11 +9,11 @@ h1{text-align:center;font-size:30px;margin:18px 0 0;font-weight:400}.k{text-alig
 <p><b>Generative.</b> Each visit plants a new scatter of flowers and new tile colours. Each lamp holds one flame. The first button blows a wind across the whole garden; the second blows through one gate only.</p>
 <p class="o">Ornament, labelled as ornament: red, green and blue are the three states that move together, the white bird is the singlet, the hills' wind is a uniform field, and the one-gate wind is a gradient.</p></div>
 <script>
-const c=document.getElementById("c"),g=c.getContext("2d"),W=c.width,H=c.height,R=Math.random;let wind=0,mode=0,t=0;
+const c=document.getElementById("c");let g=c.getContext("2d");const W=c.width,H=c.height,R=Math.random;let wind=0,mode=0,t=0;
 const fl=[...Array(80)].map(()=>[70+R()*(W-140),250+R()*(H-330),["#f0e1c8","#c8303a","#e8c84a"][R()*3|0]]);
 const tiles=[...Array(20*6)].map(()=>R()<.5?"#2aa3a8":"#1f3f9a");
 function bird(x,y,col,flip,lift){g.save();g.translate(x,y-lift);g.rotate(-lift/120*flip);g.scale(flip,1);g.fillStyle=col;g.beginPath();g.ellipse(0,0,24,14,0,0,7);g.fill();g.beginPath();g.arc(20,-10,9,0,7);g.fill();g.beginPath();g.moveTo(-22,0);g.lineTo(-46,-14);g.lineTo(-42,8);g.fill();g.fillStyle="#d7af46";g.beginPath();g.moveTo(28,-12);g.lineTo(40,-8);g.lineTo(28,-5);g.fill();g.fillStyle="#111";g.beginPath();g.arc(23,-12,2,0,7);g.fill();g.restore()}
-function draw(){g.fillStyle="#d7af46";g.fillRect(0,0,W,H);g.fillStyle="#1f3f9a";g.fillRect(28,28,W-56,H-56);
+function paint(){g.fillStyle="#d7af46";g.fillRect(0,0,W,H);g.fillStyle="#1f3f9a";g.fillRect(28,28,W-56,H-56);
  for(let x=20;x<W;x+=32){[14,H-14].forEach(y=>{g.fillStyle="#1f3f9a";g.beginPath();g.arc(x,y,9,0,7);g.fill();g.fillStyle="#c8303a";g.beginPath();g.arc(x,y,4,0,7);g.fill()})}
  g.fillStyle="#d7af46";g.fillRect(44,44,W-88,180);g.fillStyle="#6e9a5e";g.fillRect(44,224,W-88,H-268);
  fl.forEach(([x,y,col])=>{g.fillStyle=col;for(let a=0;a<5;a++){g.beginPath();g.arc(x+5*Math.cos(a*1.26+t*.2),y+5*Math.sin(a*1.26+t*.2),2.6,0,7);g.fill()}});
@@ -27,8 +27,27 @@ function draw(){g.fillStyle="#d7af46";g.fillRect(0,0,W,H);g.fillStyle="#1f3f9a";
  bird(140,870,"#c8303a",1,mode===1?18*sw:0);bird(225,864,"#3a9a46",1,0);bird(310,858,"#2a55c8",1,mode===1?-18*sw:0);
  bird(620,905,"#f6f6f6",-1,mode===2?26*Math.abs(sw):0);
  g.fillStyle="#efe0c6";g.fillRect(200,80,400,80);g.strokeStyle="#c8303a";g.lineWidth=3;g.strokeRect(200,80,400,80);g.fillStyle="#1a1410";g.font="30px Georgia";g.textAlign="center";g.fillText("Three Birds and One",400,132);
- t+=.03;wind*=.995;requestAnimationFrame(draw)}
+ }
+function draw(){paint();t+=.03;wind*=.995;requestAnimationFrame(draw)}
 document.getElementById("w1").onclick=()=>{mode=1;wind=1};document.getElementById("w2").onclick=()=>{mode=2;wind=1};
 c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*10}deg)`};c.onpointerleave=()=>c.style.transform="";
 draw();
+
+// v0+63 READER: the miniature reads its own pixels, off screen. It paints 24 frames of each wind (none, the hills,
+// the left gate) on a hidden canvas of the same size, the wind fixed at full strength, and finds each bird by its own
+// colour in a box around its perch (red 140, green 225, blue 310, white 620): its height is the median row of its
+// pixels. Claim: under the hill wind the red and blue birds swing (8 px or more) in opposite directions while green
+// and white stay within 2 px (the flower petals in each box turn with the clock and can move a median 1 px); under the left-gate wind only white moves (8 px or more); with no wind none moves.
+function readWind(){const off=document.createElement('canvas');off.width=W;off.height=H;const keep=[g,mode,wind,t];g=off.getContext('2d');
+ const B=[['red',140,870,[200,48,58]],['green',225,864,[58,154,70]],['blue',310,858,[42,85,200]],['white',620,905,[246,246,246]]],res={};
+ const ys=()=>{const d=g.getImageData(0,800,W,190).data;return B.map(([n,bx,by,col])=>{const r=[];for(let y=0;y<190;y++)for(let x=bx-60;x<bx+60;x++){const q=(y*W+x)*4;if(Math.abs(d[q]-col[0])<14&&Math.abs(d[q+1]-col[1])<14&&Math.abs(d[q+2]-col[2])<14)r.push(y+800)}r.sort((p,q)=>p-q);return r.length>200?r[r.length>>1]:NaN})};
+ for(const[m,name]of[[0,'still'],[1,'hills'],[2,'gate']]){mode=m;wind=m?1:0;const fr=[];for(let k=0;k<24;k++){t=k*.07;paint();fr.push(ys())}
+  res[name]=B.map((b,i)=>{const v=fr.map(f=>f[i]);return{bird:b[0],range:Math.max(...v)-Math.min(...v),series:v}})}
+ [g,mode,wind,t]=keep;const R_=(n,b)=>res[n].find(o=>o.bird===b).range,corr=(()=>{const a=res.hills[0].series,b=res.hills[2].series,ma=a.reduce((p,q)=>p+q)/a.length,mb=b.reduce((p,q)=>p+q)/b.length;let s=0;a.forEach((v,i)=>s+=(v-ma)*(b[i]-mb));return s})();
+ const okH=R_('hills','red')>=8&&R_('hills','blue')>=8&&corr<0&&R_('hills','green')<=2&&R_('hills','white')<=2,okG=R_('gate','white')>=8&&['red','green','blue'].every(b=>R_('gate',b)<=2),okS=['red','green','blue','white'].every(b=>R_('still',b)<=2),ok=okH&&okG&&okS&&res.still.every(o=>o.series.every(Number.isFinite));
+ const rr=n=>res[n].map(o=>o.bird+' '+o.range).join(', ');
+ window.windRead={hills:rr('hills'),gate:rr('gate'),still:rr('still'),red_blue_opposite:corr<0,verdict:ok?`LIT: the hill wind swings red and blue, opposite ways (${rr('hills')}); the left gate moves only white (${rr('gate')})`:`DEAD: the winds do not move the birds as told (hills ${rr('hills')}; gate ${rr('gate')}; still ${rr('still')})`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#3a3630';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.windRead.verdict;}
+window.readWind=readWind;window.persianBird=()=>bird;window.setBird=f=>{bird=f};readWind();
 </script></body></html>

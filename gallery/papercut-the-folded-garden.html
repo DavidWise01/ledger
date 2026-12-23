@@ -25,9 +25,22 @@ function draw(){g.fillStyle="#a8291f";g.fillRect(0,0,W,H);for(let i=0;i<3000;i++
  sh(0,cut,1,1);sh(W,cut,-1,1);
  if(open<1){g.save();g.fillStyle="#141414";g.translate(HW,0);g.scale(1-open,1);g.drawImage(cut,0,0,HW,H,-HW,0,HW,H);g.restore()}
  g.strokeStyle="rgba(255,255,255,.12)";g.setLineDash([6,6]);g.beginPath();g.moveTo(HW,0);g.lineTo(HW,H);g.stroke();g.setLineDash([])}
-function unfold(){open=0;(function t(){open=Math.min(1,open+.03);draw();if(open<1)requestAnimationFrame(t)})()}
+function unfold(){open=0;(function t(){open=Math.min(1,open+.03);draw();if(open<1)requestAnimationFrame(t);else readFold()})()}
 c.onclick=e=>{const r=c.getBoundingClientRect();let x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;if(x>HW)x=W-x;holes.push([x,y,10+R()*14]);draw()};
 c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*10}deg)`};c.onpointerleave=()=>c.style.transform="";
 document.getElementById("u").onclick=()=>{half=cutHalf();holes=[];unfold()};
+
+// v0+63 READER: once the paper is fully open, the page reads its own finished pixels. Paper pixels are the dark ones
+// (luminance under 35: the black paper is 20, the red ground 77, the red under the shadow about 50). Claim: the open
+// cut is its own mirror about the fold (columns within 3 px of the fold, where the dashed line sits, are skipped):
+// under 1% of paper pixels lack a twin across the fold. And what sits on the fold is cut once: the trunk's and the
+// lantern's paper runs straight across the fold, in at least 20 rows.
+function readFold(){const d=g.getImageData(0,0,W,H).data,dark=(x,y)=>{const q=(y*W+x)*4;return .3*d[q]+.59*d[q+1]+.11*d[q+2]<35};let n=0,bad=0,across=0;
+ for(let y=0;y<H;y++){for(let x=0;x<HW-3;x++){const a=dark(x,y),b=dark(W-1-x,y);if(a||b){n++;if(a!==b)bad++}}let run=true;for(let x=HW-6;x<HW+6;x++)if(!dark(x,y)){run=false;break}if(run)across++}
+ const frac=n?bad/n:1,ok=n>20000&&frac<0.01&&across>=20;
+ window.foldRead={paper_pixels:n,unmatched:bad,unmatched_pct:+(100*frac).toFixed(3),rows_across_fold:across,verdict:ok?`LIT: ${(100*frac).toFixed(2)}% of ${n} paper pixels lack a twin across the fold; ${across} rows of paper (the trunk, the lantern) run straight across it`:`DEAD: the open cut is not its own mirror (${(100*frac).toFixed(2)}% unmatched) or nothing sits on the fold (${across} rows)`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#3a3630';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.foldRead.verdict;}
+window.readFold=readFold;window.foldCtx=g;
 half=cutHalf();unfold();
 </script></body></html>
