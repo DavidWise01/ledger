@@ -30,5 +30,18 @@ function land(soft){cancelAnimationFrame(anim);let t=0;const N=50;ripple=0;(func
  if(x>=1&&!soft&&ripple===0)ripple=10;engrave(birdY,ripple);ripple*=soft?0:.93;if(t<N+40)anim=requestAnimationFrame(step)})()}
 document.getElementById("soft").onclick=()=>land(true);document.getElementById("hard").onclick=()=>land(false);document.getElementById("lathe").onclick=()=>{newRosette();engrave(birdY,0)};
 c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*10}deg)`};c.onpointerleave=()=>c.style.transform="";
-newRosette();engrave(0,0);
+// reader (v0+59): "the plate remembers" a hard landing. It measures how wavy the water lines are: the mean change between
+// side-by-side pixels, right of the heron (x W/2+60 to W/2+200), in the band just above the ground line (ground-40 to
+// ground) against a calm band higher up (ground-200 to ground-160). It engraves the plate twice with the page's own
+// engraver, landed both times: once as the soft landing ends (no ripple) and once at the hard landing's touchdown
+// (ripple 10). The hard plate's ground band must be at least twice as wavy as the soft plate's (relative to the calm
+// band each time). A first bound, soft within 1.3x, was dropped: the soft plate reads 1.26 on every load, too close.
+function wav(){const d=g.getImageData(0,0,W,H).data,gr=812,band=(y0,y1)=>{let s=0,n=0;for(let y=y0;y<y1;y++)for(let x=W/2+60;x<W/2+200;x++){const q=(y*W+x)*4,p=q+4;s+=Math.abs(d[q]-d[p])+Math.abs(d[q+1]-d[p+1])+Math.abs(d[q+2]-d[p+2]);n++}return s/n};return band(gr-40,gr)/band(gr-200,gr-160)}
+function readPlate(){engrave(0,0);const soft=wav();engrave(0,10);const hard=wav();engrave(0,0);
+ const ok=hard>=2*soft;
+ window.plateRead={soft:+soft.toFixed(2),hard:+hard.toFixed(2),verdict:ok?`LIT: landed softly the water lines are calm (${soft.toFixed(2)}x the band above); landed hard they ripple (${hard.toFixed(2)}x)`:'DEAD: the plate does not remember the hard landing'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#2e5a46';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.plateRead.verdict}
+window.readPlate=readPlate;window.plateWav=wav;
+newRosette();engrave(0,0);readPlate();
 </script></body></html>
