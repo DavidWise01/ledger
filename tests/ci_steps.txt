@@ -150,3 +150,4 @@
 400	python tests/long_paths_test.py "$PWD/gallery"
 30	python tests/gallery_chessdiagram_test.py "$PWD/gallery"
 30	python tests/gallery_stainedglass_test.py "$PWD/gallery"
+30	python tests/gallery_delft_test.py "$PWD/gallery"
