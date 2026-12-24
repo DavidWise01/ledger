@@ -145,3 +145,4 @@
 30	python tests/gallery_swiss_test.py "$PWD/gallery"
 60	python tests/gallery_old_readers24_test.py "$PWD/gallery"
 30	python tests/gallery_mezzotint_test.py "$PWD/gallery"
+50	python tests/gallery_old_readers25_test.py "$PWD/gallery"

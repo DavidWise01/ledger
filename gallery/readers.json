@@ -48,27 +48,15 @@
    ],
    "note": "the moon's phase is read inside draw(); isRed reads the seal"
   },
-  "knotwork-mailbox.html": {
-   "readers": [],
-   "note": "getImageData only for parchment grain; its check does not read the finished picture"
-  },
-  "riso-ferris-wheel.html": {
-   "readers": [],
-   "note": "getImageData only to overprint the drums; its check does not read the finished picture"
-  },
   "neon-arcade-sign.html": {
    "readers": [
     "readLetters"
    ],
    "note": "since v0+1 (2026-12-11): the dead letter read from the white-hot pixels"
   },
-  "rubber-stamp-a-thumb-from-the-edge.html": {
-   "readers": [],
-   "note": "getImageData here reads an offscreen drawing (a mask, text or a height map) to paint with; nothing reads the finished picture back (v0+42 fill)"
-  },
   "fumage-the-breath-inside.html": {
    "readers": [],
-   "note": "getImageData here only paints a texture (it writes pixels before the picture is drawn); nothing reads the finished picture back (v0+42 fill)"
+   "note": "v0+67: tried and dropped. The claim (only the left plume felt the breath) was read as the left plume's sideways drift across the breath height minus the right's. Over 32 loads the difference ran -6 to 256 px: the smoke follows a flow field indexed by position on the sheet, so its own drift is as large as the breath's push and the finished pixels cannot tell the two apart. The page's claim rests on its model (the same seed, the breath term) only."
   },
   "airbrush-chrome-one-glint.html": {
    "readers": [
