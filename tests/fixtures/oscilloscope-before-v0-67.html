@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oscilloscope — the lean</title>
+<style>
+html,body{margin:0;background:#141614;color:#d9e6d2;font-family:Georgia,serif}
+.wrap{max-width:860px;margin:0 auto;padding:18px}
+canvas{width:100%;height:auto;display:block;box-shadow:0 0 40px #000c}
+h1{font-weight:normal;letter-spacing:.08em;font-size:1.3em;margin:.6em 0 .2em}
+p{line-height:1.55;font-size:.98em}.o{font-size:.8em;opacity:.7}
+</style></head><body><div class="wrap">
+<canvas id="cv" width="1500" height="1050"></canvas>
+<h1>Oscilloscope — the lean</h1>
+<p>A radio repairman hunts a fault that only shows up after the set has run a while. He puts two probes on the scope. Channel one shows ordinary noise: tiny random kicks, up as often as down, wandering near the centre line however long he watches. Channel two shows the same size of kick, but each one leans a hair upward. For the first few divisions the two look identical, and he almost unclips the second probe.</p>
+<p>He waits. The noisy trace keeps wandering near home; the leaning one climbs steadily and walks off the top of the screen. Same size kicks, different direction, and one stays put while the other leaves. He replaces the part on channel two: a resistor that ran a fraction warm every cycle, never enough to notice once, always enough in the end.</p>
+<p class="o">Ornament label: the glow, the bezel, and every kick of both traces are generated fresh on each load. Both channels use the same kick size, 10,000 kicks each; channel two adds a constant lean of a tenth of a kick. At this scale the lean alone carries it past the top even if its noise pulls it down by two standard deviations.</p>
+</div>
+<script>
+const cv=document.getElementById('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+let s=(Math.random()*2**31)|0;const R=()=>((s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff);
+// bezel
+const bz=g.createLinearGradient(0,0,0,H);bz.addColorStop(0,'#3a3d38');bz.addColorStop(1,'#1f211d');g.fillStyle=bz;g.fillRect(0,0,W,H);
+for(let i=0;i<3000;i++){g.fillStyle=`rgba(255,255,255,${R()*.03})`;g.fillRect(R()*W,R()*H,1,1)}
+// screen
+const sx=90,sy=110,sw=1000,sh=800;g.save();g.beginPath();g.roundRect(sx-14,sy-14,sw+28,sh+28,40);g.fillStyle='#0b0d0b';g.fill();g.restore();
+g.save();g.beginPath();g.roundRect(sx,sy,sw,sh,30);g.clip();
+const sc=g.createRadialGradient(sx+sw/2,sy+sh/2,50,sx+sw/2,sy+sh/2,sw*.7);sc.addColorStop(0,'#0f2213');sc.addColorStop(1,'#050a06');g.fillStyle=sc;g.fillRect(sx,sy,sw,sh);
+// graticule 10 x 8
+g.strokeStyle='rgba(120,200,140,.18)';g.lineWidth=1.2;for(let i=0;i<=10;i++){g.beginPath();g.moveTo(sx+i*sw/10,sy);g.lineTo(sx+i*sw/10,sy+sh);g.stroke()}for(let j=0;j<=8;j++){g.beginPath();g.moveTo(sx,sy+j*sh/8);g.lineTo(sx+sw,sy+j*sh/8);g.stroke()}
+g.strokeStyle='rgba(120,200,140,.35)';for(let i=0;i<=50;i++){const x=sx+i*sw/50;g.beginPath();g.moveTo(x,sy+sh/2-6);g.lineTo(x,sy+sh/2+6);g.stroke()}
+// traces: N steps of the same kick size; channel 2 leans a tenth of a kick
+const N=10000,k=3.2,lean=.1*k;function walk(bias){let y=0;const p=[];for(let i=0;i<N;i++){y+=(R()<.5?-1:1)*k+bias;p.push(y)}return p}
+const c1=walk(0),c2=walk(lean),mid=sy+sh/2;
+function trace(p,col,off){g.lineJoin='round';for(const [lw,a,b] of [[9,.08,22],[4,.25,10],[1.8,.95,3]]){g.strokeStyle=col.replace('A',a);g.shadowColor=col.replace('A',1);g.shadowBlur=b;g.lineWidth=lw;g.beginPath();
+ p.forEach((y,i)=>{const X=sx+i/(N-1)*sw,Y=mid+off-y*.2;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke()}g.shadowBlur=0}
+trace(c1,'rgba(120,255,150,A)',0);trace(c2,'rgba(255,214,90,A)',0);
+// scanline sheen
+for(let y=sy;y<sy+sh;y+=3){g.fillStyle='rgba(0,0,0,.12)';g.fillRect(sx,y,sw,1)}
+const gl=g.createRadialGradient(sx+sw*.3,sy+sh*.2,10,sx+sw*.3,sy+sh*.2,sw*.6);gl.addColorStop(0,'rgba(255,255,255,.06)');gl.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gl;g.fillRect(sx,sy,sw,sh);
+g.restore();
+// labels on the bezel
+g.font='bold 22px "Courier New",monospace';g.fillStyle='#7dffa0';g.fillText('CH1  random kicks',sx+10,sy-26);g.fillStyle='#ffd65a';g.fillText('CH2  same kicks, leaning',sx+330,sy-26);
+g.fillStyle='#c9d6c2';g.font='18px "Courier New",monospace';g.fillText('TIME/DIV ▸   one division = '+(N/10)+' kicks',sx,sy+sh+50);
+// knobs
+function knob(x,y,r,lab){const kg=g.createRadialGradient(x-r*.3,y-r*.3,2,x,y,r);kg.addColorStop(0,'#6a6d66');kg.addColorStop(1,'#202220');g.fillStyle=kg;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='#111';g.lineWidth=3;g.stroke();
+ const a=R()*Math.PI*1.5-Math.PI*1.25;g.strokeStyle='#e8e2c8';g.lineWidth=4;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*r*.8,y+Math.sin(a)*r*.8);g.stroke();
+ g.fillStyle='#c9d6c2';g.font='15px "Courier New",monospace';g.textAlign='center';g.fillText(lab,x,y+r+24);g.textAlign='left'}
+knob(1270,240,58,'VOLTS/DIV  CH1');knob(1270,440,58,'VOLTS/DIV  CH2');knob(1270,640,58,'TIME/DIV');knob(1210,830,32,'FOCUS');knob(1330,830,32,'INTENSITY');
+// readout: the numbers the story is about
+const end1=Math.abs(c1[N-1]),end2=c2[N-1];const off2=(mid-end2*.2)<sy;
+g.font='18px "Courier New",monospace';g.fillStyle='#7dffa0';g.fillText(`CH1 end: ${end1.toFixed(0)} units from start   (√N·k ≈ ${(Math.sqrt(N)*k).toFixed(0)})`,sx,sy+sh+82);
+g.fillStyle='#ffd65a';g.fillText(`CH2 end: ${end2.toFixed(0)} units from start   (N·lean = ${(N*lean).toFixed(0)})${off2?'   · off the top of the screen':''}`,sx,sy+sh+110);
+g.font='italic 28px Georgia';g.fillStyle='#d9e6d2';g.fillText('Oscilloscope · the lean',sx,46);
+// reader (v0+56): same kicks, but the leaning trace walks off the top while the plain one stays near home. On the finished
+// screen it looks at the last 15% of the sweep: the amber (leaning) trace must be gone from it (20 amber pixels at most,
+// below the top 40 rows, where the glow of a trace just past the edge still bleeds in),
+// the green (plain) trace must be there (50 pixels or more) with its pixels on average within 380 px of the centre line
+// (still on the 400-px half-screen),
+// and the amber trace must reach the top edge somewhere (amber in the top 25 rows of the screen).
+let leanTries=0;
+function readLean(){const d=g.getImageData(0,0,W,H).data;
+ if(d[3]===0&&d[(W*H-1)*4+3]===0&&leanTries++<10){setTimeout(readLean,300);return}   // v0+61: the bezel is opaque; a read that comes back all transparent is a failed readback (CI read 0 amber, 0 green once): wait and read again
+let aR=0,gR=0,gOff=0,aTop=0;const amb=q=>d[q]>180&&d[q+1]>140&&d[q+2]<110&&d[q]-d[q+2]>90,grn=q=>d[q+1]>180&&d[q]<170&&d[q+1]-d[q]>40;
+ for(let y=sy;y<sy+sh;y++)for(let x=sx;x<sx+sw;x++){const q=(y*W+x)*4;if(x>=sx+sw*0.85&&x<sx+sw-4){if(amb(q)&&y>=sy+40)aR++;if(grn(q)){gR++;gOff+=Math.abs(y-mid)}}if(y<sy+25&&amb(q))aTop++}
+ let any=0;for(let y=sy;y<sy+sh&&!any;y+=2)for(let x=sx;x<sx+sw;x+=2){const q=(y*W+x)*4;if(amb(q)||grn(q)){any=1;break}}
+ if(!any&&leanTries++<10){setTimeout(readLean,300);return}   // v0+64: both traces are always drawn on the screen; a read with no trace pixel anywhere on it is a failed readback that the transparency test above misses (the bezel came back opaque but the read was blank: CI 0 amber, 0 green in v0+64; about 1 load in 100, not reproduced in 120 local loads)
+ const ok=aR<=20&&gR>=50&&gOff/Math.max(gR,1)<380&&aTop>0;   // v0+62: was 250; the plain trace usually ends 130-175 px out, but CI drew one ending 310 out, still on screen. The claim is 'still on the screen' (half-height 400), against the lean, which leaves it
+ let diag=null;if(!ok){let opq=0,amAll=0,grAll=0,lit=0;for(let i=0;i<d.length;i+=4){if(d[i+3])opq++;if(amb(i))amAll++;if(grn(i))grAll++;if(d[i]+d[i+1]+d[i+2]>300)lit++}diag={opaque:opq,amber_anywhere:amAll,green_anywhere:grAll,bright:lit,tries:leanTries}}   // v0+66: what the screen held when it read DEAD (CI read 0/0 twice past both retries; not reproduced locally)
+ window.leanRead={diag,amber_right:aR,green_right:gR,green_offset:+(gOff/Math.max(gR,1)).toFixed(1),amber_at_top:aTop,verdict:ok?`LIT: at the end of the sweep the leaning trace is gone (${aR} amber pixels) and the plain one sits ${(gOff/gR).toFixed(0)} px from the centre on average; the leaning one reached the top edge`:'DEAD: the screen does not show the lean walking off while the plain trace stays home'};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:1100px;color:#ffd65a';cv.parentNode.insertBefore(el,cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.leanRead.verdict}
+window.readLean=readLean;window.scopeCtx=g;readLean();
+</script></body></html>

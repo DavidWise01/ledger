@@ -147,3 +147,5 @@
 30	python tests/gallery_mezzotint_test.py "$PWD/gallery"
 50	python tests/gallery_old_readers25_test.py "$PWD/gallery"
 30	python tests/gallery_lightpainting_test.py "$PWD/gallery"
+400	python tests/long_paths_test.py "$PWD/gallery"
+30	python tests/gallery_chessdiagram_test.py "$PWD/gallery"
