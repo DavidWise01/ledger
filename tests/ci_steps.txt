@@ -151,3 +151,4 @@
 30	python tests/gallery_chessdiagram_test.py "$PWD/gallery"
 30	python tests/gallery_stainedglass_test.py "$PWD/gallery"
 30	python tests/gallery_delft_test.py "$PWD/gallery"
+30	python tests/gallery_mosaic_average_test.py "$PWD/gallery"
