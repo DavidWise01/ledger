@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>126 · Chess Problem Diagram · White on Even</title>
+<style>body{margin:0;background:#f3efe4;color:#22201c;font-family:Georgia,serif}.wrap{max-width:1240px;margin:0 auto;padding:24px}h1{font:italic 400 40px Georgia;margin:6px 0}.k{font:12px/1.5 'Courier New',monospace;letter-spacing:.18em;color:#7a6a4a}
+canvas{width:100%;height:auto;display:block;box-shadow:0 10px 40px rgba(0,0,0,.2);transition:transform .2s}p{font-size:17px;line-height:1.6;max-width:920px}.orn{font:12px 'Courier New',monospace;color:#7a6a4a;border-top:1px solid #d8ccb0;padding-top:10px}button{font:13px 'Courier New',monospace;background:#fff;border:1px solid #22201c;padding:6px 12px;cursor:pointer}</style></head>
+<body><div class="wrap"><div class="k">126 · CHESS PROBLEM DIAGRAM · GENERATIVE · DRAG TO TILT</div><h1>White on Even</h1>
+<canvas id="c" width="1000" height="980"></canvas><p><button id="re">set the problem again</button></p>
+<p><b>The story.</b> A problem composer sends the club a puzzle with no stipulation, only the diagram. The members argue for a week: why does every white piece stand high on the board and every black piece low? One says the white pieces are older; the composer resets two of them from a fresh box and they land on the same rows. Another says it's the board's ink; she prints it with the darkest squares scrubbed out, and nothing moves. Then she swaps a white file's numbering from even to odd, and its piece drops to the low row; she does the reverse with a black one, and it climbs. "It was never the pieces," she writes. "It's which kind of file they stand on. Now find out why the file cares."</p>
+<p><b>What it carries.</b> Each file is one wide-box run, by box size (in cells): a 154, b 157, c 158, d 160, e 161, f 163, g 167, h 160 with the Nyquist derivative zeroed. A piece's height above the bottom edge is its onset reading above 16.2, ×2400, in pixels. White pieces are even boxes, black are odd. Files c and e are this turn's parity swaps; h is the Nyquist test, which didn't move. Each setting re-carves the pieces and the board's grain.</p>
+<p class="orn">Ornament, declared: the board's colours and grain, the frame, the piece crowns and shading, the notation letters. The eight piece heights and their colours are the data.</p></div>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),W=c.width,H=c.height,R=Math.random,X0=140,Y0=120,SQ=90,BOT=Y0+8*SQ,SC=2400;
+const P=[{f:'a',box:154,v:16.386},{f:'b',box:157,v:16.279},{f:'c',box:158,v:16.386},{f:'d',box:160,v:16.385},{f:'e',box:161,v:16.266},{f:'f',box:163,v:16.273},{f:'g',box:167,v:16.275},{f:'h',box:160,v:16.385,nyq:true}];
+function setb(){g.fillStyle='#f3efe4';g.fillRect(0,0,W,H);g.fillStyle='#4a3a26';g.fillRect(X0-18,Y0-18,8*SQ+36,8*SQ+36);
+ for(let r=0;r<8;r++)for(let f=0;f<8;f++){g.fillStyle=(r+f)%2?'#a97a4f':'#e9c99a';g.fillRect(X0+f*SQ,Y0+r*SQ,SQ,SQ);for(let k=0;k<30;k++){g.strokeStyle=`rgba(80,50,20,${R()*.08})`;g.beginPath();const y=Y0+r*SQ+R()*SQ;g.moveTo(X0+f*SQ,y);g.lineTo(X0+f*SQ+SQ,y+(R()-.5)*4);g.stroke()}}
+ g.font='italic 20px Georgia';g.fillStyle='#4a3a26';g.textAlign='center';P.forEach((p,i)=>g.fillText(p.f,X0+i*SQ+SQ/2,BOT+48));for(let r=0;r<8;r++)g.fillText(8-r,X0-40,Y0+r*SQ+SQ/2+7);
+ P.forEach((p,i)=>{const x=X0+i*SQ+SQ/2,y=BOT-(p.v-16.2)*SC,wh=p.box%2===0;g.fillStyle=wh?'#ffffff':'#101010';g.strokeStyle=wh?'#101010':'#e8e2d4';g.lineWidth=3;
+  g.beginPath();g.arc(x,y,24,0,7);g.fill();g.stroke();
+  const ang=R()*.3-.15;g.save();g.translate(x,y-24);g.rotate(ang);g.beginPath();g.moveTo(-12,0);g.lineTo(-8,-14);g.lineTo(-3,-4);g.lineTo(0,-16);g.lineTo(3,-4);g.lineTo(8,-14);g.lineTo(12,0);g.closePath();g.fill();g.stroke();g.restore();
+  if(p.nyq){g.font='13px "Courier New",monospace';g.fillStyle='#4a3a26';g.fillText('Nyquist 0',x,BOT+70)}g.font='13px "Courier New",monospace';g.fillStyle='#4a3a26';g.fillText(p.box,x,BOT+88)});
+ g.textAlign='left';g.font='italic 26px Georgia';g.fillStyle='#22201c';g.fillText('white on even',60,56);g.font='13px "Courier New",monospace';g.fillText('piece height = (onset - 16.2) x 2400 px · white: even box · black: odd box',60,80);readBoard()}
+// READER: the diagram reads its own pixels. In each file's middle column it finds the piece's body: rows with 10+
+// pixels of pure piece colour (white over 250 on every channel, or black under 25: the board's squares and grain never
+// reach either) inside the file, below the crown (the disc is the lower 48 rows of the piece). The disc's centre is 24 px
+// above its lowest body row; its colour is the majority of its body pixels (a white piece's dark outline is thin). Height above the bottom edge / 2400 + 16.2 = the reading.
+// Claim: the eight read their values within 0.002, white pieces sit on even boxes and black on odd, and every white
+// stands at least 0.08 above every black.
+function readBoard(){const d=g.getImageData(0,0,W,H).data;
+ const v=P.map((p,i)=>{const x0=X0+i*SQ+6,x1=X0+i*SQ+SQ-6;let lo=-1,hi=-1,tw=0,tb=0;for(let y=Y0;y<BOT;y++){let w=0,b=0;for(let x=x0;x<x1;x++){const q=(y*W+x)*4;if(d[q]>250&&d[q+1]>250&&d[q+2]>250)w++;else if(d[q]<25&&d[q+1]<25&&d[q+2]<25)b++}
+   const k=w>=10||b>=10;tw+=w;tb+=b;if(k){if(hi<0)hi=y;lo=y}}
+  if(lo<0)return null;const cy=lo-24;return{val:+(16.2+(BOT-cy)/SC).toFixed(4),col:tw>tb?'w':'b'}});   // colour by the majority of body pixels: a white piece's dark outline is thin
+ const ok=v.every((r,i)=>r&&Math.abs(r.val-P[i].v)<=0.002&&(r.col==='w')===(P[i].box%2===0));const wv=v.filter(r=>r&&r.col==='w').map(r=>r.val),bv=v.filter(r=>r&&r.col==='b').map(r=>r.val),sep=Math.min(...wv)-Math.max(...bv);
+ window.boardRead2={readings:v.map(r=>r&&r.val),colours:v.map(r=>r&&r.col).join(''),verdict:ok&&sep>=0.08?`LIT: white (even) pieces read ${wv.join(', ')}; black (odd) ${bv.join(', ')}: ${sep.toFixed(3)} apart`:`DEAD: the board reads ${v.map(r=>r&&r.val).join(', ')} (${v.map(r=>r&&r.col).join('')})`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#5a4a30';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.boardRead2.verdict}
+window.readBoard=readBoard;window.boardPieces=P;document.getElementById('re').onclick=setb;
+c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`perspective(1400px) rotateY(${((e.clientX-r.left)/r.width-.5)*10}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*7}deg)`};c.onpointerleave=()=>c.style.transform='';
+setb();
+</script></body></html>
