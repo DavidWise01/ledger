@@ -1,0 +1,36 @@
+name: weekly flake sweep
+# v0+70: every browser test 3 times (6 shards x 3 passes), weekly and on demand. Three of the five weak tests found
+# before v0+70 (oscilloscope, knotwork, etched) showed only on repetition; this runs the repetition so CI finds them
+# before a push does. tools/sweep_summary.py names each test that failed in any pass: FLAKE (some passes) or BROKEN (all).
+on:
+  schedule:
+    - cron: '17 9 * * 0'
+  workflow_dispatch:
+jobs:
+  pass:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+        pass: [1, 2, 3]
+    name: shard ${{ matrix.shard }} pass ${{ matrix.pass }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install playwright==1.65.3 pillow && python -m playwright install --with-deps chromium
+      - run: python tests/ci_shard.py run ${{ matrix.shard }} 6 2>&1 | tee sweep_${{ matrix.shard }}_${{ matrix.pass }}.log || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'sweep-${{ matrix.shard }}-${{ matrix.pass }}', path: 'sweep_*.log' }
+  summary:
+    needs: pass
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: { path: logs }
+      - run: python3 tools/sweep_summary.py --selftest && python3 tools/sweep_summary.py logs

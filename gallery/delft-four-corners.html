@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>128 · Delft Tiles · Four Corners</title>
+<style>body{margin:0;background:#eef1f6;color:#1d2a4a;font-family:Georgia,serif}.wrap{max-width:1240px;margin:0 auto;padding:24px}h1{font:italic 400 40px Georgia;margin:6px 0;color:#1d3b8a}.k{font:12px/1.5 'Courier New',monospace;letter-spacing:.18em;color:#5a6a90}
+canvas{width:100%;height:auto;display:block;box-shadow:0 10px 40px rgba(20,40,90,.18);transition:transform .2s}p{font-size:17px;line-height:1.6;max-width:920px}.orn{font:12px 'Courier New',monospace;color:#5a6a90;border-top:1px solid #c8d0e0;padding-top:10px}button{font:13px 'Courier New',monospace;background:#fff;color:#1d2a4a;border:1px solid #1d3b8a;padding:6px 12px;cursor:pointer}</style></head>
+<body><div class="wrap"><div class="k">128 · DELFT TILES · GENERATIVE · DRAG TO TILT</div><h1>Four Corners</h1>
+<canvas id="c" width="1000" height="680"></canvas><p><button id="re">paint them again</button></p>
+<p><b>The story.</b> A tile painter in a canal town is asked to match a lost row of windmill tiles. On the old ones the mill's hub, the one dab of ochre on each tile, sits high on some and low on others, and the guild says it depends on whether the tile came from an even or an odd kiln. She paints four tiles from the even kiln. On the first she changes nothing, and the hub sits high. On the second she moves only her hand-rest, half a finger, and the hub drops a little. On the third she moves only the tile, and it drops further than she expected. On the fourth she moves both, and it lands in between. She had marked, with a dashed ochre tick, where the third should sit if the two small moves simply added; it sits well below the tick. Then she tries the odd kiln: moving only the hand-rest, which on the even kiln lowered the hub, sends this one higher than any tile on the table. She pins the two ticks beside the hubs that missed them and writes to the guild that the kiln is not the whole story, and neither is her hand.</p>
+<p><b>What it carries.</b> Each tile is one run, ring radius 25 at gap 43.75. Top row, the even 160 box: as built 16.385; the analyser alone moved half a cell onto the ring's axis 16.336; the ring alone moved half a cell (this turn, R1) 16.255; both moved 16.295. Bottom row, the odd 161 box: as built 16.266; the analyser alone moved onto the axis (this turn, R2) 16.405. The ochre hub's height in its tile is the reading: (reading − 16.24) × 1200 px above the tile's lower edge. The dashed ochre ticks are the sealed bets: 16.344 for R1 (if the halves added) and 16.315 for R2. Both missed.</p>
+<p class="orn">Ornament, declared: the windmills, sails, waves, clouds, corner motifs, glaze crackle and brush wobble, all in cobalt only. The six ochre hub heights, and the two dashed ticks (the sealed bets), are the data.</p></div>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),W=c.width,H=c.height,R=Math.random,T=210,SC=1200,B0=16.24,HR=11;
+const OCH=[196,118,18];   // the only non-cobalt colour on the canvas
+const P=[{row:0,col:0,lab:'160 as built',v:16.385},{row:0,col:1,lab:'160 analyser',v:16.336},{row:0,col:2,lab:'160 ring (R1)',v:16.2553,tick:16.344},{row:0,col:3,lab:'160 both',v:16.295},
+ {row:1,col:1,lab:'161 as built',v:16.266},{row:1,col:2,lab:'161 analyser (R2)',v:16.4051,tick:16.315}];
+const X0=(W-4*T-3*14)/2,Y0=70,tx=p=>X0+p.col*(T+14),ty=p=>Y0+p.row*(T+60);
+const cob=a=>`rgba(${20+R()*15|0},${50+R()*20|0},${140+R()*30|0},${a})`;
+function wob(x0,y0,x1,y1,w){g.lineWidth=w;g.beginPath();g.moveTo(x0+(R()-.5)*2,y0+(R()-.5)*2);g.quadraticCurveTo((x0+x1)/2+(R()-.5)*5,(y0+y1)/2+(R()-.5)*5,x1+(R()-.5)*2,y1+(R()-.5)*2);g.stroke()}
+function tile(p){const x=tx(p),y=ty(p);g.fillStyle='#f7f6f1';g.fillRect(x,y,T,T);g.save();g.beginPath();g.rect(x,y,T,T);g.clip();
+ g.strokeStyle=cob(.85);g.lineWidth=2;g.strokeRect(x+6,y+6,T-12,T-12);
+ for(const [cx,cy] of [[x+6,y+6],[x+T-6,y+6],[x+6,y+T-6],[x+T-6,y+T-6]]){g.strokeStyle=cob(.8);for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4;wob(cx,cy,cx+Math.cos(a)*14,cy+Math.sin(a)*14,2)}}
+ // ground and water
+ g.strokeStyle=cob(.7);for(let k=0;k<5;k++){const yy=y+T-28+k*4;wob(x+20,yy,x+T-20,yy+(R()-.5)*3,1.2)}
+ // mill body: hub height set by the data; the body reaches up to it
+ const hx=x+T/2+(R()-.5)*6,hy=y+T-(p.v-B0)*SC;g.fillStyle=cob(.18);g.strokeStyle=cob(.9);g.lineWidth=2.5;g.beginPath();g.moveTo(hx-22,y+T-28);g.lineTo(hx-8,hy+6);g.lineTo(hx+8,hy+6);g.lineTo(hx+22,y+T-28);g.closePath();g.fill();g.stroke();
+ const a0=R()*Math.PI/2;for(let k=0;k<4;k++){const a=a0+k*Math.PI/2,L=Math.max(22,Math.min(62,hy-y-14,y+T-8-hy));g.strokeStyle=cob(.9);wob(hx,hy,hx+Math.cos(a)*L,hy+Math.sin(a)*L,3);
+  g.strokeStyle=cob(.45);for(let j=1;j<5;j++){const r=L*j/5;wob(hx+Math.cos(a)*r-Math.sin(a)*7,hy+Math.sin(a)*r+Math.cos(a)*7,hx+Math.cos(a)*r+Math.sin(a)*7,hy+Math.sin(a)*r-Math.cos(a)*7,1)}}
+ // clouds and a bird or two
+ g.strokeStyle=cob(.55);for(let k=0;k<3;k++){const cx=x+30+R()*(T-60),cy=y+22+R()*25;g.lineWidth=1.3;g.beginPath();g.arc(cx,cy,6+R()*5,Math.PI,0);g.arc(cx+12,cy,5+R()*4,Math.PI,0);g.stroke()}
+ // glaze crackle
+ g.strokeStyle='rgba(120,130,160,.12)';for(let k=0;k<14;k++){const sx=x+R()*T,sy=y+R()*T;wob(sx,sy,sx+(R()-.5)*50,sy+(R()-.5)*50,.6)}
+ if(p.tick){const ky=y+T-(p.tick-B0)*SC;g.strokeStyle=`rgb(${OCH})`;g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();g.moveTo(x+T-40,ky);g.lineTo(x+T-10,ky);g.stroke();g.setLineDash([])}
+ // the hub: data (drawn last; a cobalt ring round it keeps every glaze stroke off it)
+ g.fillStyle='#f7f6f1';g.beginPath();g.arc(hx,hy,HR+3,0,7);g.fill();g.fillStyle=`rgb(${OCH})`;g.beginPath();g.arc(hx,hy,HR,0,7);g.fill();
+ g.restore();g.font='13px "Courier New",monospace';g.fillStyle='#1d2a4a';g.textAlign='center';g.fillText(p.lab,x+T/2,y+T+20)}
+function paint(){g.fillStyle='#eef1f6';g.fillRect(0,0,W,H);g.textAlign='left';g.font='italic 22px Georgia';g.fillStyle='#1d3b8a';g.fillText('four corners',30,38);g.font='12px "Courier New",monospace';g.fillStyle='#1d2a4a';g.fillText('hub height = (onset - 16.24) x 1200 px above the tile edge · top: even 160 box · bottom: odd 161 box',30,56);
+ P.forEach(tile);readTiles()}
+// READER: the tiles read their own pixels. In each tile it counts, row by row, the pixels within 10 of the ochre on every channel (the
+// only non-cobalt colour: no glaze, crackle or brush stroke comes near it). The hub's rows are those with 8+ such pixels in a column band
+// round the tile's middle (the dashed tick sits at the tile's right edge, outside the band). Its centre is halfway between its first and
+// last row; the reading is 16.24 + (tile edge - centre)/1200.
+// Claim: all six read their values within 0.002, and on the top row the two single moves add to the double move within 0.02
+// (as built - analyser) + (as built - ring) vs (as built - both).
+function readTiles(){const d=g.getImageData(0,0,W,H).data,near=q=>Math.abs(d[q]-OCH[0])<=10&&Math.abs(d[q+1]-OCH[1])<=10&&Math.abs(d[q+2]-OCH[2])<=10;
+ const v=P.map(p=>{const x=tx(p),y=ty(p);let lo=-1,hi=-1;for(let yy=y;yy<y+T;yy++){let n=0;for(let xx=x+T/2-30;xx<x+T/2+30;xx++)if(near((yy*W+xx)*4))n++;if(n>=8){if(hi<0)hi=yy;lo=yy}}
+  return lo<0?null:+(B0+(y+T-(hi+lo)/2)/SC).toFixed(4)});
+ const ok=v.every((r,i)=>r!==null&&Math.abs(r-P[i].v)<=0.002),add=v[0]!==null&&v[1]!==null&&v[2]!==null&&v[3]!==null?(v[0]-v[1])+(v[0]-v[2])-(v[0]-v[3]):NaN,adds=Math.abs(add)<=0.02;
+ window.tileRead={readings:v,additivity:+add.toFixed(4),adds,verdict:ok?`LIT: the six hubs read ${v.join(', ')}; the two single moves ${adds?'add':'do not add'} to the double one (off by ${add.toFixed(3)})`:`DEAD: the tiles read ${v.join(', ')}`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#1d2a4a';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.tileRead.verdict}
+window.readTiles=readTiles;window.tileData=P;document.getElementById('re').onclick=paint;
+c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`perspective(1400px) rotateY(${((e.clientX-r.left)/r.width-.5)*10}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*7}deg)`};c.onpointerleave=()=>c.style.transform='';
+paint();
+</script></body></html>
