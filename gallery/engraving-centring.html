@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>130 · Copperplate Engraving · Centring</title>
+<style>body{margin:0;background:#efe7d6;color:#2a2018;font-family:Georgia,serif}.wrap{max-width:1240px;margin:0 auto;padding:24px}h1{font:italic 400 40px Georgia;margin:6px 0;color:#5a2a18}.k{font:12px/1.5 'Courier New',monospace;letter-spacing:.18em;color:#7a6a52}
+canvas{width:100%;height:auto;display:block;box-shadow:0 10px 40px rgba(60,40,20,.25);transition:transform .2s}p{font-size:17px;line-height:1.6;max-width:920px}.orn{font:12px 'Courier New',monospace;color:#7a6a52;border-top:1px solid #cdbf9f;padding-top:10px}button{font:13px 'Courier New',monospace;background:#fbf6ea;color:#2a2018;border:1px solid #5a2a18;padding:6px 12px;cursor:pointer}</style></head>
+<body><div class="wrap"><div class="k">130 · COPPERPLATE ENGRAVING · GENERATIVE · DRAG TO TILT</div><h1>Centring</h1>
+<canvas id="c" width="1000" height="820"></canvas><p><button id="re">pull another proof</button></p>
+<p><b>The story.</b> Two potters share a studio with two wheels: one wheel's pin sits exactly on a floorboard joint, the other's between two joints. They throw the same pot from the same weight of clay, and the rims never match. The older potter says it's the wheels. The apprentice tries centring: she finds the true middle of the spinning clay each time and measures from there, but the rims still differ, the second wheel's now the wider. Then she changes how she reads her calipers: instead of rounding each mark to the nearest line, she reads how far between two lines it falls. Centred, and read that way, the two rims come out nearly the same. The older potter shrugs and says one pot proves nothing; throw another tomorrow, and write down first what you expect.</p>
+<p><b>What it carries.</b> Each wheel is one reading of the same smoke ring (radius 25, gap 43.75); the sanguine rim's radius is (reading − 16.1) × 400 px. Top row, the even 160 box; bottom row, the odd 161 box. Left: the analyser as built (16.3851 even, 16.2656 odd). Middle: centred each step on the ring's measured axis (16.3355, 16.4051: T1, sealed within 0.03, DEAD). Right: centred, with each cell split between its two nearest radius bins instead of rounded (16.3147, 16.3018: 0.013 apart, found after the runs, not sealed).</p>
+<p class="orn">Ornament, declared: the cross-hatching, the wheel heads and their spokes, the clay's shading, the plate mark, the burr, the lettering. The radius of each sanguine rim, the one red-brown line on each wheel, is the data.</p></div>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),W=c.width,H=c.height,R=Math.random,B0=16.1,SC=400;
+const RIM=[150,52,30];   // sanguine: the rims only; the hatching is sepia, far darker
+const P=[{x:190,y:235,v:16.3851,lab:'even',lab2:'as built'},{x:500,y:235,v:16.3355,lab:'even',lab2:'centred'},{x:810,y:235,v:16.3147,lab:'even',lab2:'centred, split'},{x:190,y:570,v:16.2656,lab:'odd',lab2:'as built'},{x:500,y:570,v:16.4051,lab:'odd',lab2:'centred'},{x:810,y:570,v:16.3018,lab:'odd',lab2:'centred, split'}];
+const ink=a=>`rgba(${42+R()*10|0},${30+R()*8|0},${20+R()*6|0},${a})`;
+function hatch(x0,y0,x1,y1,ang,gap,a){g.save();g.beginPath();g.rect(x0,y0,x1-x0,y1-y0);g.clip();g.strokeStyle=ink(a);g.lineWidth=.7;const L=Math.hypot(x1-x0,y1-y0),cx=(x0+x1)/2,cy=(y0+y1)/2,ca=Math.cos(ang),sa=Math.sin(ang);
+ for(let t=-L;t<L;t+=gap){const j=(R()-.5)*1.2;g.beginPath();g.moveTo(cx+ca*-L-sa*(t+j),cy+sa*-L+ca*(t+j));g.lineTo(cx+ca*L-sa*(t+j),cy+sa*L+ca*(t+j));g.stroke()}g.restore()}
+function wheel(p){const {x,y}=p,r=(p.v-B0)*SC;
+ // the wheel head (ornament): an engraved disc with spokes and hatching
+ g.save();g.beginPath();g.arc(x,y,135,0,7);g.clip();hatch(x-135,y-135,x+135,y+135,.6+R()*.1,5,.35);hatch(x-135,y-135,x+135,y+135,-.7+R()*.1,7,.18);g.restore();
+ g.strokeStyle=ink(.9);g.lineWidth=2;g.beginPath();g.arc(x,y,135,0,7);g.stroke();for(let k=0;k<12;k++){const a=k*Math.PI/6+R()*.03;g.lineWidth=.8;g.beginPath();g.moveTo(x+Math.cos(a)*14,y+Math.sin(a)*14);g.lineTo(x+Math.cos(a)*131,y+Math.sin(a)*131);g.stroke()}
+ // the clay (ornament): a pale disc inside the rim, shaded on one side
+ g.fillStyle='#f3ead6';g.beginPath();g.arc(x,y,Math.max(r-4,2),0,7);g.fill();g.save();g.beginPath();g.arc(x,y,Math.max(r-4,2),0,7);g.clip();hatch(x,y-r,x+r,y+r,1.2,4,.22);g.restore();
+ // the rim: data, a 4-px sanguine line at the reading's radius
+ g.strokeStyle=`rgb(${RIM})`;g.lineWidth=4;g.beginPath();g.arc(x,y,r,0,7);g.stroke();
+ g.fillStyle='#2a2018';g.font='italic 15px Georgia';g.textAlign='center';g.fillText(p.lab,x,y+158);if(p.lab2){g.font='12px "Courier New",monospace';g.fillText(p.lab2,x,y+174)}}
+function proof(){g.fillStyle='#f6efdf';g.fillRect(0,0,W,H);g.strokeStyle='rgba(90,70,40,.5)';g.lineWidth=3;g.strokeRect(22,22,W-44,H-44);   // plate mark
+ for(let k=0;k<400;k++){g.fillStyle=`rgba(60,40,20,${R()*.08})`;g.fillRect(R()*W,R()*H,1,1)}   // burr
+ g.font='italic 24px Georgia';g.fillStyle='#5a2a18';g.textAlign='left';g.fillText('Centring',50,62);g.font='12px "Courier New",monospace';g.fillStyle='#2a2018';g.fillText('rim radius = (reading − 16.1) × 400 px',50,82);
+ P.forEach(wheel);readProof()}
+// READER: the proof reads its own pixels. From each wheel's centre it walks 72 rays outward and notes every pixel within 12 of the
+// sanguine on every channel (the hatching is sepia, under 60 on every channel; the clay is pale). The rim on a ray is the middle of its
+// sanguine run; the radius is the median over the rays; the reading is 16.1 + radius/400.
+// Claim: every rim reads its value within 0.002.
+function readProof(){const d=g.getImageData(0,0,W,H).data,near=(x,y)=>{const q=(y*W+x)*4;return Math.abs(d[q]-RIM[0])<=12&&Math.abs(d[q+1]-RIM[1])<=12&&Math.abs(d[q+2]-RIM[2])<=12};
+ const v=P.map(p=>{const rs=[];for(let k=0;k<72;k++){const a=k*Math.PI/36;let lo=-1,hi=-1;for(let s=2;s<135;s+=0.5){const x=Math.round(p.x+Math.cos(a)*s),y=Math.round(p.y+Math.sin(a)*s);if(near(x,y)){if(lo<0)lo=s;hi=s}}if(lo>=0)rs.push((lo+hi)/2)}
+  if(rs.length<36)return null;rs.sort((a,b)=>a-b);return +(B0+rs[rs.length>>1]/SC).toFixed(4)});
+ const ok=v.every((r,i)=>r!==null&&Math.abs(r-P[i].v)<=0.002);
+ window.proofRead={readings:v,verdict:ok?`LIT: the rims read ${v.join(', ')}`:`DEAD: the proof reads ${v.join(', ')}`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#5a2a18';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.proofRead.verdict}
+window.readProof=readProof;window.proofData=P;document.getElementById('re').onclick=proof;
+c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`perspective(1400px) rotateY(${((e.clientX-r.left)/r.width-.5)*10}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*7}deg)`};c.onpointerleave=()=>c.style.transform='';
+proof();
+</script></body></html>
