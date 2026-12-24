@@ -45,7 +45,9 @@ function readReeds(){const d=g.getImageData(0,0,W,H).data,Lr=y=>{const a=new Flo
  const cnt=(y0,y1,x0,x1)=>{const col=[];for(let x=x0;x<x1;x++){let n=0;for(let y=y0;y<=y1;y++)n+=litRow(y)[x];col.push(n)}return col};
  const runs=(y0,y1,x0,x1,rel=0,minGap=3,side=0)=>{const c0=cnt(y0,y1,x0,x1),med=[...c0].sort((p,q)=>p-q)[c0.length>>1],col=c0.map((n,i)=>{if(side){if(n>0)return true;const nb=(a,b)=>Math.max(...c0.slice(Math.max(0,i+a),Math.max(0,i+b+1)));return !(nb(-4,-2)>=side*med||nb(2,4)>=side*med)}   // v0+68: an empty column is a cut only beside a normally frosted column (2-4 px off, 40% of the rod's median) on at least one side; an empty column inside a dim palm has dim columns on both sides
   if(!rel)return n>0;const w=c0.slice(Math.max(0,i-40),i+41).sort((p,q)=>p-q);return n>rel*w[Math.floor(w.length*.75)]});let r=0,gap=99,widths=[],w=0,gl=0;col.forEach(v=>{if(v){if(gap>=minGap){r++;if(w)widths.push(w);w=0}else w+=gap;gap=0;w++}else{gap++}});if(w)widths.push(w);return{count:r,widths}};
- const reeds=runs(935,955,75,725),rod=runs(962,998,123,678,0,1,0.4),ok=reeds.count===7&&rod.count===7;
+ // v0+71: a cut needs 2+ empty columns in a row. The mask's 3-px line clears two whole columns at every cut; the weekly
+ // sweep caught one CI load reading a lone empty column inside the last palm as an eighth cut (widths ... 49, 27).
+ const reeds=runs(935,955,75,725),rod=runs(962,998,123,678,0,2,0.4),ok=reeds.count===7&&rod.count===7;
  window.reedRead={reeds:reeds.count,palms:rod.count,palm_widths:rod.widths,verdict:ok?`LIT: seven reeds over a rod cut into seven palms (${rod.widths.join(', ')} px wide)`:`DEAD: the glass shows ${reeds.count} reeds and ${rod.count} palms, not seven and seven`};
  let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#3a3630';c.parentNode.insertBefore(el,c.nextSibling)}
  el.textContent='reader \u00b7 '+window.reedRead.verdict;}

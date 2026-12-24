@@ -15,6 +15,9 @@ with sync_playwright() as p:
     pg=page('etched-seven-reeds','reedRead')
     pg.evaluate("{reedCtx.fillStyle='#222';reedCtx.fillRect(298,958,5,44);readReeds()}")
     chk('KNOWN-BAD etched: one palm cut in two is caught (DEAD)','DEAD' in pg.evaluate('window.reedRead.verdict')); pg.close()
+    # v0+71 reverse control: a lone empty column inside a palm (what one CI load read as an eighth cut) must NOT cut it
+    pg=page('etched-seven-reeds','reedRead'); pg.evaluate("{reedCtx.fillStyle='#222';reedCtx.fillRect(330,958,1,44);readReeds()}")
+    o=pg.evaluate('window.reedRead'); chk(f"REVERSE CONTROL etched: a 1-px empty column inside a palm is not a cut ({o['palms']} palms)",'LIT' in o['verdict']); pg.close()
     for k in range(N):
         pg=page('chalkboard-park-further','boardRead'); o=pg.evaluate('window.boardRead'); chk(f"chalkboard load {k+1}: dots {o['dots']}, on curve {o['on_curve']}, rows {o['text_rows']}, box {o['box_rows']}",'LIT' in o['verdict']); pg.close()
     pg=page('chalkboard-park-further','boardRead')
