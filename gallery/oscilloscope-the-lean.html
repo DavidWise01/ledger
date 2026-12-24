@@ -30,8 +30,11 @@ g.strokeStyle='rgba(120,200,140,.35)';for(let i=0;i<=50;i++){const x=sx+i*sw/50;
 // traces: N steps of the same kick size; channel 2 leans a tenth of a kick
 const N=10000,k=3.2,lean=.1*k;function walk(bias){let y=0;const p=[];for(let i=0;i<N;i++){y+=(R()<.5?-1:1)*k+bias;p.push(y)}return p}
 const c1=walk(0),c2=walk(lean),mid=sy+sh/2;
-function trace(p,col,off){g.lineJoin='round';for(const [lw,a,b] of [[9,.08,22],[4,.25,10],[1.8,.95,3]]){g.strokeStyle=col.replace('A',a);g.shadowColor=col.replace('A',1);g.shadowBlur=b;g.lineWidth=lw;g.beginPath();
- p.forEach((y,i)=>{const X=sx+i/(N-1)*sw,Y=mid+off-y*.2;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke()}g.shadowBlur=0}
+function trace(p,col,off){g.lineJoin='round';for(const [lw,a,b] of [[9,.08,22],[4,.25,10],[1.8,.95,3]]){g.strokeStyle=col.replace('A',a);g.shadowColor=col.replace('A',1);g.shadowBlur=b;g.lineWidth=lw;
+ for(let s0=0;s0<N-1;s0+=1000){g.beginPath();for(let i=s0;i<=Math.min(N-1,s0+1000);i++){const X=sx+i/(N-1)*sw,Y=mid+off-p[i]*.2;i===s0?g.moveTo(X,Y):g.lineTo(X,Y)}g.stroke()}}g.shadowBlur=0}
+// v0+67: each trace is stroked in 1000-point pieces (overlapping by one point). As one 10000-point path under a shadow
+// blur, CI's renderer twice drew it only partway (about 4900 of each trace's ~6300-7900 pixels, none at the end of the
+// sweep), and the reader read the screen DEAD; the diagnostics added in v0+66 showed the traces present but short.
 trace(c1,'rgba(120,255,150,A)',0);trace(c2,'rgba(255,214,90,A)',0);
 // scanline sheen
 for(let y=sy;y<sy+sh;y+=3){g.fillStyle='rgba(0,0,0,.12)';g.fillRect(sx,y,sw,1)}

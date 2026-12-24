@@ -45,4 +45,19 @@ const lab=(t,x,y)=>{g.font='bold 21px Georgia';const w=g.measureText(t).width;g.
 lab('inside the line: a wobble can\'t cut it',px0+120,py0+450);
 lab('at the edge: the same wobble did',px1-470,py0+1230);
 g.font='italic 30px Georgia';g.fillStyle='#efe5d2';g.fillText('Rubber stamp · a thumb from the edge',60,H-50);
+
+// v0+67 READER: the parcel reads its own pixels. Red PAID ink over kraft is told by red well over green (r - g > 60,
+// g under 70); the kraft itself runs r - g about 40 and its fibres no further. Over the table (x past the paper's edge,
+// 980) it counts red ink; it finds the lower PAID stamp's red reach to the right (rows 1000-1300) and the upper one's red
+// span (rows 230-480). Claim: no ink on the table (the stamp is clipped by the paper); the edge stamp's red runs to
+// within 3 px of the paper's edge (it was cut there); the upper stamp sits wholly inside the thumb line (x 130-910).
+function readStamps(){const d=g.getImageData(0,0,W,H).data,red=(x,y)=>{const q=(y*W+x)*4;return d[q]-d[q+1]>60&&d[q+1]<70};
+ let table=0;for(let y=0;y<H;y+=2)for(let x=px1+2;x<W;x+=2)if(red(x,y))table++;
+ let lowMax=0;for(let y=1000;y<1300;y++)for(let x=600;x<px1;x++)if(red(x,y))lowMax=Math.max(lowMax,x);
+ let upMin=W,upMax=0;for(let y=230;y<480;y++)for(let x=px0;x<px1;x++)if(red(x,y)){upMin=Math.min(upMin,x);upMax=Math.max(upMax,x)}
+ const ok=table===0&&lowMax>=px1-3&&upMin>=px0+thumb&&upMax<=px1-thumb;
+ window.stampRead={ink_on_table:table,edge_stamp_reach:lowMax,upper_span:[upMin,upMax],verdict:ok?`LIT: no ink on the table; the edge stamp runs to x ${lowMax} (the paper ends at ${px1}); the stamp inside the line spans ${upMin}-${upMax}, inside ${px0+thumb}-${px1-thumb}`:`DEAD: ink on table ${table}, edge reach ${lowMax}, inner span ${upMin}-${upMax}`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#777';cv.parentNode.insertBefore(el,cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.stampRead.verdict;}
+window.readStamps=readStamps;window.stampCtx=g;readStamps();
 </script></body></html>

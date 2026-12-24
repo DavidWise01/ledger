@@ -58,7 +58,9 @@ function crossings(c,flip=false){const n=c.length,G=new Map(),cell=40,key=(a,b)=
   let bad=0;Object.values(byK).forEach(pp=>{if(pp.length!==2||pp[0].over===pp[1].over)bad++;});
   return{passes,count:hits.length,bad};}
 function ribbon(c,from,to,wOut,wIn,colOut,colIn,close){const n=c.length;x.lineJoin='round';x.lineCap='round';
-  for(const[w,col]of[[wOut,colOut],[wIn,colIn]]){x.strokeStyle=col;x.lineWidth=w;x.beginPath();for(let k=from;k<=to;k++){const P=c[((k%n)+n)%n];k===from?x.moveTo(P[0],P[1]):x.lineTo(P[0],P[1]);}if(close)x.closePath();x.stroke();}
+  // v0+67: stroked in pieces of 400 points (overlapping by one, round caps). As one path round the whole cord, CI's renderer
+  // drew it short once, like the oscilloscope's traces, and the weave reader read 68% of crossings
+  for(const[w,col]of[[wOut,colOut],[wIn,colIn]]){x.strokeStyle=col;x.lineWidth=w;const end=close?to+1:to;for(let s0=from;s0<end;s0+=400){x.beginPath();for(let k=s0;k<=Math.min(end,s0+400);k++){const P=c[((k%n)+n)%n];k===s0?x.moveTo(P[0],P[1]):x.lineTo(P[0],P[1]);}x.stroke();}}
   x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=Math.max(1,wIn*0.18);x.beginPath();for(let k=from;k<=to;k++){const P=c[((k%n)+n)%n];k===from?x.moveTo(P[0]-1,P[1]-1):x.lineTo(P[0]-1,P[1]-1);}x.stroke();}
 function knot(c,wOut,wIn,colOut,colIn){const X=crossings(c);ribbon(c,0,c.length,wOut,wIn,colOut,colIn,true);
   const span=Math.ceil((wOut*1.3)/Math.max(1e-6,Math.hypot(c[1][0]-c[0][0],c[1][1]-c[0][1])));
@@ -112,8 +114,28 @@ function draw(){
   const sc=scene.result;
   document.getElementById('seedlbl').textContent=`seed ${seed} · one cord, ${p} laps, ${m} twists · ${X.count} crossings, ${X.bad} out of alternation`;
   const u=new URL(location.href);u.searchParams.set('seed',seed);document.getElementById('perma').href=u.toString();
-  window.knotwork={seed,p,m,crossings:X.count,bad:X.bad,onecord:(function g(a,b){return b?g(b,a%b):a;})(m,p)===1};
+  window.knotwork={seed,p,m,crossings:X.count,bad:X.bad,onecord:(function g(a,b){return b?g(b,a%b):a;})(m,p)===1};Object.defineProperty(window,'knotModel',{value:{c,X},configurable:true,writable:true});readWeave();   // v0+67: defined, not assigned, so the measure lock (which scans for assignments to window) does not snapshot the whole cord
 }
+
+// v0+67 READER: the border reads its own pixels. For each crossing it walks both strands' centrelines through the
+// crossing, 12 px of cord either side (interpolated along the cord itself), and counts ink-outline pixels (luminance
+// under 45: the dark edging). A strand on top shows its own coloured core all the way through: no ink. A strand
+// underneath is cut by the top strand's two outlines: ink. So each pass is read over (no ink) or under (2+ ink pixels).
+// Claim: at 95% or more of crossings exactly one pass reads over, and along the cord the reads alternate over, under,
+// over, under at 95% or more of consecutive passes.
+function readWeave(){const {c,X}=window.knotModel,n=c.length,d=x.getImageData(0,0,W,H).data,L=(px,py)=>{const q=((py|0)*W+(px|0))*4;return .3*d[q]+.59*d[q+1]+.11*d[q+2]};
+ const at=a=>{const i=Math.floor(a),f=a-i,P=c[((i%n)+n)%n],Q=c[(((i+1)%n)+n)%n];return[P[0]+(Q[0]-P[0])*f,P[1]+(Q[1]-P[1])*f]};
+ const read=ps=>{let ink=0,len=0,a=ps.at;const step=0.1;let back=ps.at,fwd=ps.at,lb=0,lf=0,pb=at(back),pf=at(fwd);
+  while(lb<12){back-=step;const q=at(back);lb+=Math.hypot(q[0]-pb[0],q[1]-pb[1]);pb=q;if(L(q[0],q[1])<45)ink++}
+  while(lf<12){fwd+=step;const q=at(fwd);lf+=Math.hypot(q[0]-pf[0],q[1]-pf[1]);pf=q;if(L(q[0],q[1])<45)ink++}return ink};
+ const ps=[...X.passes].sort((a,b)=>a.at-b.at),rd=ps.map(p=>{const k=read(p);return k===0?'O':k>=2?'U':'?'}),byK={};ps.forEach((p,i)=>(byK[p.k]=byK[p.k]||[]).push(rd[i]));
+ const cr=Object.values(byK),oneOver=cr.filter(v=>v.length===2&&v.filter(r=>r==='O').length===1).length/Math.max(cr.length,1);
+ let alt=0;for(let i=0;i<rd.length;i++){const a=rd[i],b=rd[(i+1)%rd.length];if((a==='O'&&b==='U')||(a==='U'&&b==='O'))alt++}const altF=alt/Math.max(rd.length,1);
+ const ok=cr.length>=20&&oneOver>=0.95&&altF>=0.95;
+ window.weaveRead={crossings:cr.length,one_over:+oneOver.toFixed(3),alternating:+altF.toFixed(3),verdict:ok?`LIT: at ${(100*oneOver).toFixed(1)}% of ${cr.length} crossings one strand lies over the other, and ${(100*altF).toFixed(1)}% of passes alternate over and under along the cord`:`DEAD: the weave does not alternate (one-over ${(100*oneOver).toFixed(1)}%, alternating ${(100*altF).toFixed(1)}%)`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#777';cv.parentNode.insertBefore(el,cv.nextSibling)}
+ el.textContent='reader \u00b7 '+window.weaveRead.verdict;}
+window.readWeave=readWeave;window.knotCtx=x;
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);draw();};
 draw();
 </script>

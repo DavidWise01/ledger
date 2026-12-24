@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>125 · Light Painting · The Even Posts</title>
+<style>body{margin:0;background:#04050a;color:#d8deee;font-family:Georgia,serif}.wrap{max-width:1240px;margin:0 auto;padding:24px}h1{font:italic 400 40px Georgia;margin:6px 0}.k{font:12px/1.5 'Courier New',monospace;letter-spacing:.18em;color:#8a96b8}
+canvas{width:100%;height:auto;display:block;box-shadow:0 10px 40px rgba(0,0,0,.8);transition:transform .2s}p{font-size:17px;line-height:1.6;max-width:920px}.orn{font:12px 'Courier New',monospace;color:#6a76a0;border-top:1px solid #1c2236;padding-top:10px}button{font:13px 'Courier New',monospace;background:#10162a;color:#d8deee;border:1px solid #3a4a7a;padding:6px 12px;cursor:pointer}</style></head>
+<body><div class="wrap"><div class="k">125 · LIGHT PAINTING (LONG EXPOSURE) · GENERATIVE · DRAG TO TILT</div><h1>The Even Posts</h1>
+<canvas id="c" width="1300" height="900"></canvas><p><button id="re">open the shutter again</button></p>
+<p><b>The story.</b> A harbour watchman photographs the jetty lamps every night with the shutter left open, and every night the lamps on the even-numbered posts burn higher than the odd ones. He blames the old oil in those two. So he empties them, fills them fresh from the same can as the rest, and opens the shutter again: the even lamps burn exactly as high as before, to the width of a wick. It isn't the oil. Next morning at low tide he walks the jetty. The even posts stand on the old stone footings and the odd posts on the new timber piles, and the lamps were only ever reporting which ground they stood on.</p>
+<p><b>What it carries.</b> Each trail is the wide-box onset reading above 16.2, ×2000, in pixels, at one box size: 154 (16.386, and its fresh rerun 16.386), 157 (16.279), 160 (16.385, and its fresh rerun 16.385), 163 (16.273), 167 (16.275). The even-sized boxes burn amber and high, the odd ones blue and low. The pairing with box parity is a reading (AMBER), not yet a cause. Each exposure draws new sparks, drift and haze.</p>
+<p class="orn">Ornament, declared: sparks, haze, reflections, the jetty and the stars. The seven trail heights and their colours by box parity are the data.</p></div>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),W=c.width,H=c.height,R=Math.random,BASE=700,SC=2000;
+const T=[{box:154,v:16.386,lab:'154'},{box:154,v:16.386,lab:'154 fresh'},{box:157,v:16.279,lab:'157'},{box:160,v:16.385,lab:'160'},{box:160,v:16.385,lab:'160 fresh'},{box:163,v:16.273,lab:'163'},{box:167,v:16.275,lab:'167'}];
+const X=i=>150+i*165;
+function expose(){g.fillStyle='#04050a';g.fillRect(0,0,W,H);
+ for(let i=0;i<260;i++){g.fillStyle=`rgba(200,210,255,${R()*.5})`;g.fillRect(R()*W,R()*BASE*.5,1.2,1.2)}
+ g.fillStyle='#0b0f1c';g.fillRect(0,BASE,W,H-BASE);g.strokeStyle='rgba(120,130,160,.25)';g.lineWidth=3;g.beginPath();g.moveTo(40,BASE+4);g.lineTo(W-40,BASE+4);g.stroke();
+ g.globalCompositeOperation='lighter';
+ T.forEach((t,i)=>{const x=X(i),h=Math.round((t.v-16.2)*SC),even=t.box%2===0,col=even?[255,176,70]:[90,150,255];
+  for(let k=0;k<5;k++){const gw=g.createLinearGradient(x-18,0,x+18,0);gw.addColorStop(0,'rgba(0,0,0,0)');gw.addColorStop(.5,`rgba(${col},${.10})`);gw.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gw;g.fillRect(x-18-k*3,BASE-h-6,36+k*6,h+6)}
+  g.fillStyle=`rgb(${col.map(v=>Math.min(255,v+60))})`;g.fillRect(x-3,BASE-h,6,h);
+  for(let k=0;k<40;k++){g.fillStyle=`rgba(${col},${R()*.6})`;g.beginPath();g.arc(x+(R()-.5)*30,BASE-h+R()*h,R()*1.8,0,7);g.fill()}
+  const rf=g.createLinearGradient(0,BASE,0,BASE+h*.5);rf.addColorStop(0,`rgba(${col},.35)`);rf.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rf;g.fillRect(x-5,BASE+8,10,h*.5)});
+ g.globalCompositeOperation='source-over';
+ T.forEach((t,i)=>{g.fillStyle='rgba(216,222,238,.8)';g.font='14px "Courier New",monospace';g.textAlign='center';g.fillText(t.lab,X(i),BASE+40);g.fillText(t.v.toFixed(3),X(i),BASE+60)});
+ g.textAlign='left';g.font='italic 26px Georgia';g.fillStyle='rgba(230,235,250,.9)';g.fillText('the even posts',50,56);g.font='13px "Courier New",monospace';g.fillStyle='rgba(180,190,220,.7)';g.fillText('amber: even box · blue: odd box · trail height = (onset - 16.2) x 2000 px',50,80);readTrails()}
+// READER: the exposure reads its own pixels. On each trail's centre column it finds the highest row of core light
+// (every channel over 200 for amber, over 180 for blue: the 6-px core; the glow and sparks stay dimmer), over 3
+// rows running. Height = 700 minus that row; reading = 16.2 + height/2000. Claim: the seven read their values within
+// 0.002, and the amber (even-box) trails all stand at least 0.08 above every blue (odd-box) one.
+function readTrails(){const d=g.getImageData(0,0,W,H).data,core=(x,y,even)=>{const q=(y*W+x)*4;return even?d[q]>230&&d[q+1]>200&&d[q+2]>100:d[q]>130&&d[q+1]>190&&d[q+2]>230};
+ const v=T.map((t,i)=>{const x=X(i),ev=t.box%2===0;for(let y=40;y<BASE;y++){if(core(x,y,ev)&&core(x,y+1,ev)&&core(x,y+2,ev))return +(16.2+(BASE-y)/SC).toFixed(4)}return null});
+ const ev=v.filter((_,i)=>T[i].box%2===0),od=v.filter((_,i)=>T[i].box%2===1),ok=v.every((r,i)=>r!==null&&Math.abs(r-T[i].v)<=0.002)&&Math.min(...ev)-Math.max(...od)>=0.08;
+ window.trailRead={readings:v,verdict:ok?`LIT: the even boxes read ${ev.join(', ')}, the odd ${od.join(', ')}: two levels, ${(Math.min(...ev)-Math.max(...od)).toFixed(3)} apart`:`DEAD: the trails read ${v.join(', ')}`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#9aa6c8';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.trailRead.verdict}
+window.readTrails=readTrails;window.trailData=T;document.getElementById('re').onclick=expose;
+c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`perspective(1400px) rotateY(${((e.clientX-r.left)/r.width-.5)*10}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*7}deg)`};c.onpointerleave=()=>c.style.transform='';
+expose();
+</script></body></html>

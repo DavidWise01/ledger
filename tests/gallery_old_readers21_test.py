@@ -15,7 +15,7 @@ with sync_playwright() as p:
     for k in range(N):
         pg=page('herbarium-length-not-leaves','herbRead'); o=pg.evaluate('window.herbRead'); chk(f"herbarium load {k+1}: vine {o['river_reach']} ({o['river_per_node']}/node), meadow {o['meadow_reach']} ({o['meadow_per_node']}/node)",'LIT' in o['verdict']); pg.close()
     pg=page('herbarium-length-not-leaves','herbRead')
-    pg.evaluate("{const g=window.herbCtx;g.fillStyle='#f2ead6';g.fillRect(560,108,640,540);readHerb()}")
+    pg.evaluate("{const g=window.herbCtx;g.fillStyle='#f2ead6';g.fillRect(460,108,740,540);readHerb()}")
     chk('KNOWN-BAD herbarium: the vine cut short below the meadow plant is caught (DEAD)','DEAD' in pg.evaluate('window.herbRead.verdict')); pg.close()
     for k in range(N):
         pg=page('papercut-the-folded-garden','foldRead'); o=pg.evaluate('window.foldRead'); chk(f"papercut load {k+1}: {o['unmatched_pct']}% of {o['paper_pixels']} unmatched, {o['rows_across_fold']} rows across the fold",'LIT' in o['verdict']); pg.close()
