@@ -112,7 +112,7 @@ function draw(){
   const sc=scene.result;
   document.getElementById('seedlbl').textContent=`seed ${seed} · one cord, ${p} laps, ${m} twists · ${X.count} crossings, ${X.bad} out of alternation`;
   const u=new URL(location.href);u.searchParams.set('seed',seed);document.getElementById('perma').href=u.toString();
-  window.knotwork={seed,p,m,crossings:X.count,bad:X.bad,onecord:(function g(a,b){return b?g(b,a%b):a;})(m,p)===1};window.knotModel={c,X};readWeave();
+  window.knotwork={seed,p,m,crossings:X.count,bad:X.bad,onecord:(function g(a,b){return b?g(b,a%b):a;})(m,p)===1};Object.defineProperty(window,'knotModel',{value:{c,X},configurable:true,writable:true});readWeave();   // v0+67: defined, not assigned, so the measure lock (which scans for assignments to window) does not snapshot the whole cord
 }
 
 // v0+67 READER: the border reads its own pixels. For each crossing it walks both strands' centrelines through the

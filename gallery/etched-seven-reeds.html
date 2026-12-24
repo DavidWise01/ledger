@@ -31,16 +31,17 @@ c.onclick=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,k
 c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*14}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*10}deg)`};c.onpointerleave=()=>c.style.transform="";
 
 // v0+65 READER: once the frost is all poured, the glass reads its own pixels. The frost is a stipple of pale grains
-// over the blurred room, so a grain is told by how much it stands out: luminance at least 12 over the median of its own
+// over the blurred room, so a grain is told by how much it stands out: luminance at least 8 over the median of its own
 // row within 20 px (the room behind changes slowly, over 60-px blurs). About a third of frosted pixels hold a grain, so
 // each column is summed over a band of rows: the reed band (rows 935-955, under the heron's feet and over the rod) and
 // the rod (rows 962-998). Lit columns closer than 3 px are one run. Claim: seven reeds over a rod cut into seven palms.
 function readReeds(){const d=g.getImageData(0,0,W,H).data,Lr=y=>{const a=new Float32Array(W);for(let x=0;x<W;x++){const q=(y*W+x)*4;a[x]=.3*d[q]+.59*d[q+1]+.11*d[q+2]}return a};
- const LIT={};const litRow=y=>{if(LIT[y])return LIT[y];const a=Lr(y),o=new Uint8Array(W);for(let x=20;x<W-20;x++){const w=Array.from(a.subarray(x-20,x+21)).sort((p,q)=>p-q);o[x]=a[x]-w[20]>=12?1:0}return LIT[y]=o};
+ const LIT={};const litRow=y=>{if(LIT[y])return LIT[y];const a=Lr(y),o=new Uint8Array(W);for(let x=20;x<W-20;x++){const w=Array.from(a.subarray(x-20,x+21)).sort((p,q)=>p-q);o[x]=a[x]-w[20]>=8?1:0}return LIT[y]=o};
  // a column's grains over the band; the reed band: lit columns closer than 3 px are one run. The rod is lit nearly
  // everywhere (3-17 grains a column); the mask removes all frost at a cut's centre, so a cut is any column with no
  // grain at all, read between the two end cuts (x 123-678; the end cuts sit on the rod's own ends). The grain test is
- // kept sensitive (12) so a palm over a bright part of the room, where the frost stands out least, is not read empty
+ // kept sensitive (8 since v0+67: at 12 a dim palm still read one false cut in CI; a grain at its faintest stands ~9
+ // over a bright room, and the room's 60-px blur keeps its own changes far under that) so a palm over a bright part of the room, where the frost stands out least, is not read empty
  const cnt=(y0,y1,x0,x1)=>{const col=[];for(let x=x0;x<x1;x++){let n=0;for(let y=y0;y<=y1;y++)n+=litRow(y)[x];col.push(n)}return col};
  const runs=(y0,y1,x0,x1,rel=0,minGap=3)=>{const c0=cnt(y0,y1,x0,x1),col=c0.map((n,i)=>{if(!rel)return n>0;const w=c0.slice(Math.max(0,i-40),i+41).sort((p,q)=>p-q);return n>rel*w[Math.floor(w.length*.75)]});let r=0,gap=99,widths=[],w=0,gl=0;col.forEach(v=>{if(v){if(gap>=minGap){r++;if(w)widths.push(w);w=0}else w+=gap;gap=0;w++}else{gap++}});if(w)widths.push(w);return{count:r,widths}};
  const reeds=runs(935,955,75,725),rod=runs(962,998,123,678,0,1),ok=reeds.count===7&&rod.count===7;
