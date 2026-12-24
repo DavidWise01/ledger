@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>127 · Stained Glass · Half a Pane</title>
+<style>body{margin:0;background:#15121a;color:#e9e2d2;font-family:Georgia,serif}.wrap{max-width:1240px;margin:0 auto;padding:24px}h1{font:italic 400 40px Georgia;margin:6px 0;color:#f4d78a}.k{font:12px/1.5 'Courier New',monospace;letter-spacing:.18em;color:#9a8fb0}
+canvas{width:100%;height:auto;display:block;box-shadow:0 10px 60px rgba(255,190,90,.12);transition:transform .2s}p{font-size:17px;line-height:1.6;max-width:920px}.orn{font:12px 'Courier New',monospace;color:#9a8fb0;border-top:1px solid #3a3346;padding-top:10px}button{font:13px 'Courier New',monospace;background:#241f2c;color:#e9e2d2;border:1px solid #9a8fb0;padding:6px 12px;cursor:pointer}</style></head>
+<body><div class="wrap"><div class="k">127 · STAINED GLASS · GENERATIVE · DRAG TO TILT</div><h1>Half a Pane</h1>
+<canvas id="c" width="1000" height="1100"></canvas><p><button id="re">lead it again</button></p>
+<p><b>The story.</b> A glazier restores a chapel window of nine lancets. Each lancet holds one jewel, and the old record says the jewels on the even-numbered frames always set higher than those on the odd. Nobody knows why. She takes an even frame and moves its jewel and her measuring rod together, half a pane across, so that both sit where they would sit in an odd frame. The jewel settles low, with the odd ones, and she sets it in blue glass to mark it. Then she tries one more: the jewel left where it was, only the rod moved half a pane so that it measures from the jewel's own centre. That jewel settles halfway between the two rows. She sets it in violet and writes in the margin: "The rod is part of it. Not all of it."</p>
+<p><b>What it carries.</b> Nine wide-box runs, one per lancet, by box size in cells: 154, 157, 158, 160, 161, 163, 167, then the even 160 box twice more. A jewel's height above the sill is its onset reading above 16.2, ×2400, in pixels. Amber: the ring's axis on a lattice node, with the analyser centred half a cell off it (every even box). Blue: axis between nodes, analyser on a node (every odd box, and lancet 8, the even 160 box shifted into that geometry: 16.295). Violet, lancet 9: axis on a node, analyser centred on the axis (16.336, halfway). The leading, the pane tints and the light are drawn again on each leading.</p>
+<p class="orn">Ornament, declared: the arch, the tracery rose, the pane tints and their grain, the leading pattern, the light falling on the floor. The nine jewel heights and their three colours are the data.</p></div>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),W=c.width,H=c.height,R=Math.random,X0=95,LW=90,SILL=960,TOP=330,SC=2400,JR=24;
+// colours of the data jewels: pure enough that no pane tint, grain or glow reaches within 8 on every channel
+const COL={a:[255,184,0],b:[0,86,255],v:[170,0,255]};
+const P=[{box:154,v:16.386,k:'a'},{box:157,v:16.279,k:'b'},{box:158,v:16.386,k:'a'},{box:160,v:16.385,k:'a'},{box:161,v:16.266,k:'b'},{box:163,v:16.273,k:'b'},{box:167,v:16.275,k:'b'},{box:160,v:16.295,k:'b',note:'shifted'},{box:160,v:16.336,k:'v',note:'rod on axis'}];
+function pane(x,y,w,h){const hue=[[120,40,40],[40,70,110],[60,90,50],[110,90,40],[70,40,90]][R()*5|0],j=()=>(R()-.5)*30;
+ g.fillStyle=`rgb(${hue[0]+j()|0},${hue[1]+j()|0},${hue[2]+j()|0})`;g.fillRect(x,y,w,h);
+ for(let k=0;k<12;k++){g.fillStyle=`rgba(255,255,255,${R()*.05})`;g.fillRect(x+R()*w,y+R()*h,2+R()*8,1+R()*3)}}
+function lead(){
+ g.fillStyle='#0d0b10';g.fillRect(0,0,W,H);
+ // arch and rose (ornament)
+ g.save();g.beginPath();g.moveTo(X0-20,SILL+20);g.lineTo(X0-20,TOP-20);g.quadraticCurveTo(W/2,-60,W-X0+20,TOP-20);g.lineTo(W-X0+20,SILL+20);g.closePath();g.clip();
+ for(let y=0;y<TOP;y+=34)for(let x=X0-20;x<W-X0+20;x+=34)pane(x,y,34,34);g.restore();
+ g.strokeStyle='#050407';g.lineWidth=5;g.beginPath();g.moveTo(X0-20,TOP-20);g.quadraticCurveTo(W/2,-60,W-X0+20,TOP-20);g.stroke();
+ const rx=W/2,ry=170;g.lineWidth=4;for(let k=0;k<12;k++){const a=k*Math.PI/6+R()*.05;g.beginPath();g.moveTo(rx,ry);g.lineTo(rx+Math.cos(a)*92,ry+Math.sin(a)*92);g.stroke()}g.beginPath();g.arc(rx,ry,92,0,7);g.stroke();g.beginPath();g.arc(rx,ry,30,0,7);g.stroke();
+ // lancets
+ P.forEach((p,i)=>{const x=X0+i*LW;for(let y=TOP;y<SILL;y+=40+(R()*20|0))pane(x+4,y,LW-8,Math.min(60,SILL-y));
+  g.strokeStyle='#050407';g.lineWidth=3;for(let y=TOP+40;y<SILL;y+=50+(R()*30|0)){g.beginPath();g.moveTo(x+4,y);g.lineTo(x+LW-4,y+(R()-.5)*16);g.stroke()}
+  g.lineWidth=8;g.strokeRect(x+4,TOP,LW-8,SILL-TOP)});
+ // light on the floor (ornament): soft coloured pools under each lancet, never the jewels' colours at strength
+ P.forEach((p,i)=>{const x=X0+i*LW+LW/2,c0=COL[p.k];const gr=g.createRadialGradient(x,1035,4,x,1035,60);gr.addColorStop(0,`rgba(${c0},0.28)`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-70,980,140,110)});
+ // the jewels: data
+ P.forEach((p,i)=>{const x=X0+i*LW+LW/2,y=SILL-(p.v-16.2)*SC,c0=COL[p.k];
+  const gl=g.createRadialGradient(x,y,JR,x,y,JR+26);gl.addColorStop(0,`rgba(${c0},0.3)`);gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.beginPath();g.arc(x,y,JR+26,0,7);g.fill();
+  g.fillStyle='#050407';g.beginPath();g.arc(x,y,JR+5,0,7);g.fill();g.fillStyle=`rgb(${c0})`;g.beginPath();g.arc(x,y,JR,0,7);g.fill();
+  g.font='13px "Courier New",monospace';g.fillStyle='#cfc4dd';g.textAlign='center';g.fillText(p.box,x,SILL+30);if(p.note)g.fillText(p.note,x,SILL+48)});
+ g.textAlign='left';g.font='italic 22px Georgia';g.fillStyle='#f4d78a';g.fillText('half a pane',30,40);g.font='12px "Courier New",monospace';g.fillStyle='#cfc4dd';g.fillText('jewel height = (onset - 16.2) x 2400 px above the sill',30,60);
+ readWindow()}
+// READER: the window reads its own pixels. In each lancet it counts, row by row, the pixels within 8 of each jewel colour on every
+// channel (the pane tints sit far below those, and the glows never pass 30% strength). A jewel's rows are those with 10+ such pixels;
+// its centre is halfway between its first and last row, its colour the one with the most pixels. Height above the sill / 2400 + 16.2 = the reading.
+// Claim: the nine read their values within 0.002, each in its stated colour, and every amber jewel stands at least 0.08 above every blue one.
+function readWindow(){const d=g.getImageData(0,0,W,H).data,near=(q,cc)=>Math.abs(d[q]-cc[0])<=8&&Math.abs(d[q+1]-cc[1])<=8&&Math.abs(d[q+2]-cc[2])<=8;
+ const v=P.map((p,i)=>{const x0=X0+i*LW+6,x1=X0+i*LW+LW-6,cnt={a:0,b:0,v:0};let lo=-1,hi=-1;for(let y=TOP;y<SILL;y++){const n={a:0,b:0,v:0};for(let x=x0;x<x1;x++){const q=(y*W+x)*4;for(const k in COL)if(near(q,COL[k]))n[k]++}
+   if(n.a>=10||n.b>=10||n.v>=10){if(hi<0)hi=y;lo=y;for(const k in n)cnt[k]+=n[k]}}
+  if(lo<0)return null;const cy=(hi+lo)/2,col=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];return{val:+(16.2+(SILL-cy)/SC).toFixed(4),col}});
+ const ok=v.every((r,i)=>r&&Math.abs(r.val-P[i].v)<=0.002&&r.col===P[i].k);const av=v.filter(r=>r&&r.col==='a').map(r=>r.val),bv=v.filter(r=>r&&r.col==='b').map(r=>r.val),sep=Math.min(...av)-Math.max(...bv);
+ window.paneRead={readings:v.map(r=>r&&r.val),colours:v.map(r=>r&&r.col).join(''),separation:+sep.toFixed(3),verdict:ok&&sep>=0.08?`LIT: amber jewels read ${av.join(', ')}; blue ${bv.join(', ')} (${sep.toFixed(3)} below); violet ${v[8].val}`:`DEAD: the window reads ${v.map(r=>r&&r.val).join(', ')} (${v.map(r=>r&&r.col).join('')})`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#cfc4dd';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.paneRead.verdict}
+window.readWindow=readWindow;window.paneJewels=P;document.getElementById('re').onclick=lead;
+c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`perspective(1400px) rotateY(${((e.clientX-r.left)/r.width-.5)*10}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*7}deg)`};c.onpointerleave=()=>c.style.transform='';
+lead();
+</script></body></html>

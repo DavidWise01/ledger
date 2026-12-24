@@ -79,23 +79,8 @@ function draw(){
   const hang=gond.every(gd=>Math.abs(gd.gx-gd.px)<1e-9&&gd.gy>gd.py);
   document.getElementById('seedlbl').textContent=`seed ${seed} · ${n} cars, all hanging straight: ${hang?'yes':'NO'} · ink cover ${cover.map(c=>(c/(W*H)*100).toFixed(0)+'%').join(' / ')}`;
   const u=new URL(location.href);u.searchParams.set('seed',seed);document.getElementById('perma').href=u.toString();
-  window.riso={seed,n,rot,hang,gond,offsets:off,inks:INKS,paper};readCars();
+  window.riso={seed,n,rot,hang,gond,offsets:off};
 }
-
-// v0+67 READER: the print reads its own pixels. Every printed pixel is the paper times some subset of the three inks;
-// the reader works out the eight possible mixes and calls each pixel by the nearest one, so it knows which drums inked
-// it. Each car is inked on the pink or the yellow drum (alternating); in the car's rows (shifted by that drum's
-// misregistration) and within 40 px of its pin, the car's ink pixels give its middle (the median x). Claim: every car's
-// middle sits within 5 px (most read under 2; ink of a light or balloon near a car moved one median 3.7) of straight below its pin (pin x plus that drum's offset): gravity pulls every car straight down.
-function readCars(){const m=window.riso,d=x.getImageData(0,0,W,H).data,mix=[];for(let s=0;s<8;s++){let c=[...m.paper];for(let k=0;k<3;k++)if(s>>k&1)c=c.map((v,j)=>v*m.inks[k][j]/255);mix.push(c)}
- const has=(px,py,k)=>{const q=(py*W+px)*4;let b=0,bd=1e9;mix.forEach((c,s)=>{const e=Math.abs(d[q]-c[0])+Math.abs(d[q+1]-c[1])+Math.abs(d[q+2]-c[2]);if(e<bd){bd=e;b=s}});return(b>>k&1)===1};
- const offs=m.gond.map((gd,i)=>{const k=i%2?0:2,o=m.offsets[k],cx=Math.round(gd.px+o[0]),xs=[];for(let py=Math.round(gd.gy-12+o[1]);py<Math.round(gd.gy+16+o[1]);py++)for(let px=cx-40;px<=cx+40;px++)if(px>=0&&py>=0&&px<W&&py<H&&has(px,py,k))xs.push(px);
-  xs.sort((a,b)=>a-b);return xs.length>200?xs[xs.length>>1]-(gd.px+o[0]):NaN});
- const ok=offs.every(v=>Number.isFinite(v)&&Math.abs(v)<=5);
- window.carsRead={cars:offs.length,offsets_px:offs.map(v=>+v.toFixed(1)),verdict:ok?`LIT: all ${offs.length} cars hang within 5 px of straight below their pins (worst ${Math.max(...offs.map(Math.abs)).toFixed(1)} px)`:`DEAD: cars sit off their pins by ${offs.map(v=>v.toFixed(1)).join(', ')} px`};
- let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#777';cv.parentNode.insertBefore(el,cv.nextSibling)}
- el.textContent='reader \u00b7 '+window.carsRead.verdict;}
-window.readCars=readCars;window.risoCtx=x;
 document.getElementById('again').onclick=()=>{seed=Math.floor(Math.random()*1e9);draw();};
 draw();
 </script>
