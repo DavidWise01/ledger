@@ -62,6 +62,10 @@
    "readers": [
     "glintRead"
    ]
+  },
+  "riso-ferris-wheel.html": {
+   "readers": [],
+   "note": "v0+69: reader withdrawn. Shipped in v0+67 (each car's ink middle within 5 px of below its pin); the local flake sweep caught it reading a car 6.8 px off, and four reworkings (contiguous runs, 3x3 solidity, 5x5 density, cars above the horizon only) still failed 3-7 of 25 loads with cars read 5-12 px off. Cause, seen in a crop: other shapes printed on the same drum as the car (the ground band, tents, balloons) touch and merge with it, so the car's own extent cannot be told from the print. The page's claim rests on its model (hanging: yes, from gond) only."
   }
  }
 }
