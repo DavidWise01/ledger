@@ -50,11 +50,12 @@ g.font='15px Georgia';g.fillStyle='rgba(60,45,28,.75)';g.fillText('rule written 
 
 // v0+63 READER: the sheet reads its own finished pixels. A plant pixel is dark (luminance under 175) and green-leaning
 // (green at least red): that keeps out the paper, the foxing (brown, red over green) and the tape. For each specimen
-// (meadow x 60-540, river x 560-1190) the reach is its base minus its highest plant pixel (rows 108-1275, below the
+// (meadow x 150-450 round its base at 300, river x 460-1190; v0+66: the meadow band was 60-540, and once in CI the
+// vine, drifted left, laid a top leaf into it and the meadow plant read 1098 tall against its usual 979-992) the reach is its base minus its highest plant pixel (rows 108-1275, below the
 // title, above the labels). Claim: the vine with 9 nodes reaches further than the meadow plant with 40 (by 5% or more),
 // and each of its nodes carries at least 3x the meadow's reach per node.
 function readHerb(){const d=g.getImageData(0,0,W,H).data,top=(x0,x1)=>{for(let y=108;y<1276;y++){let n=0;for(let x=x0;x<x1;x++){const q=(y*W+x)*4,r=d[q],gg=d[q+1],b=d[q+2];if(.3*r+.59*gg+.11*b<175&&gg>=r)n++}if(n>=3)return y}return 1276};
- const tm=top(60,540),tr=top(560,1190),rm=1260-tm,rr=1270-tr,pm=rm/40,pr=rr/9,ok=rr>=1.05*rm&&pr>=3*pm;
+ const tm=top(150,450),tr=top(460,1190),rm=1260-tm,rr=1270-tr,pm=rm/40,pr=rr/9,ok=rr>=1.05*rm&&pr>=3*pm;
  window.herbRead={meadow_reach:rm,river_reach:rr,meadow_per_node:+pm.toFixed(1),river_per_node:+pr.toFixed(1),verdict:ok?`LIT: the 9-node vine reaches ${rr} px against the 40-node plant's ${rm}; ${pr.toFixed(1)} px a node against ${pm.toFixed(1)}`:`DEAD: the sheet does not show the vine with fewer nodes as the longer plant (vine ${rr}, meadow ${rm})`};
  let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#3a3630';cv.parentNode.insertBefore(el,cv.nextSibling)}
  el.textContent='reader \u00b7 '+window.herbRead.verdict;}

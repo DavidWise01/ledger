@@ -16,7 +16,7 @@ with sync_playwright() as p:
     pg.evaluate("{const g=window.delftCtx,{mx,hy}=delftMill();g.fillStyle='#f1f2ef';g.fillRect(mx+15,hy+2,280,12);readFlour()}")
     chk('KNOWN-BAD delft: the flour trail scrubbed off the floor is caught (DEAD)','DEAD' in pg.evaluate('window.flourRead.verdict')); pg.close()
     for k in range(8):
-        pg=page('oscilloscope-the-lean','leanRead'); o=pg.evaluate('window.leanRead'); chk(f"oscilloscope load {k+1}: amber at the end {o['amber_right']}, green {o['green_right']} at {o['green_offset']} px",'LIT' in o['verdict']); pg.close()
+        pg=page('oscilloscope-the-lean','leanRead'); o=pg.evaluate('window.leanRead'); chk(f"oscilloscope load {k+1}: amber at the end {o['amber_right']}, green {o['green_right']} at {o['green_offset']} px"+(f" · diag {o['diag']}" if o.get('diag') else ''),'LIT' in o['verdict']); pg.close()
     pg=page('oscilloscope-the-lean','leanRead')
     pg.evaluate("{const g=window.scopeCtx;g.strokeStyle='rgb(255,214,90)';g.lineWidth=3;g.beginPath();g.moveTo(950,520);g.lineTo(1085,500);g.stroke();readLean()}")
     chk('KNOWN-BAD oscilloscope: an amber trace drawn back across the end of the sweep is caught (DEAD)','DEAD' in pg.evaluate('window.leanRead.verdict'))
