@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>129 · Roman Mosaic · The Average</title>
+<style>body{margin:0;background:#2b2420;color:#efe4d2;font-family:Georgia,serif}.wrap{max-width:1240px;margin:0 auto;padding:24px}h1{font:italic 400 40px Georgia;margin:6px 0;color:#e8c46a}.k{font:12px/1.5 'Courier New',monospace;letter-spacing:.18em;color:#b49a7a}
+canvas{width:100%;height:auto;display:block;box-shadow:0 10px 50px rgba(0,0,0,.5);transition:transform .2s}p{font-size:17px;line-height:1.6;max-width:920px}.orn{font:12px 'Courier New',monospace;color:#b49a7a;border-top:1px solid #4a3e36;padding-top:10px}button{font:13px 'Courier New',monospace;background:#3a302a;color:#efe4d2;border:1px solid #b49a7a;padding:6px 12px;cursor:pointer}</style></head>
+<body><div class="wrap"><div class="k">129 · ROMAN MOSAIC · GENERATIVE · DRAG TO TILT</div><h1>The Average</h1>
+<canvas id="c" width="1000" height="820"></canvas><p><button id="re">lay it again</button></p>
+<p><b>The story.</b> A villa's owner disputes the mosaicist's bill: the gold columns in the new floor were to be laid to the same height in the east and west rooms, and the west ones stand lower. The mosaicist measures again. First she measures one column four times, setting her rod down half a tessera apart each time, and gets four different heights. Then she lays each room's column four times over, shifted half a tessera each time, and averages: the rooms still differ. At last she drives a nail into the true centre of each column and measures from the nail. Now the west column stands taller than the east. She writes the owner that the floor was never the problem. The problem is where you stand to measure it, and she has not yet found the place to stand that gives one answer.</p>
+<p><b>What it carries.</b> Each gold column is one reading of the same smoke ring (radius 25, gap 43.75), its height (reading − 16.2) × 2000 px above the plinth. Left: one even-box run read from four analyser centres (0 or ½ cell in x and y): 16.3851, 16.3071, 16.3071, 16.3355 (S1, span 0.078). Middle: the mean over four ring placements with the analyser fixed: even box 16.3208, odd box 16.2077 (S2: sealed within 0.03, 0.113 apart). Right: the analyser centred exactly on the ring's axis: even 16.3355, odd 16.4051.</p>
+<p class="orn">Ornament, declared: the guilloche border, the field of terracotta, cream and slate tesserae and their jitter, the grout, the dolphins in the corners. The gold columns' heights are the data: each column is laid tessera by tessera, and its top tessera is cut to the exact height.</p></div>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),W=c.width,H=c.height,R=Math.random,BASE=720,SC=2000,B0=16.2,TS=7,GR=1,CW=44;
+const GOLD=[232,176,4];   // only the data columns use it; the field's colours stay 40+ away on some channel
+const P=[{x:150,v:16.3851,lab:'(0,0)'},{x:225,v:16.3071,lab:'(½,0)'},{x:300,v:16.3071,lab:'(0,½)'},{x:375,v:16.3355,lab:'(½,½)'},{x:560,v:16.3208,lab:'even',lab2:'mean'},{x:640,v:16.2077,lab:'odd',lab2:'mean'},{x:780,v:16.3355,lab:'even',lab2:'centred'},{x:860,v:16.4051,lab:'odd',lab2:'centred'}];
+const FIELD=[[176,84,52],[224,206,170],[92,98,104],[150,64,40],[204,184,148],[70,74,80]];
+function lay(){g.fillStyle='#d8cdb6';g.fillRect(0,0,W,H);   // grout
+ for(let y=0;y<H;y+=TS+GR)for(let x=0;x<W;x+=TS+GR){const f=FIELD[(R()*FIELD.length)|0],j=()=>(R()-.5)*18;g.fillStyle=`rgb(${f[0]+j()|0},${f[1]+j()|0},${f[2]+j()|0})`;g.fillRect(x+(R()-.5)*1.4,y+(R()-.5)*1.4,TS,TS)}
+ // guilloche border (ornament)
+ g.strokeStyle='rgba(40,30,24,.85)';g.lineWidth=5;for(let k=0;k<2;k++){g.beginPath();for(let x=20;x<=W-20;x+=2){const y=30+Math.sin((x/36)+k*Math.PI)*12;x===20?g.moveTo(x,y):g.lineTo(x,y)}g.stroke();g.beginPath();for(let x=20;x<=W-20;x+=2){const y=H-30+Math.sin((x/36)+k*Math.PI)*12;x===20?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}
+ // dolphins (ornament): two arcs and a tail in each corner
+ for(const [cx,cy,s] of [[70,90,1],[W-70,90,-1],[70,H-90,1],[W-70,H-90,-1]]){g.strokeStyle='rgba(30,40,60,.9)';g.lineWidth=7;g.beginPath();g.arc(cx,cy,26,Math.PI*(s>0?1.1:-0.1),Math.PI*(s>0?1.9:0.9));g.stroke();g.beginPath();g.moveTo(cx+s*22,cy-12);g.lineTo(cx+s*36,cy-26);g.lineTo(cx+s*30,cy-6);g.stroke()}
+ // the plinth (cream band) under the columns, and panel labels
+ g.fillStyle='rgba(40,30,24,.92)';g.fillRect(90,BASE,W-180,14);g.fillStyle='rgba(43,36,32,.95)';g.fillRect(90,BASE+14,W-180,92);   // label band (ornament)
+ g.font='italic 22px Georgia';g.fillStyle='#2b2420';g.textAlign='left';
+ // data: gold columns, laid tessera by tessera from the plinth up; the top tessera is cut to the exact height
+ P.forEach(p=>{const h=(p.v-B0)*SC,x0=p.x-CW/2;g.fillStyle='#d8cdb6';g.fillRect(x0-3,BASE-h-6,CW+6,h+6);   // clear grout bed around the column
+  for(let x=x0;x<x0+CW;x+=TS+GR)for(let yb=BASE;yb>BASE-h;yb-=TS+GR){const top=Math.max(yb-TS,BASE-h);g.fillStyle=`rgb(${GOLD})`;g.fillRect(x,top,Math.min(TS,x0+CW-x),yb-top)}
+  g.fillStyle='#efe4d2';g.font='13px "Courier New",monospace';g.textAlign='center';g.fillText(p.lab,p.x,BASE+34);if(p.lab2)g.fillText(p.lab2,p.x,BASE+50)});
+ g.textAlign='left';g.font='italic 20px Georgia';g.fillStyle='#e8c46a';g.fillText('one floor, four rulers',120,BASE+90);g.fillText('averaged',540,BASE+90);g.fillText('ruler on the centre',740,BASE+90);
+ readFloor()}
+// READER: the floor reads its own pixels. In each column's band it finds the rows holding 10+ pixels within 6 of the gold on every
+// channel (the field's jittered tesserae stay 40+ away on some channel, the grout is cream). The column's top is its highest gold row;
+// the reading is 16.2 + (plinth - top)/2000.
+// Claim: every column reads its value within 0.002.
+function readFloor(){const d=g.getImageData(0,0,W,H).data,near=q=>Math.abs(d[q]-GOLD[0])<=6&&Math.abs(d[q+1]-GOLD[1])<=6&&Math.abs(d[q+2]-GOLD[2])<=6;
+ const v=P.map(p=>{let top=-1;for(let y=40;y<BASE;y++){let n=0;for(let x=p.x-CW/2;x<p.x+CW/2;x++)if(near((y*W+x)*4))n++;if(n>=10){top=y;break}}return top<0?null:+(B0+(BASE-top)/SC).toFixed(4)});
+ const ok=v.every((r,i)=>r!==null&&Math.abs(r-P[i].v)<=0.002);
+ window.floorRead={readings:v,verdict:ok?`LIT: the ${v.length} gold columns read ${v.join(', ')}`:`DEAD: the floor reads ${v.join(', ')}`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#e8c46a';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.floorRead.verdict}
+window.readFloor=readFloor;window.floorData=P;document.getElementById('re').onclick=lay;
+c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`perspective(1400px) rotateY(${((e.clientX-r.left)/r.width-.5)*10}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*7}deg)`};c.onpointerleave=()=>c.style.transform='';
+lay();
+</script></body></html>
