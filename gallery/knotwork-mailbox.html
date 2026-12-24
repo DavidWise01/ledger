@@ -58,7 +58,9 @@ function crossings(c,flip=false){const n=c.length,G=new Map(),cell=40,key=(a,b)=
   let bad=0;Object.values(byK).forEach(pp=>{if(pp.length!==2||pp[0].over===pp[1].over)bad++;});
   return{passes,count:hits.length,bad};}
 function ribbon(c,from,to,wOut,wIn,colOut,colIn,close){const n=c.length;x.lineJoin='round';x.lineCap='round';
-  for(const[w,col]of[[wOut,colOut],[wIn,colIn]]){x.strokeStyle=col;x.lineWidth=w;x.beginPath();for(let k=from;k<=to;k++){const P=c[((k%n)+n)%n];k===from?x.moveTo(P[0],P[1]):x.lineTo(P[0],P[1]);}if(close)x.closePath();x.stroke();}
+  // v0+67: stroked in pieces of 400 points (overlapping by one, round caps). As one path round the whole cord, CI's renderer
+  // drew it short once, like the oscilloscope's traces, and the weave reader read 68% of crossings
+  for(const[w,col]of[[wOut,colOut],[wIn,colIn]]){x.strokeStyle=col;x.lineWidth=w;const end=close?to+1:to;for(let s0=from;s0<end;s0+=400){x.beginPath();for(let k=s0;k<=Math.min(end,s0+400);k++){const P=c[((k%n)+n)%n];k===s0?x.moveTo(P[0],P[1]):x.lineTo(P[0],P[1]);}x.stroke();}}
   x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=Math.max(1,wIn*0.18);x.beginPath();for(let k=from;k<=to;k++){const P=c[((k%n)+n)%n];k===from?x.moveTo(P[0]-1,P[1]-1):x.lineTo(P[0]-1,P[1]-1);}x.stroke();}
 function knot(c,wOut,wIn,colOut,colIn){const X=crossings(c);ribbon(c,0,c.length,wOut,wIn,colOut,colIn,true);
   const span=Math.ceil((wOut*1.3)/Math.max(1e-6,Math.hypot(c[1][0]-c[0][0],c[1][1]-c[0][1])));
