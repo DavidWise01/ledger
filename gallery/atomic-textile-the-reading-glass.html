@@ -16,7 +16,7 @@ p{line-height:1.55;font-size:.97em;font-family:Georgia,serif}.o{font-size:.8em;o
 </div>
 <script>
 const cv=document.getElementById('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
-let s=(Math.random()*2**31)|0;const R=()=>((s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff);
+let s=(Math.random()*2**31)|0;const R=()=>((s=(Math.imul(s,1103515245)+12345)&0x7fffffff)/0x7fffffff);
 const pal=[["#e9dfc8","#2f6f6a","#e07a3a","#1d1d1d","#d9b44a"],["#efe4cc","#3a7d8c","#d9573b","#222","#e3bf52"],["#ece2c9","#5d8a5e","#e26d5a","#1e1e1e","#cfa54a"]][(R()*3)|0];
 g.fillStyle=pal[0];g.fillRect(0,0,W,H);
 for(let i=0;i<9000;i++){g.fillStyle=`rgba(80,60,30,${R()*.05})`;g.fillRect(R()*W,R()*H,1+R()*2,1)}   // linen grain
