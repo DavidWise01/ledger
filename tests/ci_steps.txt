@@ -155,3 +155,4 @@
 30	python tests/gallery_engraving_centring_test.py "$PWD/gallery"
 30	python tests/gallery_cyanotype_twogaps_test.py "$PWD/gallery"
 30	python tests/gallery_pochoir_held_test.py "$PWD/gallery"
+30	python tests/gallery_sundial_short_test.py "$PWD/gallery"
