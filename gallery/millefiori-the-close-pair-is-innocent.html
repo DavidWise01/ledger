@@ -16,7 +16,7 @@ p{line-height:1.55;font-size:.98em}.o{font-size:.8em;opacity:.7}
 </div>
 <script>
 const cv=document.getElementById('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
-let s=(Math.random()*2**31)|0;const R=()=>((s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff);
+let s=(Math.random()*2**31)|0;const R=()=>((s=(Math.imul(s,1103515245)+12345)&0x7fffffff)/0x7fffffff);
 // velvet ground
 const bg=g.createRadialGradient(W*.45,H*.5,60,W*.45,H*.5,W*.75);bg.addColorStop(0,'#3a1a2a');bg.addColorStop(1,'#0e070b');g.fillStyle=bg;g.fillRect(0,0,W,H);
 for(let i=0;i<9000;i++){g.fillStyle=`rgba(255,220,235,${R()*.035})`;g.fillRect(R()*W,R()*H,1.2,1.2)}

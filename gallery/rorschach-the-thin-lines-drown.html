@@ -16,7 +16,7 @@ p{line-height:1.55;font-size:.98em}.o{font-size:.8em;opacity:.7}
 </div>
 <script>
 const cv=document.getElementById('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height,MX=W/2;
-let s=(Math.random()*2**31)|0;const R=()=>((s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff);
+let s=(Math.random()*2**31)|0;const R=()=>((s=(Math.imul(s,1103515245)+12345)&0x7fffffff)/0x7fffffff);
 // card paper
 g.fillStyle='#efe6d2';g.fillRect(0,0,W,H);
 for(let i=0;i<26000;i++){g.fillStyle=`rgba(120,100,70,${R()*.05})`;g.fillRect(R()*W,R()*H,1.3,1.3)}

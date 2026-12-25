@@ -10,3 +10,5 @@ node tools/check_scripts.js | tail -1
 python3 tools/reader_audit.py > /dev/null || { echo "pre-commit: reader audit FAILED"; exit 1; }
 # v0+73: no new test written over an older test of the same name
 python3 tools/test_names.py > /dev/null || { python3 tools/test_names.py | grep DEAD; echo "pre-commit: test-name check FAILED"; exit 1; }
+# v0+74: no page builds random numbers with a multiply that overflows a double (the oscilloscope's real fault)
+python3 tools/rng_audit.py > /dev/null || { python3 tools/rng_audit.py | grep DEAD; echo "pre-commit: rng audit FAILED"; exit 1; }
