@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>132 · Pochoir · Held Still</title>
+<style>body{margin:0;background:#efe6d2;color:#2a241c;font-family:Georgia,serif}.wrap{max-width:1240px;margin:0 auto;padding:24px}h1{font:italic 400 40px Georgia;margin:6px 0;color:#b8402c}.k{font:12px/1.5 'Courier New',monospace;letter-spacing:.18em;color:#7a6c54}
+canvas{width:100%;height:auto;display:block;box-shadow:0 10px 40px rgba(60,40,20,.25);transition:transform .2s}p{font-size:17px;line-height:1.6;max-width:920px}.orn{font:12px 'Courier New',monospace;color:#7a6c54;border-top:1px solid #cdbf9f;padding-top:10px}button{font:13px 'Courier New',monospace;background:#fbf6ea;color:#2a241c;border:1px solid #b8402c;padding:6px 12px;cursor:pointer}</style></head>
+<body><div class="wrap"><div class="k">132 · POCHOIR · GENERATIVE · DRAG TO TILT</div><h1>Held Still</h1>
+<canvas id="c" width="1000" height="720"></canvas><p><button id="re">stencil it again</button></p>
+<p><b>The story.</b> A stencil printer pulls the same seaside view three times, nudging the paper half a stencil-hole between pulls. With the old flag stencil, cut slightly off true, the flags jump up and down from pull to pull, as if the wind changed. With the new stencil, registered on its own centre, the three pulls stack almost exactly. Then she tries flags of three sizes, expecting them to climb in a straight line; the two biggest stand level and only the smallest falls short. She hangs the proofs side by side: one to show the jumping was her stencil, one to show what she still doesn't understand.</p>
+<p><b>What it carries.</b> Each flag's top edge is one onset reading, (reading − 16.2) × 2200 px above the line. Left: radius 25 in the even 160 box, the ring on a grid node, moved half a cell in x, and in x and y, on the old fixed-centre reading (16.3854, 16.3212, 16.2553). Middle: the same three runs on the centred reading with split bins (16.3147, 16.3131, 16.3093: V1, sealed within 0.03, LIT). Right: radius 24 (even-odd mean 16.2755), 25 (16.3083) and 26 (16.3067) on the centred reading; the straight line through the first two put 26 at 16.3411 (V2, DEAD).</p>
+<p class="orn">Ornament, declared: the sponged gouache grounds, the stencilled hills, sails and birds, the registration marks, the lettering. The vermilion flags are the data: the top edge of each flag is a reading.</p></div>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),W=c.width,H=c.height,R=Math.random,BASE=600,SC=2200,B0=16.2,FW=34,FH=16;
+const VER=[214,60,40];   // flat vermilion: the flags only; every sponged ground stays 30+ off on some channel
+const P=[{x:110,v:16.3854,lab:'old',lab2:'on node'},{x:180,v:16.3212,lab:'old',lab2:'½ x'},{x:250,v:16.2553,lab:'old',lab2:'½ x,y'},{x:390,v:16.3147,lab:'new',lab2:'on node'},{x:460,v:16.3131,lab:'new',lab2:'½ x'},{x:530,v:16.3093,lab:'new',lab2:'½ x,y'},{x:690,v:16.2755,lab:'radius',lab2:'24'},{x:780,v:16.3083,lab:'radius',lab2:'25'},{x:870,v:16.3067,lab:'radius',lab2:'26'}];
+function sponge(x,y,w,h,col,n){for(let k=0;k<n;k++){const j=(R()-.5)*26;g.fillStyle=`rgba(${col[0]+j|0},${col[1]+j|0},${col[2]+j|0},${.25+R()*.4})`;g.beginPath();g.arc(x+R()*w,y+R()*h,2+R()*6,0,7);g.fill()}}
+function plate(){g.fillStyle='#f4ecda';g.fillRect(0,0,W,H);
+ sponge(0,0,W,260,[150,182,196],2600);sponge(0,260,W,200,[196,170,120],1800);sponge(0,BASE-40,W,140,[110,130,96],1600);   // sky, sand, field (ornament)
+ g.fillStyle='rgba(70,90,70,.55)';for(let k=0;k<3;k++){g.beginPath();g.moveTo(0,BASE-20-k*30);for(let x=0;x<=W;x+=40)g.lineTo(x,BASE-60-k*30-Math.sin(x/120+k+R()*.3)*30);g.lineTo(W,BASE);g.lineTo(0,BASE);g.closePath();g.fill()}
+ g.strokeStyle='rgba(40,30,20,.6)';g.lineWidth=1.2;for(const [x,y] of [[24,24],[W-24,24],[24,H-24],[W-24,H-24]]){g.beginPath();g.arc(x,y,8,0,7);g.moveTo(x-12,y);g.lineTo(x+12,y);g.moveTo(x,y-12);g.lineTo(x,y+12);g.stroke()}   // registration marks
+ g.fillStyle='#f4ecda';g.fillRect(60,BASE,W-120,90);g.strokeStyle='rgba(40,30,20,.7)';g.beginPath();g.moveTo(60,BASE);g.lineTo(W-60,BASE);g.stroke();
+ g.font='italic 22px Georgia';g.fillStyle='#2a241c';g.textAlign='left';g.fillText('held still',40,48);g.font='12px "Courier New",monospace';g.fillText('flag top = (reading − 16.2) × 2200 px above the line',40,66);
+ g.font='italic 16px Georgia';g.fillStyle='#2a241c';g.fillText('the ring moved, old ruler',90,BASE+60);g.fillText('the ring moved, new ruler',370,BASE+60);g.fillText('three ring sizes, new ruler',660,BASE+60);
+ P.forEach(p=>{const y=BASE-(p.v-B0)*SC;g.strokeStyle='rgba(40,30,20,.8)';g.lineWidth=2;g.beginPath();g.moveTo(p.x,BASE);g.lineTo(p.x,y);g.stroke();
+  g.fillStyle=`rgb(${VER})`;g.fillRect(p.x+1,y,FW,FH);g.font='11px "Courier New",monospace';g.fillStyle='#2a241c';g.textAlign='center';g.fillText(p.lab,p.x+10,BASE+18);if(p.lab2)g.fillText(p.lab2,p.x+10,BASE+32);g.textAlign='left'});
+ readPlate()}
+// READER: the plate reads its own pixels. For each flag it scans the band just right of the pole for pixels within 8 of the
+// vermilion on every channel (the sponged grounds stay 30+ away on some channel). The flag's top is its highest such row
+// with 10+ pixels; the reading is 16.2 + (line - top)/2200.
+// Claim: every flag reads its value within 0.002.
+function readPlate(){const d=g.getImageData(0,0,W,H).data,near=q=>Math.abs(d[q]-VER[0])<=8&&Math.abs(d[q+1]-VER[1])<=8&&Math.abs(d[q+2]-VER[2])<=8;
+ const v=P.map(p=>{for(let y=30;y<BASE;y++){let n=0;for(let x=p.x+3;x<p.x+FW;x++)if(near((y*W+x)*4))n++;if(n>=10)return +(B0+(BASE-y)/SC).toFixed(4)}return null});
+ const ok=v.every((r,i)=>r!==null&&Math.abs(r-P[i].v)<=0.002);
+ window.plateRead={readings:v,verdict:ok?`LIT: the flags read ${v.join(', ')}`:`DEAD: the plate reads ${v.join(', ')}`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#b8402c';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.plateRead.verdict}
+window.readPlate=readPlate;window.plateData=P;document.getElementById('re').onclick=plate;
+c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`perspective(1400px) rotateY(${((e.clientX-r.left)/r.width-.5)*10}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*7}deg)`};c.onpointerleave=()=>c.style.transform='';
+plate();
+</script></body></html>
