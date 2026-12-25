@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>131 · Cyanotype · Two Gaps</title>
+<style>body{margin:0;background:#0c1a33;color:#e6eef8;font-family:Georgia,serif}.wrap{max-width:1240px;margin:0 auto;padding:24px}h1{font:italic 400 40px Georgia;margin:6px 0;color:#ffffff}.k{font:12px/1.5 'Courier New',monospace;letter-spacing:.18em;color:#8fa8cc}
+canvas{width:100%;height:auto;display:block;box-shadow:0 10px 50px rgba(0,0,0,.5);transition:transform .2s}p{font-size:17px;line-height:1.6;max-width:920px}.orn{font:12px 'Courier New',monospace;color:#8fa8cc;border-top:1px solid #23395e;padding-top:10px}button{font:13px 'Courier New',monospace;background:#16294a;color:#e6eef8;border:1px solid #8fa8cc;padding:6px 12px;cursor:pointer}</style></head>
+<body><div class="wrap"><div class="k">131 · CYANOTYPE · GENERATIVE · DRAG TO TILT</div><h1>Two Gaps</h1>
+<canvas id="c" width="1000" height="720"></canvas><p><button id="re">expose another sheet</button></p>
+<p><b>The story.</b> A botanist making sun prints notices that pebbles laid on the even-numbered sheets always print higher than on the odd ones. For a week she blames the sheets. Then she changes how she lays the ruler she measures them with: she centres it on each pebble and reads between the marks instead of rounding. The even and odd sheets agree. Unsure it isn't luck, she writes the claim on the back of a fresh sheet before exposing it, uses pebbles of a different size, on two sheets she has never used. Old ruler: the widest gap yet. New ruler: almost none. She pins the sheet up with the note still on its back.</p>
+<p><b>What it carries.</b> Each white pebble is one reading of the onset, its height (reading − 16.2) × 2000 px above the pencil rule. Left group: radius 25 in the even 160 and odd 161 boxes; right group: radius 24 in the even 154 and odd 155 boxes. 'old' is the legacy reading (fixed centre, rounded radius bins): 16.3851 / 16.2656 and 16.3862 / 16.2362. 'new' is centred on the measured axis with fractional bins: 16.3147 / 16.3018 (v0+72, found after its runs) and 16.2714 / 16.2796 (v0+73, sealed first: U1, within 0.03, LIT).</p>
+<p class="orn">Ornament, declared: the Prussian-blue wash and its brush edges, the fern and grass photograms, the sun-faded margins, the pencil lettering. The eight pure-white pebbles are the data: each one's height above the sheet's lower rule is a reading.</p></div>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),W=c.width,H=c.height,R=Math.random,BASE=640,SC=2000,B0=16.2,PR=13;
+const P=[{x:140,v:16.3851,lab:'160 old'},{x:220,v:16.2656,lab:'161 old'},{x:340,v:16.3147,lab:'160 new'},{x:420,v:16.3018,lab:'161 new'},{x:620,v:16.3862,lab:'154 old'},{x:700,v:16.2362,lab:'155 old'},{x:820,v:16.2714,lab:'154 new'},{x:900,v:16.2796,lab:'155 new'}];
+function wash(){const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#123a7a');gr.addColorStop(1,'#0d2b5e');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ for(let k=0;k<1800;k++){g.fillStyle=`rgba(${10+R()*20|0},${40+R()*30|0},${100+R()*40|0},${R()*.25})`;g.fillRect(R()*W,R()*H,2+R()*6,1+R()*3)}   // brush grain
+ g.fillStyle='rgba(230,236,245,.10)';g.fillRect(0,0,W,22);g.fillRect(0,H-22,W,22)}   // sun-faded margins
+function fern(x,y,len,ang){g.strokeStyle=`rgba(${190+R()*30|0},${205+R()*25|0},${225+R()*5|0},${.35+R()*.3})`;g.lineWidth=1.4;   // photogram: never pure white
+ let px=x,py=y,a=ang;for(let i=0;i<len;i+=6){const nx=px+Math.cos(a)*6,ny=py+Math.sin(a)*6;g.beginPath();g.moveTo(px,py);g.lineTo(nx,ny);g.stroke();const l=(len-i)*.18;
+  for(const s of [-1,1]){g.beginPath();g.moveTo(nx,ny);g.lineTo(nx+Math.cos(a+s*1.1)*l,ny+Math.sin(a+s*1.1)*l);g.stroke()}a+=(R()-.5)*.08;px=nx;py=ny}}
+function sheet(){wash();for(let k=0;k<9;k++)fern(40+R()*920,700-R()*80,120+R()*200,-Math.PI/2+(R()-.5)*.9);
+ g.strokeStyle='rgba(225,232,242,.55)';g.lineWidth=1;g.beginPath();g.moveTo(60,BASE);g.lineTo(W-60,BASE);g.stroke();   // lower rule (pencil)
+ g.font='italic 22px Georgia';g.fillStyle='rgba(225,232,242,.85)';g.textAlign='left';g.fillText('two gaps',40,46);g.font='12px "Courier New",monospace';g.fillText('pebble height = (reading − 16.2) × 2000 px above the rule',40,66);
+ g.font='italic 17px Georgia';g.fillText('radius 25 · boxes 160 / 161',120,BASE+40);g.fillText('radius 24 · boxes 154 / 155',600,BASE+40);
+ P.forEach(p=>{const y=BASE-(p.v-B0)*SC;g.strokeStyle='rgba(225,232,242,.45)';g.setLineDash([3,4]);g.beginPath();g.moveTo(p.x,BASE);g.lineTo(p.x,y+PR+4);g.stroke();g.setLineDash([]);
+  g.fillStyle='#ffffff';g.beginPath();g.arc(p.x,y,PR,0,7);g.fill();g.font='12px "Courier New",monospace';g.fillStyle='rgba(225,232,242,.85)';g.textAlign='center';g.fillText(p.lab,p.x,BASE+18);g.textAlign='left'});
+ readSheet()}
+// READER: the sheet reads its own pixels. In each pebble's column band it counts, row by row, the pixels at 250 or more on every
+// channel: only the pebbles are unexposed paper (the photograms and the faded margins stay under 236). A pebble's rows are those
+// with 6+ such pixels; its centre is halfway between its first and last row; the reading is 16.2 + (rule - centre)/2000.
+// Claim: every pebble reads its value within 0.002.
+function readSheet(){const d=g.getImageData(0,0,W,H).data;
+ const v=P.map(p=>{let lo=-1,hi=-1;for(let y=30;y<BASE;y++){let n=0;for(let x=p.x-20;x<p.x+20;x++){const q=(y*W+x)*4;if(d[q]>=250&&d[q+1]>=250&&d[q+2]>=250)n++}if(n>=6){if(hi<0)hi=y;lo=y}}return lo<0?null:+(B0+(BASE-(hi+lo)/2)/SC).toFixed(4)});
+ const ok=v.every((r,i)=>r!==null&&Math.abs(r-P[i].v)<=0.002);
+ window.sheetRead={readings:v,verdict:ok?`LIT: the pebbles read ${v.join(', ')}`:`DEAD: the sheet reads ${v.join(', ')}`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#e6eef8';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.sheetRead.verdict}
+window.readSheet=readSheet;window.sheetData=P;document.getElementById('re').onclick=sheet;
+c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`perspective(1400px) rotateY(${((e.clientX-r.left)/r.width-.5)*10}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*7}deg)`};c.onpointerleave=()=>c.style.transform='';
+sheet();
+</script></body></html>
