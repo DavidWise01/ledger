@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>134 · Lacquer Abacus · Long Enough</title>
+<style>body{margin:0;background:#1d1512;color:#efe3cf;font-family:Georgia,serif}.wrap{max-width:1240px;margin:0 auto;padding:24px}h1{font:italic 400 40px Georgia;margin:6px 0;color:#e0b44a}.k{font:12px/1.5 'Courier New',monospace;letter-spacing:.18em;color:#b09a7a}
+canvas{width:100%;height:auto;display:block;box-shadow:0 10px 50px rgba(0,0,0,.6);transition:transform .2s}p{font-size:17px;line-height:1.6;max-width:920px}.orn{font:12px 'Courier New',monospace;color:#b09a7a;border-top:1px solid #3e302a;padding-top:10px}button{font:13px 'Courier New',monospace;background:#2c201b;color:#efe3cf;border:1px solid #b09a7a;padding:6px 12px;cursor:pointer}</style></head>
+<body><div class="wrap"><div class="k">134 · LACQUER ABACUS · GENERATIVE · DRAG TO TILT</div><h1>Long Enough</h1>
+<canvas id="c" width="1000" height="700"></canvas><p><button id="re">another frame</button></p>
+<p><b>The story.</b> A merchant's clerk tallies the same seven accounts every evening on a lacquered abacus, one rod per account. One rod, the fourth, always comes up short. The merchant suspects a thief. The clerk notices that this account is the only one she closes before the last ferry arrives, so its late entries never reach her. She waits for the ferry one night and tallies it again: it comes up nearly level with the rest, a few coins short. The smallest account, tallied late too, does not move at all. The thief was the ferry timetable; the few missing coins she still cannot place.</p>
+<p><b>What it carries.</b> Each rod holds one crimson bead at 170 + (reading − 16.25) × 10000 px along it: the centred onset reading for one ring size. Radius 23 (16.2905; the same with 4000 or 5000 steps), radius 24 from the two 3800-step runs that stopped too soon after the ruler's moment (16.2714 even box, 16.2796 odd box), radius 24 run to 4600 steps (16.2958: sealed within 0.01 of the level, X1, DEAD by 0.0017), and radius 25, 26 (mean of both boxes) and 27 (16.3083, 16.3050, 16.3069). The dashed gold line is the 25–27 level, 16.3075.</p>
+<p class="orn">Ornament, declared: the black lacquer frame, its gold-leaf border and crackle, the bamboo rods, the pale counter beads at the ends of each rod, the brass corner caps, the lettering. One crimson bead per rod is the data: its centre's distance along the rod is a reading.</p></div>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),W=c.width,H=c.height,R=Math.random,X0=170,SC=10000,B0=16.25,BW=30,BH=26,Y0=110,DY=62;
+const CR=[196,22,48];   // crimson lacquer: the data beads only; the pale beads, bamboo and gold stay far off on green or blue
+const P=[{v:16.2905,lab:'radius 23'},{v:16.2714,lab:'radius 24 · short run, even box'},{v:16.2796,lab:'radius 24 · short run, odd box'},{v:16.2958,lab:'radius 24 · long enough'},{v:16.3083,lab:'radius 25'},{v:16.3050,lab:'radius 26'},{v:16.3069,lab:'radius 27'}];
+function frame(){g.fillStyle='#120c0a';g.fillRect(0,0,W,H);g.fillStyle='#1b1210';g.fillRect(60,60,W-120,H-120);
+ g.strokeStyle='#c9a24a';g.lineWidth=3;g.strokeRect(70,70,W-140,H-140);g.lineWidth=1;g.strokeRect(80,80,W-160,H-160);
+ for(let k=0;k<260;k++){g.strokeStyle=`rgba(201,162,74,${R()*.18})`;const x=70+R()*(W-140),y=70+R()*(H-140);g.beginPath();g.moveTo(x,y);g.lineTo(x+(R()-.5)*30,y+(R()-.5)*30);g.stroke()}   // crackle
+ for(const [x,y] of [[70,70],[W-70,70],[70,H-70],[W-70,H-70]]){g.fillStyle='#8a6a2a';g.beginPath();g.arc(x,y,12,0,7);g.fill()}
+ g.font='italic 22px Georgia';g.fillStyle='#e0b44a';g.textAlign='left';g.fillText('long enough',96,104-14);
+ P.forEach((p,i)=>{const y=Y0+i*DY+20;
+  const gr=g.createLinearGradient(0,y-3,0,y+3);gr.addColorStop(0,'#c9b48a');gr.addColorStop(1,'#7a6440');g.fillStyle=gr;g.fillRect(100,y-3,W-200,6);   // bamboo rod
+  for(let k=0;k<3;k++){g.fillStyle=`rgb(${226+R()*10|0},${214+R()*10|0},${190+R()*10|0})`;g.beginPath();g.ellipse(112+k*30,y,13,BH/2,0,0,7);g.fill();g.beginPath();g.ellipse(W-112-k*30,y,13,BH/2,0,0,7);g.fill()}   // pale counters
+  const x=X0+(p.v-B0)*SC;g.fillStyle=`rgb(${CR})`;g.beginPath();g.ellipse(x,y,BW/2,BH/2,0,0,7);g.fill();
+  g.font='12px "Courier New",monospace';g.fillStyle='#efe3cf';g.textAlign='right';g.fillText(p.lab,W-200,y-16);g.textAlign='left'});
+ g.strokeStyle='rgba(224,180,74,.55)';g.setLineDash([4,5]);const lx=X0+(16.3075-B0)*SC;g.beginPath();g.moveTo(lx,Y0);g.lineTo(lx,Y0+P.length*DY);g.stroke();g.setLineDash([]);
+ g.font='12px "Courier New",monospace';g.fillStyle='#e0b44a';g.fillText('16.3075: the 25-27 level',lx-190,Y0+P.length*DY+14);g.fillText('bead centre = 170 + (reading − 16.25) × 10000 px',96,H-84);
+ readFrame()}
+// READER: the frame reads its own pixels. Along each rod's middle row it marks every pixel within 10 of the crimson on every channel
+// (the pale beads, bamboo and gold leaf sit far above it on green and blue). The bead's centre is halfway between the first and last;
+// the reading is 16.25 + (centre - 170)/10000.
+// Claim: every bead reads its value within 0.0005.
+function readFrame(){const d=g.getImageData(0,0,W,H).data,near=q=>Math.abs(d[q]-CR[0])<=10&&Math.abs(d[q+1]-CR[1])<=10&&Math.abs(d[q+2]-CR[2])<=10;
+ const v=P.map((p,i)=>{const y=Y0+i*DY+20;let lo=-1,hi=-1;for(let x=90;x<W-90;x++){if(near((y*W+x)*4)){if(lo<0)lo=x;hi=x}}return lo<0?null:+(B0+((lo+hi+1)/2-X0)/SC).toFixed(5)});
+ const ok=v.every((r,i)=>r!==null&&Math.abs(r-P[i].v)<=0.0005);
+ window.frameRead={readings:v,verdict:ok?`LIT: the beads read ${v.join(', ')}`:`DEAD: the frame reads ${v.join(', ')}`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#e0b44a';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.frameRead.verdict}
+window.readFrame=readFrame;window.frameData=P;document.getElementById('re').onclick=frame;
+c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`perspective(1400px) rotateY(${((e.clientX-r.left)/r.width-.5)*10}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*7}deg)`};c.onpointerleave=()=>c.style.transform='';
+frame();
+</script></body></html>

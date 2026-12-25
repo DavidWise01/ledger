@@ -1,6 +1,7 @@
 {
  "browser_test.py": "4fb27374dd8282a8",
  "engine_hymns_test.py": "1edcc975018bd08f",
+ "gallery_abacus_long_test.py": "0cc081573782e86f",
  "gallery_anaglyph_test.py": "267a7b2420e860ea",
  "gallery_ascii_test.py": "2276bd1f3cfa12fb",
  "gallery_bargello_test.py": "ff536a534cc7dcc8",
