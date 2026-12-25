@@ -11,6 +11,7 @@ jobs:
       - run: make test
       - run: node tests/purple_verify.js && node tests/mimzy_verify.js
       - run: python3 tests/ci_shard.py check 6
+      - run: git fetch -q --depth=1 origin main:refs/remotes/origin/main && python3 tools/test_names.py   # v0+73: a new test must not reuse an older test's name
       - run: python3 tools/sweep_summary.py --selftest   # the weekly sweep's reader (v0+70), checked on every push
       - name: the local pre-commit hook, run as-is (v0+60), so the hook and CI cannot drift apart
         run: bash .githooks/pre-commit
