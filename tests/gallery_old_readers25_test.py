@@ -13,6 +13,9 @@ with sync_playwright() as p:
         pg.goto(f'file://{d}/{f}.html'); pg.wait_for_function('window.'+sig,timeout=120000); return pg
     for k in range(N):
         pg=page('knotwork-mailbox','weaveRead'); o=pg.evaluate('window.weaveRead'); chk(f"knotwork load {k+1}: {o['crossings']} crossings, one-over {o['one_over']}, alternating {o['alternating']}",'LIT' in o['verdict']); pg.close()
+    # v0+75: seed 2574675 (p=3, m=59) once counted a vertex crossing twice (119 for 118), shifting every later pass: it must now read LIT with m(p-1) crossings
+    pg=b.new_page(viewport={'width':1600,'height':1300}); pg.on('pageerror',lambda e:errs.append(str(e))); pg.goto(f'file://{d}/knotwork-mailbox.html?seed=2574675'); pg.wait_for_function('window.weaveRead',timeout=120000)
+    k_=pg.evaluate('window.knotwork'); chk(f"REGRESSION knotwork seed 2574675: {k_['crossings']} crossings (a (3, 59) cord has 118), {k_['bad']} out of alternation, reader LIT",k_['crossings']==k_['m']*(k_['p']-1) and k_['bad']==0 and 'LIT' in pg.evaluate('window.weaveRead.verdict')); pg.close()
     # v0+69: every other under pass, not the first run of them. Flipping a stretch of neighbouring crossings keeps the cord alternating inside
     # the stretch (1 load in 40 read 0.958 and passed); spread out, the 40 loads read 0.469-0.500.
     pg=page('knotwork-mailbox','weaveRead')
