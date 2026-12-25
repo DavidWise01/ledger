@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>133 · Sundial · The Short Hour</title>
+<style>body{margin:0;background:#2e3a2c;color:#ecead8;font-family:Georgia,serif}.wrap{max-width:1240px;margin:0 auto;padding:24px}h1{font:italic 400 40px Georgia;margin:6px 0;color:#e6c46a}.k{font:12px/1.5 'Courier New',monospace;letter-spacing:.18em;color:#a9b49a}
+canvas{width:100%;height:auto;display:block;box-shadow:0 10px 50px rgba(0,0,0,.5);transition:transform .2s}p{font-size:17px;line-height:1.6;max-width:920px}.orn{font:12px 'Courier New',monospace;color:#a9b49a;border-top:1px solid #45553f;padding-top:10px}button{font:13px 'Courier New',monospace;background:#3a4836;color:#ecead8;border:1px solid #a9b49a;padding:6px 12px;cursor:pointer}</style></head>
+<body><div class="wrap"><div class="k">133 · SUNDIAL · GENERATIVE · DRAG TO TILT</div><h1>The Short Hour</h1>
+<canvas id="c" width="1000" height="840"></canvas><p><button id="re">another day</button></p>
+<p><b>The story.</b> An abbey's gardener re-sets the brass studs on the old sundial every spring, one for each hour of the morning service. This year the third stud, the short hour, sits nearer the centre than the rest. The abbot thinks the hour itself is shorter, so the gardener sets one more stud before it and one after. The one after lines up with the long hours. The one before sits higher than the short hour, not lower, so it was never a slope, only one hour that came out short. Then he remembers he had read that stud on a cloudy morning, when the shadow faded before he could take his time. He will read it again on a long clear day.</p>
+<p><b>What it carries.</b> Each brass stud is one onset reading on the centred reading, placed along an hour line at (reading − 16.2) × 2000 px from the centre. The six lines carry ring radius 23 (16.2905), 24 (16.2755, the mean of its even and odd boxes), 25 (16.3083, likewise), 26 in the odd 167 box (16.3067) and the even 166 box (16.3032), and 27 (16.3069). Radius 27 was sealed to sit within 0.01 of the 25–26 level (W1, LIT); radius 23 was sealed to sit 0.02 below 24 and sits above it instead (W2, DEAD); the two radius-26 boxes were sealed to agree within 0.01 (W3, LIT).</p>
+<p class="orn">Ornament, declared: the slate face and its weathering, the lichen, the hour numerals, the motto ring, the gnomon's shadow and the leaves. The data are the brass studs: each stud's distance from the dial's centre, along its hour line, is a reading.</p></div>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),W=c.width,H=c.height,R=Math.random,CX=500,CY=440,SC=2000,B0=16.2,SR=9;
+const BR=[226,178,60];   // polished brass: the studs only; slate, lichen and moss stay far from it on the blue channel
+const P=[{deg:-75,v:16.2905,lab:'23'},{deg:-45,v:16.2755,lab:'24'},{deg:-15,v:16.3083,lab:'25'},{deg:15,v:16.3067,lab:'26 odd'},{deg:45,v:16.3032,lab:'26 even'},{deg:75,v:16.3069,lab:'27'}];   // each: hour-line angle (deg from the noon line, clockwise), value, label
+const ang=d=>(-90+d)*Math.PI/180;
+function face(){g.fillStyle='#2e3a2c';g.fillRect(0,0,W,H);
+ const gr=g.createRadialGradient(CX-60,CY-80,40,CX,CY,400);gr.addColorStop(0,'#6f7a78');gr.addColorStop(1,'#3e4746');g.fillStyle=gr;g.beginPath();g.arc(CX,CY,380,0,7);g.fill();
+ for(let k=0;k<900;k++){const a=R()*7,r=R()*370;g.fillStyle=`rgba(${80+R()*60|0},${90+R()*60|0},${85+R()*55|0},${R()*.25})`;g.fillRect(CX+Math.cos(a)*r,CY+Math.sin(a)*r,2+R()*4,1+R()*3)}   // weathering
+ for(let k=0;k<14;k++){const a=R()*7,r=250+R()*120,cx=CX+Math.cos(a)*r,cy=CY+Math.sin(a)*r;for(let j=0;j<30;j++){g.fillStyle=`rgba(${150+R()*40|0},${170+R()*40|0},${90+R()*40|0},${.3+R()*.3})`;g.beginPath();g.arc(cx+(R()-.5)*30,cy+(R()-.5)*30,1+R()*3,0,7);g.fill()}}   // lichen
+ g.strokeStyle='rgba(20,24,22,.75)';g.lineWidth=2;g.beginPath();g.arc(CX,CY,380,0,7);g.stroke();g.beginPath();g.arc(CX,CY,330,0,7);g.stroke();
+ g.font='italic 17px Georgia';g.fillStyle='rgba(225,228,215,.8)';g.textAlign='center';const motto='· one ruler held still · the hours that are short are short ';for(let i=0;i<motto.length;i++){const a=-Math.PI/2+i/motto.length*Math.PI*2;g.save();g.translate(CX+Math.cos(a)*355,CY+Math.sin(a)*355);g.rotate(a+Math.PI/2);g.fillText(motto[i],0,0);g.restore()}
+ g.font='italic 22px Georgia';const RN=['VI','VII','VIII','IX','X','XI','XII','I','II','III','IV','V','VI'];for(let h=0;h<=12;h++){const a=ang(-90+h*15);g.fillStyle='rgba(225,228,215,.85)';g.fillText(RN[h],CX+Math.cos(a)*300,CY+Math.sin(a)*300+8)}
+ // hour lines for the data (ornament: the line; data: the stud on it)
+ P.forEach(p=>{const a=ang(p.deg);g.strokeStyle='rgba(225,228,215,.35)';g.lineWidth=1.2;g.beginPath();g.moveTo(CX,CY);g.lineTo(CX+Math.cos(a)*280,CY+Math.sin(a)*280);g.stroke()});
+ // the gnomon's shadow, at a random hour (ornament)
+ const sa=ang(-60+R()*120);g.fillStyle='rgba(15,18,16,.45)';g.beginPath();g.moveTo(CX,CY);g.lineTo(CX+Math.cos(sa-.05)*320,CY+Math.sin(sa-.05)*320);g.lineTo(CX+Math.cos(sa+.05)*320,CY+Math.sin(sa+.05)*320);g.closePath();g.fill();
+ g.fillStyle='#1d2420';g.beginPath();g.arc(CX,CY,14,0,7);g.fill();
+ P.forEach(p=>{const a=ang(p.deg),r=(p.v-B0)*SC;g.fillStyle='#1d2420';g.beginPath();g.arc(CX+Math.cos(a)*r,CY+Math.sin(a)*r,SR+3,0,7);g.fill();g.fillStyle=`rgb(${BR})`;g.beginPath();g.arc(CX+Math.cos(a)*r,CY+Math.sin(a)*r,SR,0,7);g.fill();
+  g.font='12px "Courier New",monospace';g.fillStyle='#ecead8';g.fillText(p.lab,CX+Math.cos(a)*(r+30),CY+Math.sin(a)*(r+30)+4)});
+ g.textAlign='left';g.font='italic 22px Georgia';g.fillStyle='#e6c46a';g.fillText('the short hour',30,40);g.font='12px "Courier New",monospace';g.fillStyle='#ecead8';g.fillText('stud distance from centre = (reading − 16.2) × 2000 px',30,60);
+ readDial()}
+// READER: the dial reads its own pixels. Along each hour line it walks out from the centre, marking every pixel within 10 of the
+// brass on every channel (slate, lichen and moss stay far below its red and above its blue). The stud's centre is halfway between
+// the first and last brass pixel on the line; the reading is 16.2 + distance/2000.
+// Claim: every stud reads its value within 0.002.
+function readDial(){const d=g.getImageData(0,0,W,H).data,near=(x,y)=>{const q=(y*W+x)*4;return Math.abs(d[q]-BR[0])<=10&&Math.abs(d[q+1]-BR[1])<=10&&Math.abs(d[q+2]-BR[2])<=10};
+ const v=P.map(p=>{const a=ang(p.deg);let lo=-1,hi=-1;for(let s=16;s<330;s+=0.5){const x=Math.round(CX+Math.cos(a)*s),y=Math.round(CY+Math.sin(a)*s);if(near(x,y)){if(lo<0)lo=s;hi=s}}return lo<0?null:+(B0+(lo+hi)/2/SC).toFixed(4)});
+ const ok=v.every((r,i)=>r!==null&&Math.abs(r-P[i].v)<=0.002);
+ window.dialRead={readings:v,verdict:ok?`LIT: the studs read ${v.join(', ')}`:`DEAD: the dial reads ${v.join(', ')}`};
+ let el=document.getElementById('rd');if(!el){el=document.createElement('div');el.id='rd';el.style.cssText='font:13px monospace;margin:6px auto;max-width:900px;color:#e6c46a';c.parentNode.insertBefore(el,c.nextSibling)}
+ el.textContent='reader \u00b7 '+window.dialRead.verdict}
+window.readDial=readDial;window.dialData=P;document.getElementById('re').onclick=face;
+c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`perspective(1400px) rotateY(${((e.clientX-r.left)/r.width-.5)*10}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*7}deg)`};c.onpointerleave=()=>c.style.transform='';
+face();
+</script></body></html>
