@@ -43,6 +43,9 @@ function cord(frame,p,m,A){const N=frame.pts.length,out=[];
     let tx=Q[0]-P0[0],ty=Q[1]-P0[1];const l=Math.hypot(tx,ty);tx/=l;ty/=l;const off=A*Math.sin(2*Math.PI*(m/p)*T);
     out.push([P[0]-ty*off,P[1]+tx*off]);}return out;}
 // every self-crossing of the closed polyline, in traversal order, then strict over/under alternation along the cord
+// v0+75: the weekly sweep's knotwork failure (one-over 0.672) was the model, not the reader: for p=3, m=59 some amplitudes put a
+// crossing exactly on a polyline vertex, it was counted twice (119 for the 118 a (3, 59) cord has), and every pass after it
+// shifted by one, so 80 crossings had both strands over. Seed 2574675 reproduces it.
 function crossings(c,flip=false){const n=c.length,G=new Map(),cell=40,key=(a,b)=>a+','+b,hits=[];
   for(let i=0;i<n;i++){const a=c[i],b=c[(i+1)%n];const x0=Math.floor(Math.min(a[0],b[0])/cell),x1=Math.floor(Math.max(a[0],b[0])/cell),y0=Math.floor(Math.min(a[1],b[1])/cell),y1=Math.floor(Math.max(a[1],b[1])/cell);
     for(let gx=x0;gx<=x1;gx++)for(let gy=y0;gy<=y1;gy++){const k=key(gx,gy);if(!G.has(k))G.set(k,[]);G.get(k).push(i);}}
@@ -51,7 +54,8 @@ function crossings(c,flip=false){const n=c.length,G=new Map(),cell=40,key=(a,b)=
     if(j-i<3||n-(j-i)<3)continue;const id=i*n+j;if(seen.has(id))continue;seen.add(id);
     const p=c[i],p2=c[(i+1)%n],r=c[j],r2=c[(j+1)%n],d1=[p2[0]-p[0],p2[1]-p[1]],d2=[r2[0]-r[0],r2[1]-r[1]],den=d1[0]*d2[1]-d1[1]*d2[0];
     if(Math.abs(den)<1e-9)continue;const w=[r[0]-p[0],r[1]-p[1]],t=(w[0]*d2[1]-w[1]*d2[0])/den,s=(w[0]*d1[1]-w[1]*d1[0])/den;
-    if(t>=0&&t<1&&s>=0&&s<1)hits.push({i,j,ti:i+t,tj:j+s});}
+    if(t>=0&&t<1&&s>=0&&s<1){const px=p[0]+d1[0]*t,py=p[1]+d1[1]*t;   // v0+75: a crossing that lands exactly on a vertex is found by two segment pairs; keep it once
+      if(!hits.some(h=>Math.abs(h.x-px)<0.01&&Math.abs(h.y-py)<0.01))hits.push({i,j,ti:i+t,tj:j+s,x:px,y:py});}}
   const passes=[];hits.forEach((h,k)=>{passes.push({at:h.ti,k,idx:h.i});passes.push({at:h.tj,k,idx:h.j});});
   passes.sort((a,b)=>a.at-b.at);passes.forEach((ps,z)=>ps.over=(z%2===0));if(flip&&passes.length)passes[0].over=!passes[0].over;
   const byK={};passes.forEach(ps=>{(byK[ps.k]=byK[ps.k]||[]).push(ps);});
