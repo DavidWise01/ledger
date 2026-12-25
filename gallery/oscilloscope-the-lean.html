@@ -16,7 +16,7 @@ p{line-height:1.55;font-size:.98em}.o{font-size:.8em;opacity:.7}
 </div>
 <script>
 const cv=document.getElementById('cv'),g=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,H=cv.height;
-let s=(Math.random()*2**31)|0;const R=()=>((s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff);
+let s=(Math.random()*2**31)|0;const R=()=>((s=(Math.imul(s,1103515245)+12345)&0x7fffffff)/0x7fffffff);
 // bezel
 const bz=g.createLinearGradient(0,0,0,H);bz.addColorStop(0,'#3a3d38');bz.addColorStop(1,'#1f211d');g.fillStyle=bz;g.fillRect(0,0,W,H);
 for(let i=0;i<3000;i++){g.fillStyle=`rgba(255,255,255,${R()*.03})`;g.fillRect(R()*W,R()*H,1,1)}
@@ -35,6 +35,11 @@ function trace(p,col,off){g.lineJoin='round';for(const [lw,a,b] of [[16,.04,0],[
 // v0+67: each trace is stroked in 1000-point pieces (overlapping by one point). As one 10000-point path under a shadow
 // blur, CI's renderer twice drew it only partway (about 4900 of each trace's ~6300-7900 pixels, none at the end of the
 // sweep), and the reader read the screen DEAD; the diagnostics added in v0+66 showed the traces present but short.
+// v0+74 CORRECTION: the v0+67, v0+70 and v0+73 notes below misread the fault. The traces were never drawn partway: the
+// random numbers were bad. s*1103515245 overflows a double's 53 exact bits, so the low bits kept by &0x7fffffff were
+// garbage, and about 1 seed in 60 gave a kick stream 4+ standard deviations off even (one local load: CH1 ended 4070 units
+// out against sqrt(N)k = 320), so both traces climbed off the top before the end of the sweep. Now Math.imul (exact 32-bit
+// product). The blur removal and the CPU canvas are kept; neither was the cause.
 // v0+73: the canvas is created with willReadFrequently (a CPU canvas, drawn as each call is made). With the blur gone it still
 // failed once in CI (2026-12-25: ~4400 trace pixels each, none at the end of the sweep), so the partial draws are not the blur;
 // the GPU-backed canvas is the remaining suspect.

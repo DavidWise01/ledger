@@ -17,7 +17,7 @@ p{line-height:1.55;font-size:.98em}
 </div>
 <script>
 const cv=document.getElementById('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
-let s=(Math.random()*2**31)|0; const R=()=>((s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff);
+let s=(Math.random()*2**31)|0; const R=()=>((s=(Math.imul(s,1103515245)+12345)&0x7fffffff)/0x7fffffff);
 // sky behind the screen
 const sky=g.createLinearGradient(0,0,0,960);sky.addColorStop(0,`hsl(${200+R()*30},60%,${70+R()*10}%)`);sky.addColorStop(1,`hsl(${35+R()*15},80%,85%)`);
 // stone
