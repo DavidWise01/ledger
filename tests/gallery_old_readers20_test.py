@@ -18,7 +18,12 @@ with sync_playwright() as p:
     chk('KNOWN-BAD botanical: a flower blooming from the rootstock is caught (DEAD)','DEAD' in pg.evaluate('window.graftRead.verdict')); pg.close()
     for k in range(6):
         pg=page('collage-pinned-to-the-sheet','sheetRead'); o=pg.evaluate('window.sheetRead'); chk(f"collage load {k+1}: own {o['own_mistakes']}, carried {o['carried_steps']}",'LIT' in o['verdict']); pg.close()
-    pg=page('collage-pinned-to-the-sheet','sheetRead')
+    # v0+74: the copy only shows when the right sheet has a mistake over 5 px to carry; a tearing with every own mistake under 5 (the
+    # weekly sweep caught one: own [1, 1, 3]) makes the copy indistinguishable from the claim, so the known-bad waits for a tearing that has one
+    for _ in range(12):
+        pg=page('collage-pinned-to-the-sheet','sheetRead'); own=pg.evaluate('window.sheetRead.own_mistakes')
+        if any(v is not None and abs(v)>5 for v in own): break
+        pg.close()
     pg.evaluate("{cg_x.drawImage(cg_cv,730,70,610,840,60,70,610,840);readSheet(['#3b2c6b','#6b3f8f','#c2476b','#ef7a4a','#f6b35a','#fbd98a'])}")
     chk('KNOWN-BAD collage: the left sheet glued to the pencil lines like the right is caught (DEAD)','DEAD' in pg.evaluate('window.sheetRead.verdict')); pg.close()
     pg=page('gouache-the-narrows','mapRead'); o=pg.evaluate('window.mapRead'); chk(f"gouache narrows: left {o['left']}, right {o['right']}",'LIT' in o['verdict'])
